@@ -49,7 +49,7 @@ return static function (Input $input): void {
                             'data-rex-widget-mode-editable' => $mode->editable,
                             'data-rex-widget-mode-prefix' => $mode->prefix,
                         ]) . '>' . escape($mode->label) . '</a>')], $input->modes),
-                        prefix: Html::raw('<span class="rex-u-visually-hidden">' . escape(I18n::rawMsg('form_link_type')) . ': </span><span data-rex-widget-mode-label>' . escape($currentMode?->label ?? '') . '</span>'),
+                        prefix: Html::raw('<span class="rex-u-visually-hidden">' . escape(I18n::rawMsg('form_link_type')) . ': </span><span data-rex-widget-mode-label>' . escape($currentMode->label ?? '') . '</span>'),
                         header: I18n::msg('form_link_type'),
                         alignEnd: true,
                         disabled: $input->disabled,
