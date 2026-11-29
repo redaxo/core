@@ -25,7 +25,12 @@ return static function (Input $input): void {
         <?php return;
     }
 
-    $currentMode = array_find($input->modes, static fn (InputMode $mode): bool => $mode->key === $input->mode);
+    $currentLabel = '';
+    foreach ($input->modes as $mode) {
+        if ($mode->key === $input->mode) {
+            $currentLabel = $mode->label;
+        }
+    }
     $descriptionId = ($input->id ?? 'rex-input-' . bin2hex(random_bytes(4))) . '-description' ?>
     <div <?= new HtmlAttributes(['data-rex-widget' => 'field', 'data-rex-widget-mode' => $input->mode]) ?>>
         <div class="rex-input-group">
@@ -41,7 +46,7 @@ return static function (Input $input): void {
                 <?php /* type switch as last part of the group, shown by widgets.js; without JS all buttons are usable */ ?>
                 <div class="rex-input-group-actions rex-dropdown rex-u-hidden" data-rex-widget-modes>
                     <?= new Dropdown(
-                        items: array_map(static fn (InputMode $mode): array => ['title' => Html::raw('<a ' . new HtmlAttributes([
+                        items: array_map(static fn (InputMode $mode): array => ['title' => Html::raw('<a ' . (string) new HtmlAttributes([
                             'href' => '#',
                             'role' => 'menuitemradio',
                             'aria-checked' => $mode->key === $input->mode ? 'true' : 'false',
@@ -49,7 +54,7 @@ return static function (Input $input): void {
                             'data-rex-widget-mode-editable' => $mode->editable,
                             'data-rex-widget-mode-prefix' => $mode->prefix,
                         ]) . '>' . escape($mode->label) . '</a>')], $input->modes),
-                        prefix: Html::raw('<span class="rex-u-visually-hidden">' . escape(I18n::rawMsg('form_link_type')) . ': </span><span data-rex-widget-mode-label>' . escape($currentMode->label ?? '') . '</span>'),
+                        prefix: Html::raw('<span class="rex-u-visually-hidden">' . escape(I18n::rawMsg('form_link_type')) . ': </span><span data-rex-widget-mode-label>' . escape($currentLabel) . '</span>'),
                         header: I18n::msg('form_link_type'),
                         alignEnd: true,
                         disabled: $input->disabled,
