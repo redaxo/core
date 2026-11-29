@@ -617,6 +617,14 @@ function setValue(input, value) {
   input.value = value;
   input.dispatchEvent(new Event("change", { bubbles: true }));
 }
+function setWidgetValue(widget, value, label = "") {
+  const description = widget.querySelector("[data-rex-widget-label]");
+  if (description) {
+    description.textContent = label;
+    description.hidden = "" === label;
+  }
+  setValue(widget.querySelector("[data-rex-widget-value]"), value);
+}
 function syncList(widget) {
   const options = [...widget.querySelector("[data-rex-widget-list]").options];
   setValue(widget.querySelector("[data-rex-widget-value]"), options.map((option) => option.value).join(","));
@@ -697,6 +705,11 @@ var widgetActions = {
     open: (widget, options) => pick("article", { ...options, multiple: true, onPick: (items) => addToList(widget, items) }),
     remove: (widget, options) => widgetActions.medialist.remove(widget, options),
     move: (widget, options, direction) => moveInList(widget, direction)
+  },
+  field: {
+    "pick-article": (widget, options) => pick("article", { ...options, onPick: ([item]) => setWidgetValue(widget, "redaxo://" + item.value, item.label) }),
+    "pick-media": (widget, options) => pick("media", { ...options, onPick: ([item]) => setWidgetValue(widget, "media://" + item.value) }),
+    clear: (widget) => setWidgetValue(widget, "")
   }
 };
 document.addEventListener("click", (event) => {
@@ -707,8 +720,71 @@ document.addEventListener("click", (event) => {
   }
   event.preventDefault();
   const [action, argument] = button.dataset.rexWidgetAction.split(":");
-  const options = JSON.parse(widget.dataset.rexWidgetOptions || "{}");
+  const options = { ...JSON.parse(widget.dataset.rexWidgetOptions || "{}"), ...JSON.parse(button.dataset.rexWidgetActionOptions || "{}") };
   widgetActions[widget.dataset.rexWidget]?.[action]?.(widget, options, argument);
+});
+var modeValues = /* @__PURE__ */ new WeakMap();
+function modeOf(widget, value) {
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value)?.[1].toLowerCase();
+  const keys = [...widget.querySelectorAll("[data-rex-widget-mode-key]")].map((button) => button.dataset.rexWidgetModeKey);
+  return keys.includes(scheme) ? scheme : keys.includes("url") ? "url" : null;
+}
+function selectMode(widget, key2, focus = false) {
+  const input = widget.querySelector("[data-rex-widget-value]");
+  const previous = widget.dataset.rexWidgetMode;
+  let option;
+  for (const button of widget.querySelectorAll("[data-rex-widget-mode-key]")) {
+    const selected = button.dataset.rexWidgetModeKey === key2;
+    button.setAttribute("aria-checked", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    option = selected ? button : option;
+  }
+  for (const button of widget.querySelectorAll("[data-rex-widget-action][data-rex-widget-mode]")) {
+    button.classList.toggle("rex-u-hidden", button.dataset.rexWidgetMode !== key2);
+  }
+  input.readOnly = !("rexWidgetModeEditable" in option.dataset);
+  widget.dataset.rexWidgetMode = key2;
+  if (focus) {
+    option.focus();
+  }
+  if (previous !== key2 && modeOf(widget, input.value) !== key2) {
+    const values = modeValues.get(widget) ?? {};
+    values[previous] = { value: input.value, label: widget.querySelector("[data-rex-widget-label]")?.textContent ?? "" };
+    modeValues.set(widget, values);
+    setWidgetValue(widget, values[key2]?.value ?? option.dataset.rexWidgetModePrefix ?? "", values[key2]?.label);
+  }
+}
+document.addEventListener("rex:ready", (event) => {
+  for (const modes of event.target.querySelectorAll("[data-rex-widget-modes]")) {
+    const widget = modes.closest("[data-rex-widget]");
+    modes.classList.remove("rex-u-hidden");
+    selectMode(widget, widget.dataset.rexWidgetMode);
+  }
+});
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-rex-widget-mode-key]");
+  if (button && !button.disabled) {
+    selectMode(button.closest("[data-rex-widget]"), button.dataset.rexWidgetModeKey);
+  }
+});
+document.addEventListener("keydown", (event) => {
+  const button = event.target.closest("[data-rex-widget-mode-key]");
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+  if (!button || !step) {
+    return;
+  }
+  event.preventDefault();
+  const buttons = [...button.parentElement.querySelectorAll("[data-rex-widget-mode-key]:not(:disabled)")];
+  const next = buttons[(buttons.indexOf(button) + step + buttons.length) % buttons.length];
+  selectMode(button.closest("[data-rex-widget]"), next.dataset.rexWidgetModeKey, true);
+});
+document.addEventListener("input", (event) => {
+  const input = event.target.closest('[data-rex-widget="field"] [data-rex-widget-value]');
+  const description = input?.closest("[data-rex-widget]").querySelector("[data-rex-widget-label]");
+  if (description) {
+    description.textContent = "";
+    description.hidden = true;
+  }
 });
 function showPreview(widget) {
   const preview = widget.querySelector(".rex-js-media-preview");
@@ -1712,5 +1788,5 @@ try {
 
 // assets/js/src/backend.js
 document.addEventListener("clipboard-copy", () => announce(window.rex.i18n?.clipboard_copied ?? "Copied"));
-Object.assign(window.rex, { ready, announce, overlay, pick, pickers, dialog, confirm, collapse });
+Object.assign(window.rex, { ready, announce, overlay, pick, pickers, widgetActions, setWidgetValue, dialog, confirm, collapse });
 document.addEventListener("DOMContentLoaded", () => ready(document.body));

@@ -5,6 +5,8 @@ namespace Redaxo\Core\Form\Field;
 use Attribute;
 use BcMath\Number as Decimal;
 use Override;
+use Redaxo\Core\Form\Action\FieldAction;
+use Redaxo\Core\Form\Action\FieldActions;
 use Redaxo\Core\Form\BoundField;
 use Redaxo\Core\Form\InvalidValueException;
 use Redaxo\Core\Form\ValueType;
@@ -45,6 +47,8 @@ class Number extends Field
          * @var int|float|numeric-string|null
          */
         public readonly int|float|string|null $step = null,
+        /** @var list<FieldAction> Buttons next to the input. */
+        public readonly array $actions = [],
     ) {
         parent::__construct($label, $note, $required, $key);
     }
@@ -70,6 +74,7 @@ class Number extends Field
                 'max' => null === $this->max ? null : (string) $this->max,
                 'step' => null === $this->step ? ('int' === $field->type->name ? null : 'any') : (string) $this->step,
             ]),
+            actions: FieldActions::buttons($this->actions, Type::string($field->raw), $field->disabled),
         );
     }
 

@@ -3,6 +3,7 @@
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Core;
+use Redaxo\Core\Form\Widget\ActionButton;
 use Redaxo\Core\Form\Widget\ArticleInput;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Translation\I18n;
@@ -14,15 +15,7 @@ return static function (ArticleInput $input): void {
     $article = null === $input->articleId ? null : Article::get($input->articleId);
     $allowed = !$input->disabled && Core::requireUser()->getComplexPerm('structure')->hasStructurePerm();
 
-    $button = static fn (string $action, string $title, string $icon): string => '<button ' . new HtmlAttributes([
-        'type' => 'button',
-        'class' => ['rex-button'],
-        'data-variant' => 'field',
-        'data-rex-widget-action' => $action,
-        'title' => I18n::rawMsg($title),
-        'aria-label' => I18n::rawMsg($title),
-        'disabled' => !$allowed,
-    ])->toString() . '><i class="rex-icon ' . $icon . '" aria-hidden="true"></i></button>' ?>
+    $button = static fn (string $action, string $title, string $icon): ActionButton => new ActionButton($action, I18n::rawMsg($title), $icon, disabled: !$allowed) ?>
     <div <?= new HtmlAttributes([
         'class' => ['rex-input-group'],
         'data-rex-widget' => 'article',
@@ -42,8 +35,8 @@ return static function (ArticleInput $input): void {
         ]) ?>>
         <input type="hidden" name="<?= escape($input->name) ?>" value="<?= escape((string) $input->articleId) ?>" data-rex-widget-value>
         <span class="rex-input-group-actions">
-            <?= $button('open', 'form_article_open', 'rex-icon-open-linkmap') ?>
-            <?= $button('remove', 'form_article_delete', 'rex-icon-delete-link') ?>
+            <?= $button('open', 'form_article_open', 'rex-icon-open-linkmap')->render() ?>
+            <?= $button('remove', 'form_article_delete', 'rex-icon-delete-link')->render() ?>
         </span>
     </div>
 <?php };

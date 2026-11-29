@@ -3,6 +3,7 @@
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Core;
+use Redaxo\Core\Form\Widget\ActionButton;
 use Redaxo\Core\Form\Widget\ArticleListInput;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Translation\I18n;
@@ -13,15 +14,7 @@ use function Redaxo\Core\View\escape;
 return static function (ArticleListInput $input): void {
     $allowed = !$input->disabled && Core::requireUser()->getComplexPerm('structure')->hasStructurePerm();
 
-    $button = static fn (string $action, string $title, string $icon, bool $enabled = true): string => '<button ' . new HtmlAttributes([
-        'type' => 'button',
-        'class' => ['rex-button'],
-        'data-variant' => 'field',
-        'data-rex-widget-action' => $action,
-        'title' => I18n::rawMsg($title),
-        'aria-label' => I18n::rawMsg($title),
-        'disabled' => !$enabled,
-    ])->toString() . '><i class="rex-icon ' . $icon . '" aria-hidden="true"></i></button>' ?>
+    $button = static fn (string $action, string $title, string $icon, bool $enabled = true): ActionButton => new ActionButton($action, I18n::rawMsg($title), $icon, disabled: !$enabled) ?>
     <div <?= new HtmlAttributes([
         'class' => ['rex-input-group'],
         'data-rex-widget' => 'articlelist',
@@ -40,14 +33,14 @@ return static function (ArticleListInput $input): void {
         <input type="hidden" name="<?= escape($input->name) ?>" value="<?= escape(implode(',', $input->articleIds)) ?>" data-rex-widget-value>
         <span class="rex-input-group-text">
             <div class="rex-button-group" data-orientation="vertical">
-                <?= $button('move:top', 'form_articlelist_move_top', 'rex-icon-top', !$input->disabled) ?>
-                <?= $button('move:up', 'form_articlelist_move_up', 'rex-icon-up', !$input->disabled) ?>
-                <?= $button('move:down', 'form_articlelist_move_down', 'rex-icon-down', !$input->disabled) ?>
-                <?= $button('move:bottom', 'form_articlelist_move_bottom', 'rex-icon-bottom', !$input->disabled) ?>
+                <?= $button('move:top', 'form_articlelist_move_top', 'rex-icon-top', !$input->disabled)->render() ?>
+                <?= $button('move:up', 'form_articlelist_move_up', 'rex-icon-up', !$input->disabled)->render() ?>
+                <?= $button('move:down', 'form_articlelist_move_down', 'rex-icon-down', !$input->disabled)->render() ?>
+                <?= $button('move:bottom', 'form_articlelist_move_bottom', 'rex-icon-bottom', !$input->disabled)->render() ?>
             </div>
             <div class="rex-button-group" data-orientation="vertical">
-                <?= $button('open', 'form_article_open', 'rex-icon-open-linkmap', $allowed) ?>
-                <?= $button('remove', 'form_article_delete', 'rex-icon-delete-link', $allowed) ?>
+                <?= $button('open', 'form_article_open', 'rex-icon-open-linkmap', $allowed)->render() ?>
+                <?= $button('remove', 'form_article_delete', 'rex-icon-delete-link', $allowed)->render() ?>
             </div>
         </span>
     </div>

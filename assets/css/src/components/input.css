@@ -139,6 +139,11 @@
         }
     }
 
+    /* type switch above an input with actions, e.g. "Article | Address" */
+    .rex-input-modes {
+        margin-bottom: 5px;
+    }
+
     .rex-input-group-actions {
         display: flex;
 

@@ -12,7 +12,7 @@ import {pick, pickers} from './pickers.js';
 import {dialog, confirm} from './dialog.js';
 import {collapse} from './toggles.js';
 import './shell.js';
-import './widgets.js';
+import {widgetActions, setWidgetValue} from './widgets.js';
 import './select.js';
 import './forms.js';
 import './content-sidebar.js';
@@ -24,7 +24,7 @@ import '@github/clipboard-copy-element';
 
 document.addEventListener('clipboard-copy', () => announce(window.rex.i18n?.clipboard_copied ?? 'Copied'));
 
-Object.assign(window.rex, {ready, announce, overlay, pick, pickers, dialog, confirm, collapse});
+Object.assign(window.rex, {ready, announce, overlay, pick, pickers, widgetActions, setWidgetValue, dialog, confirm, collapse});
 
 // after all deferred scripts, so their `rex:ready` listeners see the initial page too
 document.addEventListener('DOMContentLoaded', () => ready(document.body));
