@@ -726,27 +726,27 @@ document.addEventListener("click", (event) => {
 var modeValues = /* @__PURE__ */ new WeakMap();
 function modeOf(widget, value) {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value)?.[1].toLowerCase();
-  const keys = [...widget.querySelectorAll("[data-rex-widget-mode-key]")].map((button) => button.dataset.rexWidgetModeKey);
+  const keys = [...widget.querySelectorAll("[data-rex-widget-mode-key]")].map((item) => item.dataset.rexWidgetModeKey);
   return keys.includes(scheme) ? scheme : keys.includes("url") ? "url" : null;
 }
-function selectMode(widget, key2, focus = false) {
+function selectMode(widget, key2) {
   const input = widget.querySelector("[data-rex-widget-value]");
   const previous = widget.dataset.rexWidgetMode;
   let option;
-  for (const button of widget.querySelectorAll("[data-rex-widget-mode-key]")) {
-    const selected = button.dataset.rexWidgetModeKey === key2;
-    button.setAttribute("aria-checked", String(selected));
-    button.tabIndex = selected ? 0 : -1;
-    option = selected ? button : option;
+  for (const item of widget.querySelectorAll("[data-rex-widget-mode-key]")) {
+    const selected = item.dataset.rexWidgetModeKey === key2;
+    item.setAttribute("aria-checked", String(selected));
+    option = selected ? item : option;
   }
   for (const button of widget.querySelectorAll("[data-rex-widget-action][data-rex-widget-mode]")) {
     button.classList.toggle("rex-u-hidden", button.dataset.rexWidgetMode !== key2);
   }
+  const label = widget.querySelector("[data-rex-widget-mode-label]");
+  if (label) {
+    label.textContent = option.textContent;
+  }
   input.readOnly = !("rexWidgetModeEditable" in option.dataset);
   widget.dataset.rexWidgetMode = key2;
-  if (focus) {
-    option.focus();
-  }
   if (previous !== key2 && modeOf(widget, input.value) !== key2) {
     const values = modeValues.get(widget) ?? {};
     values[previous] = { value: input.value, label: widget.querySelector("[data-rex-widget-label]")?.textContent ?? "" };
@@ -762,21 +762,15 @@ document.addEventListener("rex:ready", (event) => {
   }
 });
 document.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-rex-widget-mode-key]");
-  if (button && !button.disabled) {
-    selectMode(button.closest("[data-rex-widget]"), button.dataset.rexWidgetModeKey);
-  }
-});
-document.addEventListener("keydown", (event) => {
-  const button = event.target.closest("[data-rex-widget-mode-key]");
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-  if (!button || !step) {
+  const item = event.target.closest("[data-rex-widget-mode-key]");
+  if (!item) {
     return;
   }
   event.preventDefault();
-  const buttons = [...button.parentElement.querySelectorAll("[data-rex-widget-mode-key]:not(:disabled)")];
-  const next = buttons[(buttons.indexOf(button) + step + buttons.length) % buttons.length];
-  selectMode(button.closest("[data-rex-widget]"), next.dataset.rexWidgetModeKey, true);
+  const widget = item.closest("[data-rex-widget]");
+  selectMode(widget, item.dataset.rexWidgetModeKey);
+  const input = widget.querySelector("[data-rex-widget-value]");
+  (input.readOnly ? widget.querySelector("[data-rex-widget-action]:not(.rex-u-hidden)") : input)?.focus();
 });
 document.addEventListener("input", (event) => {
   const input = event.target.closest('[data-rex-widget="field"] [data-rex-widget-value]');

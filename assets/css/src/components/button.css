@@ -5,8 +5,7 @@
    the picker buttons), `link`; without it the neutral secondary button
  - size (`data-size`): `sm`, `xs`
  - `data-width="full"` spans the container
- - pressed, expanded, current and checked buttons (`aria-pressed`, `aria-expanded`, `aria-current`, `aria-checked` of
-   `role="radio"`) show as active
+ - pressed, expanded and current buttons (`aria-pressed`, `aria-expanded`, `aria-current`) show as active
  - `data-effect="flash"` flashes when clicked, e.g. picking an item of a multiple picker
 
  Groups (`.rex-button-group`, `data-orientation="vertical"`) join their buttons, a toolbar (`.rex-button-toolbar`)
@@ -48,7 +47,7 @@
         }
 
         &:active,
-        &:is([aria-pressed="true"], [aria-expanded="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
+        &:is([aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"])) {
             border-color: var(--rex-button-border-hover);
             background: var(--rex-button-bg-hover);
             box-shadow: var(--rex-shadow-pressed);

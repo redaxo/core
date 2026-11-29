@@ -1,7 +1,9 @@
 <?php
 
 use Redaxo\Core\Form\Widget\Input;
+use Redaxo\Core\Form\Widget\InputMode;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 
@@ -23,27 +25,9 @@ return static function (Input $input): void {
         <?php return;
     }
 
+    $currentMode = array_find($input->modes, static fn (InputMode $mode): bool => $mode->key === $input->mode);
     $descriptionId = ($input->id ?? 'rex-input-' . bin2hex(random_bytes(4))) . '-description' ?>
     <div <?= new HtmlAttributes(['data-rex-widget' => 'field', 'data-rex-widget-mode' => $input->mode]) ?>>
-        <?php if ($input->modes): ?>
-            <?php /* shown by widgets.js, without JS all buttons are usable */ ?>
-            <div class="rex-button-group rex-input-modes rex-u-hidden" role="radiogroup" aria-label="<?= escape(I18n::rawMsg('form_link_type')) ?>" data-rex-widget-modes>
-                <?php foreach ($input->modes as $mode): ?>
-                    <button <?= new HtmlAttributes([
-                        'type' => 'button',
-                        'class' => ['rex-button'],
-                        'data-size' => 'sm',
-                        'role' => 'radio',
-                        'aria-checked' => $mode->key === $input->mode ? 'true' : 'false',
-                        'tabindex' => $mode->key === $input->mode ? null : '-1',
-                        'disabled' => $input->disabled,
-                        'data-rex-widget-mode-key' => $mode->key,
-                        'data-rex-widget-mode-editable' => $mode->editable,
-                        'data-rex-widget-mode-prefix' => $mode->prefix,
-                    ]) ?>><?= escape($mode->label) ?></button>
-                <?php endforeach ?>
-            </div>
-        <?php endif ?>
         <div class="rex-input-group">
             <input <?= $attributes->with(['data-rex-widget-value' => true, 'aria-describedby' => [$descriptionId]]) ?>>
             <?php if ($input->actions): ?>
@@ -52,6 +36,26 @@ return static function (Input $input): void {
                         <?= $action->render() ?>
                     <?php endforeach ?>
                 </span>
+            <?php endif ?>
+            <?php if ($input->modes): ?>
+                <?php /* type switch as last part of the group, shown by widgets.js; without JS all buttons are usable */ ?>
+                <div class="rex-input-group-actions rex-dropdown rex-u-hidden" data-rex-widget-modes>
+                    <?= new Dropdown(
+                        items: array_map(static fn (InputMode $mode): array => ['title' => Html::raw('<a ' . new HtmlAttributes([
+                            'href' => '#',
+                            'role' => 'menuitemradio',
+                            'aria-checked' => $mode->key === $input->mode ? 'true' : 'false',
+                            'data-rex-widget-mode-key' => $mode->key,
+                            'data-rex-widget-mode-editable' => $mode->editable,
+                            'data-rex-widget-mode-prefix' => $mode->prefix,
+                        ]) . '>' . escape($mode->label) . '</a>')], $input->modes),
+                        prefix: Html::raw('<span class="rex-u-visually-hidden">' . escape(I18n::rawMsg('form_link_type')) . ': </span><span data-rex-widget-mode-label>' . escape($currentMode?->label ?? '') . '</span>'),
+                        header: I18n::msg('form_link_type'),
+                        alignEnd: true,
+                        disabled: $input->disabled,
+                        wrapped: false,
+                    )->render() ?>
+                </div>
             <?php endif ?>
         </div>
         <p <?= new HtmlAttributes([
