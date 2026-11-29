@@ -103,7 +103,7 @@ export const widgetActions = {
     },
     field: {
         'pick-article': (widget, options) => pick('article', {...options, onPick: ([item]) => setWidgetValue(widget, 'redaxo://' + item.value, item.label)}),
-        'pick-media': (widget, options) => pick('media', {...options, onPick: ([item]) => setWidgetValue(widget, 'media://' + item.value)}),
+        'pick-media': (widget, options) => pick('media', {...options, onPick: ([item]) => setWidgetValue(widget, 'media://' + item.value, item.label ?? '')}),
         clear: widget => setWidgetValue(widget, ''),
     },
 };
