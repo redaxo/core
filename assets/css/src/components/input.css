@@ -151,7 +151,8 @@
                 border-end-start-radius: 0;
             }
 
-            &:not(:last-child) {
+            /* the toggle of a dropdown (e.g. the type switch of a link field) is followed by its menu only */
+            &:not(:last-child, :has(+ .rex-dropdown-menu:last-child)) {
                 border-start-end-radius: 0;
                 border-end-end-radius: 0;
             }

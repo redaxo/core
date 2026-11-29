@@ -91,7 +91,7 @@
                 color: var(--rex-color-text);
             }
 
-            &[aria-current]:not([aria-current="false"]) {
+            &:is([aria-current]:not([aria-current="false"]), [aria-checked="true"]) {
                 background: var(--rex-color-accent);
                 color: var(--rex-color-on-accent);
             }

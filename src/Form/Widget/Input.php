@@ -2,7 +2,9 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Redaxo\Core\Form\Action\FieldAction;
 use Redaxo\Core\View\HtmlAttributes;
+use Redaxo\Core\View\Renderable;
 use Redaxo\Core\View\RendersView;
 
 /**
@@ -23,6 +25,14 @@ final class Input implements Widget
         public bool $required = false,
         public bool $disabled = false,
         public HtmlAttributes $attributes = new HtmlAttributes(),
+        /** @var list<ActionButton> Buttons next to the input, see {@see FieldAction}. */
+        public array $actions = [],
+        /** Text below the input describing the value, e.g. the name of the article of `redaxo://5`. */
+        public string|Renderable|null $description = null,
+        /** @var list<InputMode> Options of a type switch above the input, which shows only the actions of the selected one. */
+        public array $modes = [],
+        /** Key of the selected mode. */
+        public ?string $mode = null,
     ) {}
 
     public function labelTarget(): ?string

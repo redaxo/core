@@ -6,6 +6,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Override;
 use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\Form\Action\FieldAction;
+use Redaxo\Core\Form\Action\FieldActions;
 use Redaxo\Core\Form\BoundField;
 use Redaxo\Core\Form\InvalidValueException;
 use Redaxo\Core\Form\ValueType;
@@ -35,6 +37,8 @@ abstract class AbstractDateTimeField extends Field
         public readonly ?string $min = null,
         /** Latest allowed value, anything `DateTimeImmutable` understands, e.g. `today` or `+1 year`. */
         public readonly ?string $max = null,
+        /** @var list<FieldAction> Buttons next to the input. */
+        public readonly array $actions = [],
     ) {
         parent::__construct($label, $note, $required, $key);
     }
@@ -70,7 +74,7 @@ abstract class AbstractDateTimeField extends Field
         return new Input($field->inputName, Type::string($field->raw), $field->id, $this->inputType(), required: $this->required, disabled: $field->disabled, attributes: new HtmlAttributes([
             'min' => null === $this->min ? null : $this->limit($this->min)->format($this->inputFormat()),
             'max' => null === $this->max ? null : $this->limit($this->max)->format($this->inputFormat()),
-        ]));
+        ]), actions: FieldActions::buttons($this->actions, Type::string($field->raw), $field->disabled));
     }
 
     #[Override]

@@ -1,4 +1,4 @@
-/* Picker widgets (media, media list, article, article list) */
+/* Picker widgets (media, media list, article, article list) and inputs with actions (`data-rex-widget="field"`) */
 
 import {overlay} from './overlay.js';
 import {pick} from './pickers.js';
@@ -6,6 +6,19 @@ import {pick} from './pickers.js';
 function setValue(input, value) {
     input.value = value;
     input.dispatchEvent(new Event('change', {bubbles: true}));
+}
+
+/**
+ * Sets the value of a widget with one value, and the text describing it (e.g. the picked article), for JS actions of
+ * inputs with actions: `rex.setWidgetValue(widget, 'redaxo://5', 'Home [5]')`.
+ */
+export function setWidgetValue(widget, value, label = '') {
+    const description = widget.querySelector('[data-rex-widget-label]');
+    if (description) {
+        description.textContent = label;
+        description.hidden = '' === label;
+    }
+    setValue(widget.querySelector('[data-rex-widget-value]'), value);
 }
 
 function syncList(widget) {
@@ -45,7 +58,8 @@ function selectedValue(widget) {
     return widget.querySelector('[data-rex-widget-list]').selectedOptions[0]?.value;
 }
 
-const widgetActions = {
+/** JS actions of the widget buttons by widget type; addons register actions of their field actions in `field`. */
+export const widgetActions = {
     media: {
         open: (widget, options) => pick('media', {...options, onPick: ([item]) => setValue(widget.querySelector('[data-rex-widget-value]'), item.value)}),
         add: (widget, options) => widgetActions.media.open(widget, {...options, upload: true}),
@@ -87,6 +101,11 @@ const widgetActions = {
         remove: (widget, options) => widgetActions.medialist.remove(widget, options),
         move: (widget, options, direction) => moveInList(widget, direction),
     },
+    field: {
+        'pick-article': (widget, options) => pick('article', {...options, onPick: ([item]) => setWidgetValue(widget, 'redaxo://' + item.value, item.label)}),
+        'pick-media': (widget, options) => pick('media', {...options, onPick: ([item]) => setWidgetValue(widget, 'media://' + item.value, item.label ?? '')}),
+        clear: widget => setWidgetValue(widget, ''),
+    },
 };
 
 document.addEventListener('click', event => {
@@ -97,8 +116,76 @@ document.addEventListener('click', event => {
     }
     event.preventDefault();
     const [action, argument] = button.dataset.rexWidgetAction.split(':');
-    const options = JSON.parse(widget.dataset.rexWidgetOptions || '{}');
+    const options = {...JSON.parse(widget.dataset.rexWidgetOptions || '{}'), ...JSON.parse(button.dataset.rexWidgetActionOptions || '{}')};
     widgetActions[widget.dataset.rexWidget]?.[action]?.(widget, options, argument);
+});
+
+// type switch of inputs with actions ("Article ▾" at the end of the group): shows the buttons of the selected mode only
+const modeValues = new WeakMap();
+
+function modeOf(widget, value) {
+    const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value)?.[1].toLowerCase();
+    const keys = [...widget.querySelectorAll('[data-rex-widget-mode-key]')].map(item => item.dataset.rexWidgetModeKey);
+    return keys.includes(scheme) ? scheme : (keys.includes('url') ? 'url' : null);
+}
+
+function selectMode(widget, key) {
+    const input = widget.querySelector('[data-rex-widget-value]');
+    const previous = widget.dataset.rexWidgetMode;
+    let option;
+    for (const item of widget.querySelectorAll('[data-rex-widget-mode-key]')) {
+        const selected = item.dataset.rexWidgetModeKey === key;
+        item.setAttribute('aria-checked', String(selected));
+        option = selected ? item : option;
+    }
+    for (const button of widget.querySelectorAll('[data-rex-widget-action][data-rex-widget-mode]')) {
+        button.classList.toggle('rex-u-hidden', button.dataset.rexWidgetMode !== key);
+    }
+    const label = widget.querySelector('[data-rex-widget-mode-label]');
+    if (label) {
+        label.textContent = option.textContent;
+    }
+    input.readOnly = !('rexWidgetModeEditable' in option.dataset);
+    widget.dataset.rexWidgetMode = key;
+
+    // the value of another mode is kept until the form is left, so switching back restores it
+    if (previous !== key && modeOf(widget, input.value) !== key) {
+        const values = modeValues.get(widget) ?? {};
+        values[previous] = {value: input.value, label: widget.querySelector('[data-rex-widget-label]')?.textContent ?? ''};
+        modeValues.set(widget, values);
+        setWidgetValue(widget, values[key]?.value ?? option.dataset.rexWidgetModePrefix ?? '', values[key]?.label);
+    }
+}
+
+document.addEventListener('rex:ready', event => {
+    for (const modes of event.target.querySelectorAll('[data-rex-widget-modes]')) {
+        const widget = modes.closest('[data-rex-widget]');
+        modes.classList.remove('rex-u-hidden');
+        selectMode(widget, widget.dataset.rexWidgetMode);
+    }
+});
+
+// a menu item selects the mode; the dropdown closes itself (toggles.js), the focus goes to the input or first button
+document.addEventListener('click', event => {
+    const item = event.target.closest('[data-rex-widget-mode-key]');
+    if (!item) {
+        return;
+    }
+    event.preventDefault();
+    const widget = item.closest('[data-rex-widget]');
+    selectMode(widget, item.dataset.rexWidgetModeKey);
+    const input = widget.querySelector('[data-rex-widget-value]');
+    (input.readOnly ? widget.querySelector('[data-rex-widget-action]:not(.rex-u-hidden)') : input)?.focus();
+});
+
+// a typed value is no longer described by the text of a picked item
+document.addEventListener('input', event => {
+    const input = event.target.closest('[data-rex-widget="field"] [data-rex-widget-value]');
+    const description = input?.closest('[data-rex-widget]').querySelector('[data-rex-widget-label]');
+    if (description) {
+        description.textContent = '';
+        description.hidden = true;
+    }
 });
 
 // media preview while hovering a media widget
