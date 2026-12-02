@@ -28,9 +28,10 @@
         background: var(--rex-button-bg);
         color: var(--rex-button-color);
         font: inherit;
-        font-size: var(--rex-font-size);
-        font-weight: 400;
-        line-height: var(--rex-line-height);
+        font-size: var(--rex-font-size-button);
+        font-weight: 600;
+        /* the height of the regular text, so buttons stay aligned with the input fields */
+        line-height: calc(var(--rex-font-size) * var(--rex-line-height));
         text-align: center;
         text-decoration: none;
         white-space: nowrap;
@@ -118,6 +119,8 @@
         --rex-button-border-hover: transparent;
 
         border-radius: 0;
+        font-size: var(--rex-font-size);
+        font-weight: 400;
 
         &:hover {
             color: var(--rex-color-link-hover);
@@ -127,15 +130,6 @@
         &:active {
             box-shadow: none;
         }
-    }
-
-    /* inverted on the red header of edit sections */
-    .rex-section[data-variant="edit"] .rex-section-header .rex-button[data-variant="success"] {
-        --rex-button-color: var(--rex-color-link);
-        --rex-button-bg: var(--rex-color-surface);
-        --rex-button-border: var(--rex-color-surface);
-        --rex-button-bg-hover: var(--rex-color-accent-subtle);
-        --rex-button-border-hover: var(--rex-color-accent-subtle);
     }
 
     /* the current language of the language switch, an `aria-current` link */

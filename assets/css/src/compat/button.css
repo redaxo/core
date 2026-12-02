@@ -19,9 +19,9 @@
         background-color: var(--btn-bg);
         background-image: none;
         color: var(--btn-color);
-        font-size: var(--rex-font-size);
-        font-weight: 400;
-        line-height: var(--rex-line-height);
+        font-size: var(--rex-font-size-button);
+        font-weight: 600;
+        line-height: calc(var(--rex-font-size) * var(--rex-line-height));
         text-align: center;
         white-space: nowrap;
         vertical-align: middle;
@@ -98,15 +98,6 @@
         --btn-border-hover: var(--rex-color-accent-hover);
     }
 
-    /* inverted on the red header of edit sections */
-    :is(.rex-section--edit, .rex-section[data-variant="edit"]) .btn-edit {
-        --btn-color: var(--rex-color-link);
-        --btn-bg: var(--rex-color-surface);
-        --btn-border: var(--rex-color-surface);
-        --btn-bg-hover: var(--rex-color-accent-subtle);
-        --btn-border-hover: var(--rex-color-accent-subtle);
-    }
-
     .btn-group > .btn-edit:hover {
         z-index: 0;
     }
@@ -154,6 +145,7 @@
         background-color: transparent;
         box-shadow: none;
         color: var(--rex-color-link);
+        font-size: var(--rex-font-size);
         font-weight: 400;
 
         &:hover,

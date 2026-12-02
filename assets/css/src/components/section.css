@@ -17,7 +17,7 @@
         &[data-variant="edit"],
         &[data-variant="add"] {
             --rex-section-color: var(--rex-color-edit);
-            --rex-section-header-text: var(--rex-color-on-success);
+            --rex-section-header-text: var(--rex-color-on-edit);
             --rex-section-body-bg: var(--rex-color-edit-subtle);
             --rex-section-footer-bg: var(--rex-color-surface-muted);
         }
@@ -108,10 +108,6 @@
             font-size: 1.5rem;
             font-weight: 500;
         }
-    }
-
-    :is([data-variant="add"], [data-variant="edit"]) > .rex-section-header mark {
-        background-color: var(--rex-color-success-hover);
     }
 
     .rex-section-footer {
