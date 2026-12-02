@@ -61,8 +61,8 @@
         --rex-color-success-text: light-dark(#277a4c, #5bbd86);
         --rex-color-success-subtle: light-dark(#e7f3ec, #1a2b20);
 
-        /* edit and add sections: a header and border in the strong surface color on a neutral card */
-        --rex-color-edit: light-dark(#d3cdc1, #433c33);
+        /* edit and add sections: a header and border in the strong line color of the palette on a neutral card */
+        --rex-color-edit: light-dark(#d3cdc1, #39342b);
         --rex-color-edit-subtle: light-dark(#fff, #1e1b17);
 
         --rex-color-warning: light-dark(#e0a53a, #8a6516);
@@ -130,7 +130,6 @@
         --rex-font-size: 0.9375rem;
         --rex-font-size-small: 0.8125rem;
         --rex-font-size-large: 1.125rem;
-        --rex-font-size-button: 0.875rem;
         --rex-line-height: 1.4667;
         --rex-radius: 4px;
         --rex-gutter: 30px;
