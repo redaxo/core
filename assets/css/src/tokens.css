@@ -61,9 +61,8 @@
         --rex-color-success-text: light-dark(#277a4c, #5bbd86);
         --rex-color-success-subtle: light-dark(#e7f3ec, #1a2b20);
 
-        /* edit and add sections: a beige header and border on a neutral card */
-        --rex-color-edit: light-dark(#e6d9bf, #3d3427);
-        --rex-color-on-edit: light-dark(#15120e, #ece6dc);
+        /* edit and add sections: a header and border in the strong surface color on a neutral card */
+        --rex-color-edit: light-dark(#d3cdc1, #433c33);
         --rex-color-edit-subtle: light-dark(#fff, #1e1b17);
 
         --rex-color-warning: light-dark(#e0a53a, #8a6516);

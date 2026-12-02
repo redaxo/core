@@ -15,13 +15,12 @@ const UI = 3;
 
 /** [foreground, backgrounds, minimum ratio] */
 const pairs = [
-    ['text', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'control', 'canvas', 'edit-subtle'], TEXT],
+    ['text', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'control', 'canvas', 'edit', 'edit-subtle'], TEXT],
     ['text-muted', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'edit-subtle'], TEXT],
     ['link', ['bg', 'surface', 'surface-subtle', 'surface-raised'], TEXT],
     ['link-hover', ['bg', 'surface', 'surface-muted', 'accent-subtle', 'accent-subtle-hover'], TEXT],
     ['on-accent', ['accent', 'accent-hover'], TEXT],
     ['on-success', ['success', 'success-hover'], TEXT],
-    ['on-edit', ['edit'], TEXT],
     ['success-text', ['bg', 'surface', 'success-subtle'], TEXT],
     ['on-warning', ['warning', 'warning-hover'], TEXT],
     ['warning-text', ['bg', 'surface'], TEXT],
