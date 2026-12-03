@@ -98,15 +98,6 @@
         --btn-border-hover: var(--rex-color-accent-hover);
     }
 
-    /* inverted on the red header of edit sections */
-    :is(.rex-section--edit, .rex-section[data-variant="edit"]) .btn-edit {
-        --btn-color: var(--rex-color-link);
-        --btn-bg: var(--rex-color-surface);
-        --btn-border: var(--rex-color-surface);
-        --btn-bg-hover: var(--rex-color-accent-subtle);
-        --btn-border-hover: var(--rex-color-accent-subtle);
-    }
-
     .btn-group > .btn-edit:hover {
         z-index: 0;
     }

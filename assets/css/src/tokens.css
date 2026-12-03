@@ -26,6 +26,8 @@
         --rex-color-canvas: light-dark(#cbc5b8, #0f0d0b);
         /* headers of the boxes and inactive tabs on the canvas */
         --rex-color-canvas-header: light-dark(#e9e7e0, #2b2722);
+        /* headers and borders of edit and add sections on the canvas, a step darker than the canvas */
+        --rex-color-canvas-edit: light-dark(#b6afa2, #39342b);
         /* frontend previews keep the white page background of the frontend */
         --rex-color-preview-bg: #fff;
         /* the construction grid drawn on the canvas */
@@ -61,8 +63,8 @@
         --rex-color-success-text: light-dark(#277a4c, #5bbd86);
         --rex-color-success-subtle: light-dark(#e7f3ec, #1a2b20);
 
-        /* edit and add sections: a header in the accent color on a neutral card */
-        --rex-color-edit: light-dark(#e0321a, #a8331e);
+        /* edit and add sections: a header and border in the strong line color of the palette on a neutral card */
+        --rex-color-edit: light-dark(#d3cdc1, #39342b);
         --rex-color-edit-subtle: light-dark(#fff, #1e1b17);
 
         --rex-color-warning: light-dark(#e0a53a, #8a6516);

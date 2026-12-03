@@ -18,12 +18,16 @@
         }
     }
 
-    /* on the canvas the headers of the slices and of the sidebar boxes and the inactive tabs are lighter than the frame */
+    /* on the canvas the headers of the slices, of the sidebar boxes and the inactive tabs are lighter than the frame, those of edit sections darker */
     .rex-main-frame {
         & .rex-section:not([data-variant]) {
             --rex-section-color: var(--rex-color-canvas-header);
 
             box-shadow: none;
+        }
+
+        & .rex-section:is([data-variant="edit"], [data-variant="add"]) {
+            --rex-section-color: var(--rex-color-canvas-edit);
         }
 
         & .rex-pagenav .rex-tabs {
