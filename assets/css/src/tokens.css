@@ -55,13 +55,17 @@
         --rex-color-accent-subtle: light-dark(#fdeae5, #3a241c);
         --rex-color-accent-subtle-hover: light-dark(#f8cabe, #4a2c21);
 
-        /* status: the plain token as filled background with `on-…` as its text, `-text` on surfaces, `-subtle` as
-           tinted background */
+        /* status: the plain token as filled background with `on-…` as its text, `-text` on surfaces; alerts and status
+           sections show `-subtle` as tinted background with the regular text and an edge in `-edge` */
+        --rex-color-info-edge: light-dark(#4e483f, #8b8478);
+        --rex-color-info-subtle: light-dark(#e9e7e0, #26221d);
+
         --rex-color-success: light-dark(#277a4c, #1f6e44);
         --rex-color-success-hover: light-dark(#1f633e, #195a37);
         --rex-color-on-success: #fff;
         --rex-color-success-text: light-dark(#277a4c, #5bbd86);
         --rex-color-success-subtle: light-dark(#e7f3ec, #1a2b20);
+        --rex-color-success-edge: light-dark(#2e8b57, #5bbd86);
 
         /* edit and add sections: a header and border in the strong line color of the palette on a neutral card */
         --rex-color-edit: light-dark(#d3cdc1, #39342b);
@@ -71,12 +75,15 @@
         --rex-color-warning-hover: light-dark(#cf942a, #765612);
         --rex-color-on-warning: light-dark(#15120e, #fff);
         --rex-color-warning-text: light-dark(#7d5300, #e3b866);
+        --rex-color-warning-subtle: light-dark(#fbf1dc, #2e2614);
+        --rex-color-warning-edge: light-dark(#a8720f, #e0a53a);
 
         --rex-color-danger: light-dark(#a82009, #9c1f0a);
         --rex-color-danger-hover: light-dark(#8c1a07, #821a08);
         --rex-color-on-danger: #fff;
         --rex-color-danger-text: light-dark(#a82009, #f08e78);
         --rex-color-danger-subtle: light-dark(#fbe6e1, #3a1d17);
+        --rex-color-danger-edge: light-dark(#d33a2e, #f08e78);
 
         --rex-color-neutral: light-dark(#4e483f, #433c33);
         --rex-color-neutral-hover: light-dark(#3a352d, #544b40);
