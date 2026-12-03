@@ -28,10 +28,9 @@
         background: var(--rex-button-bg);
         color: var(--rex-button-color);
         font: inherit;
-        font-size: var(--rex-font-size-small);
-        font-weight: 700;
-        /* the height of the regular text, so buttons stay aligned with the input fields */
-        line-height: calc(var(--rex-font-size) * var(--rex-line-height));
+        font-size: var(--rex-font-size);
+        font-weight: 400;
+        line-height: var(--rex-line-height);
         text-align: center;
         text-decoration: none;
         white-space: nowrap;
@@ -119,8 +118,6 @@
         --rex-button-border-hover: transparent;
 
         border-radius: 0;
-        font-size: var(--rex-font-size);
-        font-weight: 400;
 
         &:hover {
             color: var(--rex-color-link-hover);

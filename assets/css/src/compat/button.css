@@ -19,9 +19,9 @@
         background-color: var(--btn-bg);
         background-image: none;
         color: var(--btn-color);
-        font-size: var(--rex-font-size-small);
-        font-weight: 700;
-        line-height: calc(var(--rex-font-size) * var(--rex-line-height));
+        font-size: var(--rex-font-size);
+        font-weight: 400;
+        line-height: var(--rex-line-height);
         text-align: center;
         white-space: nowrap;
         vertical-align: middle;
@@ -145,7 +145,6 @@
         background-color: transparent;
         box-shadow: none;
         color: var(--rex-color-link);
-        font-size: var(--rex-font-size);
         font-weight: 400;
 
         &:hover,
