@@ -559,7 +559,6 @@ article_updated = Article updated.
 article_added = Article added.
 header_category = Category
 header_priority = Priority
-header_status = Status/Function
 header_id = Id
 add_category = Add category
 edit_category = Change category

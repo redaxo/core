@@ -590,7 +590,6 @@ article_updated = Artikel wurde aktualisiert.
 article_added = Artikel wurde hinzugefügt.
 header_category = Kategoriename
 header_priority = Priorität
-header_status = Status/Funktion
 header_id = ID
 add_category = Kategorie hinzufügen
 edit_category = Kategorie bearbeiten

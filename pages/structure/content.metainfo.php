@@ -22,6 +22,7 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
+use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Message;
 
@@ -45,41 +46,33 @@ $panels[] = '<dt>' . I18n::msg('created_on') . '</dt><dd>' . Formatter::intlDate
 $panels[] = '<dt>' . I18n::msg('updated_by') . '</dt><dd>' . escape($article->getValue('updateuser')) . '</dd>';
 $panels[] = '<dt>' . I18n::msg('updated_on') . '</dt><dd>' . Formatter::intlDate($article->getValue('updatedate')) . '</dd>';
 
-$articleClass = $articleStatusTypes[$status][1];
-$articleStatus = $articleStatusTypes[$status][0];
-$articleIcon = $articleStatusTypes[$status][2];
 $structureContext = new StructureContext(
     categoryId: $article->categoryId ?? 0,
     articleId: Request::request('article_id', 'int'),
     languageId: Request::request('language', 'int'),
 );
 
-if (0 == $article->getValue('startarticle')) {
-    if (Core::requireUser()->hasPerm('publishArticle[]')) {
-        if (count($articleStatusTypes) > 2) {
-            $articleStatus = '<div class="rex-dropdown"><button type="button" class="rex-dropdown-link ' . $articleClass . '" data-rex-dropdown aria-expanded="false"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i>&nbsp;' . $articleStatus . '&nbsp;<span class="rex-caret" aria-hidden="true"></span></button><ul class="rex-dropdown-menu" data-align="end">';
-            foreach ($articleStatusTypes as $artStatusKey => $artStatusType) {
-                $articleStatus .= '<li><a  class="' . $artStatusType[1] . '" href="' . $structureContext->getContext()->getUrl([
-                    'article_id' => $articleId,
-                    'page' => 'content/edit',
-                    'mode' => 'edit',
-                    'art_status' => $artStatusKey,
-                ] + ArticleStatusChange::getUrlParams()) . '">' . $artStatusType[0] . '</a></li>';
-            }
-            $articleStatus .= '</ul></div>';
-        } else {
-            $articleStatus = '<a class="' . $articleClass . '" href="' . $structureContext->getContext()->getUrl([
-                'article_id' => $articleId,
-                'page' => 'content/edit',
-                'mode' => 'edit',
-            ] + ArticleStatusChange::getUrlParams()) . '"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i>&nbsp;' . $articleStatus . '</a>';
-        }
-    } else {
-        $articleStatus = '<span class="' . $articleClass . ' rex-u-text-muted"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i> ' . $articleStatus . '</span>';
+// the status of the start article is that of its category
+$statusUrl = static fn (?int $target): string => $structureContext->getContext()->getUrl([
+    'article_id' => $articleId,
+    'page' => 'content/edit',
+    'mode' => 'edit',
+] + (null === $target ? [] : ['art_status' => $target]) + ArticleStatusChange::getUrlParams());
+$canSwitch = 0 == $article->getValue('startarticle') && Core::requireUser()->hasPerm('publishArticle[]');
+$choices = [];
+if ($canSwitch && count($articleStatusTypes) > 2) {
+    foreach ($articleStatusTypes as $key => $type) {
+        $choices[] = ['label' => $type[0], 'url' => $statusUrl($key), 'active' => $key === $status];
     }
 }
+$articleStatus = new StatusToggle(
+    $articleStatusTypes[$status][0],
+    1 === $status,
+    $canSwitch && [] === $choices ? $statusUrl(null) : null,
+    $choices,
+);
 
-$panels[] = '<dt>' . I18n::msg('status') . '</dt><dd class="' . $articleStatusTypes[$status][1] . '">' . $articleStatus . '</dd>';
+$panels[] = '<dt>' . I18n::msg('status') . '</dt><dd>' . (string) $articleStatus->render() . '</dd>';
 
 $content[] = '<dl class="rex-u-dl-horizontal rex-u-align-start">' . implode('', $panels) . '</dl>';
 

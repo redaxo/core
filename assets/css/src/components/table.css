@@ -210,10 +210,6 @@
             margin-block: -2px;
         }
 
-        #rex-page-structure .rex-table-action {
-            white-space: nowrap;
-        }
-
         #rex-page-mediapool-media td.rex-table-action:last-child {
             text-align: right;
         }
