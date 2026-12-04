@@ -37,8 +37,8 @@ return static function (ArticleHistory $history): void {
             <select name="history_date" form="rex-history-restore" class="rex-input rex-history-select" data-rex-history-target aria-label="<?= escape($version) ?>">
                 <option value="" data-time="<?= time() ?>"><?= escape($current) ?></option>
                 <?php foreach ($history->snapshots as $snapshot): ?>
-                    <option <?= new HtmlAttributes(['value' => $snapshot['history_date'], 'data-time' => (string) strtotime($snapshot['history_date'])]) ?>>
-                        <?= escape(Formatter::intlDateTime($snapshot['history_date']) . ('' === $snapshot['history_user'] ? '' : ' · ' . $snapshot['history_user'])) ?>
+                    <option <?= new HtmlAttributes(['value' => $snapshot['history_date'], 'data-time' => (string) strtotime($snapshot['history_date']), 'data-revision' => (string) $snapshot['revision']]) ?>>
+                        <?= escape(Formatter::intlDateTime($snapshot['history_date']) . ('' === $snapshot['history_user'] ? '' : ' · ' . $snapshot['history_user']) . (ArticleRevision::WORK === $snapshot['revision'] ? ' · ' . I18n::msg('structure_history_draft') : '')) ?>
                     </option>
                 <?php endforeach ?>
             </select>
@@ -50,6 +50,7 @@ return static function (ArticleHistory $history): void {
     $restore = null === $history->restoreUrl ? '' : Html::capture(static function () use ($history): void { ?>
         <form id="rex-history-restore" method="post" action="<?= escape($history->restoreUrl) ?>" target="_top">
             <?= Html::raw(CsrfToken::factory('structure_history')->getHiddenField()) ?>
+            <input type="hidden" name="history_revision" value="<?= ArticleRevision::LIVE ?>" data-rex-history-revision>
             <?= new Button(I18n::rawMsg('structure_history_snapshot_reactivate'), icon: 'refresh', variant: ButtonVariant::Success, type: 'submit', attributes: new HtmlAttributes([
                 'name' => 'func',
                 'value' => 'restore',

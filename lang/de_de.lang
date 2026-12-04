@@ -738,6 +738,8 @@ structure_history = Historie
 structure_history_title_info = Kurzerklärung
 structure_history_snapshot_reactivate = Diese Version übernehmen
 structure_history_snapshot_reactivated = Version wurde übernommen
+structure_history_snapshot_reactivated_work = Version wurde in die Arbeitsversion übernommen. Live geht sie mit dem Veröffentlichen.
+structure_history_draft = Entwurf
 structure_history_current_version = Aktuelle Version
 structure_history_version = Version
 structure_history_older = Ältere Version
@@ -747,6 +749,7 @@ structure_history_snapshot_not_found = Diese Version gibt es nicht mehr.
 structure_history_info_content = <p>Eine History Erweiterung mit welchem man Änderungen in den Artikelinhalten aufnehmen kann. Es wird jeweils ein Snapshot der Version erstellt und mit einem Datum versehen. Nachträglich können dann ältere Versionen wieder aktiviert werden.</p>
 
 perm_options_history[article_rollback] = Artikel wiederherstellen (Historie)
+perm_options_version[live_version] = Arbeitsversion veröffentlichen
 
 structure_history_button_delete_history = Historie komplett löschen
 structure_history_deleted = Historie wurde komplett gelöscht.
@@ -755,19 +758,20 @@ structure_history_savedby = gesichert durch
 
 version = Version
 
-version_liveversion = Liveversion
 version_workingversion = Arbeitsversion
-version_working_to_live = als Liveversion freigeben
-version_preview = Voransicht
-version_clear_workingversion = Arbeitsversion leeren
-version_copy_live_to_workingversion = in Arbeitsversion kopieren
-version_copy_from_liveversion = aus Liveversion übernehmen
-version_confirm_copy_live_to_workingversion = Liveversion in Arbeitsversion kopieren? Alle bestehenden Inhalte der Arbeitsversion werden überschrieben.
-version_info_working_version_to_live = Arbeitsversion wurde live gestellt
-version_info_live_version_to_working = Liveversion wurde in die Arbeitsversion kopiert
-version_warning_working_version_to_live = Arbeitsversion kann nicht live gestellt werden, da sie leer ist
-version_info_clear_workingversion = Arbeitsversion erfolgreich geleert
-version_confirm_clear_workingversion = Arbeitsversion zurücksetzen? Alle bestehenden Inhalte der Arbeitsversion werden unwiderruflich gelöscht.
+version_preview = Vorschau
+version_publish = Veröffentlichen
+version_discard = Verwerfen
+version_confirm_discard = Alle Änderungen der Arbeitsversion verwerfen? Sie entspricht danach wieder der Liveversion.
+version_status_published = entspricht der Liveversion
+version_status_open = zuletzt {0}, {1}
+version_status_changed = unveröffentlichte Änderungen
+version_info_published = Die Arbeitsversion wurde veröffentlicht.
+version_info_discarded = Die Änderungen der Arbeitsversion wurden verworfen.
+version_warning_nothing_to_publish = Es gibt keine Änderungen zum Veröffentlichen.
+version_open_caption = Offene Arbeitsversionen
+version_open_editor = Bearbeitet von
+version_open_date = Bearbeitet am
 
 
 system_setting_article_history = Artikel-Historie erstellen

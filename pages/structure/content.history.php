@@ -4,7 +4,6 @@ use Redaxo\Core\Backend\ArticleHistory;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ArticleSliceHistory;
-use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Content\HistoryLogin;
 use Redaxo\Core\Core;
 use Redaxo\Core\Filesystem\Url;
@@ -37,16 +36,20 @@ if (
     return;
 }
 
-// restoring a version replaces the live revision
-$canRestore = ContentHandler::hasRevisionPerm($user, ArticleRevision::LIVE);
+$workVersion = true === Core::getConfig('article_work_version', false);
 
 // the restore form targets the whole window, so its result shows on the content page, the error as well
 if ('restore' === Request::post('func', 'string')) {
     $message = match (true) {
-        !$canRestore => ['warning' => I18n::rawMsg('no_rights_to_this_function')],
         !CsrfToken::factory('structure_history')->isValid() => ['warning' => I18n::rawMsg('csrf_token_invalid')],
-        !ArticleSliceHistory::restoreSnapshot(Request::post('history_date', 'string'), $articleId, $languageId) => ['warning' => I18n::rawMsg('structure_history_snapshot_not_found')],
-        default => ['info' => I18n::rawMsg('structure_history_snapshot_reactivated')],
+        !ArticleSliceHistory::restoreSnapshot(
+            Request::post('history_date', 'string'),
+            $articleId,
+            $languageId,
+            ArticleRevision::WORK === Request::post('history_revision', 'int') ? ArticleRevision::WORK : ArticleRevision::LIVE,
+        ) => ['warning' => I18n::rawMsg('structure_history_snapshot_not_found')],
+        // with the work version the restored version is published like any other change
+        default => ['info' => I18n::rawMsg($workVersion ? 'structure_history_snapshot_reactivated_work' : 'structure_history_snapshot_reactivated')],
     };
     Response::sendRedirect(Url::backendPage('content/edit', [
         'article_id' => $articleId,
@@ -69,7 +72,7 @@ if (str_starts_with($previewUrl, 'http')) {
 
 echo new ArticleHistory(
     previewUrl: $previewUrl,
-    snapshots: ArticleSliceHistory::getSnapshots($articleId, $languageId),
-    workVersion: true === Core::getConfig('article_work_version', false),
-    restoreUrl: $canRestore ? Url::currentBackendPage(['article_id' => $articleId, 'language' => $languageId]) : null,
+    snapshots: ArticleSliceHistory::getSnapshots($articleId, $languageId, $workVersion),
+    workVersion: $workVersion,
+    restoreUrl: Url::currentBackendPage(['article_id' => $articleId, 'language' => $languageId]),
 )->render();

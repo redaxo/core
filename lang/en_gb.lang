@@ -704,6 +704,8 @@ structure_history = History
 structure_history_title_info = Short explanation
 structure_history_snapshot_reactivate = Revert to this version
 structure_history_snapshot_reactivated = Version has been revertet
+structure_history_snapshot_reactivated_work = Version was applied to the working version. It goes live when published.
+structure_history_draft = Draft
 structure_history_current_version = Current version
 structure_history_version = Version
 structure_history_older = Older version
@@ -713,6 +715,7 @@ structure_history_snapshot_not_found = This version does not exist anymore.
 structure_history_info_content = <p>The History extension records all changes made to an article and creates snapshots which can later be used to restore a specific article to a previous state.</p>
 
 perm_options_history[article_rollback] = Restore article (History)
+perm_options_version[live_version] = Publish draft version
 
 structure_history_button_delete_history = Delete all snapshots from History
 structure_history_deleted = All snapshots have been deleted.
@@ -721,16 +724,17 @@ structure_history_savedby = Saved by
 
 version = Version
 
-version_liveversion = Live version
 version_workingversion = Draft version
-version_working_to_live = Publish
 version_preview = Preview
-version_clear_workingversion = Empty draft version
-version_copy_live_to_workingversion = Copy to draft version
-version_copy_from_liveversion = Get from live version
-version_confirm_copy_live_to_workingversion = Copy live version to draft version? All existing content in the draft version will be overwritten.
-version_info_working_version_to_live = Draft version is now live
-version_info_live_version_to_working = Live version has been copied to draft version
-version_warning_working_version_to_live = Draft version cannot be copied, because it is empty
-version_info_clear_workingversion = Draft version is now empty
-version_confirm_clear_workingversion = Empty draft version? All existing content in the draft version will be irrevocably deleted.
+version_publish = Publish
+version_discard = Discard
+version_confirm_discard = Discard all changes of the draft version? It will match the live version again.
+version_status_published = matches the live version
+version_status_open = last {0}, {1}
+version_status_changed = unpublished changes
+version_info_published = The draft version has been published.
+version_info_discarded = The changes of the draft version have been discarded.
+version_warning_nothing_to_publish = There are no changes to publish.
+version_open_caption = Open draft versions
+version_open_editor = Edited by
+version_open_date = Edited on
