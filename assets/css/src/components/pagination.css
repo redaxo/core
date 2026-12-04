@@ -20,42 +20,36 @@
     .rex-pagination-list {
         display: flex;
         flex-wrap: wrap;
+        gap: 4px;
         margin: 0;
         padding: 0;
         list-style: none;
-
-        & > li + li {
-            margin-left: -1px;
-        }
     }
 
+    /* the size of small buttons; the current page is set off like the current segment, not filled in the accent */
     .rex-pagination-link {
-        position: relative;
         display: block;
-        min-width: 36px;
-        padding: 6px 12px;
-        border: 1px solid var(--rex-color-border);
+        min-width: 30px;
+        min-height: 30px;
+        padding: 4px 10px;
+        border: 1px solid var(--rex-color-border-strong);
+        border-radius: var(--rex-radius);
         background: var(--rex-color-surface);
-        color: var(--rex-color-link);
-        line-height: var(--rex-line-height);
+        color: var(--rex-color-text);
+        font-size: var(--rex-font-size-small);
+        line-height: 1.5;
         text-align: center;
         text-decoration: none;
 
         &:is(a):hover {
-            z-index: 2;
             background: var(--rex-color-surface-subtle);
-            color: var(--rex-color-link-hover);
-        }
-
-        &:focus-visible {
-            z-index: 3;
+            color: var(--rex-color-text);
+            text-decoration: none;
         }
 
         &[aria-current="page"] {
-            z-index: 2;
-            border-color: var(--rex-color-accent);
-            background: var(--rex-color-accent);
-            color: var(--rex-color-on-accent);
+            background: var(--rex-color-surface-muted);
+            font-weight: 700;
         }
 
         &:is([aria-disabled="true"], [aria-hidden="true"]) {
@@ -65,7 +59,7 @@
 
     .rex-pagination-count {
         margin: 0;
-        padding: 7px 0;
+        padding: 4px 0;
         line-height: var(--rex-line-height);
     }
 }
