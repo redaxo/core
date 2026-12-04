@@ -87,12 +87,12 @@ final class ArticleRevisionTest extends TestCase
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'b']);
 
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         ArticleRevision::prepare(self::ARTICLE, 1);
 
         self::assertSame(['a', 'b'], $this->headlines(ArticleRevision::WORK));
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         // an existing working version is left alone
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'c']);
@@ -116,14 +116,14 @@ final class ArticleRevisionTest extends TestCase
         ContentHandler::deleteSlice($work[1]->id);
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'new'], 1, ArticleRevision::WORK);
 
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1));
         self::assertSame(['a', 'b', 'c'], $this->headlines(ArticleRevision::LIVE));
-        self::assertSame([self::ARTICLE], array_map(static fn (array $version) => $version['articleId'], ArticleRevision::findOpen(1, self::ARTICLE)));
+        self::assertSame([self::ARTICLE], array_map(static fn (array $version) => $version['articleId'], ArticleRevision::findChanged(1, self::ARTICLE)));
 
         self::assertTrue(ArticleRevision::publish(self::ARTICLE, 1));
 
         self::assertSame(['new', 'a2', 'c'], $this->headlines(ArticleRevision::LIVE));
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         $live = ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::LIVE);
         self::assertSame($a->id, $live[1]->id);
@@ -148,16 +148,16 @@ final class ArticleRevisionTest extends TestCase
 
         $work = ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK);
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'b'], null, ArticleRevision::WORK);
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         ArticleRevision::discard(self::ARTICLE, 1);
 
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
         self::assertSame(['a'], $this->headlines(ArticleRevision::WORK));
         self::assertSame($work[0]->id, ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK)[0]->id);
     }
 
-    public function testOpenComparesTheContentOfTheSlices(): void
+    public function testChangesAreDecidedByTheContentOfTheSlices(): void
     {
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'b']);
@@ -173,68 +173,68 @@ final class ArticleRevisionTest extends TestCase
         // saved without a change: who saved when does not count
         $set($first, 'updatedate', '2030-01-01 00:00:00');
         $set($first, 'updateuser', 'someone');
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         // set back exactly as stored, the comparison is on the stored value
         $data = (string) Sql::factory()->getArray('SELECT data FROM rex_article_slice WHERE id = ?', [$first->id])[0]['data'];
         $set($first, 'data', '{"headline": "changed"}');
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'data');
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1), 'data');
         $set($first, 'data', $data);
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         $set($first, 'status', 0);
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'status');
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1), 'status');
         $set($first, 'status', 1);
 
         $set($first, 'module', 'other');
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'module');
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1), 'module');
         $set($first, 'module', 'test_fields');
 
         // both slices, so that their order stays the same
         $set($first, 'content_section_id', 2);
         $set($second, 'content_section_id', 2);
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'content section');
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1), 'content section');
         $set($first, 'content_section_id', 1);
         $set($second, 'content_section_id', 1);
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         // the same slices in another order
         $set($first, 'priority', 2);
         $set($second, 'priority', 1);
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'order');
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1), 'order');
         $set($first, 'priority', 1);
         $set($second, 'priority', 2);
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
         ContentHandler::deleteSlice($second->id);
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'deleted slice');
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1), 'deleted slice');
     }
 
-    public function testFindOpenFollowsTheChangesOfTheContent(): void
+    public function testFindChangedFollowsTheContent(): void
     {
         $a = ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
         ArticleRevision::prepare(self::ARTICLE, 1);
         $work = ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK)[0];
 
-        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+        self::assertSame([], ArticleRevision::findChanged(1, self::ARTICLE));
 
         ContentHandler::editSlice($work->id, ['headline' => 'b']);
-        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE)));
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findChanged(1, self::ARTICLE)));
 
         // taken back
         ContentHandler::editSlice($work->id, ['headline' => 'a']);
-        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+        self::assertSame([], ArticleRevision::findChanged(1, self::ARTICLE));
 
         // a change of the live revision opens the working version as well
         ContentHandler::editSlice($a->id, ['headline' => 'a2']);
-        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE)));
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findChanged(1, self::ARTICLE)));
 
         ArticleRevision::discard(self::ARTICLE, 1);
-        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+        self::assertSame([], ArticleRevision::findChanged(1, self::ARTICLE));
 
         ContentHandler::editSlice($work->id, ['headline' => 'c']);
         self::assertTrue(ArticleRevision::publish(self::ARTICLE, 1));
-        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+        self::assertSame([], ArticleRevision::findChanged(1, self::ARTICLE));
     }
 
     public function testCopiedWorkingVersionKeepsItsLiveCounterparts(): void
@@ -282,40 +282,40 @@ final class ArticleRevisionTest extends TestCase
         ArticleRevision::prepare(self::ARTICLE, 1);
         self::assertSame([], $this->headlines(ArticleRevision::WORK));
         self::assertSame(['a'], $this->headlines(ArticleRevision::LIVE));
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1));
-        self::assertSame([['articleId' => self::ARTICLE, 'languageId' => 1, 'user' => '', 'date' => '']], ArticleRevision::findOpen(1, self::ARTICLE));
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1));
+        self::assertSame([['articleId' => self::ARTICLE, 'languageId' => 1, 'user' => '', 'date' => '']], ArticleRevision::findChanged(1, self::ARTICLE));
 
         self::assertTrue(ArticleRevision::publish(self::ARTICLE, 1));
         self::assertSame([], $this->headlines(ArticleRevision::LIVE));
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
 
-        // an article without content starts an empty working version, which is not open
+        // an article without content starts an empty working version, without changes
         ArticleRevision::prepare(self::ARTICLE, 1);
-        self::assertFalse(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
     }
 
-    public function testFindOpenIsLimitedToTheArticlesTheUserMayEdit(): void
+    public function testFindChangedIsLimitedToTheArticlesTheUserMayEdit(): void
     {
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
         ArticleRevision::prepare(self::ARTICLE, 1);
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'b'], null, ArticleRevision::WORK);
 
-        self::assertContains(self::ARTICLE, self::ids(ArticleRevision::findOpen(1)));
-        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE)));
+        self::assertContains(self::ARTICLE, self::ids(ArticleRevision::findChanged(1)));
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findChanged(1, self::ARTICLE)));
         // other language, other article
-        self::assertSame([], ArticleRevision::findOpen(2_147_483_646, self::ARTICLE));
-        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE - 1));
+        self::assertSame([], ArticleRevision::findChanged(2_147_483_646, self::ARTICLE));
+        self::assertSame([], ArticleRevision::findChanged(1, self::ARTICLE - 1));
 
-        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE, $this->user('admin', admin: true))));
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findChanged(1, self::ARTICLE, $this->user('admin', admin: true))));
         // the article is on the root level (category 0)
-        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE, $this->user('root', ['language' => 'all', 'structure' => '|0|']))));
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findChanged(1, self::ARTICLE, $this->user('root', ['language' => 'all', 'structure' => '|0|']))));
 
         $withoutRole = $this->user('none');
         $otherCategory = $this->user('category', ['language' => 'all', 'structure' => '|2147483646|']);
         $otherLanguage = $this->user('language', ['language' => '|2147483646|', 'structure' => 'all']);
         foreach ([$withoutRole, $otherCategory, $otherLanguage] as $user) {
-            self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE, $user), $user->login);
-            self::assertNotContains(self::ARTICLE, self::ids(ArticleRevision::findOpen(1, user: $user)), $user->login);
+            self::assertSame([], ArticleRevision::findChanged(1, self::ARTICLE, $user), $user->login);
+            self::assertNotContains(self::ARTICLE, self::ids(ArticleRevision::findChanged(1, user: $user)), $user->login);
         }
     }
 
@@ -362,7 +362,7 @@ final class ArticleRevisionTest extends TestCase
 
         self::assertSame(['a1', 'b'], $this->headlines(ArticleRevision::LIVE));
         self::assertSame(['a', 'b'], $this->headlines(ArticleRevision::WORK));
-        self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1));
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1));
         self::assertSame(['ART_CONTENT_UPDATED snapshot_restored'], $events->getArrayCopy());
         // the slices of the working version are updated in place
         self::assertSame($work[0]->id, ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK)[0]->id);

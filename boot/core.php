@@ -143,7 +143,7 @@ if (Core::getConfig('article_history', false)) {
     );
 }
 
-// also with the work version disabled, so that the open working versions are right when it is enabled again
+// also with the work version disabled, so that the list of unpublished changes is right when it is enabled again
 Extension::register(ArticleContentUpdated::NAME, static function (ArticleContentUpdated $ep): void {
     ArticleRevision::refresh($ep->article->id, $ep->article->languageId);
 }, ExtensionLevel::Early);

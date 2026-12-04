@@ -764,14 +764,14 @@ version_publish = Veröffentlichen
 version_discard = Verwerfen
 version_confirm_discard = Alle Änderungen der Arbeitsversion verwerfen? Sie entspricht danach wieder der Liveversion.
 version_status_published = entspricht der Liveversion
-version_status_open = zuletzt {0}, {1}
+version_status_changed_by = zuletzt {0}, {1}
 version_status_changed = unveröffentlichte Änderungen
 version_info_published = Die Arbeitsversion wurde veröffentlicht.
 version_info_discarded = Die Änderungen der Arbeitsversion wurden verworfen.
 version_warning_nothing_to_publish = Es gibt keine Änderungen zum Veröffentlichen.
-version_open_caption = Offene Arbeitsversionen
-version_open_editor = Bearbeitet von
-version_open_date = Bearbeitet am
+version_changed_caption = Unveröffentlichte Änderungen
+version_changed_editor = Bearbeitet von
+version_changed_date = Bearbeitet am
 
 
 system_setting_article_history = Artikel-Historie erstellen

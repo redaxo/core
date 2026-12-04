@@ -329,16 +329,16 @@ if (Core::getConfig('article_work_version', false)) {
             'content_section_id' => $ep->contentSectionId,
         ]);
 
-        $open = ArticleRevision::findOpen($languageId, $articleId)[0] ?? null;
+        $changes = ArticleRevision::findChanged($languageId, $articleId)[0] ?? null;
 
-        if (null === $open) {
+        if (null === $changes) {
             $status = I18n::msg('version_status_published');
-        } elseif ('' === $open['date']) {
+        } elseif ('' === $changes['date']) {
             // a working version without slices: nobody and no time to name
             $status = I18n::msg('version_status_changed');
         } else {
-            $editor = User::forLogin($open['user']);
-            $status = I18n::msg('version_status_open', escape($editor?->name ?: $open['user']), Formatter::intlDateTime($open['date'], IntlDateFormatter::SHORT));
+            $editor = User::forLogin($changes['user']);
+            $status = I18n::msg('version_status_changed_by', escape($editor?->name ?: $changes['user']), Formatter::intlDateTime($changes['date'], IntlDateFormatter::SHORT));
         }
 
         $actions = (string) new Button(I18n::rawMsg('version_preview'), Url::article($articleId, $languageId, ['rex_version' => ArticleRevision::WORK]), 'external-link', small: true, attributes: new HtmlAttributes([
@@ -346,7 +346,7 @@ if (Core::getConfig('article_work_version', false)) {
             'rel' => 'noopener noreferrer',
         ]))->render();
 
-        if (null !== $open) {
+        if (null !== $changes) {
             $actions .= (string) new Button(I18n::rawMsg('version_discard'), $context->getUrl(['rex_version_func' => 'discard'] + $csrfToken->getUrlParams()), small: true, attributes: new HtmlAttributes([
                 'data-confirm' => I18n::msg('version_confirm_discard'),
             ]))->render();
@@ -361,7 +361,7 @@ if (Core::getConfig('article_work_version', false)) {
             I18n::msg('version_workingversion'),
             attributes: new HtmlAttributes([
                 'class' => ['rex-toolbar-subtle', 'rex-toolbar-sticky'],
-                'data-state' => null === $open ? null : 'changed',
+                'data-state' => null === $changes ? null : 'changed',
             ]),
         )->render();
 

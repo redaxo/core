@@ -337,9 +337,9 @@ echo $fragment->parse('core/page/section.php');
 $echo = '';
 
 // working versions with unpublished changes of the articles the user may edit, by article id
-$openWorkVersions = [];
+$changedWorkVersions = [];
 if (Core::getConfig('article_work_version', false)) {
-    $openWorkVersions = array_column(ArticleRevision::findOpen($structureContext->languageId, user: $user), null, 'articleId');
+    $changedWorkVersions = array_column(ArticleRevision::findChanged($structureContext->languageId, user: $user), null, 'articleId');
 }
 $workVersionBadge = ' ' . (string) new Badge(I18n::rawMsg('version_workingversion'), BadgeVariant::Warning)->render();
 
@@ -500,7 +500,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
             $rows[] = $row + [
                 'attributes' => new HtmlAttributes(['data-status' => $status, 'data-article-id' => $articleId]),
                 'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '" title="' . escape($sql->getStringValue('name')) . '" tabindex="-1" aria-hidden="true"><i class="rex-icon' . $class . '"></i></a>'),
-                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . escape($sql->getStringValue('name')) . '</a>' . (isset($openWorkVersions[$articleId]) ? $workVersionBadge : '')),
+                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . escape($sql->getStringValue('name')) . '</a>' . (isset($changedWorkVersions[$articleId]) ? $workVersionBadge : '')),
                 'edit' => Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['article_id' => $articleId, 'function' => 'edit_art', 'artstart' => $structureContext->artStart]) . '"><i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('change') . '</a>'),
                 'delete' => $delete,
                 'status' => $statusCell,
@@ -550,11 +550,11 @@ $fragment->setVar('heading', $heading, false);
 $fragment->setVar('content', $echo, false);
 echo $fragment->parse('core/page/section.php');
 
-// --------------------------------------------- OPEN WORKING VERSIONS
+// --------------------------------------------- UNPUBLISHED CHANGES
 
 // the working versions with unpublished changes on this level and below it, in the look of the article list
 $rows = [];
-foreach ($openWorkVersions as $version) {
+foreach ($changedWorkVersions as $version) {
     $article = Article::require($version['articleId'], $version['languageId']);
     if (0 !== $structureContext->categoryId && $article->categoryId !== $structureContext->categoryId && !in_array($structureContext->categoryId, $article->path, true)) {
         continue;
@@ -581,14 +581,14 @@ foreach ($openWorkVersions as $version) {
 if ($rows) {
     // header and table like the sections of the categories and articles above
     echo new Section(
-        header: I18n::msg('version_open_caption'),
+        header: I18n::msg('version_changed_caption'),
         content: new Table(
             [
                 TableColumn::forKey('', 'icon', TableColumnType::Icon),
                 TableColumn::forKey(I18n::rawMsg('header_id'), 'id', TableColumnType::Id),
                 TableColumn::forKey(I18n::rawMsg('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
-                TableColumn::forKey(I18n::rawMsg('version_open_editor'), 'editor', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
-                TableColumn::forKey(I18n::rawMsg('version_open_date'), 'date', TableColumnType::Date),
+                TableColumn::forKey(I18n::rawMsg('version_changed_editor'), 'editor', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
+                TableColumn::forKey(I18n::rawMsg('version_changed_date'), 'date', TableColumnType::Date),
             ],
             $rows,
             rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),

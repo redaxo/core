@@ -27,8 +27,8 @@ use function sprintf;
  * A working version exists as soon as it has been started (`rex_article_translation.work_version`) or has slices.
  * Without slices it is empty then, so an article can be published without content.
  *
- * Whether it holds unpublished changes is stored as well (`rex_article_translation.work_version_open`), so that the
- * lists of all open working versions don't compare the content of every article.
+ * Whether it holds unpublished changes is stored as well (`rex_article_translation.work_version_changed`), so that the
+ * lists of all working versions with unpublished changes don't compare the content of every article.
  */
 final class ArticleRevision
 {
@@ -69,7 +69,7 @@ final class ArticleRevision
     }
 
     /** Whether the working version holds changes that are not published yet, decided by the content of the slices. */
-    public static function isOpen(int $articleId, int $languageId): bool
+    public static function hasChanges(int $articleId, int $languageId): bool
     {
         if (!self::exists($articleId, $languageId)) {
             return false;
@@ -99,7 +99,7 @@ final class ArticleRevision
      */
     public static function refresh(int $articleId, int $languageId): void
     {
-        self::store($articleId, $languageId, self::isOpen($articleId, $languageId));
+        self::store($articleId, $languageId, self::hasChanges($articleId, $languageId));
     }
 
     /**
@@ -111,7 +111,7 @@ final class ArticleRevision
      * @return list<array{articleId: int, languageId: int, user: string, date: string}> with the user and the date of
      *     the last change of a slice of the working version, both empty if it has no slices
      */
-    public static function findOpen(?int $languageId = null, ?int $articleId = null, ?User $user = null): array
+    public static function findChanged(?int $languageId = null, ?int $articleId = null, ?User $user = null): array
     {
         $where = '';
         $params = [];
@@ -134,11 +134,11 @@ final class ArticleRevision
                 ORDER BY last.updatedate DESC, last.id DESC
                 LIMIT 1
             )
-            WHERE translation.work_version_open = 1' . $where . '
+            WHERE translation.work_version_changed = 1' . $where . '
             ORDER BY slice.updatedate DESC, translation.article_id
         ', $params);
 
-        $open = [];
+        $changed = [];
         foreach ($rows as $row) {
             $version = [
                 'articleId' => (int) $row['article_id'],
@@ -147,11 +147,11 @@ final class ArticleRevision
                 'date' => (string) $row['updatedate'],
             ];
             if (!$user || self::canEdit($user, $version['articleId'], $version['languageId'])) {
-                $open[] = $version;
+                $changed[] = $version;
             }
         }
 
-        return $open;
+        return $changed;
     }
 
     /**
@@ -164,7 +164,7 @@ final class ArticleRevision
      */
     public static function publish(int $articleId, int $languageId): bool
     {
-        if (!self::isOpen($articleId, $languageId)) {
+        if (!self::hasChanges($articleId, $languageId)) {
             return false;
         }
 
@@ -174,7 +174,7 @@ final class ArticleRevision
         }
 
         $published = self::locked($articleId, $languageId, static function () use ($articleId, $languageId): bool {
-            if (!self::isOpen($articleId, $languageId)) {
+            if (!self::hasChanges($articleId, $languageId)) {
                 return false;
             }
 
@@ -299,9 +299,9 @@ final class ArticleRevision
         Sql::factory()->setQuery('UPDATE rex_article_translation SET work_version = 1 WHERE article_id = ? AND language_id = ?', [$articleId, $languageId]);
     }
 
-    private static function store(int $articleId, int $languageId, bool $open): void
+    private static function store(int $articleId, int $languageId, bool $changed): void
     {
-        Sql::factory()->setQuery('UPDATE rex_article_translation SET work_version_open = ? WHERE article_id = ? AND language_id = ?', [(int) $open, $articleId, $languageId]);
+        Sql::factory()->setQuery('UPDATE rex_article_translation SET work_version_changed = ? WHERE article_id = ? AND language_id = ?', [(int) $changed, $articleId, $languageId]);
     }
 
     private static function canEdit(User $user, int $articleId, int $languageId): bool
@@ -317,7 +317,7 @@ final class ArticleRevision
     private static function saveSnapshot(int $articleId, int $languageId, string $historyType): void
     {
         // not within the transaction: the history brings its table in line, and DDL commits implicitly
-        if (true === Core::getConfig('article_history', false) && self::isOpen($articleId, $languageId)) {
+        if (true === Core::getConfig('article_history', false) && self::hasChanges($articleId, $languageId)) {
             ArticleSliceHistory::makeSnapshot($articleId, $languageId, $historyType, self::WORK);
         }
     }
