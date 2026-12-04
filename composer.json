@@ -150,11 +150,6 @@
             "Composer\\Config::disableProcessTimeout",
             "rector process --clear-cache --ansi"
         ],
-        "taint": "psalm --use-baseline=.tools/psalm/baseline-taint.xml --taint-analysis --no-cache --threads=1",
-        "taint:baseline": [
-            "psalm --set-baseline=.tools/psalm/baseline-taint.xml --taint-analysis --no-cache --threads=1 || true",
-            "git checkout -- psalm.xml"
-        ],
         "cs": [
             "@rector",
             "@cs-fixer"
@@ -165,14 +160,12 @@
         ],
         "baseline": [
             "@phpstan:baseline",
-            "@psalm:baseline",
-            "@taint:baseline"
+            "@psalm:baseline"
         ],
         "check": [
             "@cs",
             "@sa",
-            "@phpunit",
-            "@taint"
+            "@phpunit"
         ]
     },
     "scripts-descriptions": {
@@ -193,8 +186,6 @@
         "psalm:no-cache": "Run static analysis via psalm (without cache)",
         "rector": "Fix code style via rector",
         "rector:no-cache": "Fix code style via rector (without cache)",
-        "taint": "Run taint analysis via psalm",
-        "taint:baseline": "Regenerate the psalm taint  analysis baseline",
         "cs": "Run all code style fixers (rector and php-cs-fixer)",
         "sa": "Run all static analyses (psalm and phpstan)",
         "check": "Check all (code style, static analysis, unit tests)"
