@@ -74,6 +74,7 @@
         <MissingClassConstType errorLevel="info" />
         <MissingClosureParamType errorLevel="info" />
         <MissingClosureReturnType errorLevel="info" />
+        <MissingExtensionRequirement errorLevel="suppress" />
         <MissingParamType errorLevel="info" />
         <PropertyNotSetInConstructor errorLevel="info" />
         <RedundantCastGivenDocblockType errorLevel="info" />
