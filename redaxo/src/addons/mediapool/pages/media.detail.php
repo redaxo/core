@@ -153,7 +153,7 @@ if ($isImage) {
     }
 
     if (!is_file(rex_path::media($fname))) {
-        $sidebar = '<i class="rex-mime rex-mime-error"></i><span class="sr-only">' . $fname . '</span>';
+        $sidebar = '<i class="rex-mime rex-mime-error"></i><span class="sr-only">' . rex_escape($fname) . '</span>';
     } else {
         $sidebar = '
                 <a href="' . $imgMax . '">
