@@ -122,11 +122,11 @@ function showFailed() {
 function showExpand() {
     const message = i18n.session_timeout_message_expand.replace('{1}', String(Math.trunc(rex.session_duration / 60)));
     const box = show(message, [
-        logout,
         {label: i18n.session_timeout_refresh_label, icon: 'refresh', value: 'refresh', primary: true, onClick: () => {
             keepAlive();
             setSessionWarningAt();
         }},
+        logout,
     ]);
     countdown(box, () => sessionWarningAt + warningTime * 1000);
     // closed by Esc or the close button, not replaced by another dialog: the user is there, so the session goes on as

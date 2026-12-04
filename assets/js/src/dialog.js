@@ -18,7 +18,7 @@ function contentOf(value) {
  * @param {{
  *     title?: string|Node,
  *     content: string|Node,
- *     buttons?: Array<{label: string|Node, icon?: string, value?: string, className?: string, primary?: boolean, onClick?: (event: MouseEvent) => void}>,
+ *     buttons?: Array<{label: string|Node, icon?: string, value?: string, className?: string, variant?: 'primary'|'danger'|'quiet', primary?: boolean, autofocus?: boolean, onClick?: (event: MouseEvent) => void}>,
  *     className?: string,
  *     role?: 'dialog'|'alertdialog',
  *     size?: 'sm'|null,
@@ -33,7 +33,7 @@ export function dialog({title = '', content, buttons = [], className = '', role 
         <form method="dialog" class="rex-dialog-inner">
             <header class="rex-dialog-header">
                 <h2 class="rex-dialog-title" id="${id}-title"></h2>
-                <button class="rex-dialog-close" value=""><i class="rex-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
+                <button class="rex-dialog-close" value=""><i class="rex-icon rex-icon-close" aria-hidden="true"></i></button>
             </header>
             <div class="rex-dialog-body" id="${id}-body"></div>
             <footer class="rex-dialog-footer"></footer>
@@ -59,18 +59,18 @@ export function dialog({title = '', content, buttons = [], className = '', role 
     body.append(contentOf(content));
 
     const footer = element.querySelector('.rex-dialog-footer');
-    for (const {label, icon, value = '', className = '', primary = false, onClick} of buttons) {
+    for (const {label, icon, value = '', className = '', primary = false, variant = primary ? 'primary' : null, autofocus = 'primary' === variant, onClick} of buttons) {
         const button = document.createElement('button');
         button.className = ('rex-button ' + className).trim();
-        if (primary) {
-            button.dataset.variant = 'primary';
+        if (variant) {
+            button.dataset.variant = variant;
         }
         button.value = value;
         if (icon) {
             button.insertAdjacentHTML('beforeend', `<i class="rex-icon rex-icon-${CSS.escape(icon)}" aria-hidden="true"></i> `);
         }
         button.append(contentOf(label));
-        button.autofocus = primary;
+        button.autofocus = autofocus;
         if (onClick) {
             button.addEventListener('click', onClick);
         }
@@ -91,16 +91,22 @@ export function dialog({title = '', content, buttons = [], className = '', role 
     return {element, body, close: (value = '') => element.close(value), closed};
 }
 
-/** Asks for confirmation, resolves with true when the user confirms. */
-export async function confirm(message) {
+/**
+ * Asks for confirmation, resolves with true when the user confirms. The confirm button comes first, as in the forms;
+ * for a destructive action (`danger`) it is red, carries the `label` of the action and the focus starts on cancel.
+ *
+ * @param {string} message
+ * @param {{danger?: boolean, label?: string}} [options]
+ */
+export async function confirm(message, {danger = false, label = ''} = {}) {
     const i18n = window.rex.i18n ?? {};
     const {closed} = dialog({
         content: Object.assign(document.createElement('p'), {textContent: message}),
         size: 'sm',
         role: 'alertdialog',
         buttons: [
-            {label: i18n.dialog_cancel ?? 'Cancel', value: 'cancel'},
-            {label: i18n.dialog_confirm ?? 'OK', value: 'confirm', primary: true},
+            {label: (danger && label) || (i18n.dialog_confirm ?? 'OK'), value: 'confirm', variant: danger ? 'danger' : 'primary', autofocus: !danger},
+            {label: i18n.dialog_cancel ?? 'Cancel', value: 'cancel', variant: 'quiet', autofocus: danger},
         ],
     });
 
@@ -108,8 +114,15 @@ export async function confirm(message) {
 }
 
 // Links, buttons and forms with `data-confirm="Question?"` ask before they take effect; once confirmed, the original
-// action is triggered again and passes.
+// action is triggered again and passes. Danger buttons and actions (and forms submitted by one) confirm in red.
 const confirmed = new WeakSet();
+
+const DANGER = '[data-variant="danger"], [data-tone="danger"]';
+
+/** Options of the confirmation for the clicked element. */
+function confirmOptions(element) {
+    return element?.matches(DANGER) ? {danger: true, label: element.textContent.trim() || element.value || ''} : {};
+}
 
 window.addEventListener('click', event => {
     const element = event.target.closest?.('a[data-confirm], button[data-confirm], input[data-confirm]');
@@ -120,7 +133,7 @@ window.addEventListener('click', event => {
     event.stopImmediatePropagation();
     // browsers don't open a new tab for a repeated (untrusted) click with Ctrl/Cmd/Shift, so the link opens explicitly
     const newTab = element.matches('a[href]') && (event.ctrlKey || event.metaKey || event.shiftKey);
-    confirm(element.dataset.confirm).then(ok => {
+    confirm(element.dataset.confirm, confirmOptions(element)).then(ok => {
         if (!ok) {
             return;
         }
@@ -141,7 +154,7 @@ window.addEventListener('auxclick', event => {
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    confirm(link.dataset.confirm).then(ok => {
+    confirm(link.dataset.confirm, confirmOptions(link)).then(ok => {
         if (ok) {
             window.open(link.href, '_blank', 'noopener');
         }
@@ -155,7 +168,7 @@ window.addEventListener('submit', event => {
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    confirm(form.dataset.confirm).then(ok => {
+    confirm(form.dataset.confirm, confirmOptions(event.submitter)).then(ok => {
         if (ok) {
             confirmed.add(form);
             form.requestSubmit(event.submitter);

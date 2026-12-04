@@ -50,7 +50,7 @@ class Overlay {
         this.body.autofocus = true;
         const close = this.dialog.querySelector('.rex-overlay-close');
         close.setAttribute('aria-label', window.rex.i18n?.overlay_close ?? 'Close');
-        close.innerHTML = '<i class="rex-icon fa-solid fa-xmark" aria-hidden="true"></i>';
+        close.innerHTML = '<i class="rex-icon rex-icon-close" aria-hidden="true"></i>';
 
         this.dialog.addEventListener('cancel', event => {
             event.preventDefault();

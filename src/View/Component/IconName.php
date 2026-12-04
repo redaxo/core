@@ -29,6 +29,7 @@ enum IconName: string
     case Category = 'category';
     case CategoryWithoutElements = 'category-without-elements';
     case Clear = 'clear';
+    case Close = 'close';
     case Cronjob = 'cronjob';
     case Database = 'database';
     case Delete = 'delete';
@@ -60,6 +61,7 @@ enum IconName: string
     case MediaCategory = 'media-category';
     case Mediatype = 'mediatype';
     case MediatypeEffect = 'mediatype-effect';
+    case Menu = 'menu';
     case Metafuncs = 'metafuncs';
     case Metainfo = 'metainfo';
     case Module = 'module';
@@ -88,6 +90,7 @@ enum IconName: string
     case Startarticle = 'startarticle';
     case StructureCategoryMetainfo = 'structure-category-metainfo';
     case StructureRootLevel = 'structure-root-level';
+    case Success = 'success';
     case System = 'system';
     case Table = 'table';
     case Template = 'template';
