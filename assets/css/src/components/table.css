@@ -199,6 +199,15 @@
             &.rex-table-action > * {
                 white-space: nowrap;
             }
+
+            &.rex-table-action > .rex-button-toolbar {
+                flex-wrap: nowrap;
+            }
+        }
+
+        /* the 26px controls overlap the padding so they line up with the text of the row */
+        .rex-table > tbody > tr > td > :is(.rex-actions, .rex-status) {
+            margin-block: -2px;
         }
 
         #rex-page-structure .rex-table-action {

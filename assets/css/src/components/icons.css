@@ -51,6 +51,7 @@
     }
 
     .rex-icon-action, .rex-icon-view-list { --fa: "\f0c9"; }
+    .rex-icon-more { --fa: "\f141"; }
     .rex-icon-active-false { --fa: "\f0c8"; }
     .rex-icon-active-true { --fa: "\f14a"; }
     .rex-icon-add,

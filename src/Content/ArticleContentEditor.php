@@ -20,7 +20,12 @@ use Redaxo\Core\Form\Form;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 
 use function assert;
@@ -151,61 +156,48 @@ final class ArticleContentEditor extends ArticleContentBase
 
         $headerRight = '';
 
-        $menuEditAction = [];
-        $menuDeleteAction = [];
-        $menuStatusAction = [];
-        $menuMoveupAction = [];
-        $menuMovedownAction = [];
+        $editAction = null;
+        $deleteAction = null;
+        $status = null;
+        $moveUpAction = null;
+        $moveDownAction = null;
         if (Core::requireUser()->getComplexPerm('modules')->hasPerm($moduleKey)) {
             $module = Module::getClass($moduleKey);
             $category = $this->article->categoryId > 0 ? Category::get($this->article->categoryId) : null;
             $moduleAllowed = (!$this->article->templateKey || Template::checkModuleAllowed($this->article->templateKey, $this->contentSectionId, $moduleKey))
                 && (null === $module || $module::isAllowedInCategory($category));
             if ($moduleAllowed) {
-                // edit
-                $item = [];
-                $item['label'] = I18n::msg('edit');
-                $item['url'] = $context->getUrl(['function' => 'edit']) . $fragment;
-                $item['variant'] = 'success';
-                $menuEditAction = $item;
+                $editAction = new Action(I18n::msg('edit'), $context->getUrl(['function' => 'edit']) . $fragment, IconName::Edit);
             }
 
-            // delete
-            $item = [];
-            $item['label'] = I18n::msg('delete');
-            $item['url'] = $context->getUrl(['function' => 'delete', 'save' => 1] + CsrfToken::factory('structure_content_slice')->getUrlParams()) . $fragment;
-            $item['variant'] = 'danger';
-            $item['attributes']['data-confirm'] = I18n::msg('confirm_delete_block');
-            $menuDeleteAction = $item;
+            $deleteAction = new Action(
+                I18n::msg('delete'),
+                $context->getUrl(['function' => 'delete', 'save' => 1] + CsrfToken::factory('structure_content_slice')->getUrlParams()) . $fragment,
+                IconName::Delete,
+                danger: true,
+                confirm: I18n::msg('confirm_delete_block'),
+            );
 
-            if ($moduleAllowed && Core::requireUser()->hasPerm('publishSlice[]')) {
-                // status
-                $item = [];
-                $statusName = $sliceStatus ? 'online' : 'offline';
-                $item['label'] = I18n::msg('status_' . $statusName);
-                $item['url'] = $context->getUrl(['status' => $sliceStatus ? 0 : 1] + ArticleSliceStatusChange::getUrlParams());
-                $item['attributes']['class'][] = 'rex-u-' . $statusName;
-                $menuStatusAction = $item;
-            }
+            $statusLabel = I18n::msg('status_' . ($sliceStatus ? 'online' : 'offline'));
+            $status = $moduleAllowed && Core::requireUser()->hasPerm('publishSlice[]')
+                ? new StatusToggle($statusLabel, (bool) $sliceStatus, $context->getUrl(['status' => $sliceStatus ? 0 : 1] + ArticleSliceStatusChange::getUrlParams()))
+                : new StatusToggle($statusLabel, (bool) $sliceStatus);
 
             if ($moduleAllowed && Core::requireUser()->hasPerm('moveSlice[]')) {
-                $item = [];
-                $item['hidden_label'] = I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_up');
-                $item['url'] = $context->getUrl(
-                    ['upd' => time(), 'direction' => SliceMoveDirection::Up->value] + ArticleSliceMove::getUrlParams(),
-                ) . $fragment;
-                $item['attributes']['title'] = I18n::msg('move_slice_up');
-                $item['icon'] = 'up';
-                $menuMoveupAction = $item;
-
-                $item = [];
-                $item['hidden_label'] = I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_down');
-                $item['url'] = $context->getUrl(
-                    ['upd' => time(), 'direction' => SliceMoveDirection::Down->value] + ArticleSliceMove::getUrlParams(),
-                ) . $fragment;
-                $item['attributes']['title'] = I18n::msg('move_slice_down');
-                $item['icon'] = 'down';
-                $menuMovedownAction = $item;
+                $moveUpAction = new Action(
+                    I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_up'),
+                    $context->getUrl(['upd' => time(), 'direction' => SliceMoveDirection::Up->value] + ArticleSliceMove::getUrlParams()) . $fragment,
+                    IconName::Up,
+                    hiddenLabel: true,
+                    attributes: new HtmlAttributes(['title' => I18n::msg('move_slice_up')]),
+                );
+                $moveDownAction = new Action(
+                    I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_down'),
+                    $context->getUrl(['upd' => time(), 'direction' => SliceMoveDirection::Down->value] + ArticleSliceMove::getUrlParams()) . $fragment,
+                    IconName::Down,
+                    hiddenLabel: true,
+                    attributes: new HtmlAttributes(['title' => I18n::msg('move_slice_down')]),
+                );
             }
         } else {
             $headerRight .= sprintf('<div class="rex-alert">%s %s</div>', I18n::msg('no_editing_rights'), $moduleName);
@@ -213,11 +205,11 @@ final class ArticleContentEditor extends ArticleContentBase
 
         // ----- EXTENSION POINT
         Extension::dispatch($ep = new SliceMenu(
-            $menuEditAction,
-            $menuDeleteAction,
-            $menuStatusAction,
-            $menuMoveupAction,
-            $menuMovedownAction,
+            $editAction,
+            $deleteAction,
+            $status,
+            $moveUpAction,
+            $moveDownAction,
             $context,
             $fragment,
             $this->articleId,
@@ -228,42 +220,21 @@ final class ArticleContentEditor extends ArticleContentBase
             Core::requireUser()->getComplexPerm('modules')->hasPerm($moduleKey),
         ));
 
-        $actionItems = [];
-        if ($ep->menuEditAction) {
-            $actionItems[] = $ep->menuEditAction;
+        // from four actions on, the further ones go to the menu; moving stays visible as the last buttons
+        $actions = array_values(array_filter([$ep->editAction, $ep->deleteAction]));
+        $menu = [];
+        if (count($actions) + count($ep->additionalActions) < 4) {
+            $actions = [...$actions, ...$ep->additionalActions];
+        } else {
+            $menu = $ep->additionalActions;
         }
-        if ($ep->menuDeleteAction) {
-            $actionItems[] = $ep->menuDeleteAction;
-        }
-        if (count($actionItems) > 0) {
-            $fragment = new Fragment();
-            $fragment->setVar('items', $actionItems, false);
-            $headerRight .= $fragment->parse('core/structure/content/slice_menu_action.php');
-        }
+        $actions = [...$actions, ...array_values(array_filter([$ep->moveUpAction, $ep->moveDownAction]))];
 
-        if ($ep->menuStatusAction) {
-            $fragment = new Fragment();
-            $fragment->setVar('items', [$ep->menuStatusAction], false);
-            $headerRight .= $fragment->parse('core/structure/content/slice_menu_action.php');
+        if (null !== $ep->status) {
+            $headerRight .= (string) $ep->status->render();
         }
-
-        if (count($ep->additionalActions) > 0) {
-            $fragment = new Fragment();
-            $fragment->setVar('items', $ep->additionalActions, false);
-            $headerRight .= $fragment->parse('core/structure/content/slice_menu_ep.php');
-        }
-
-        $moveItems = [];
-        if ($ep->menuMoveupAction) {
-            $moveItems[] = $ep->menuMoveupAction;
-        }
-        if ($ep->menuMovedownAction) {
-            $moveItems[] = $ep->menuMovedownAction;
-        }
-        if (count($moveItems) > 0) {
-            $fragment = new Fragment();
-            $fragment->setVar('items', $moveItems, false);
-            $headerRight .= $fragment->parse('core/structure/content/slice_menu_move.php');
+        if ([] !== $actions || [] !== $menu) {
+            $headerRight .= (string) new Actions($actions, $menu)->render();
         }
 
         return $headerRight;

@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\View\Component;
 
+use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
 use Redaxo\Core\View\RendersView;
@@ -26,6 +27,8 @@ final class Button implements Renderable
         public bool $hiddenLabel = false,
         /** Question confirmed before the action is taken, e.g. before deleting */
         public ?string $confirm = null,
+        /** Key of {@see Accesskey::$keys}, e.g. `add` or `save` */
+        public ?string $accesskey = null,
         /** Type of a `<button>`: `button`, `submit` or `reset` */
         public string $type = 'button',
         public HtmlAttributes $attributes = new HtmlAttributes(),

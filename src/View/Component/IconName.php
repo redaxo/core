@@ -63,6 +63,8 @@ enum IconName: string
     case Metafuncs = 'metafuncs';
     case Metainfo = 'metainfo';
     case Module = 'module';
+    /** Opens the menu of further actions */
+    case More = 'more';
     case Next = 'next';
     case Offline = 'offline';
     case Online = 'online';

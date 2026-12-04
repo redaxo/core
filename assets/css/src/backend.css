@@ -31,6 +31,8 @@
 @import "components/field.css";
 @import "components/button.css";
 @import "components/dropdown.css";
+@import "components/actions.css";
+@import "components/status.css";
 @import "components/badge.css";
 @import "components/alert.css";
 @import "components/pagination.css";
