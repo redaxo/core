@@ -1474,6 +1474,7 @@ function init(root2) {
   const target = root2.querySelector("[data-rex-history-target]");
   const steps = root2.querySelectorAll("[data-rex-history-step]");
   const restore = root2.querySelector('button[name="func"][value="restore"]');
+  const revision = root2.querySelector("[data-rex-history-revision]");
   const options = [...target.options].reverse();
   let index = -1;
   let timer;
@@ -1490,14 +1491,18 @@ function init(root2) {
       return;
     }
     index = next;
-    target.value = options[index].value;
+    options[index].selected = true;
     steps.forEach((step) => step.disabled = !options[index + Number(step.dataset.rexHistoryStep)]);
     if (restore) {
       restore.disabled = "" === target.value;
     }
     timeline?.set(index);
+    const draft = "1" === options[index].dataset.revision;
+    if (revision) {
+      revision.value = draft ? "1" : "0";
+    }
     clearTimeout(timer);
-    timer = setTimeout(() => preview(targetFrame, target.value ? { rex_history_date: target.value } : {}), delay);
+    timer = setTimeout(() => preview(targetFrame, target.value ? { rex_history_date: target.value, ...draft && { rex_history_revision: 1 } } : {}), delay);
   };
   const element = root2.querySelector(".rex-history-timeline");
   const timeline = element && createTimeline(element, options, select);
@@ -1527,16 +1532,19 @@ function createTimeline(element, options, select) {
   const track = element.querySelector(".rex-history-track");
   const range = element.querySelector(".rex-history-range");
   const points = positions(options.map((option) => Number(option.dataset.time)), 10 / (track.clientWidth || 800));
+  const draft = (option) => "1" === option.dataset.revision;
   const segments = points.slice(1).map((point, i) => {
     const segment = document.createElement("span");
     segment.className = "rex-history-segment";
+    segment.toggleAttribute("data-draft", draft(options[i]));
     segment.style.setProperty("--from", points[i] / RANGE);
     segment.style.setProperty("--to", point / RANGE);
     return segment;
   });
-  const ticks = points.map((point) => {
+  const ticks = points.map((point, i) => {
     const tick = document.createElement("span");
     tick.className = "rex-history-tick";
+    tick.toggleAttribute("data-draft", draft(options[i]));
     tick.style.setProperty("--at", point / RANGE);
     return tick;
   });

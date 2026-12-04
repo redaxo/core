@@ -32,17 +32,25 @@ final class ContentHandler
     /**
      * Checks whether the user may change the slices of the given revision.
      *
-     * With the work version enabled, the live revision may only be changed by users with the `version[live_version]` perm.
+     * With the work version enabled, the slices of the live revision are not changed directly: they are edited in the
+     * working version, which is published as a whole (see `canPublish()`).
      *
      * @internal
      */
     public static function hasRevisionPerm(User $user, int $revision): bool
     {
-        if (ArticleRevision::LIVE !== $revision || !Core::getConfig('article_work_version', false)) {
-            return true;
-        }
+        return ArticleRevision::LIVE !== $revision || !Core::getConfig('article_work_version', false);
+    }
 
-        return $user->hasPerm('version[live_version]');
+    /**
+     * Checks whether the user may replace the live revision as a whole, by publishing the working version or by
+     * restoring a version of the history.
+     *
+     * @internal
+     */
+    public static function canPublish(User $user): bool
+    {
+        return !Core::getConfig('article_work_version', false) || $user->hasPerm('version[live_version]');
     }
 
     /**
@@ -326,6 +334,9 @@ final class ContentHandler
                     $value = $toLanguageId;
                 } elseif ('article_id' == $colname) {
                     $value = $toId;
+                } elseif ('live_id' == $colname) {
+                    // the live counterpart belongs to the article and language the slice is copied from
+                    $value = null;
                 } elseif ('priority' == $colname) {
                     $contentSectionId = $slice->getIntValue('content_section_id');
                     $value = $slice->getIntValue($colname) + ($maxPriority[$contentSectionId][$slice->getIntValue('revision')] ?? 0);

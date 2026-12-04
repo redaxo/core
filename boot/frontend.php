@@ -110,7 +110,10 @@ if (Core::getConfig('article_history', false)) {
                     throw new HttpException('No permission for the history of this article.', Response::HTTP_FORBIDDEN);
                 }
 
-                return ArticleSliceHistory::getSlicesQuery($historyDate, $article->articleId, $article->languageId);
+                // a saved state of the working version instead of the live revision
+                $revision = ArticleRevision::WORK === Request::request('rex_history_revision', 'int') ? ArticleRevision::WORK : ArticleRevision::LIVE;
+
+                return ArticleSliceHistory::getSlicesQuery($historyDate, $article->articleId, $article->languageId, $revision);
             }
 
             return null;

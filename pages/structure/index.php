@@ -12,6 +12,7 @@ use Redaxo\Core\Content\ApiFunction\CategoryEdit;
 use Redaxo\Core\Content\ApiFunction\CategoryStatusChange;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
+use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Content\ExtensionPoint\ArticleListOrder;
 use Redaxo\Core\Content\ExtensionPoint\CategoryFormAdd;
@@ -28,11 +29,15 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\MetaInfo\MetaContext;
 use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
+use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Pager;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Badge;
+use Redaxo\Core\View\Component\BadgeVariant;
 use Redaxo\Core\View\Component\Pagination;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -331,6 +336,13 @@ echo $fragment->parse('core/page/section.php');
 
 $echo = '';
 
+// working versions with unpublished changes of the articles the user may edit, by article id
+$openWorkVersions = [];
+if (Core::getConfig('article_work_version', false)) {
+    $openWorkVersions = array_column(ArticleRevision::findOpen($structureContext->languageId, user: $user), null, 'articleId');
+}
+$workVersionBadge = ' ' . (string) new Badge(I18n::rawMsg('version_workingversion'), BadgeVariant::Warning)->render();
+
 // --------------------- READ TEMPLATES
 
 $templates = Template::getTemplatesForCategory($structureContext->categoryId);
@@ -488,7 +500,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
             $rows[] = $row + [
                 'attributes' => new HtmlAttributes(['data-status' => $status, 'data-article-id' => $articleId]),
                 'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '" title="' . escape($sql->getStringValue('name')) . '" tabindex="-1" aria-hidden="true"><i class="rex-icon' . $class . '"></i></a>'),
-                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . escape($sql->getStringValue('name')) . '</a>'),
+                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . escape($sql->getStringValue('name')) . '</a>' . (isset($openWorkVersions[$articleId]) ? $workVersionBadge : '')),
                 'edit' => Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['article_id' => $articleId, 'function' => 'edit_art', 'artstart' => $structureContext->artStart]) . '"><i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('change') . '</a>'),
                 'delete' => $delete,
                 'status' => $statusCell,
@@ -537,3 +549,50 @@ $fragment = new Fragment();
 $fragment->setVar('heading', $heading, false);
 $fragment->setVar('content', $echo, false);
 echo $fragment->parse('core/page/section.php');
+
+// --------------------------------------------- OPEN WORKING VERSIONS
+
+// the working versions with unpublished changes on this level and below it, in the look of the article list
+$rows = [];
+foreach ($openWorkVersions as $version) {
+    $article = Article::require($version['articleId'], $version['languageId']);
+    if (0 !== $structureContext->categoryId && $article->categoryId !== $structureContext->categoryId && !in_array($structureContext->categoryId, $article->path, true)) {
+        continue;
+    }
+
+    $class = match (true) {
+        $article->id === Article::getSiteStartArticleId() => 'rex-icon-sitestartarticle',
+        $article->isStartArticle() => 'rex-icon-startarticle',
+        default => 'rex-icon-article',
+    };
+    $url = $structureContext->getContext()->getUrl(['page' => 'content/edit', 'article_id' => $article->id, 'category_id' => $article->categoryId ?? 0, 'mode' => 'edit']);
+
+    $rows[] = [
+        'attributes' => new HtmlAttributes(['data-status' => (int) $article->isOnline(), 'data-article-id' => $article->id]),
+        'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $url . '" title="' . escape($article->name) . '" tabindex="-1" aria-hidden="true"><i class="rex-icon ' . $class . '"></i></a>'),
+        'id' => $article->id,
+        'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $url . '">' . escape($article->name) . '</a>'),
+        // a working version without slices names nobody and no time
+        'editor' => User::forLogin($version['user'])?->name ?: $version['user'],
+        'date' => '' === $version['date'] ? '' : Formatter::intlDateTime($version['date']),
+    ];
+}
+
+if ($rows) {
+    // header and table like the sections of the categories and articles above
+    echo new Section(
+        header: I18n::msg('version_open_caption'),
+        content: new Table(
+            [
+                TableColumn::forKey('', 'icon', TableColumnType::Icon),
+                TableColumn::forKey(I18n::rawMsg('header_id'), 'id', TableColumnType::Id),
+                TableColumn::forKey(I18n::rawMsg('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
+                TableColumn::forKey(I18n::rawMsg('version_open_editor'), 'editor', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
+                TableColumn::forKey(I18n::rawMsg('version_open_date'), 'date', TableColumnType::Date),
+            ],
+            $rows,
+            rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
+            attributes: new HtmlAttributes(['data-hover' => true]),
+        ),
+    )->render();
+}

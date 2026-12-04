@@ -366,11 +366,6 @@
       <code><![CDATA[$CONTENT]]></code>
     </PossiblyFalseArgument>
   </file>
-  <file src="src/Content/ArticleRevision.php">
-    <NoValue>
-      <code><![CDATA[$fromRevisionId]]></code>
-    </NoValue>
-  </file>
   <file src="src/Content/CategoryNavigation.php">
     <ArgumentTypeCoercion>
       <code><![CDATA[(string) $va]]></code>
