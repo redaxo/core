@@ -18,6 +18,7 @@ return static function (Action $action, bool $inMenu = false): void {
     $attributes = $defaults->merge($action->attributes)->with([
         'class' => $inMenu ? [] : ['rex-button'],
         'data-size' => $inMenu ? null : 'xs',
+        'data-variant' => !$inMenu && $action->primary ? 'primary' : null,
         'data-tone' => $action->danger ? 'danger' : null,
         'href' => $link ? $action->url : null,
         'disabled' => !$link && $action->disabled,

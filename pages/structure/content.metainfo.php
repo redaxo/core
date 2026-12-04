@@ -1,6 +1,5 @@
 <?php
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Content\ApiFunction\ArticleStatusChange;
 use Redaxo\Core\Content\Article;
@@ -22,8 +21,11 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 
 use function Redaxo\Core\View\escape;
@@ -146,7 +148,11 @@ if (1 == $article->getRows()) {
                         <input type="hidden" name="content_section_id" value="' . $ctype . '" />
                         ' . $csrfToken->getHiddenField() . '
                         ' . $form . '
-                        <button class="rex-button rex-u-float-start" data-variant="primary" type="submit" name="savemeta"' . Accesskey::attributes(I18n::msg('update_metadata'), 'save') . ' value="1">' . I18n::msg('update_metadata') . '</button>
+                        ' . (string) new Button(I18n::rawMsg('update_metadata'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-u-float-start'],
+        'name' => 'savemeta',
+        'value' => '1',
+    ]))->render() . '
                     </fieldset>
                 </form>
               </div>

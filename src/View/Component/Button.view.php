@@ -10,10 +10,10 @@ use Redaxo\Core\View\HtmlAttributes;
 
 return static function (Button $button): void {
     $label = (string) Html::from($button->label);
-    $text = html_entity_decode(strip_tags($label), ENT_QUOTES | ENT_HTML5);
+    $text = $button->tooltip ?? html_entity_decode(strip_tags($label), ENT_QUOTES | ENT_HTML5);
     $accesskey = null === $button->accesskey ? null : Accesskey::get($button->accesskey);
     $defaults = new HtmlAttributes([
-        'title' => null !== $accesskey ? $text . ' [' . $accesskey . ']' : ($button->hiddenLabel ? $text : null),
+        'title' => null !== $accesskey ? $text . ' [' . $accesskey . ']' : ($button->hiddenLabel || null !== $button->tooltip ? $text : null),
         'accesskey' => $accesskey,
         'data-confirm' => $button->confirm,
     ]);

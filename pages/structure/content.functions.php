@@ -15,9 +15,10 @@ use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Fragment;
-
-use function Redaxo\Core\View\escape;
+use Redaxo\Core\View\HtmlAttributes;
 
 assert(isset($context) && $context instanceof Context);
 assert(isset($ctype) && is_int($ctype));
@@ -34,7 +35,7 @@ $content = '
             ';
 
 /** @param array<string, string> $params */
-$apiParams = static fn (array $params): string => 'data-rex-submit-params="' . escape(json_encode($params, JSON_THROW_ON_ERROR)) . '"';
+$apiParams = static fn (array $params): string => json_encode($params, JSON_THROW_ON_ERROR);
 
 $isStartpage = $article->getBoolValue('startarticle');
 // --------------------------------------------------- ZUM STARTARTICLE MACHEN START
@@ -77,7 +78,12 @@ if ($user->hasPerm('article2startarticle[]')) {
 
         $formElements = [];
         $n = [];
-        $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="article2startarticle" value="1" data-confirm="' . I18n::msg('content_tostartarticle') . '?" ' . $apiParams(ArticleToStartArticle::getUrlParams()) . '>' . I18n::msg('content_tostartarticle') . '</button>';
+        $n['field'] = (string) new Button(I18n::rawMsg('content_tostartarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tostartarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'class' => ['rex-form-aligned'],
+            'name' => 'article2startarticle',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(ArticleToStartArticle::getUrlParams()),
+        ]))->render();
         $formElements[] = $n;
 
         $fragment = new Fragment();
@@ -114,7 +120,12 @@ if (!$isStartpage && $user->hasPerm('article2category[]')) {
 
     $formElements = [];
     $n = [];
-    $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="article2category" value="1" data-confirm="' . I18n::msg('content_tocategory') . '?" ' . $apiParams(ArticleToCategory::getUrlParams()) . '>' . I18n::msg('content_tocategory') . '</button>';
+    $n['field'] = (string) new Button(I18n::rawMsg('content_tocategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tocategory') . '?', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-form-aligned'],
+        'name' => 'article2category',
+        'value' => '1',
+        'data-rex-submit-params' => $apiParams(ArticleToCategory::getUrlParams()),
+    ]))->render();
     $formElements[] = $n;
 
     $fragment = new Fragment();
@@ -162,7 +173,12 @@ if ($isStartpage && $user->hasPerm('article2category[]') && $user->getComplexPer
 
         $formElements = [];
         $n = [];
-        $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="category2article" value="1" data-confirm="' . I18n::msg('content_toarticle') . '?" ' . $apiParams(CategoryToArticle::getUrlParams()) . '>' . I18n::msg('content_toarticle') . '</button>';
+        $n['field'] = (string) new Button(I18n::rawMsg('content_toarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_toarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'class' => ['rex-form-aligned'],
+            'name' => 'category2article',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(CategoryToArticle::getUrlParams()),
+        ]))->render();
         $formElements[] = $n;
 
         $fragment = new Fragment();
@@ -232,7 +248,12 @@ if ($user->hasPerm('copyContent[]') && $user->getComplexPerm('language')->count(
 
     $formElements = [];
     $n = [];
-    $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="content_copy" value="1" data-confirm="' . I18n::msg('content_submitcopycontent') . '?" ' . $apiParams(ContentCopy::getUrlParams()) . '>' . I18n::msg('content_submitcopycontent') . '</button>';
+    $n['field'] = (string) new Button(I18n::rawMsg('content_submitcopycontent'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopycontent') . '?', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-form-aligned'],
+        'name' => 'content_copy',
+        'value' => '1',
+        'data-rex-submit-params' => $apiParams(ContentCopy::getUrlParams()),
+    ]))->render();
     $formElements[] = $n;
 
     $fragment = new Fragment();
@@ -276,7 +297,12 @@ if (!$isStartpage && $user->hasPerm('moveArticle[]')) {
 
     $formElements = [];
     $n = [];
-    $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="article_move" value="1" data-confirm="' . I18n::msg('content_submitmovearticle') . '?" ' . $apiParams(ArticleMove::getUrlParams()) . '>' . I18n::msg('content_submitmovearticle') . '</button>';
+    $n['field'] = (string) new Button(I18n::rawMsg('content_submitmovearticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovearticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-form-aligned'],
+        'name' => 'article_move',
+        'value' => '1',
+        'data-rex-submit-params' => $apiParams(ArticleMove::getUrlParams()),
+    ]))->render();
     $formElements[] = $n;
 
     $fragment = new Fragment();
@@ -311,7 +337,12 @@ if ($user->hasPerm('copyArticle[]')) {
 
     $formElements = [];
     $n = [];
-    $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="article_copy" value="1" data-confirm="' . I18n::msg('content_submitcopyarticle') . '?" ' . $apiParams(ArticleCopy::getUrlParams()) . '>' . I18n::msg('content_submitcopyarticle') . '</button>';
+    $n['field'] = (string) new Button(I18n::rawMsg('content_submitcopyarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopyarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-form-aligned'],
+        'name' => 'article_copy',
+        'value' => '1',
+        'data-rex-submit-params' => $apiParams(ArticleCopy::getUrlParams()),
+    ]))->render();
     $formElements[] = $n;
 
     $fragment = new Fragment();
@@ -346,7 +377,12 @@ if ($isStartpage && $user->hasPerm('moveCategory[]') && $user->getComplexPerm('s
 
     $formElements = [];
     $n = [];
-    $n['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="category_move" value="1" data-confirm="' . I18n::msg('content_submitmovecategory') . '?" ' . $apiParams(CategoryMove::getUrlParams()) . '>' . I18n::msg('content_submitmovecategory') . '</button>';
+    $n['field'] = (string) new Button(I18n::rawMsg('content_submitmovecategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovecategory') . '?', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-form-aligned'],
+        'name' => 'category_move',
+        'value' => '1',
+        'data-rex-submit-params' => $apiParams(CategoryMove::getUrlParams()),
+    ]))->render();
     $formElements[] = $n;
 
     $fragment = new Fragment();

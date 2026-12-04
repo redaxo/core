@@ -31,6 +31,8 @@ final class Button implements Renderable
         public ?string $accesskey = null,
         /** Type of a `<button>`: `button`, `submit` or `reset` */
         public string $type = 'button',
+        /** Tooltip in place of the label, e.g. explaining what happens after saving */
+        public ?string $tooltip = null,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 }

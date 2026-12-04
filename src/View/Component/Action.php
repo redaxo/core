@@ -23,6 +23,8 @@ final class Action implements Renderable
         public ?IconName $icon = null,
         /** Deleting and other destructive actions: red text, last in the menu of further actions */
         public bool $danger = false,
+        /** The one action standing out in a row, e.g. picking a medium in the picker: filled in the accent color */
+        public bool $primary = false,
         /** Question confirmed before the action is taken, e.g. before deleting */
         public ?string $confirm = null,
         /** Shown but not usable, e.g. without the permission; the action keeps its place */

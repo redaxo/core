@@ -65,6 +65,7 @@ enum IconName: string
     case Metafuncs = 'metafuncs';
     case Metainfo = 'metainfo';
     case Module = 'module';
+    case Move = 'move';
     /** Opens the menu of further actions */
     case More = 'more';
     case Next = 'next';
@@ -77,6 +78,7 @@ enum IconName: string
     case Password = 'password';
     case Permissions = 'permissions';
     case Phpinfo = 'phpinfo';
+    case Pick = 'pick';
     case Previous = 'previous';
     case Refresh = 'refresh';
     case Remove = 'remove';

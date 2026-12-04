@@ -2,7 +2,6 @@
 
 namespace Redaxo\Core\View;
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Backend\Navigation;
 use Redaxo\Core\Backend\Page;
@@ -24,6 +23,8 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Breadcrumb;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
@@ -230,7 +231,7 @@ final class View
 
         $addSubmit = '';
         if ($closeForm && '' !== $picker) {
-            $addSubmit = '<button class="rex-button" data-variant="primary" type="submit" name="saveandexit" value="' . I18n::msg('pool_file_upload_get') . '"' . Accesskey::attributes(I18n::msg('save_and_close_tooltip'), 'save') . '>' . I18n::msg('pool_file_upload_get') . '</button>';
+            $addSubmit = (string) new Button(I18n::rawMsg('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']))->render();
         }
 
         $panel = '';
@@ -274,7 +275,11 @@ final class View
         $formElements = [];
 
         $e = [];
-        $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="save" value="' . $buttonTitle . '"' . Accesskey::attributes($buttonTitle, 'save') . '>' . $buttonTitle . '</button>';
+        $e['field'] = (string) new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+            'class' => ['rex-form-aligned'],
+            'name' => 'save',
+            'value' => '1',
+        ]))->render();
         $formElements[] = $e;
 
         $e = [];

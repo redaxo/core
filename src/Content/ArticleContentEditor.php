@@ -5,7 +5,6 @@ namespace Redaxo\Core\Content;
 use Collator;
 use Locale;
 use Override;
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Content\ApiFunction\ArticleSliceMove;
 use Redaxo\Core\Content\ApiFunction\ArticleSliceStatusChange;
@@ -22,6 +21,8 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Fragment;
@@ -367,11 +368,16 @@ final class ArticleContentEditor extends ArticleContentBase
         $formElements = [];
 
         $n = [];
-        $n['field'] = '<a class="rex-button" data-align="end" href="' . Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'language' => $this->languageId, 'content_section_id' => $this->contentSectionId]) . '#slice-add-pos-' . $this->sliceAddPosition . '">' . I18n::msg('form_abort') . '</a>';
+        $n['field'] = (string) new Button(I18n::rawMsg('add_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => 'btn_save', 'value' => '1']))->render();
         $formElements[] = $n;
 
         $n = [];
-        $n['field'] = '<button class="rex-button" data-variant="primary" type="submit" name="btn_save" value="1"' . Accesskey::attributes(I18n::msg('add_block'), 'save') . '>' . I18n::msg('add_block') . '</button>';
+        $n['field'] = (string) new Button(
+            I18n::rawMsg('form_abort'),
+            Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'language' => $this->languageId, 'content_section_id' => $this->contentSectionId]) . '#slice-add-pos-' . $this->sliceAddPosition,
+            variant: ButtonVariant::Quiet,
+            attributes: new HtmlAttributes(['data-align' => 'end']),
+        )->render();
         $formElements[] = $n;
 
         $fragment = new Fragment();
@@ -422,15 +428,27 @@ final class ArticleContentEditor extends ArticleContentBase
         $formElements = [];
 
         $n = [];
-        $n['field'] = '<a class="rex-button" data-align="end" href="' . Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'content_section_id' => $contentSectionId, 'language' => $this->languageId]) . '#slice' . $sliceId . '">' . I18n::msg('form_abort') . '</a>';
+        $n['field'] = (string) new Button(I18n::rawMsg('save_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', tooltip: I18n::rawMsg('save_and_close_tooltip'), attributes: new HtmlAttributes([
+            'name' => 'btn_save',
+            'value' => '1',
+        ]))->render();
         $formElements[] = $n;
 
         $n = [];
-        $n['field'] = '<button class="rex-button" data-variant="primary" type="submit" name="btn_save" value="1"' . Accesskey::attributes(I18n::msg('save_and_close_tooltip'), 'save') . '>' . I18n::msg('save_block') . '</button>';
+        $n['field'] = (string) new Button(I18n::rawMsg('update_block'), accesskey: 'apply', type: 'submit', tooltip: I18n::rawMsg('save_and_goon_tooltip'), attributes: new HtmlAttributes([
+            'name' => 'btn_update',
+            'value' => '1',
+            'data-rex-submit-shortcut' => true,
+        ]))->render();
         $formElements[] = $n;
 
         $n = [];
-        $n['field'] = '<button class="rex-button" data-variant="primary" data-rex-submit-shortcut type="submit" name="btn_update" value="1"' . Accesskey::attributes(I18n::msg('save_and_goon_tooltip'), 'apply') . '>' . I18n::msg('update_block') . '</button>';
+        $n['field'] = (string) new Button(
+            I18n::rawMsg('form_abort'),
+            Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'content_section_id' => $contentSectionId, 'language' => $this->languageId]) . '#slice' . $sliceId,
+            variant: ButtonVariant::Quiet,
+            attributes: new HtmlAttributes(['data-align' => 'end']),
+        )->render();
         $formElements[] = $n;
 
         $fragment = new Fragment();

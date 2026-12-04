@@ -224,7 +224,10 @@ if ($hasCategoryPerm) {
         $e = [];
         $e['field'] = $catsSel->render();
         $e['left'] = I18n::msg('pool_changecat_selectedmedia_prefix');
-        $e['right'] = '<button class="rex-button" data-variant="primary" type="submit" name="media_method" value="updatecat_selectedmedia">' . I18n::msg('pool_changecat_selectedmedia_suffix') . '</button>';
+        $e['right'] = (string) new Button(I18n::rawMsg('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, variant: ButtonVariant::Field, type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'media_method',
+            'value' => 'updatecat_selectedmedia',
+        ]))->render();
 
         $fragment = new Fragment();
         $fragment->setVar('elements', [$e], false);
@@ -291,15 +294,11 @@ foreach ($items as $media) {
 
     $openerLink = '';
     if ('' !== $picker) {
-        $openerLink = '<button ' . new HtmlAttributes([
-            'type' => 'button',
-            'class' => ['rex-button'],
-            'data-variant' => 'primary',
-            'data-size' => 'xs',
+        $openerLink = (string) new Action(I18n::msg('pool_file_get'), icon: IconName::Pick, primary: true, attributes: new HtmlAttributes([
             'data-effect' => 'multiple' === $picker ? 'flash' : null,
             'data-rex-pick' => $media->fileName,
             'data-rex-pick-label' => $media->title,
-        ])->toString() . '>' . I18n::msg('pool_file_get') . '</button>';
+        ]))->render();
     }
 
     $ilink = Url::currentBackendPage(array_merge(['file_id' => $media->id, 'rex_file_category' => $rexFileCategory], $argUrl));

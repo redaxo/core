@@ -135,7 +135,7 @@ final class FormTest extends TestCase
         );
 
         $html = (string) $form->buttons();
-        self::assertMatchesRegularExpression('/<button class="rex-button rex-form-aligned" data-variant="danger" type="submit" name="settings\[_button\]" value="reset">Reset &lt;all&gt;<\/button>\s*<button class="rex-button" data-variant="primary" [^>]*value="save"[^>]*>Store<\/button>\s*<a class="rex-button" data-variant="quiet" data-align="end" href="index.php\?a=1&amp;b=2">/', $html);
+        self::assertMatchesRegularExpression('/<button class="rex-button rex-form-aligned" data-variant="danger" type="submit" name="settings\[_button\]" value="reset">Reset &lt;all&gt;<\/button>\s*<button class="rex-button" data-variant="primary" [^>]*value="save"[^>]*>Store<\/button>\s*<a class="rex-button" data-variant="quiet" href="index.php\?a=1&amp;b=2" data-align="end">/', $html);
 
         self::assertTrue($form->submit(['title' => 'Saved', 'size' => '1']));
         self::assertFalse($form->isSubmittedBy('save'), 'no button when submitted without one, e.g. by script');
