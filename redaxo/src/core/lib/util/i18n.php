@@ -113,6 +113,7 @@ class rex_i18n
      *
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
+     * @psalm-taint-specialize
      */
     public static function msg($key, ...$replacements)
     {
@@ -145,6 +146,7 @@ class rex_i18n
      *
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
+     * @psalm-taint-specialize
      */
     public static function msgInLocale($key, $locale, ...$replacements)
     {
@@ -163,6 +165,8 @@ class rex_i18n
      * @param string|int ...$replacements A arbritary number of strings used for interpolating within the resolved message
      *
      * @return non-empty-string Translation for the key
+     *
+     * @psalm-taint-specialize
      */
     public static function rawMsgInLocale($key, $locale, ...$replacements)
     {
@@ -181,6 +185,8 @@ class rex_i18n
      * @param string $locale A Locale
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     private static function getMsgFallback($key, array $replacements, $locale)
     {
@@ -232,9 +238,10 @@ class rex_i18n
      * @param list<string|int> $replacements A arbritary number of strings/ints used for interpolating within the resolved message
      * @param string $locale A Locale
      *
-     * @psalm-taint-escape ($escape is true ? "html" : null)
-     *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-specialize
      */
     private static function getMsg($key, $escape, array $replacements, $locale = null)
     {
@@ -386,9 +393,10 @@ class rex_i18n
      *
      * @throws InvalidArgumentException
      *
-     * @psalm-taint-escape ($escape is true ? "html" : null)
-     *
      * @return mixed
+     *
+     * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-specialize
      */
     public static function translateArray($array, $escape = true, ?callable $i18nFunction = null)
     {
@@ -456,6 +464,7 @@ class rex_i18n
      *
      * @psalm-taint-escape file
      * @psalm-taint-escape include
+     * @psalm-taint-specialize
      */
     private static function validateLocale(string $locale): string
     {

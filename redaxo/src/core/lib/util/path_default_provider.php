@@ -22,6 +22,8 @@ class rex_path_default_provider
      * @param non-empty-string $htdocs Htdocs path
      * @param non-empty-string $backend Backend folder name
      * @param bool $provideAbsolutes Flag whether to return absolute path, or relative ones
+     *
+     * @psalm-taint-specialize
      */
     public function __construct($htdocs, $backend, $provideAbsolutes)
     {
@@ -58,6 +60,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function frontend($file)
     {
@@ -111,6 +115,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function media($file)
     {
@@ -123,6 +129,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function assets($file)
     {
@@ -135,6 +143,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function coreAssets($file)
     {
@@ -150,6 +160,8 @@ class rex_path_default_provider
      * @return non-empty-string
      *
      * @see assets()
+     *
+     * @psalm-taint-specialize
      */
     public function addonAssets($addon, $file)
     {
@@ -166,6 +178,8 @@ class rex_path_default_provider
      * @return non-empty-string
      *
      * @see assets()
+     *
+     * @psalm-taint-specialize
      */
     public function pluginAssets($addon, $plugin, $file)
     {
@@ -178,6 +192,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function bin($file)
     {
@@ -190,6 +206,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function data($file)
     {
@@ -202,6 +220,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function coreData($file)
     {
@@ -215,6 +235,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function addonData($addon, $file)
     {
@@ -229,6 +251,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function pluginData($addon, $plugin, $file)
     {
@@ -239,6 +263,8 @@ class rex_path_default_provider
      * Returns the path to the log folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function log(string $file): string
     {
@@ -251,6 +277,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function cache($file)
     {
@@ -263,6 +291,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function coreCache($file)
     {
@@ -276,6 +306,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function addonCache($addon, $file)
     {
@@ -290,6 +322,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function pluginCache($addon, $plugin, $file)
     {
@@ -302,6 +336,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function src($file)
     {
@@ -314,6 +350,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function core($file)
     {
@@ -327,6 +365,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function addon($addon, $file)
     {
@@ -341,6 +381,8 @@ class rex_path_default_provider
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function plugin($addon, $plugin, $file)
     {

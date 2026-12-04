@@ -648,6 +648,7 @@ class rex
             return array_map(static fn (mixed $value) => self::convertEnvVariables($value), $value);
         }
 
+        /** @psalm-taint-escape input */ // the variable name comes from config.yml, so it is an environment variable, not request input
         $value = $_SERVER[$var] ?? $_ENV[$var] ?? null;
 
         if (null === $value) {
