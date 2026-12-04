@@ -9,6 +9,9 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Fragment;
@@ -71,7 +74,14 @@ $content = (string) new Table([
 
 $formElements = [];
 $n = [];
-$n['field'] = '<button class="rex-button" data-variant="danger" type="submit" name="del_btn" data-confirm="' . I18n::msg('mailer_delete_log_msg') . '">' . I18n::msg('syslog_delete') . '</button>';
+$n['field'] = (string) new Button(
+    I18n::rawMsg('syslog_delete'),
+    icon: IconName::Delete,
+    variant: ButtonVariant::Danger,
+    confirm: I18n::rawMsg('mailer_delete_log_msg'),
+    type: 'submit',
+    attributes: new HtmlAttributes(['name' => 'del_btn']),
+)->render();
 $formElements[] = $n;
 
 $fragment = new Fragment();

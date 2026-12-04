@@ -12,6 +12,9 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
@@ -112,19 +115,26 @@ $content = (string) new Table([
 $formElements = [];
 
 $n = [];
-$n['field'] = '<button class="rex-button" data-variant="danger" type="submit" name="del_btn" data-confirm="' . I18n::msg('delete') . '?">' . I18n::msg('syslog_delete') . '</button>';
+$n['field'] = (string) new Button(
+    I18n::rawMsg('syslog_delete'),
+    icon: IconName::Delete,
+    variant: ButtonVariant::Danger,
+    confirm: I18n::rawMsg('delete') . '?',
+    type: 'submit',
+    attributes: new HtmlAttributes(['name' => 'del_btn']),
+)->render();
 $formElements[] = $n;
 
 if ($url = $editor->getUrl($logFile, 0)) {
     $n = [];
-    $n['field'] = '<a class="rex-button" data-variant="primary" href="' . $url . '">' . I18n::msg('system_editor_open_file', Path::basename($logFile)) . '</a>';
+    $n['field'] = (string) new Button(I18n::rawMsg('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
     $formElements[] = $n;
 }
 
 if (is_file($logFile)) {
     $url = Url::currentBackendPage(['func' => 'download'] + $csrfToken->getUrlParams());
     $n = [];
-    $n['field'] = '<a class="rex-button" data-variant="primary" href="' . $url . '" download>' . I18n::msg('syslog_download', Path::basename($logFile)) . '</a>';
+    $n['field'] = (string) new Button(I18n::rawMsg('syslog_download', Path::basename($logFile)), $url, IconName::Download, attributes: new HtmlAttributes(['download' => true]))->render();
     $formElements[] = $n;
 }
 

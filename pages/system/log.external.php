@@ -4,6 +4,8 @@ use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Fragment;
@@ -44,7 +46,7 @@ if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
         $formElements = [];
 
         $n = [];
-        $n['field'] = '<a class="rex-button" data-variant="primary" href="' . $url . '">' . I18n::msg('system_editor_open_file', Path::basename($logFile)) . '</a>';
+        $n['field'] = (string) new Button(I18n::rawMsg('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
         $formElements[] = $n;
 
         $fragment = new Fragment();

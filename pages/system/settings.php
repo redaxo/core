@@ -22,10 +22,12 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Version;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Fragment;
@@ -134,7 +136,7 @@ $sideContent = [];
 $content = '
     <h3>' . I18n::msg('delete_cache') . '</h3>
     <p>' . I18n::msg('delete_cache_description') . '</p>
-    <p><a class="rex-button" data-variant="danger" href="' . Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()) . '"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('delete_cache') . '</a></p>';
+    <p>' . (string) new Button(I18n::rawMsg('delete_cache'), Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()), IconName::Delete, ButtonVariant::Danger)->render() . '</p>';
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('system_features'));
