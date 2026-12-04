@@ -29,6 +29,7 @@ use Redaxo\Core\MetaInfo\MetaContext;
 use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Pager;
 use Redaxo\Core\Util\Type;
@@ -173,7 +174,7 @@ $colspan = (int) $canEdit + (int) $canDelete + 1;
 $firstAction = $canEdit ? 'edit' : ($canDelete ? 'delete' : 'status');
 // one header for all action columns
 $actionColumns = static fn (array $keys): array => array_values(array_map(
-    static fn (string $key): TableColumn => TableColumn::forKey($key === $keys[0] ? I18n::msg('header_status') : null, $key, TableColumnType::Action),
+    static fn (string $key): TableColumn => TableColumn::forKey($key === $keys[0] ? new Translatable('header_status') : null, $key, TableColumnType::Action),
     $keys,
 ));
 $muted = static fn (string $icon, string $label): Html => Html::raw('<span class="rex-u-text-muted"><i class="rex-icon ' . $icon . '" aria-hidden="true"></i> ' . $label . '</span>');
