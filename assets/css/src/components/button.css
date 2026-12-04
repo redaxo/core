@@ -25,6 +25,8 @@
         gap: 0.5em;
         align-items: center;
         justify-content: center;
+        /* one line of text plus padding and border, so icon-only buttons are as high as the others */
+        min-height: calc(1lh + 14px);
         margin: 0;
         padding: 6px 12px;
         border: 1px solid var(--rex-button-border);
