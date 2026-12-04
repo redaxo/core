@@ -1,6 +1,7 @@
 <?php
 
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
@@ -26,4 +27,5 @@ echo new Dropdown(
     $links,
     label: Type::string($this->getVar('button_label', '')),
     block: (bool) $this->getVar('block', false),
+    variant: ButtonVariant::Insert,
 )->render();

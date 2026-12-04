@@ -6,7 +6,11 @@ use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
 use Redaxo\Core\View\RendersView;
 
-/** Button, or a link looking like one when a `url` is given. */
+/**
+ * Button, or a link looking like one when a `url` is given.
+ *
+ * Standalone actions like clearing a cache always show an icon; the buttons concluding a form go without.
+ */
 final class Button implements Renderable
 {
     use RendersView;
@@ -14,12 +18,14 @@ final class Button implements Renderable
     public function __construct(
         public string|Renderable $label,
         public ?string $url = null,
-        /** Name of an {@see Icon} shown before the label */
-        public ?string $icon = null,
+        /** Shown before the label */
+        public ?IconName $icon = null,
         public ButtonVariant $variant = ButtonVariant::Secondary,
-        public bool $small = false,
-        /** Shows the icon only, the label stays for assistive technology */
+        public ButtonSize $size = ButtonSize::Regular,
+        /** Shows the icon only, the label stays for assistive technology and as tooltip */
         public bool $hiddenLabel = false,
+        /** Question confirmed before the action is taken, e.g. before deleting */
+        public ?string $confirm = null,
         /** Type of a `<button>`: `button`, `submit` or `reset` */
         public string $type = 'button',
         public HtmlAttributes $attributes = new HtmlAttributes(),

@@ -81,7 +81,7 @@ $formElements = [];
 // XXX calc last line and use it instead
 if ($url = Editor::factory()->getUrl($logFile, 1)) {
     $n = [];
-    $n['field'] = '<a class="rex-button" data-variant="success" href="' . $url . '">' . I18n::msg('system_editor_open_file', Path::basename($logFile)) . '</a>';
+    $n['field'] = '<a class="rex-button" data-variant="primary" href="' . $url . '">' . I18n::msg('system_editor_open_file', Path::basename($logFile)) . '</a>';
     $formElements[] = $n;
 }
 

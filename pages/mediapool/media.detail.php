@@ -285,7 +285,7 @@ if ($TPERM) {
     $formElements = [];
 
     $e = [];
-    $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="success" data-rex-submit-shortcut type="submit" value="' . I18n::msg('pool_file_update') . '" name="btn_update">' . I18n::msg('pool_file_update') . '</button>';
+    $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" data-rex-submit-shortcut type="submit" value="' . I18n::msg('pool_file_update') . '" name="btn_update">' . I18n::msg('pool_file_update') . '</button>';
     $formElements[] = $e;
     $e = [];
     $e['field'] = '<button class="rex-button" data-variant="danger" type="submit" value="' . I18n::msg('pool_file_delete') . '" name="btn_delete" data-confirm="' . I18n::msg('delete') . ' ?">' . I18n::msg('delete') . '</button>';

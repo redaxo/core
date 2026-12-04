@@ -10,7 +10,6 @@ use Redaxo\Core\Env;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
-use Redaxo\Core\Form\ButtonStyle;
 use Redaxo\Core\Form\Form;
 use Redaxo\Core\Form\Storage\ConfigStorage;
 use Redaxo\Core\Form\SubmitButton;
@@ -23,6 +22,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Version;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
@@ -76,7 +76,7 @@ $editorForm = new Form(
     title: new Translatable('system_editor'),
     buttons: [
         SubmitButton::save(new Translatable('system_editor_update_cookie')),
-        new SubmitButton('delete_cookie', new Translatable('system_editor_delete_cookie'), style: ButtonStyle::Danger),
+        new SubmitButton('delete_cookie', new Translatable('system_editor_delete_cookie'), ButtonVariant::Danger),
     ],
 );
 

@@ -24,7 +24,9 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Pager;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Pagination;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
@@ -230,14 +232,13 @@ if ($hasCategoryPerm) {
     }
 
     $buttons = [
-        new Button(I18n::rawMsg('pool_delete_selectedmedia'), variant: ButtonVariant::Danger, type: 'submit', attributes: new HtmlAttributes([
-            'data-confirm' => I18n::rawMsg('delete') . ' ?',
+        new Button(I18n::rawMsg('pool_delete_selectedmedia'), icon: IconName::Delete, variant: ButtonVariant::Danger, size: ButtonSize::Small, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
             'name' => 'media_method',
             'value' => 'delete_selectedmedia',
         ])),
     ];
     if ('multiple' === $picker) {
-        $buttons[] = new Button(I18n::rawMsg('pool_get_selectedmedia'), variant: ButtonVariant::Success, attributes: new HtmlAttributes(['data-rex-pick-checked' => 'selectedmedia[]']));
+        $buttons[] = new Button(I18n::rawMsg('pool_get_selectedmedia'), icon: IconName::Add, variant: ButtonVariant::Primary, size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-pick-checked' => 'selectedmedia[]']));
     }
 
     $actionButtons = implode(' ', array_map(static fn (Button $button): string => (string) $button->render(), $buttons));

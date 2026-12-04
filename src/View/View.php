@@ -28,6 +28,7 @@ use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonGroup;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\PageHeader;
 use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\SectionVariant;
@@ -120,7 +121,7 @@ final class View
                     I18n::translate($language->name, false),
                     $context->getUrl(['language' => $id]),
                     $active,
-                    new Icon($active ? 'language-active' : 'language'),
+                    new Icon($active ? IconName::LanguageActive : IconName::Language),
                 );
             }
         }
@@ -145,7 +146,7 @@ final class View
                 $buttons[] = new Button(
                     I18n::translate($language->name, false),
                     $context->getUrl(['language' => $id]),
-                    $language->isOnline() ? 'online' : 'offline',
+                    $language->isOnline() ? IconName::Online : IconName::Offline,
                     attributes: new HtmlAttributes([
                         'aria-current' => $id === $context->getParam('language') ? 'page' : null,
                     ]),
@@ -255,7 +256,7 @@ final class View
 
         $addSubmit = '';
         if ($closeForm && '' !== $picker) {
-            $addSubmit = '<button class="rex-button" data-variant="success" type="submit" name="saveandexit" value="' . I18n::msg('pool_file_upload_get') . '"' . Accesskey::attributes(I18n::msg('save_and_close_tooltip'), 'save') . '>' . I18n::msg('pool_file_upload_get') . '</button>';
+            $addSubmit = '<button class="rex-button" data-variant="primary" type="submit" name="saveandexit" value="' . I18n::msg('pool_file_upload_get') . '"' . Accesskey::attributes(I18n::msg('save_and_close_tooltip'), 'save') . '>' . I18n::msg('pool_file_upload_get') . '</button>';
         }
 
         $panel = '';
@@ -299,7 +300,7 @@ final class View
         $formElements = [];
 
         $e = [];
-        $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="success" type="submit" name="save" value="' . $buttonTitle . '"' . Accesskey::attributes($buttonTitle, 'save') . '>' . $buttonTitle . '</button>';
+        $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="save" value="' . $buttonTitle . '"' . Accesskey::attributes($buttonTitle, 'save') . '>' . $buttonTitle . '</button>';
         $formElements[] = $e;
 
         $e = [];

@@ -31,6 +31,8 @@ final class Dropdown implements Renderable
         public bool $disabled = false,
         /** Toggle styled as plain link instead of a button, e.g. within a toolbar */
         public bool $link = false,
+        /** Look of the toggle button, unless it is styled as a link */
+        public ButtonVariant $variant = ButtonVariant::Secondary,
         /** Without the wrapping element, when the surrounding element (e.g. a button group) takes its role */
         public bool $wrapped = true,
         public HtmlAttributes $attributes = new HtmlAttributes(),

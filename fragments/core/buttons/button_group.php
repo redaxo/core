@@ -3,7 +3,9 @@
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonGroup;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -22,10 +24,9 @@ use Redaxo\Core\View\HtmlAttributes;
 $buttons = $this->getVar('buttons', []);
 
 $legacyVariants = [
-    'btn-save' => ButtonVariant::Success, 'btn-apply' => ButtonVariant::Success, 'btn-edit' => ButtonVariant::Success,
-    'btn-success' => ButtonVariant::Success, 'btn-primary' => ButtonVariant::Primary, 'btn-send' => ButtonVariant::Primary,
+    'btn-save' => ButtonVariant::Primary, 'btn-apply' => ButtonVariant::Primary, 'btn-edit' => ButtonVariant::Primary,
+    'btn-success' => ButtonVariant::Primary, 'btn-primary' => ButtonVariant::Primary, 'btn-send' => ButtonVariant::Primary,
     'btn-select' => ButtonVariant::Primary, 'btn-delete' => ButtonVariant::Danger, 'btn-danger' => ButtonVariant::Danger,
-    'btn-warning' => ButtonVariant::Warning,
 ];
 
 echo new ButtonGroup(
@@ -49,7 +50,7 @@ echo new ButtonGroup(
         return new Button(
             Html::raw(Type::string($hidden ? $button['hidden_label'] : ($button['label'] ?? ''))),
             isset($button['url']) ? Type::string($button['url']) : null,
-            isset($button['icon']) ? Type::string($button['icon']) : null,
+            isset($button['icon']) ? IconName::tryFrom(Type::string($button['icon'])) : null,
             variant: $variant ?? ButtonVariant::Secondary,
             hiddenLabel: $hidden,
             type: $type,
@@ -57,5 +58,5 @@ echo new ButtonGroup(
         );
     }, $buttons),
     vertical: (bool) $this->getVar('vertical', false),
-    small: 'xs' === $this->getVar('size'),
+    size: 'xs' === $this->getVar('size') ? ButtonSize::Small : ButtonSize::Regular,
 )->render();

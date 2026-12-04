@@ -14,6 +14,6 @@ final class ButtonGroup implements Renderable
         /** @var list<Renderable> */
         public array $buttons,
         public bool $vertical = false,
-        public bool $small = false,
+        public ButtonSize $size = ButtonSize::Regular,
     ) {}
 }

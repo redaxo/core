@@ -193,7 +193,7 @@ if ('add_cat' === $structureContext->function && $user->hasPerm('addCategory[]')
     $metaButtons = $categoryMetaToggle($meta) . Extension::dispatch(new CategoryFormButtons(null, $category, $structureContext->languageId));
     $addButtons = CategoryAdd::getHiddenFields() . '
         <input type="hidden" name="parent-category-id" value="' . $structureContext->categoryId . '" />
-        <button class="rex-button" data-variant="success" type="submit" name="category-add-button"' . Accesskey::attributes(I18n::msg('add_category'), 'save') . '>' . I18n::msg('add_category') . '</button>';
+        <button class="rex-button" data-variant="primary" type="submit" name="category-add-button"' . Accesskey::attributes(I18n::msg('add_category'), 'save') . '>' . I18n::msg('add_category') . '</button>';
 
     $rows[] = [
         'attributes' => new HtmlAttributes(['class' => 'rex-u-mark']),
@@ -264,7 +264,7 @@ for ($i = 0; $i < $KAT->getRows(); ++$i, $KAT->next()) {
 
             $addButtons = CategoryEdit::getHiddenFields() . '
                 <input type="hidden" name="category-id" value="' . $structureContext->editId . '" />
-                <button class="rex-button" data-variant="success" type="submit" name="category-edit-button"' . Accesskey::attributes(I18n::msg('save_category'), 'save') . '>' . I18n::msg('save_category') . '</button>';
+                <button class="rex-button" data-variant="primary" type="submit" name="category-edit-button"' . Accesskey::attributes(I18n::msg('save_category'), 'save') . '>' . I18n::msg('save_category') . '</button>';
 
             $rows[] = [
                 'attributes' => new HtmlAttributes(['class' => ['rex-u-mark'], 'data-status' => $status]),
@@ -414,7 +414,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
             'template' => new SelectInput('template', $templateChoices, $template, attributes: new HtmlAttributes(['aria-label' => I18n::rawMsg('header_template')])),
             'date' => Formatter::intlDate(time()),
             'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="article-position" value="' . ($artPager->getRowCount() + 1) . '" required min="1" inputmode="numeric" />'),
-            $firstAction => new TableCell(Html::raw(ArticleAdd::getHiddenFields() . '<button class="rex-button" data-variant="success" type="submit" name="artadd_function"' . Accesskey::attributes(I18n::msg('article_add'), 'save') . '>' . I18n::msg('article_add') . '</button>'), $colspan),
+            $firstAction => new TableCell(Html::raw(ArticleAdd::getHiddenFields() . '<button class="rex-button" data-variant="primary" type="submit" name="artadd_function"' . Accesskey::attributes(I18n::msg('article_add'), 'save') . '>' . I18n::msg('article_add') . '</button>'), $colspan),
         ];
     } elseif (0 === $sql->getRows()) {
         $rows[] = new TableRow([new TableCell(Html::raw('&nbsp;')), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null, $colspan)]);
@@ -451,7 +451,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
                 'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_article_name') . '" name="article-name" value="' . escape($sql->getStringValue('name')) . '" required maxlength="255" autofocus />'),
                 'template' => new SelectInput('template', $templateChoices, $sql->getNullableStringValue('template'), attributes: new HtmlAttributes(['aria-label' => I18n::rawMsg('header_template')])),
                 'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="article-position" value="' . $sql->getIntValue('priority') . '" required min="1" inputmode="numeric" />'),
-                $firstAction => new TableCell(Html::raw(ArticleEdit::getHiddenFields() . '<button class="rex-button" data-variant="success" type="submit" name="artedit_function"' . Accesskey::attributes(I18n::msg('article_save'), 'save') . '>' . I18n::msg('article_save') . '</button>'), $colspan),
+                $firstAction => new TableCell(Html::raw(ArticleEdit::getHiddenFields() . '<button class="rex-button" data-variant="primary" type="submit" name="artedit_function"' . Accesskey::attributes(I18n::msg('article_save'), 'save') . '>' . I18n::msg('article_save') . '</button>'), $colspan),
             ] + $row;
         } elseif ($structureContext->hasCategoryPermission()) {
             // --------------------- ARTIKEL NORMAL VIEW | EDIT AND ENTER

@@ -114,32 +114,10 @@
     }
 
     .rex-slice-select > .rex-dropdown > .rex-button {
-        --rex-button-color: var(--rex-color-text);
-        --rex-button-bg: var(--rex-color-surface);
-        --rex-button-border: var(--rex-color-border-input);
-        --rex-button-bg-hover: var(--rex-color-surface);
-        --rex-button-border-hover: var(--rex-color-text);
-
         width: auto;
         min-height: 0;
         padding: 5px 14px;
-        border-style: dashed;
-        border-radius: var(--rex-radius);
         font-size: 0.8125rem;
         line-height: 1.4;
-
-        &:hover {
-            border-style: solid;
-        }
-
-        &:is(:focus, .focus, :active, .active),
-        .open > & {
-            --rex-button-color: var(--rex-color-on-accent);
-            --rex-button-bg: var(--rex-color-accent);
-            --rex-button-border: var(--rex-color-accent);
-            --rex-button-bg-hover: var(--rex-color-accent-hover);
-
-            border-style: solid;
-        }
     }
 }
