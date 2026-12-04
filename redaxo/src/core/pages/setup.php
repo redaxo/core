@@ -166,6 +166,9 @@ if ($step > 3) {
         }
     }
 
+    /** @psalm-taint-escape input */ // the setup is run by whoever installs redaxo, who controls the installation anyway
+    $config = $config;
+
     $redaxoDbCreate = rex_post('redaxo_db_create', 'boolean');
 
     if (empty($config['instname'])) {
