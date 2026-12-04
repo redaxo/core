@@ -88,7 +88,7 @@ if (0 === $structureContext->languageId) {
 echo View::title(I18n::msg('title_structure'));
 
 // --------------------------------------------- Languages
-echo View::languageSwitchAsButtons($structureContext->getContext());
+echo View::languageSwitch($structureContext->getContext());
 
 // --------------------------------------------- Path
 $categoryId = $structureContext->categoryId;

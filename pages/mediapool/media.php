@@ -81,7 +81,7 @@ $context = new Context([
 
 // title and translatable meta fields are edited per language; the wrapper keeps the floated switch out of the
 // section header that follows
-$languageSwitch = View::languageSwitchAsButtons(new Context([
+$languageSwitch = View::languageSwitch(new Context([
     'page' => Controller::getCurrentPage(),
     'rex_file_category' => $rexFileCategory,
     ...($fileId ? ['file_id' => $fileId] : []),

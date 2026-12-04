@@ -115,7 +115,7 @@ $context = new Context([
 echo View::title(I18n::msg('content') . ': ' . escape($OOArt->name), '');
 
 // ----- Languages
-echo View::languageSwitchAsButtons($context);
+echo View::languageSwitch($context);
 
 // ----- category pfad und rechte
 echo View::structureBreadcrumb($categoryId, $articleId, $languageId);
