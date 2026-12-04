@@ -24,7 +24,7 @@
             display: none;
         }
 
-        &:is([data-variant="primary"], [data-variant="info"]) {
+        &[data-variant="primary"] {
             --rex-badge-bg: var(--rex-color-accent);
             --rex-badge-text: var(--rex-color-on-accent);
         }
