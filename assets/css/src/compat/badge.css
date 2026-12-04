@@ -31,8 +31,7 @@
         }
     }
 
-    .label-primary,
-    .label-info {
+    .label-primary {
         --label-bg: var(--rex-color-accent);
         --label-text: var(--rex-color-on-accent);
     }

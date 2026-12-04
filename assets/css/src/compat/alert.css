@@ -2,17 +2,16 @@
 
 @layer bootstrap {
     .alert {
-        --alert-bg: var(--rex-color-accent);
-        --alert-border: var(--rex-color-accent-hover);
-        --alert-text: var(--rex-color-on-accent);
-        --rex-color-focus: var(--alert-text);
+        --alert-bg: var(--rex-color-info-subtle);
+        --alert-edge: var(--rex-color-info-edge);
 
         margin-bottom: 22px;
         padding: 15px;
-        border: 1px solid var(--alert-border);
+        border: 1px solid var(--alert-bg);
+        border-left: 4px solid var(--alert-edge);
         border-radius: 0;
         background-color: var(--alert-bg);
-        color: var(--alert-text);
+        color: var(--rex-color-text);
         word-break: break-word;
 
         & h4 {
@@ -54,26 +53,24 @@
 
         .rex-section > & {
             margin-bottom: 0;
-            border: 0;
+            border-block: 0;
+            border-right: 0;
             border-radius: 0;
         }
     }
 
     .alert-success {
-        --alert-bg: var(--rex-color-success);
-        --alert-border: var(--rex-color-success-hover);
-        --alert-text: var(--rex-color-on-success);
+        --alert-bg: var(--rex-color-success-subtle);
+        --alert-edge: var(--rex-color-success-edge);
     }
 
     .alert-warning {
-        --alert-bg: var(--rex-color-warning);
-        --alert-border: var(--rex-color-warning-hover);
-        --alert-text: var(--rex-color-on-warning);
+        --alert-bg: var(--rex-color-warning-subtle);
+        --alert-edge: var(--rex-color-warning-edge);
     }
 
     .alert-danger {
-        --alert-bg: var(--rex-color-danger);
-        --alert-border: var(--rex-color-danger-hover);
-        --alert-text: var(--rex-color-on-danger);
+        --alert-bg: var(--rex-color-danger-subtle);
+        --alert-edge: var(--rex-color-danger-edge);
     }
 }

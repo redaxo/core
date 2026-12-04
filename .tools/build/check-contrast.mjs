@@ -15,7 +15,7 @@ const UI = 3;
 
 /** [foreground, backgrounds, minimum ratio] */
 const pairs = [
-    ['text', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'control', 'canvas', 'canvas-edit', 'edit', 'edit-subtle'], TEXT],
+    ['text', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'control', 'canvas', 'canvas-edit', 'edit', 'edit-subtle', 'info-subtle', 'success-subtle', 'warning-subtle', 'danger-subtle'], TEXT],
     ['text-muted', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'edit-subtle'], TEXT],
     ['link', ['bg', 'surface', 'surface-subtle', 'surface-raised'], TEXT],
     ['link-hover', ['bg', 'surface', 'surface-muted', 'accent-subtle', 'accent-subtle-hover'], TEXT],
@@ -33,6 +33,10 @@ const pairs = [
     ['inverse-bg-strong', ['inverse-text', 'inverse-text-strong'], TEXT],
     ['border-input', ['bg', 'surface', 'surface-subtle', 'edit-subtle'], UI],
     ['focus', ['bg', 'surface', 'surface-subtle', 'edit-subtle'], UI],
+    ['info-edge', ['info-subtle', 'bg', 'surface'], UI],
+    ['success-edge', ['success-subtle', 'bg', 'surface'], UI],
+    ['warning-edge', ['warning-subtle', 'bg', 'surface'], UI],
+    ['danger-edge', ['danger-subtle', 'bg', 'surface'], UI],
 ];
 
 /** Light and dark value of each `--rex-color-*` token. */
