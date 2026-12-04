@@ -132,7 +132,7 @@ final class rex_validator_test extends TestCase
 
         $callback = function ($v) use ($value, &$isCalled) {
             $isCalled = true;
-            $this->assertEquals($value, $v);
+            $this->assertSame($value, $v);
             return 'abc' === $value;
         };
 
@@ -160,10 +160,10 @@ final class rex_validator_test extends TestCase
         $validator->add('minLength', 'min-length', 3);
 
         self::assertFalse($validator->isValid(''));
-        self::assertEquals('not-empty', $validator->getMessage());
+        self::assertSame('not-empty', $validator->getMessage());
 
         self::assertFalse($validator->isValid('ab'));
-        self::assertEquals('min-length', $validator->getMessage());
+        self::assertSame('min-length', $validator->getMessage());
 
         self::assertTrue($validator->isValid('abc'));
         self::assertNull($validator->getMessage());

@@ -44,17 +44,17 @@ final class rex_file_test extends TestCase
     public function testGetConfigDefault(): void
     {
         $file = self::getPath('non_existing.txt');
-        self::assertEquals([], rex_file::getConfig($file), 'getConfig() returns empty array for non-existing files');
+        self::assertSame([], rex_file::getConfig($file), 'getConfig() returns empty array for non-existing files');
         $myDefault = ['myDefault'];
-        self::assertEquals($myDefault, rex_file::getConfig($file, $myDefault), 'getConfig() returns given default value for non-existing files');
+        self::assertSame($myDefault, rex_file::getConfig($file, $myDefault), 'getConfig() returns given default value for non-existing files');
     }
 
     public function testGetCacheDefault(): void
     {
         $file = self::getPath('non_existing.txt');
-        self::assertEquals([], rex_file::getCache($file), 'getCache() returns empty array for non-existing files');
+        self::assertSame([], rex_file::getCache($file), 'getCache() returns empty array for non-existing files');
         $myDefault = ['myDefault'];
-        self::assertEquals($myDefault, rex_file::getCache($file, $myDefault), 'getCache() returns given default value for non-existing files');
+        self::assertSame($myDefault, rex_file::getCache($file, $myDefault), 'getCache() returns given default value for non-existing files');
     }
 
     public function testPutGet(): void
@@ -62,7 +62,7 @@ final class rex_file_test extends TestCase
         $file = self::getPath('putget.txt');
         $content = 'test';
         self::assertTrue(rex_file::put($file, $content), 'put() returns true on success');
-        self::assertEquals($content, rex_file::get($file), 'get() returns content of file');
+        self::assertSame($content, rex_file::get($file), 'get() returns content of file');
     }
 
     public function testPutGetConfig(): void
@@ -70,7 +70,7 @@ final class rex_file_test extends TestCase
         $file = self::getPath('putgetcache.txt');
         $content = ['test', 'key' => 'value'];
         self::assertTrue(rex_file::putConfig($file, $content), 'putConfig() returns true on success');
-        self::assertEquals($content, rex_file::getConfig($file), 'getConfig() returns content of file');
+        self::assertSame($content, rex_file::getConfig($file), 'getConfig() returns content of file');
     }
 
     public function testPutGetCache(): void
@@ -78,7 +78,7 @@ final class rex_file_test extends TestCase
         $file = self::getPath('putgetcache.txt');
         $content = ['test', 'key' => 'value'];
         self::assertTrue(rex_file::putCache($file, $content), 'putCache() returns true on success');
-        self::assertEquals($content, rex_file::getCache($file), 'getCache() returns content of file');
+        self::assertSame($content, rex_file::getCache($file), 'getCache() returns content of file');
     }
 
     public function testPutInNewDir(): void
@@ -86,7 +86,7 @@ final class rex_file_test extends TestCase
         $file = self::getPath('subdir/test.txt');
         $content = 'test';
         self::assertTrue(rex_file::put($file, $content), 'put() returns true on success');
-        self::assertEquals($content, rex_file::get($file), 'get() returns content of file');
+        self::assertSame($content, rex_file::get($file), 'get() returns content of file');
     }
 
     public function testCopyToFile(): void
@@ -96,8 +96,8 @@ final class rex_file_test extends TestCase
         $content = 'test';
         rex_file::put($orig, $content);
         self::assertTrue(rex_file::copy($orig, $copy), 'copy() returns true on success');
-        self::assertEquals($content, rex_file::get($orig), 'content of copied file has not changed');
-        self::assertEquals($content, rex_file::get($copy), 'content of new file is the same as of original file');
+        self::assertSame($content, rex_file::get($orig), 'content of copied file has not changed');
+        self::assertSame($content, rex_file::get($copy), 'content of new file is the same as of original file');
     }
 
     public function testCopyToDir(): void
@@ -109,7 +109,7 @@ final class rex_file_test extends TestCase
         rex_file::put($orig, $content);
         rex_dir::create($copyDir);
         self::assertTrue(rex_file::copy($orig, $copyDir), 'copy() returns true on success');
-        self::assertEquals($content, rex_file::get($copyFile), 'content of new file is the same as of original file');
+        self::assertSame($content, rex_file::get($copyFile), 'content of new file is the same as of original file');
     }
 
     public function testDelete(): void
@@ -165,7 +165,7 @@ final class rex_file_test extends TestCase
             rex_file::put($file, 'Hallo Welt');
         }
 
-        self::assertEquals($expectedMimeType, rex_file::mimeType($file, $filename));
+        self::assertSame($expectedMimeType, rex_file::mimeType($file, $filename));
     }
 
     public function testGetOutput(): void

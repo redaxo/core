@@ -73,7 +73,7 @@ final class rex_socket_test extends TestCase
                             . 'body1' . $eol
                             . 'body2';
         fseek($stream, 0);
-        self::assertEquals($expected, fread($stream, 1024));
+        self::assertSame($expected, fread($stream, 1024));
         fclose($stream);
     }
 
@@ -105,7 +105,7 @@ final class rex_socket_test extends TestCase
             'ssl' => $expectedSsl,
             'path' => $expectedPath,
         ];
-        self::assertEquals($expected, $result);
+        self::assertSame($expected, $result);
     }
 
     /** @return list<array{string}> */

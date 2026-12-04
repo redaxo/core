@@ -66,7 +66,7 @@ final class rex_context_test extends TestCase
 
         $context = rex_context::fromGet();
 
-        self::assertEquals($_GET[$key], $context->getParam($key));
+        self::assertSame($_GET[$key], $context->getParam($key));
     }
 
     public function testFromPost(): void
@@ -76,7 +76,7 @@ final class rex_context_test extends TestCase
 
         $context = rex_context::fromPost();
 
-        self::assertEquals($_POST[$key], $context->getParam($key));
+        self::assertSame($_POST[$key], $context->getParam($key));
     }
 
     public function testRestore(): void
@@ -88,7 +88,7 @@ final class rex_context_test extends TestCase
 
         $context = rex_context::restore();
 
-        self::assertEquals($_GET[$keyGet], $context->getParam($keyGet));
-        self::assertEquals($_POST[$keyPost], $context->getParam($keyPost));
+        self::assertSame($_GET[$keyGet], $context->getParam($keyGet));
+        self::assertSame($_POST[$keyPost], $context->getParam($keyPost));
     }
 }
