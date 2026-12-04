@@ -22,24 +22,32 @@
             --rex-section-footer-bg: var(--rex-color-surface-muted);
         }
 
+        /* status sections: a tinted header and an edge in the status color, like the alerts */
+        &:is([data-variant="info"], [data-variant="success"], [data-variant="warning"], [data-variant="danger"]) {
+            --rex-section-color: var(--rex-section-status-bg);
+            --rex-section-header-text: var(--rex-color-text);
+
+            border-left: 4px solid var(--rex-section-status-edge);
+        }
+
         &[data-variant="info"] {
-            --rex-section-color: var(--rex-color-accent);
-            --rex-section-header-text: var(--rex-color-on-accent);
+            --rex-section-status-bg: var(--rex-color-info-subtle);
+            --rex-section-status-edge: var(--rex-color-info-edge);
         }
 
         &[data-variant="success"] {
-            --rex-section-color: var(--rex-color-success);
-            --rex-section-header-text: var(--rex-color-on-success);
+            --rex-section-status-bg: var(--rex-color-success-subtle);
+            --rex-section-status-edge: var(--rex-color-success-edge);
         }
 
         &[data-variant="warning"] {
-            --rex-section-color: var(--rex-color-warning);
-            --rex-section-header-text: var(--rex-color-on-warning);
+            --rex-section-status-bg: var(--rex-color-warning-subtle);
+            --rex-section-status-edge: var(--rex-color-warning-edge);
         }
 
         &[data-variant="danger"] {
-            --rex-section-color: var(--rex-color-danger);
-            --rex-section-header-text: var(--rex-color-on-danger);
+            --rex-section-status-bg: var(--rex-color-danger-subtle);
+            --rex-section-status-edge: var(--rex-color-danger-edge);
         }
     }
 

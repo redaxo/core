@@ -1,20 +1,19 @@
 /*
- Alerts (`.rex-alert`, Redaxo\Core\View\Component\Alert, Redaxo\Core\View\Message): a message on a colored box,
- `data-variant` `info` (default), `success`, `warning` or `danger`.
+ Alerts (`.rex-alert`, Redaxo\Core\View\Component\Alert, Redaxo\Core\View\Message): a message on a tinted box with
+ an edge in the status color, `data-variant` `info` (default), `success`, `warning` or `danger`.
  */
 
 @layer components {
     .rex-alert {
-        --rex-alert-bg: var(--rex-color-accent);
-        --rex-alert-border: var(--rex-color-accent-hover);
-        --rex-alert-text: var(--rex-color-on-accent);
-        --rex-color-focus: var(--rex-alert-text);
+        --rex-alert-bg: var(--rex-color-info-subtle);
+        --rex-alert-edge: var(--rex-color-info-edge);
 
         margin-bottom: 22px;
         padding: 15px;
-        border: 1px solid var(--rex-alert-border);
+        border: 1px solid var(--rex-alert-bg);
+        border-left: 4px solid var(--rex-alert-edge);
         background: var(--rex-alert-bg);
-        color: var(--rex-alert-text);
+        color: var(--rex-color-text);
         word-break: break-word;
 
         & :is(h2, h3, h4) {
@@ -42,21 +41,18 @@
         }
 
         &[data-variant="success"] {
-            --rex-alert-bg: var(--rex-color-success);
-            --rex-alert-border: var(--rex-color-success-hover);
-            --rex-alert-text: var(--rex-color-on-success);
+            --rex-alert-bg: var(--rex-color-success-subtle);
+            --rex-alert-edge: var(--rex-color-success-edge);
         }
 
         &[data-variant="warning"] {
-            --rex-alert-bg: var(--rex-color-warning);
-            --rex-alert-border: var(--rex-color-warning-hover);
-            --rex-alert-text: var(--rex-color-on-warning);
+            --rex-alert-bg: var(--rex-color-warning-subtle);
+            --rex-alert-edge: var(--rex-color-warning-edge);
         }
 
         &[data-variant="danger"] {
-            --rex-alert-bg: var(--rex-color-danger);
-            --rex-alert-border: var(--rex-color-danger-hover);
-            --rex-alert-text: var(--rex-color-on-danger);
+            --rex-alert-bg: var(--rex-color-danger-subtle);
+            --rex-alert-edge: var(--rex-color-danger-edge);
         }
 
         /* compact next to the options of a section header, e.g. the missing rights of a slice */
@@ -72,7 +68,8 @@
 
         .rex-section > & {
             margin-bottom: 0;
-            border: 0;
+            border-block: 0;
+            border-right: 0;
         }
 
         tr & {
