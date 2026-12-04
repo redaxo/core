@@ -21,7 +21,10 @@
         --rex-button-bg-hover: var(--rex-color-control-hover);
         --rex-button-border-hover: var(--rex-color-border-input);
 
-        display: inline-block;
+        display: inline-flex;
+        gap: 0.5em;
+        align-items: center;
+        justify-content: center;
         margin: 0;
         padding: 6px 12px;
         border: 1px solid var(--rex-button-border);
@@ -66,8 +69,10 @@
             }
         }
 
-        & .rex-icon {
-            vertical-align: -0.0625em;
+        /* centered on the label, spaced by the gap; the whitespace next to it is dropped by the flex layout */
+        & > .rex-icon {
+            flex: none;
+            line-height: 1;
         }
     }
 
@@ -163,6 +168,15 @@
         line-height: 1.5;
     }
 
+    /* smaller icons on small buttons, so they don't outweigh the label */
+    :is(.rex-button[data-size="sm"], .rex-button[data-size="xs"], .rex-button-group[data-size="sm"] > .rex-button, .rex-button-group[data-size="xs"] > .rex-button) {
+        gap: 0.45em;
+
+        & > .rex-icon {
+            font-size: 0.875em;
+        }
+    }
+
     .rex-button[data-size="xs"],
     .rex-button-group[data-size="xs"] > .rex-button {
         min-width: 24px;
@@ -170,15 +184,10 @@
         padding: 2px 8px;
         font-size: var(--rex-font-size-small);
         line-height: 1.3334;
-
-        & > .rex-icon {
-            font-size: var(--rex-font-size);
-            vertical-align: middle;
-        }
     }
 
     .rex-button[data-width="full"] {
-        display: block;
+        display: flex;
         width: 100%;
 
         & + & {
