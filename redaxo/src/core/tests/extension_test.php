@@ -45,7 +45,7 @@ final class rex_extension_test extends TestCase
         $result = rex_extension::registerPoint(new rex_extension_point($EP, 'test'));
 
         self::assertEquals($EP, $EPParam, '$params["extension_point"] contains the extension point name');
-        self::assertEquals('test test2 test3', $result, 'registerPoint() returns the returned value of last extension');
+        self::assertSame('test test2 test3', $result, 'registerPoint() returns the returned value of last extension');
     }
 
     public function testRegisterPointReadOnly(): void
@@ -102,7 +102,7 @@ final class rex_extension_test extends TestCase
         $expected = 'early1 early2 normal1 normal2 late1 late2 ';
         $actual = rex_extension::registerPoint(new rex_extension_point($EP, ''));
 
-        self::assertEquals($expected, $actual);
+        self::assertSame($expected, $actual);
     }
 
     public function testRegisterMultiple(): void

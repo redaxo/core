@@ -67,23 +67,23 @@ final class rex_factory_trait_test extends TestCase
     public function testFactoryCreation(): void
     {
         self::assertFalse(rex_test_factory::hasFactoryClass(), 'initially no factory class is set');
-        self::assertEquals(rex_test_factory::class, rex_test_factory::getFactoryClass(), 'original factory class will be returned');
+        self::assertSame(rex_test_factory::class, rex_test_factory::getFactoryClass(), 'original factory class will be returned');
         $clazz = rex_test_factory::factory();
-        self::assertEquals(rex_test_factory::class, $clazz, 'factory class defaults to the original impl');
+        self::assertSame(rex_test_factory::class, $clazz, 'factory class defaults to the original impl');
         $obj = new $clazz();
-        self::assertEquals('base', $obj->doSomething(), 'call method of the original impl');
-        self::assertEquals('static-base', rex_test_factory::staticCall(), 'static method of original impl');
-        self::assertEquals('static-base', rex_test_factory::staticCallDeprecated(), 'static method of original impl');
+        self::assertSame('base', $obj->doSomething(), 'call method of the original impl');
+        self::assertSame('static-base', rex_test_factory::staticCall(), 'static method of original impl');
+        self::assertSame('static-base', rex_test_factory::staticCallDeprecated(), 'static method of original impl');
 
         rex_test_factory::setFactoryClass(rex_alternative_test_factory::class);
 
         self::assertTrue(rex_test_factory::hasFactoryClass(), 'factory class was set');
-        self::assertEquals(rex_alternative_test_factory::class, rex_test_factory::getFactoryClass(), 'factory class will be returned');
+        self::assertSame(rex_alternative_test_factory::class, rex_test_factory::getFactoryClass(), 'factory class will be returned');
         $clazz = rex_test_factory::factory();
-        self::assertEquals(rex_alternative_test_factory::class, $clazz, 'alternative factory class will be used');
+        self::assertSame(rex_alternative_test_factory::class, $clazz, 'alternative factory class will be used');
         $obj = new $clazz();
-        self::assertEquals('overridden', $obj->doSomething(), 'call method of the alternative impl');
-        self::assertEquals('static-overridden', rex_test_factory::staticCall(), 'static method of alternative impl');
-        self::assertEquals('static-overridden', rex_test_factory::staticCallDeprecated(), 'static method of alternative impl');
+        self::assertSame('overridden', $obj->doSomething(), 'call method of the alternative impl');
+        self::assertSame('static-overridden', rex_test_factory::staticCall(), 'static method of alternative impl');
+        self::assertSame('static-overridden', rex_test_factory::staticCallDeprecated(), 'static method of alternative impl');
     }
 }

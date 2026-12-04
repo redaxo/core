@@ -24,7 +24,7 @@ final class rex_socket_test extends TestCase
     {
         $socket = rex_socket::factory('www.example.com');
         $socket->setOptions([]);
-        self::assertEquals(rex_socket::class, $socket::class);
+        self::assertSame(rex_socket::class, $socket::class);
         return $socket;
     }
 
@@ -33,14 +33,14 @@ final class rex_socket_test extends TestCase
         rex::setProperty('socket_proxy', 'proxy.example.com:8888');
         $socket = rex_socket::factory('www.example.com');
         $socket->setOptions([]);
-        self::assertEquals(rex_socket_proxy::class, $socket::class);
+        self::assertSame(rex_socket_proxy::class, $socket::class);
     }
 
     public function testFactoryUrl(): void
     {
         $socket = rex_socket::factoryUrl('www.example.com');
         $socket->setOptions([]);
-        self::assertEquals(rex_socket::class, $socket::class);
+        self::assertSame(rex_socket::class, $socket::class);
     }
 
     public function testFactoryUrlProxy(): void
@@ -48,7 +48,7 @@ final class rex_socket_test extends TestCase
         rex::setProperty('socket_proxy', 'proxy.example.com:8888');
         $socket = rex_socket::factoryUrl('www.example.com');
         $socket->setOptions([]);
-        self::assertEquals(rex_socket_proxy::class, $socket::class);
+        self::assertSame(rex_socket_proxy::class, $socket::class);
     }
 
     #[Depends('testFactory')]

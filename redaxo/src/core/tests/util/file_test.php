@@ -38,7 +38,7 @@ final class rex_file_test extends TestCase
         $file = self::getPath('non_existing.txt');
         self::assertNull(rex_file::get($file), 'get() returns null for non-existing files');
         $myDefault = 'myDefault';
-        self::assertEquals($myDefault, rex_file::get($file, $myDefault), 'get() returns given default value for non-existing files');
+        self::assertSame($myDefault, rex_file::get($file, $myDefault), 'get() returns given default value for non-existing files');
     }
 
     public function testGetConfigDefault(): void
@@ -136,7 +136,7 @@ final class rex_file_test extends TestCase
     #[DataProvider('dataTestExtension')]
     public function testExtension(string $file, string $expectedExtension): void
     {
-        self::assertEquals($expectedExtension, rex_file::extension($file), 'extension() returns file extension');
+        self::assertSame($expectedExtension, rex_file::extension($file), 'extension() returns file extension');
     }
 
     /** @return iterable<int, array{0: string, 1: string, 2?: string}> */
@@ -172,6 +172,6 @@ final class rex_file_test extends TestCase
     {
         $file = self::getPath('test.php');
         rex_file::put($file, 'a<?php echo "b";');
-        self::assertEquals('ab', rex_file::getOutput($file), 'getOutput() returns the executed content');
+        self::assertSame('ab', rex_file::getOutput($file), 'getOutput() returns the executed content');
     }
 }

@@ -143,17 +143,17 @@ final class rex_rex_test extends TestCase
 
     public function testGetTablePrefix(): void
     {
-        self::assertEquals(rex::getTablePrefix(), 'rex_', 'table prefix defauts to rex_');
+        self::assertSame(rex::getTablePrefix(), 'rex_', 'table prefix defauts to rex_');
     }
 
     public function testGetTable(): void
     {
-        self::assertEquals(rex::getTable('mytable'), 'rex_mytable', 'tablename gets properly prefixed');
+        self::assertSame(rex::getTable('mytable'), 'rex_mytable', 'tablename gets properly prefixed');
     }
 
     public function testGetTempPrefix(): void
     {
-        self::assertEquals(rex::getTempPrefix(), 'tmp_', 'temp prefix defaults to tmp_');
+        self::assertSame(rex::getTempPrefix(), 'tmp_', 'temp prefix defaults to tmp_');
     }
 
     public function testGetServer(): void
@@ -162,9 +162,9 @@ final class rex_rex_test extends TestCase
 
         try {
             rex::setProperty('server', 'http://www.redaxo.org');
-            self::assertEquals('http://www.redaxo.org/', rex::getServer());
-            self::assertEquals('https://www.redaxo.org/', rex::getServer('https'));
-            self::assertEquals('www.redaxo.org/', rex::getServer(''));
+            self::assertSame('http://www.redaxo.org/', rex::getServer());
+            self::assertSame('https://www.redaxo.org/', rex::getServer('https'));
+            self::assertSame('www.redaxo.org/', rex::getServer(''));
         } finally {
             rex::setProperty('server', $origServer);
         }

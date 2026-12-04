@@ -85,7 +85,7 @@ final class rex_instance_list_pool_trait_test extends TestCase
 
     public function testGetInstanceListPoolKey(): void
     {
-        self::assertEquals('1', rex_test_instance_list_pool::getInstanceListPoolKey(1));
-        self::assertEquals('2###test', rex_test_instance_list_pool::getInstanceListPoolKey([2, 'test']));
+        self::assertSame('1', rex_test_instance_list_pool::getInstanceListPoolKey(1));
+        self::assertSame('2###test', rex_test_instance_list_pool::getInstanceListPoolKey([2, 'test']));
     }
 }

@@ -34,7 +34,7 @@ final class rex_validator_test extends TestCase
     #[DataProvider('dataType')]
     public function testType(string $value, string $type, bool $expected): void
     {
-        self::assertEquals($expected, rex_validator::factory()->type($value, $type));
+        self::assertSame($expected, rex_validator::factory()->type($value, $type));
     }
 
     public function testMinLength(): void
@@ -81,7 +81,7 @@ final class rex_validator_test extends TestCase
     #[DataProvider('dataUrl')]
     public function testUrl(string $value, bool $isValid): void
     {
-        self::assertEquals($isValid, rex_validator::factory()->url($value));
+        self::assertSame($isValid, rex_validator::factory()->url($value));
     }
 
     /** @return list<array{string, bool}> */
@@ -99,7 +99,7 @@ final class rex_validator_test extends TestCase
     #[DataProvider('dataEmail')]
     public function testEmail(string $value, bool $isValid): void
     {
-        self::assertEquals($isValid, rex_validator::factory()->email($value));
+        self::assertSame($isValid, rex_validator::factory()->email($value));
     }
 
     public function testMatch(): void
