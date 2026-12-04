@@ -7,8 +7,11 @@ use Redaxo\Core\Security\UserSession;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\BadgeVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
 use Redaxo\Core\View\Fragment;
@@ -34,15 +37,6 @@ $isCurrent = static fn (array $row): bool => $row['session_id'] === session_id()
 // the session id itself must not be exposed, a short hash is enough to tell the sessions apart
 $hash = static fn (array $row): string => UserSession::hashSessionId((string) $row['session_id']);
 
-$list->column(
-    'remove_session',
-    '',
-    static fn (array $row): ?Html => $isCurrent($row) ? null : Html::raw('<i class="rex-icon rex-icon-delete" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('delete') . '</span>'),
-    type: TableColumnType::Icon,
-    // the current session can not be removed
-    link: static fn (array $row): ?string => $isCurrent($row) ? null : $list->getUrl(['user_id' => $userId, 'session_hash' => $hash($row)] + UserRemoveSession::getUrlParams()),
-    linkAttributes: ['data-confirm' => I18n::rawMsg('confirm_remove_session')],
-);
 $list->column('session_id', I18n::rawMsg('session_id'), static fn (array $row): Html => Html::raw(
     escape(substr($hash($row), 0, 12)) . ($row['cookie_key'] ? ' ' . (string) new Badge(I18n::rawMsg('stay_logged_in'), BadgeVariant::Warning)->render() : ''),
 ));
@@ -52,6 +46,14 @@ $list->column('starttime', I18n::rawMsg('starttime'), static fn (array $row): st
 $list->column('last_activity', I18n::rawMsg('last_activity'), static fn (array $row): string|Badge => $isCurrent($row)
     ? new Badge(I18n::rawMsg('active_session'), BadgeVariant::Info)
     : Formatter::intlDateTime((string) $row['last_activity'], IntlDateFormatter::SHORT));
+// the current session can not be removed
+$list->column('remove_session', I18n::rawMsg('actions'), static fn (array $row): ?Actions => $isCurrent($row) ? null : new Actions([new Action(
+    I18n::msg('delete'),
+    $list->getUrl(['user_id' => $userId, 'session_hash' => $hash($row)] + UserRemoveSession::getUrlParams()),
+    IconName::Delete,
+    danger: true,
+    confirm: I18n::rawMsg('confirm_remove_session'),
+)]), type: TableColumnType::Action);
 $content = (string) $list->render();
 
 $fragment = new Fragment();

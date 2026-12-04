@@ -6,7 +6,10 @@ use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
 use Redaxo\Core\View\Fragment;
@@ -32,20 +35,17 @@ $currentAuth = $userId == Core::requireUser()->id ? BackendLogin::requireCurrent
 // the current auth method can not be removed
 $removable = static fn (array $row): bool => $currentAuth !== $row['id'];
 
-$list->column(
-    'remove_auth',
-    '',
-    static fn (array $row): ?Html => $removable($row) ? Html::raw('<i class="rex-icon rex-icon-delete" aria-hidden="true"></i>') : null,
-    type: TableColumnType::Icon,
-    link: static fn (array $row): ?string => $removable($row)
-        ? $list->getUrl(['user_id' => $userId] + (null === $row['id'] ? ['password' => 1] : ['passkey_id' => (string) $row['id']]) + UserRemoveAuthMethod::getUrlParams())
-        : null,
-    linkAttributes: ['data-confirm' => I18n::rawMsg('confirm_remove_auth')],
-);
 $list->column('id', I18n::rawMsg('auth_method'), static fn (array $row): Html => null === $row['id']
     ? new Badge(I18n::rawMsg('password'))->render()
     : Html::raw((string) new Badge(I18n::rawMsg('passkey'))->render() . ' ' . escape((string) $row['id'])));
 $list->column('createdate', I18n::rawMsg('created_on'), static fn (array $row): string => Formatter::intlDateTime((string) $row['createdate'], IntlDateFormatter::SHORT));
+$list->column('remove_auth', I18n::rawMsg('actions'), static fn (array $row): ?Actions => $removable($row) ? new Actions([new Action(
+    I18n::msg('delete'),
+    $list->getUrl(['user_id' => $userId] + (null === $row['id'] ? ['password' => 1] : ['passkey_id' => (string) $row['id']]) + UserRemoveAuthMethod::getUrlParams()),
+    IconName::Delete,
+    danger: true,
+    confirm: I18n::rawMsg('confirm_remove_auth'),
+)]) : null, type: TableColumnType::Action);
 
 $content = (string) $list->render();
 

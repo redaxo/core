@@ -1,6 +1,5 @@
 <?php
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
@@ -23,6 +22,7 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Pager;
+use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
@@ -250,7 +250,7 @@ if ($hasCategoryPerm) {
                     <td class="rex-table-icon">
                         <input type="checkbox" id="rex-mediapool-select-all" data-rex-check-all="selectedmedia[]" />
                     </td>
-                    <td colspan="5">
+                    <td colspan="4">
                         <div class="rex-button-toolbar" data-spacing="wide">
                             <label for="rex-mediapool-select-all">' . I18n::msg('pool_select_all') . '</label>
                             <div class="rex-button-toolbar" role="group" aria-labelledby="rex-mediapool-selected">
@@ -316,24 +316,26 @@ foreach ($items as $media) {
                         <p>' . escape($media->fileName) . ' <span class="rex-u-text-muted">' . Formatter::bytes($media->size) . '</span></p>
                     '),
         'updated' => Html::raw('<p>' . Formatter::intlDateTime($media->updateDate) . '</p><p class="rex-u-text-muted">' . escape($media->updateUser) . '</p>'),
-        'edit' => Html::raw('<a class="rex-u-link-expanded" href="' . $ilink . '">' . I18n::msg('edit') . '</a>'),
-        'functions' => Html::raw(Extension::dispatch(new MediaListFunctions($media, $openerLink))),
+        // the "pick" button of the picker comes first, the EP may add further buttons
+        'functions' => Html::raw('<div class="rex-actions">'
+            . Extension::dispatch(new MediaListFunctions($media, $openerLink))
+            . (string) new Action(I18n::msg('edit'), $ilink, IconName::Edit)->render()
+            . '</div>'),
     ];
 }
 
 if (0 == $pager->getRowCount()) {
-    $rows[] = new TableRow([new TableCell(null), new TableCell(I18n::rawMsg('pool_nomediafound'), 5)]);
+    $rows[] = new TableRow([new TableCell(null), new TableCell(I18n::rawMsg('pool_nomediafound'), 4)]);
 }
 
 $wordBreak = new HtmlAttributes(['class' => ['rex-u-word-break']]);
 $panel .= (string) new Table(
     [
-        TableColumn::forKey(Html::raw('<a class="rex-u-link-expanded" href="' . Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)) . '"' . Accesskey::attributes(I18n::msg('pool_file_insert'), 'add') . '><i class="rex-icon rex-icon-add-media" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('pool_file_insert') . '</span></a>'), 'select', TableColumnType::Icon),
+        TableColumn::forKey(null, 'select', TableColumnType::Icon),
         TableColumn::forKey(I18n::rawMsg('pool_file_thumbnail'), 'thumbnail', TableColumnType::Thumbnail, $wordBreak),
         TableColumn::forKey(I18n::rawMsg('pool_file_info') . ' / ' . I18n::rawMsg('pool_file_description'), 'info', attributes: $wordBreak, title: I18n::rawMsg('pool_file_info')),
         TableColumn::forKey(I18n::rawMsg('pool_last_update'), 'updated'),
-        TableColumn::forKey(I18n::rawMsg('pool_file_functions'), 'edit', TableColumnType::Action),
-        TableColumn::forKey(null, 'functions', TableColumnType::Action),
+        TableColumn::forKey(I18n::rawMsg('pool_file_functions'), 'functions', TableColumnType::Action),
     ],
     $rows,
     footer: Html::raw($footer),
@@ -347,7 +349,8 @@ $panel .= '
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('pool_file_caption', $rexFileCategoryName), false);
-$fragment->setVar('options', $toolbar, false);
+$addMedia = new Button(I18n::rawMsg('pool_file_insert'), Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)), IconName::AddMedia, accesskey: 'add');
+$fragment->setVar('options', '<div class="rex-button-toolbar">' . (string) $addMedia->render() . $toolbar . '</div>', false);
 $fragment->setVar('content', $panel, false);
 $content = $fragment->parse('core/page/section.php');
 

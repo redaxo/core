@@ -1,6 +1,5 @@
 <?php
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
@@ -8,8 +7,14 @@ use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\MediaPool\MediaCategoryHandler;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
-use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\Fragment;
@@ -109,31 +114,38 @@ if ($PERMALL) {
     // the category being added or edited is a form
     $form = static fn (?MediaCategory $category): bool => null === $category ? 'add_cat' == $mediaMethod : 'update_file_cat' == $mediaMethod && $editId == $category->id;
 
+    $categoryIcon = (string) new Icon(IconName::MediaCategory)->render();
+    // save and cancel of a form row
+    $formActions = static fn (string $label): Html => Html::raw('<div class="rex-button-toolbar">'
+        . (string) new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit')->render()
+        . (string) new Button(I18n::rawMsg('form_abort'), $link . $catId, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
+        . '</div>');
+
     $table = (string) new Table([
-        new TableColumn(
-            Html::raw('<a class="rex-u-link-expanded" href="' . $link . $catId . '&amp;media_method=add_cat"' . Accesskey::attributes(I18n::msg('pool_kat_create'), 'add') . '><i class="rex-icon rex-icon-add-media-category" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('pool_kat_create') . '</span></a>'),
-            static fn (?MediaCategory $category): Html => null === $category || $form($category)
-                ? Html::raw('<i class="rex-icon rex-icon-media-category" aria-hidden="true"></i>')
-                : Html::raw('<a class="rex-u-link-expanded" href="' . $link . $category->id . '" title="' . escape($category->name) . '"><i class="rex-icon rex-icon-media-category" aria-hidden="true"></i></a>'),
-            TableColumnType::Icon,
-        ),
         new TableColumn(I18n::rawMsg('id'), static fn (?MediaCategory $category): int|string => $category->id ?? '-', TableColumnType::Id),
         new TableColumn(I18n::rawMsg('pool_kat_name'), static fn (?MediaCategory $category): Html => match (true) {
-            null === $category => Html::raw('<input class="rex-input" type="text" name="catname" value="" autofocus />'),
-            $form($category) => Html::raw('<input class="rex-input" type="text" name="cat_name" value="' . escape($category->name) . '" autofocus />'),
-            default => Html::raw('<a class="rex-u-link-expanded" href="' . $link . $category->id . '">' . escape($category->name) . '</a>'),
+            null === $category => Html::raw('<input class="rex-input" type="text" name="catname" value="" aria-label="' . I18n::msg('pool_kat_name') . '" autofocus />'),
+            $form($category) => Html::raw('<input class="rex-input" type="text" name="cat_name" value="' . escape($category->name) . '" aria-label="' . I18n::msg('pool_kat_name') . '" autofocus />'),
+            default => Html::raw('<a class="rex-u-link-expanded" href="' . $link . $category->id . '">' . $categoryIcon . ' ' . escape($category->name) . '</a>'),
         }),
-        new TableColumn(I18n::rawMsg('pool_kat_function'), static function (?MediaCategory $category) use ($form, $link, $catId, $editId): Html|TableCell {
+        new TableColumn(I18n::rawMsg('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Html|Actions {
             if (null === $category) {
-                return new TableCell(Html::raw('<button class="rex-button" data-variant="primary" type="submit" value="' . I18n::msg('pool_kat_create') . '"' . Accesskey::attributes(I18n::msg('pool_kat_create'), 'save') . '>' . I18n::msg('pool_kat_create') . '</button>'), 2);
+                return $formActions(I18n::rawMsg('pool_kat_create'));
             }
             if ($form($category)) {
-                return new TableCell(Html::raw('<input type="hidden" name="edit_id" value="' . $editId . '" />
-                        <button class="rex-button" data-variant="primary" type="submit" value="' . I18n::msg('pool_kat_update') . '"' . Accesskey::attributes(I18n::msg('pool_kat_update'), 'save') . '>' . I18n::msg('pool_kat_update') . '</button>'), 2);
+                return Html::raw('<input type="hidden" name="edit_id" value="' . $editId . '" />' . (string) $formActions(I18n::rawMsg('pool_kat_update')));
             }
-            return Html::raw('<a class="rex-u-link-expanded" href="' . $link . $catId . '&amp;media_method=update_file_cat&amp;edit_id=' . $category->id . '"><i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('pool_kat_edit') . '</a>');
+            return new Actions(
+                [new Action(I18n::msg('pool_kat_edit'), $link . $catId . '&media_method=update_file_cat&edit_id=' . $category->id, IconName::Edit)],
+                [new Action(
+                    I18n::msg('pool_kat_delete'),
+                    $link . $catId . '&media_method=delete_file_cat&edit_id=' . $category->id . '&' . http_build_query($csrf->getUrlParams()),
+                    IconName::Delete,
+                    danger: true,
+                    confirm: I18n::rawMsg('delete') . ' ?',
+                )],
+            );
         }, TableColumnType::Action),
-        new TableColumn(null, static fn (?MediaCategory $category): ?Html => null === $category ? null : Html::raw('<a class="rex-u-link-expanded" href="' . $link . $catId . '&amp;media_method=delete_file_cat&amp;edit_id=' . $category->id . '&amp;' . http_build_query($csrf->getUrlParams()) . '" data-confirm="' . I18n::msg('delete') . ' ?"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('pool_kat_delete') . '</a>'), TableColumnType::Action),
     ], [...('add_cat' == $mediaMethod ? [null] : []), ...$OOCats],
         rowAttributes: static fn (?MediaCategory $category): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => null === $category || $form($category)]]),
         attributes: new HtmlAttributes(['data-hover' => true]),
@@ -141,6 +153,7 @@ if ($PERMALL) {
 
     $fragment = new Fragment();
     $fragment->setVar('title', I18n::msg('pool_kat_caption'), false);
+    $fragment->setVar('options', (string) new Button(I18n::rawMsg('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, accesskey: 'add')->render(), false);
     $fragment->setVar('content', $table, false);
     $content = $fragment->parse('core/page/section.php');
 
