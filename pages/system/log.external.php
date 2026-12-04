@@ -2,6 +2,7 @@
 
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
@@ -46,7 +47,7 @@ if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
         $formElements = [];
 
         $n = [];
-        $n['field'] = (string) new Button(I18n::rawMsg('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
+        $n['field'] = (string) new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
         $formElements[] = $n;
 
         $fragment = new Fragment();

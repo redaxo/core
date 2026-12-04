@@ -7,6 +7,7 @@ use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\MediaPool\MediaCategoryHandler;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
@@ -118,17 +119,17 @@ if ($PERMALL) {
     // save and cancel of a form row
     $formActions = static fn (string $label): Html => Html::raw('<div class="rex-button-toolbar">'
         . (string) new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit')->render()
-        . (string) new Button(I18n::rawMsg('form_abort'), $link . $catId, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
+        . (string) new Button(new Translatable('form_abort'), $link . $catId, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
         . '</div>');
 
     $table = (string) new Table([
-        new TableColumn(I18n::rawMsg('id'), static fn (?MediaCategory $category): int|string => $category->id ?? '-', TableColumnType::Id),
-        new TableColumn(I18n::rawMsg('pool_kat_name'), static fn (?MediaCategory $category): Html => match (true) {
+        new TableColumn(new Translatable('id'), static fn (?MediaCategory $category): int|string => $category->id ?? '-', TableColumnType::Id),
+        new TableColumn(new Translatable('pool_kat_name'), static fn (?MediaCategory $category): Html => match (true) {
             null === $category => Html::raw('<input class="rex-input" type="text" name="catname" value="" aria-label="' . I18n::msg('pool_kat_name') . '" autofocus />'),
             $form($category) => Html::raw('<input class="rex-input" type="text" name="cat_name" value="' . escape($category->name) . '" aria-label="' . I18n::msg('pool_kat_name') . '" autofocus />'),
             default => Html::raw('<a class="rex-u-link-expanded" href="' . $link . $category->id . '">' . $categoryIcon . ' ' . escape($category->name) . '</a>'),
         }),
-        new TableColumn(I18n::rawMsg('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Html|Actions {
+        new TableColumn(new Translatable('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Html|Actions {
             if (null === $category) {
                 return $formActions(I18n::rawMsg('pool_kat_create'));
             }
@@ -136,9 +137,9 @@ if ($PERMALL) {
                 return Html::raw('<input type="hidden" name="edit_id" value="' . $editId . '" />' . (string) $formActions(I18n::rawMsg('pool_kat_update')));
             }
             return new Actions(
-                [new Action(I18n::msg('pool_kat_edit'), $link . $catId . '&media_method=update_file_cat&edit_id=' . $category->id, IconName::Edit)],
+                [new Action(new Translatable('pool_kat_edit'), $link . $catId . '&media_method=update_file_cat&edit_id=' . $category->id, IconName::Edit)],
                 [new Action(
-                    I18n::msg('pool_kat_delete'),
+                    new Translatable('pool_kat_delete'),
                     $link . $catId . '&media_method=delete_file_cat&edit_id=' . $category->id . '&' . http_build_query($csrf->getUrlParams()),
                     IconName::Delete,
                     danger: true,
@@ -153,7 +154,7 @@ if ($PERMALL) {
 
     $fragment = new Fragment();
     $fragment->setVar('title', I18n::msg('pool_kat_caption'), false);
-    $fragment->setVar('options', (string) new Button(I18n::rawMsg('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, accesskey: 'add')->render(), false);
+    $fragment->setVar('options', (string) new Button(new Translatable('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, accesskey: 'add')->render(), false);
     $fragment->setVar('content', $table, false);
     $content = $fragment->parse('core/page/section.php');
 

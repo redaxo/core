@@ -5,6 +5,7 @@ use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Security\ApiFunction\UserRemoveSession;
 use Redaxo\Core\Security\UserSession;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Action;
@@ -37,18 +38,18 @@ $isCurrent = static fn (array $row): bool => $row['session_id'] === session_id()
 // the session id itself must not be exposed, a short hash is enough to tell the sessions apart
 $hash = static fn (array $row): string => UserSession::hashSessionId((string) $row['session_id']);
 
-$list->column('session_id', I18n::rawMsg('session_id'), static fn (array $row): Html => Html::raw(
+$list->column('session_id', new Translatable('session_id'), static fn (array $row): Html => Html::raw(
     escape(substr($hash($row), 0, 12)) . ($row['cookie_key'] ? ' ' . (string) new Badge(I18n::rawMsg('stay_logged_in'), BadgeVariant::Warning)->render() : ''),
 ));
-$list->column('ip', I18n::rawMsg('ip'));
-$list->column('useragent', I18n::rawMsg('user_agent'));
-$list->column('starttime', I18n::rawMsg('starttime'), static fn (array $row): string => Formatter::intlDateTime((string) $row['starttime'], IntlDateFormatter::SHORT));
-$list->column('last_activity', I18n::rawMsg('last_activity'), static fn (array $row): string|Badge => $isCurrent($row)
+$list->column('ip', new Translatable('ip'));
+$list->column('useragent', new Translatable('user_agent'));
+$list->column('starttime', new Translatable('starttime'), static fn (array $row): string => Formatter::intlDateTime((string) $row['starttime'], IntlDateFormatter::SHORT));
+$list->column('last_activity', new Translatable('last_activity'), static fn (array $row): string|Badge => $isCurrent($row)
     ? new Badge(I18n::rawMsg('active_session'), BadgeVariant::Info)
     : Formatter::intlDateTime((string) $row['last_activity'], IntlDateFormatter::SHORT));
 // the current session can not be removed
-$list->column('remove_session', I18n::rawMsg('actions'), static fn (array $row): ?Actions => $isCurrent($row) ? null : new Actions([new Action(
-    I18n::msg('delete'),
+$list->column('remove_session', new Translatable('actions'), static fn (array $row): ?Actions => $isCurrent($row) ? null : new Actions([new Action(
+    new Translatable('delete'),
     $list->getUrl(['user_id' => $userId, 'session_hash' => $hash($row)] + UserRemoveSession::getUrlParams()),
     IconName::Delete,
     danger: true,

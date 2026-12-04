@@ -20,6 +20,7 @@ use Redaxo\Core\MediaPool\MediaCategoryChoices;
 use Redaxo\Core\MediaPool\MediaHandler;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Pager;
 use Redaxo\Core\View\Component\Action;
@@ -224,7 +225,7 @@ if ($hasCategoryPerm) {
         $e = [];
         $e['field'] = $catsSel->render();
         $e['left'] = I18n::msg('pool_changecat_selectedmedia_prefix');
-        $e['right'] = (string) new Button(I18n::rawMsg('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, variant: ButtonVariant::Field, type: 'submit', attributes: new HtmlAttributes([
+        $e['right'] = (string) new Button(new Translatable('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, variant: ButtonVariant::Field, type: 'submit', attributes: new HtmlAttributes([
             'name' => 'media_method',
             'value' => 'updatecat_selectedmedia',
         ]))->render();
@@ -235,13 +236,13 @@ if ($hasCategoryPerm) {
     }
 
     $buttons = [
-        new Button(I18n::rawMsg('pool_delete_selectedmedia'), icon: IconName::Delete, variant: ButtonVariant::Danger, size: ButtonSize::Small, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
+        new Button(new Translatable('pool_delete_selectedmedia'), icon: IconName::Delete, variant: ButtonVariant::Danger, size: ButtonSize::Small, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
             'name' => 'media_method',
             'value' => 'delete_selectedmedia',
         ])),
     ];
     if ('multiple' === $picker) {
-        $buttons[] = new Button(I18n::rawMsg('pool_get_selectedmedia'), icon: IconName::Add, variant: ButtonVariant::Primary, size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-pick-checked' => 'selectedmedia[]']));
+        $buttons[] = new Button(new Translatable('pool_get_selectedmedia'), icon: IconName::Add, variant: ButtonVariant::Primary, size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-pick-checked' => 'selectedmedia[]']));
     }
 
     $actionButtons = implode(' ', array_map(static fn (Button $button): string => (string) $button->render(), $buttons));
@@ -294,7 +295,7 @@ foreach ($items as $media) {
 
     $openerLink = '';
     if ('' !== $picker) {
-        $openerLink = (string) new Action(I18n::msg('pool_file_get'), icon: IconName::Pick, primary: true, attributes: new HtmlAttributes([
+        $openerLink = (string) new Action(new Translatable('pool_file_get'), icon: IconName::Pick, primary: true, attributes: new HtmlAttributes([
             'data-effect' => 'multiple' === $picker ? 'flash' : null,
             'data-rex-pick' => $media->fileName,
             'data-rex-pick-label' => $media->title,
@@ -318,23 +319,23 @@ foreach ($items as $media) {
         // the "pick" button of the picker comes first, the EP may add further buttons
         'functions' => Html::raw('<div class="rex-actions">'
             . Extension::dispatch(new MediaListFunctions($media, $openerLink))
-            . (string) new Action(I18n::msg('edit'), $ilink, IconName::Edit)->render()
+            . (string) new Action(new Translatable('edit'), $ilink, IconName::Edit)->render()
             . '</div>'),
     ];
 }
 
 if (0 == $pager->getRowCount()) {
-    $rows[] = new TableRow([new TableCell(null), new TableCell(I18n::rawMsg('pool_nomediafound'), 4)]);
+    $rows[] = new TableRow([new TableCell(null), new TableCell(new Translatable('pool_nomediafound'), 4)]);
 }
 
 $wordBreak = new HtmlAttributes(['class' => ['rex-u-word-break']]);
 $panel .= (string) new Table(
     [
         TableColumn::forKey(null, 'select', TableColumnType::Icon),
-        TableColumn::forKey(I18n::rawMsg('pool_file_thumbnail'), 'thumbnail', TableColumnType::Thumbnail, $wordBreak),
+        TableColumn::forKey(new Translatable('pool_file_thumbnail'), 'thumbnail', TableColumnType::Thumbnail, $wordBreak),
         TableColumn::forKey(I18n::rawMsg('pool_file_info') . ' / ' . I18n::rawMsg('pool_file_description'), 'info', attributes: $wordBreak, title: I18n::rawMsg('pool_file_info')),
-        TableColumn::forKey(I18n::rawMsg('pool_last_update'), 'updated'),
-        TableColumn::forKey(I18n::rawMsg('pool_file_functions'), 'functions', TableColumnType::Action),
+        TableColumn::forKey(new Translatable('pool_last_update'), 'updated'),
+        TableColumn::forKey(new Translatable('pool_file_functions'), 'functions', TableColumnType::Action),
     ],
     $rows,
     footer: Html::raw($footer),
@@ -348,7 +349,7 @@ $panel .= '
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('pool_file_caption', $rexFileCategoryName), false);
-$addMedia = new Button(I18n::rawMsg('pool_file_insert'), Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)), IconName::AddMedia, accesskey: 'add');
+$addMedia = new Button(new Translatable('pool_file_insert'), Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)), IconName::AddMedia, accesskey: 'add');
 $fragment->setVar('options', '<div class="rex-button-toolbar">' . (string) $addMedia->render() . $toolbar . '</div>', false);
 $fragment->setVar('content', $panel, false);
 $content = $fragment->parse('core/page/section.php');

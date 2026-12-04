@@ -110,7 +110,7 @@ if ($category) {
 
 $addCategory = '';
 if ($user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()) {
-    $addCategory = (string) new Button(I18n::rawMsg('add_category'), $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $structureContext->catStart]), IconName::AddCategory, accesskey: 'add')->render();
+    $addCategory = (string) new Button(new Translatable('add_category'), $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $structureContext->catStart]), IconName::AddCategory, accesskey: 'add')->render();
 }
 
 // --------------------- COUNT CATEGORY ROWS
@@ -181,8 +181,8 @@ $statusToggle = /** @param (Closure(int|null): string)|null $url */ static funct
 
 // "change" as the main action, "delete" in the menu; disabled without url, left out without permission
 $rowActions = static function (bool $canEdit, ?string $editUrl, bool $canDelete, ?string $deleteUrl): ?Actions {
-    $actions = $canEdit ? [new Action(I18n::msg('change'), $editUrl, IconName::Edit, disabled: null === $editUrl)] : [];
-    $menu = $canDelete ? [new Action(I18n::msg('delete'), $deleteUrl, IconName::Delete, danger: true, confirm: I18n::rawMsg('structure_delete_all_languages'), disabled: null === $deleteUrl)] : [];
+    $actions = $canEdit ? [new Action(new Translatable('change'), $editUrl, IconName::Edit, disabled: null === $editUrl)] : [];
+    $menu = $canDelete ? [new Action(new Translatable('delete'), $deleteUrl, IconName::Delete, danger: true, confirm: I18n::rawMsg('structure_delete_all_languages'), disabled: null === $deleteUrl)] : [];
 
     return [] === $actions && [] === $menu ? null : new Actions($actions, $menu);
 };
@@ -190,11 +190,11 @@ $rowActions = static function (bool $canEdit, ?string $editUrl, bool $canDelete,
 // save and cancel of a form row
 $formActions = static fn (string $hiddenFields, string $label, string $name, string $cancelUrl): Html => Html::raw($hiddenFields . '<div class="rex-button-toolbar">'
     . (string) new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => $name]))->render()
-    . (string) new Button(I18n::rawMsg('form_abort'), $cancelUrl, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
+    . (string) new Button(new Translatable('form_abort'), $cancelUrl, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
     . '</div>');
 
 $categoryMetaToggle = static fn (MetaForm $meta): string => $meta->hasFields()
-    ? (string) new Action(I18n::msg('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
+    ? (string) new Action(new Translatable('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
         'class' => ['collapsed' => !$meta->hasErrors()],
         'data-toggle' => 'collapse',
         'data-target' => '#rex-structure-category-metainfo',
@@ -213,11 +213,11 @@ $canEdit = $user->hasPerm('editCategory[]');
 $canDelete = $user->hasPerm('deleteCategory[]');
 $categoryCancelUrl = $structureContext->getContext()->getUrl(['catstart' => $structureContext->catStart]);
 $categoryColumns = [
-    TableColumn::forKey(I18n::rawMsg('header_id'), 'id', TableColumnType::Id),
-    TableColumn::forKey(I18n::rawMsg('header_category'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-category']])),
-    TableColumn::forKey(I18n::rawMsg('header_priority'), 'priority', TableColumnType::Priority),
-    TableColumn::forKey(I18n::rawMsg('status'), 'status'),
-    TableColumn::forKey(I18n::rawMsg('actions'), 'functions', TableColumnType::Action),
+    TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id),
+    TableColumn::forKey(new Translatable('header_category'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-category']])),
+    TableColumn::forKey(new Translatable('header_priority'), 'priority', TableColumnType::Priority),
+    TableColumn::forKey(new Translatable('status'), 'status'),
+    TableColumn::forKey(new Translatable('actions'), 'functions', TableColumnType::Action),
 ];
 
 /** @var list<array<string, mixed>|TableRow|Html|null> $rows */
@@ -261,7 +261,7 @@ for ($i = 0; $i < $KAT->getRows(); ++$i, $KAT->next()) {
     $katHasChildElements = (count($katObject->getChildren()) > 0 || count($katObject->getArticles()) > 1); // contains child categories or articles other than the start article
     $katIcon = new Icon(
         $katHasChildElements ? IconName::Category : IconName::CategoryWithoutElements,
-        $katHasChildElements ? I18n::msg('category_has_child_elements') : I18n::msg('category_without_child_elements'),
+        $katHasChildElements ? I18n::rawMsg('category_has_child_elements') : I18n::rawMsg('category_without_child_elements'),
     );
 
     $status = $KAT->getIntValue('status');
@@ -364,7 +364,7 @@ $templateChoices = $templateChoices ?: ['' => I18n::msg('option_no_template')];
 if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId && !$user->getComplexPerm('structure')->hasMountpoints())) {
     // --------------------- ARTIKEL LIST
     if ($user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()) {
-        $artAddLink = (string) new Button(I18n::rawMsg('article_add'), $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $structureContext->artStart]), IconName::AddArticle, accesskey: 'add_2')->render();
+        $artAddLink = (string) new Button(new Translatable('article_add'), $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $structureContext->artStart]), IconName::AddArticle, accesskey: 'add_2')->render();
     }
 
     $articleOrderBy = Extension::dispatch(new ArticleListOrder($category, $structureContext->languageId));
@@ -442,8 +442,8 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
         $articleId = $sql->getIntValue('id');
         $isStartArticle = $sql->getBoolValue('startarticle');
         $articleIcon = match (true) {
-            $articleId === Article::getSiteStartArticleId() => new Icon(IconName::Sitestartarticle, I18n::msg('startpage')),
-            $isStartArticle => new Icon(IconName::Startarticle, I18n::msg('start_article')),
+            $articleId === Article::getSiteStartArticleId() => new Icon(IconName::Sitestartarticle, I18n::rawMsg('startpage')),
+            $isStartArticle => new Icon(IconName::Startarticle, I18n::rawMsg('start_article')),
             default => new Icon(IconName::Article),
         };
 
@@ -501,13 +501,13 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
 
     $echo .= (string) new Table(
         [
-            TableColumn::forKey(I18n::rawMsg('header_id'), 'id', TableColumnType::Id),
-            TableColumn::forKey(I18n::rawMsg('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
-            TableColumn::forKey(I18n::rawMsg('header_template'), 'template', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
-            TableColumn::forKey(I18n::rawMsg('header_date'), 'date', TableColumnType::Date),
-            TableColumn::forKey(I18n::rawMsg('header_priority'), 'priority', TableColumnType::Priority),
-            TableColumn::forKey(I18n::rawMsg('status'), 'status'),
-            TableColumn::forKey(I18n::rawMsg('actions'), 'functions', TableColumnType::Action),
+            TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id),
+            TableColumn::forKey(new Translatable('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
+            TableColumn::forKey(new Translatable('header_template'), 'template', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
+            TableColumn::forKey(new Translatable('header_date'), 'date', TableColumnType::Date),
+            TableColumn::forKey(new Translatable('header_priority'), 'priority', TableColumnType::Priority),
+            TableColumn::forKey(new Translatable('status'), 'status'),
+            TableColumn::forKey(new Translatable('actions'), 'functions', TableColumnType::Action),
         ],
         $rows,
         rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),

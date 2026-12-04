@@ -136,7 +136,7 @@ $sideContent = [];
 $content = '
     <h3>' . I18n::msg('delete_cache') . '</h3>
     <p>' . I18n::msg('delete_cache_description') . '</p>
-    <p>' . (string) new Button(I18n::rawMsg('delete_cache'), Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()), IconName::Delete, ButtonVariant::Danger)->render() . '</p>';
+    <p>' . (string) new Button(new Translatable('delete_cache'), Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()), IconName::Delete, ButtonVariant::Danger)->render() . '</p>';
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('system_features'));

@@ -14,10 +14,10 @@ use Redaxo\Core\View\RendersView;
  *
  * ```php
  * new Actions(
- *     [new Action(I18n::msg('edit'), $editUrl, IconName::Edit)],
+ *     [new Action(new Translatable('edit'), $editUrl, IconName::Edit)],
  *     menu: [
- *         new Action(I18n::msg('duplicate'), $copyUrl, IconName::Duplicate),
- *         new Action(I18n::msg('delete'), $deleteUrl, IconName::Delete, danger: true, confirm: I18n::msg('delete') . '?'),
+ *         new Action(new Translatable('duplicate'), $copyUrl, IconName::Duplicate),
+ *         new Action(new Translatable('delete'), $deleteUrl, IconName::Delete, danger: true, confirm: I18n::rawMsg('delete') . '?'),
  *     ],
  * );
  * ```

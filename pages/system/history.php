@@ -5,6 +5,7 @@ use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
@@ -24,7 +25,7 @@ if ('clearall' == Request::request('func', 'string')) {
 
 $content = I18n::rawMsg('structure_history_info_content');
 $content .= '<p>' . (string) new Button(
-    I18n::rawMsg('structure_history_button_delete_history'),
+    new Translatable('structure_history_button_delete_history'),
     Url::currentBackendPage(['func' => 'clearall'] + $csrfToken->getUrlParams()),
     IconName::Delete,
     ButtonVariant::Danger,

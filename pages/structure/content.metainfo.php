@@ -148,7 +148,7 @@ if (1 == $article->getRows()) {
                         <input type="hidden" name="content_section_id" value="' . $ctype . '" />
                         ' . $csrfToken->getHiddenField() . '
                         ' . $form . '
-                        ' . (string) new Button(I18n::rawMsg('update_metadata'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+                        ' . (string) new Button(new Translatable('update_metadata'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
         'class' => ['rex-u-float-start'],
         'name' => 'savemeta',
         'value' => '1',

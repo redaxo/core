@@ -7,6 +7,7 @@ use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Security\WebAuthn;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
@@ -116,7 +117,7 @@ $content .= '</fieldset>';
 
 $formElements = [];
 $n = [];
-$n['field'] = (string) new Button(I18n::rawMsg('login'), icon: IconName::SignIn, variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes(['data-width' => 'full']))->render();
+$n['field'] = (string) new Button(new Translatable('login'), icon: IconName::SignIn, variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes(['data-width' => 'full']))->render();
 $formElements[] = $n;
 
 $fragment = new Fragment();

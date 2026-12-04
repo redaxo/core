@@ -218,7 +218,7 @@ $confirmField = static function (string $id) use ($login, $passkeyVerify): strin
     if ($login->getPasskey()) {
         $n['label'] = '<label for="' . $id . '">' . I18n::msg('passkey_current') . '</label>';
         $n['field'] = '<div data-auth-passkey-verify="' . escape($passkeyVerify) . '">
-        ' . (string) new Button(I18n::rawMsg('passkey_current_verify'), icon: IconName::Password, attributes: new HtmlAttributes(['id' => $id]))->render() . '
+        ' . (string) new Button(new Translatable('passkey_current_verify'), icon: IconName::Password, attributes: new HtmlAttributes(['id' => $id]))->render() . '
         <i class="rex-icon rex-icon-success rex-u-text-success rex-u-hidden" aria-hidden="true"></i>
         <input type="hidden" name="passkey_verify"/>
     </div>';
@@ -263,7 +263,7 @@ $content .= '</fieldset>';
 $formElements = [];
 
 $n = [];
-$n['field'] = (string) new Button(I18n::rawMsg('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+$n['field'] = (string) new Button(new Translatable('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
     'class' => ['rex-form-aligned'],
     'name' => 'upd_psw_button',
     'value' => '1',
@@ -288,7 +288,7 @@ $content .= '</fieldset>';
 $formElements = [];
 
 $n = [];
-$n['field'] = (string) new Button(I18n::rawMsg('passkey_add'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+$n['field'] = (string) new Button(new Translatable('passkey_add'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
     'class' => ['rex-form-aligned'],
     'name' => 'add_passkey',
     'value' => '1',

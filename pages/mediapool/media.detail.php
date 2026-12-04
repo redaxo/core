@@ -23,6 +23,7 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Breakpoint;
@@ -212,7 +213,7 @@ if ('' != $success) {
 
 $openerLink = '';
 if ('' !== $picker) {
-    $openerLink = (string) new Action(I18n::msg('pool_file_get'), icon: IconName::Pick, primary: true, attributes: new HtmlAttributes([
+    $openerLink = (string) new Action(new Translatable('pool_file_get'), icon: IconName::Pick, primary: true, attributes: new HtmlAttributes([
         'data-effect' => 'multiple' === $picker ? 'flash' : null,
         'data-rex-pick' => $fname,
         'data-rex-pick-label' => $gf->getStringValue('title'),
@@ -285,7 +286,7 @@ if ($TPERM) {
     $formElements = [];
 
     $e = [];
-    $e['field'] = (string) new Button(I18n::rawMsg('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
+    $e['field'] = (string) new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
         'class' => ['rex-form-aligned'],
         'data-rex-submit-shortcut' => true,
         'name' => 'btn_update',
@@ -293,7 +294,7 @@ if ($TPERM) {
     ]))->render();
     $formElements[] = $e;
     $e = [];
-    $e['field'] = (string) new Button(I18n::rawMsg('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
+    $e['field'] = (string) new Button(new Translatable('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
         'name' => 'btn_delete',
         'value' => '1',
     ]))->render();

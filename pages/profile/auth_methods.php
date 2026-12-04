@@ -4,6 +4,7 @@ use Redaxo\Core\Core;
 use Redaxo\Core\Security\ApiFunction\UserRemoveAuthMethod;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Action;
@@ -35,12 +36,12 @@ $currentAuth = $userId == Core::requireUser()->id ? BackendLogin::requireCurrent
 // the current auth method can not be removed
 $removable = static fn (array $row): bool => $currentAuth !== $row['id'];
 
-$list->column('id', I18n::rawMsg('auth_method'), static fn (array $row): Html => null === $row['id']
+$list->column('id', new Translatable('auth_method'), static fn (array $row): Html => null === $row['id']
     ? new Badge(I18n::rawMsg('password'))->render()
     : Html::raw((string) new Badge(I18n::rawMsg('passkey'))->render() . ' ' . escape((string) $row['id'])));
-$list->column('createdate', I18n::rawMsg('created_on'), static fn (array $row): string => Formatter::intlDateTime((string) $row['createdate'], IntlDateFormatter::SHORT));
-$list->column('remove_auth', I18n::rawMsg('actions'), static fn (array $row): ?Actions => $removable($row) ? new Actions([new Action(
-    I18n::msg('delete'),
+$list->column('createdate', new Translatable('created_on'), static fn (array $row): string => Formatter::intlDateTime((string) $row['createdate'], IntlDateFormatter::SHORT));
+$list->column('remove_auth', new Translatable('actions'), static fn (array $row): ?Actions => $removable($row) ? new Actions([new Action(
+    new Translatable('delete'),
     $list->getUrl(['user_id' => $userId] + (null === $row['id'] ? ['password' => 1] : ['passkey_id' => (string) $row['id']]) + UserRemoveAuthMethod::getUrlParams()),
     IconName::Delete,
     danger: true,

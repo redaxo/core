@@ -21,6 +21,7 @@ use Redaxo\Core\MediaPool\MediaCategoryChoices;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Button;
@@ -231,7 +232,7 @@ final class View
 
         $addSubmit = '';
         if ($closeForm && '' !== $picker) {
-            $addSubmit = (string) new Button(I18n::rawMsg('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']))->render();
+            $addSubmit = (string) new Button(new Translatable('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']))->render();
         }
 
         $panel = '';

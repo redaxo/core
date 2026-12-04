@@ -11,6 +11,7 @@ use Redaxo\Core\Log\LogEntry;
 use Redaxo\Core\Log\LogFile;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
@@ -68,10 +69,10 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
 }
 
 $content .= (string) new Table([
-    TableColumn::forKey(I18n::rawMsg('cronjob_log_date'), 'date', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
-    TableColumn::forKey(I18n::rawMsg('cronjob_name'), 'name'),
-    TableColumn::forKey(I18n::rawMsg('cronjob_log_message'), 'message'),
-    TableColumn::forKey(I18n::rawMsg('cronjob_trigger'), 'trigger'),
+    TableColumn::forKey(new Translatable('cronjob_log_date'), 'date', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
+    TableColumn::forKey(new Translatable('cronjob_name'), 'name'),
+    TableColumn::forKey(new Translatable('cronjob_log_message'), 'message'),
+    TableColumn::forKey(new Translatable('cronjob_trigger'), 'trigger'),
 ], $rows, rowAttributes: static fn (array $row): HtmlAttributes => new HtmlAttributes([
     'class' => $row['error'] ? 'rex-state-error' : 'rex-state-success',
 ]), attributes: new HtmlAttributes(['data-hover' => true]))->render();
@@ -81,13 +82,13 @@ $formElements = [];
 // XXX calc last line and use it instead
 if ($url = Editor::factory()->getUrl($logFile, 1)) {
     $n = [];
-    $n['field'] = (string) new Button(I18n::rawMsg('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
+    $n['field'] = (string) new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
     $formElements[] = $n;
 }
 
 $n = [];
 $n['field'] = (string) new Button(
-    I18n::rawMsg('syslog_delete'),
+    new Translatable('syslog_delete'),
     icon: IconName::Delete,
     variant: ButtonVariant::Danger,
     confirm: I18n::rawMsg('cronjob_delete_log_msg') . '?',
@@ -140,9 +141,9 @@ if (!$cronjobs) {
     $overviewBody = I18n::msg('cronjob_no_cronjobs');
 } else {
     $overview = (string) new Table([
-        new TableColumn(I18n::rawMsg('cronjob_name'), static fn (Cronjob $cronjob): Html => Html::raw(escape($cronjob->name) . '<br /><small class="rex-u-text-muted">' . escape($cronjob->class . '::' . $cronjob->method . '()') . '</small>')),
-        new TableColumn(I18n::rawMsg('cronjob_schedule'), static fn (Cronjob $cronjob): Html => Html::raw('<code class="rex-u-nowrap">' . escape($cronjob->schedule) . '</code>')),
-        new TableColumn(I18n::rawMsg('cronjob_lastrun'), static function (Cronjob $cronjob) use ($states): Html {
+        new TableColumn(new Translatable('cronjob_name'), static fn (Cronjob $cronjob): Html => Html::raw(escape($cronjob->name) . '<br /><small class="rex-u-text-muted">' . escape($cronjob->class . '::' . $cronjob->method . '()') . '</small>')),
+        new TableColumn(new Translatable('cronjob_schedule'), static fn (Cronjob $cronjob): Html => Html::raw('<code class="rex-u-nowrap">' . escape($cronjob->schedule) . '</code>')),
+        new TableColumn(new Translatable('cronjob_lastrun'), static function (Cronjob $cronjob) use ($states): Html {
             $state = $states[$cronjob->name] ?? null;
             $lastRun = $state['lastRun'] ?? null;
             if (null === $state || null === $lastRun) {
@@ -161,7 +162,7 @@ if (!$cronjobs) {
             }
             return Html::raw($text);
         }, attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
-        new TableColumn(I18n::rawMsg('cronjob_nexttime'), static function (Cronjob $cronjob) use ($states, $setting, $now): Html|string {
+        new TableColumn(new Translatable('cronjob_nexttime'), static function (Cronjob $cronjob) use ($states, $setting, $now): Html|string {
             if (null === $setting) {
                 return '–';
             }

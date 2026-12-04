@@ -15,6 +15,7 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
@@ -131,7 +132,7 @@ if ('' != $error) {
 }
 
 $metaToggle = static fn (MetaForm $meta): string => $meta->hasFields()
-    ? (string) new Action(I18n::msg('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
+    ? (string) new Action(new Translatable('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
         'class' => ['collapsed' => !$meta->hasErrors()],
         'data-toggle' => 'collapse',
         'data-target' => '#rex-language-metainfo',
@@ -155,14 +156,14 @@ $formCells = static fn (string $form, string $code, string $name, int $priority,
     'status' => Html::raw($buttons),
     'functions' => Html::raw('<div class="rex-button-toolbar">'
         . (string) new Button(
-            I18n::rawMsg('add' === $form ? 'language_add' : 'language_update'),
+            new Translatable('add' === $form ? 'language_add' : 'language_update'),
             variant: ButtonVariant::Primary,
             size: ButtonSize::Small,
             accesskey: 'save',
             type: 'submit',
             attributes: new HtmlAttributes(['name' => 'add' === $form ? 'add_language_save' : 'edit_language_save', 'value' => '1']),
         )->render()
-        . (string) new Button(I18n::rawMsg('form_abort'), Url::currentBackendPage(), variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
+        . (string) new Button(new Translatable('form_abort'), Url::currentBackendPage(), variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
         . '</div>'),
 ];
 
@@ -205,14 +206,14 @@ foreach ($sql as $row) {
         'name' => Html::raw('<a href="' . $editLink . '">' . escape($sql->getStringValue('name')) . '</a>'),
         'priority' => $sql->getIntValue('priority'),
         'status' => new StatusToggle(
-            I18n::msg('language_' . $status),
+            new Translatable('language_' . $status),
             $sql->getBoolValue('status'),
             Url::currentBackendPage(['language_id' => $langId, 'func' => 'editstatus', 'language_status' => $sql->getBoolValue('status') ? 0 : 1] + $csrfToken->getUrlParams()),
         ),
         'functions' => new Actions(
-            [new Action(I18n::msg('edit'), $editLink, IconName::Edit)],
+            [new Action(new Translatable('edit'), $editLink, IconName::Edit)],
             [new Action(
-                I18n::msg('delete'),
+                new Translatable('delete'),
                 $isStart ? null : Url::currentBackendPage(['func' => 'delete', 'language_id' => $langId] + $csrfToken->getUrlParams()),
                 IconName::Delete,
                 danger: true,
@@ -225,12 +226,12 @@ foreach ($sql as $row) {
 
 $content .= (string) new Table(
     [
-        TableColumn::forKey(I18n::rawMsg('id'), 'id', TableColumnType::Id),
-        TableColumn::forKey(I18n::rawMsg('language_code'), 'code'),
-        TableColumn::forKey(I18n::rawMsg('language_name'), 'name'),
-        TableColumn::forKey(I18n::rawMsg('language_priority'), 'priority', TableColumnType::Priority),
-        TableColumn::forKey(I18n::rawMsg('status'), 'status'),
-        TableColumn::forKey(I18n::rawMsg('actions'), 'functions', TableColumnType::Action),
+        TableColumn::forKey(new Translatable('id'), 'id', TableColumnType::Id),
+        TableColumn::forKey(new Translatable('language_code'), 'code'),
+        TableColumn::forKey(new Translatable('language_name'), 'name'),
+        TableColumn::forKey(new Translatable('language_priority'), 'priority', TableColumnType::Priority),
+        TableColumn::forKey(new Translatable('status'), 'status'),
+        TableColumn::forKey(new Translatable('actions'), 'functions', TableColumnType::Action),
     ],
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => (bool) ($row['mark'] ?? false)]]),
@@ -241,7 +242,7 @@ echo $message;
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('language_caption'), false);
-$fragment->setVar('options', (string) new Button(I18n::rawMsg('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, accesskey: 'add')->render(), false);
+$fragment->setVar('options', (string) new Button(new Translatable('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, accesskey: 'add')->render(), false);
 $fragment->setVar('content', $content, false);
 $content = $fragment->parse('core/page/section.php');
 

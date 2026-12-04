@@ -19,6 +19,7 @@ use Redaxo\Core\Form\Form;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
@@ -26,6 +27,7 @@ use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 
@@ -168,36 +170,36 @@ final class ArticleContentEditor extends ArticleContentBase
             $moduleAllowed = (!$this->article->templateKey || Template::checkModuleAllowed($this->article->templateKey, $this->contentSectionId, $moduleKey))
                 && (null === $module || $module::isAllowedInCategory($category));
             if ($moduleAllowed) {
-                $editAction = new Action(I18n::msg('edit'), $context->getUrl(['function' => 'edit']) . $fragment, IconName::Edit);
+                $editAction = new Action(new Translatable('edit'), $context->getUrl(['function' => 'edit']) . $fragment, IconName::Edit);
             }
 
             $deleteAction = new Action(
-                I18n::msg('delete'),
+                new Translatable('delete'),
                 $context->getUrl(['function' => 'delete', 'save' => 1] + CsrfToken::factory('structure_content_slice')->getUrlParams()) . $fragment,
                 IconName::Delete,
                 danger: true,
-                confirm: I18n::msg('confirm_delete_block'),
+                confirm: I18n::rawMsg('confirm_delete_block'),
             );
 
-            $statusLabel = I18n::msg('status_' . ($sliceStatus ? 'online' : 'offline'));
+            $statusLabel = new Translatable('status_' . ($sliceStatus ? 'online' : 'offline'));
             $status = $moduleAllowed && Core::requireUser()->hasPerm('publishSlice[]')
                 ? new StatusToggle($statusLabel, (bool) $sliceStatus, $context->getUrl(['status' => $sliceStatus ? 0 : 1] + ArticleSliceStatusChange::getUrlParams()))
                 : new StatusToggle($statusLabel, (bool) $sliceStatus);
 
             if ($moduleAllowed && Core::requireUser()->hasPerm('moveSlice[]')) {
                 $moveUpAction = new Action(
-                    I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_up'),
+                    Html::raw(I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_up')),
                     $context->getUrl(['upd' => time(), 'direction' => SliceMoveDirection::Up->value] + ArticleSliceMove::getUrlParams()) . $fragment,
                     IconName::Up,
                     hiddenLabel: true,
-                    attributes: new HtmlAttributes(['title' => I18n::msg('move_slice_up')]),
+                    attributes: new HtmlAttributes(['title' => I18n::rawMsg('move_slice_up')]),
                 );
                 $moveDownAction = new Action(
-                    I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_down'),
+                    Html::raw(I18n::msg('module') . ' ' . $moduleName . ' ' . I18n::msg('move_slice_down')),
                     $context->getUrl(['upd' => time(), 'direction' => SliceMoveDirection::Down->value] + ArticleSliceMove::getUrlParams()) . $fragment,
                     IconName::Down,
                     hiddenLabel: true,
-                    attributes: new HtmlAttributes(['title' => I18n::msg('move_slice_down')]),
+                    attributes: new HtmlAttributes(['title' => I18n::rawMsg('move_slice_down')]),
                 );
             }
         } else {
@@ -368,12 +370,12 @@ final class ArticleContentEditor extends ArticleContentBase
         $formElements = [];
 
         $n = [];
-        $n['field'] = (string) new Button(I18n::rawMsg('add_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => 'btn_save', 'value' => '1']))->render();
+        $n['field'] = (string) new Button(new Translatable('add_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => 'btn_save', 'value' => '1']))->render();
         $formElements[] = $n;
 
         $n = [];
         $n['field'] = (string) new Button(
-            I18n::rawMsg('form_abort'),
+            new Translatable('form_abort'),
             Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'language' => $this->languageId, 'content_section_id' => $this->contentSectionId]) . '#slice-add-pos-' . $this->sliceAddPosition,
             variant: ButtonVariant::Quiet,
             attributes: new HtmlAttributes(['data-align' => 'end']),
@@ -428,14 +430,14 @@ final class ArticleContentEditor extends ArticleContentBase
         $formElements = [];
 
         $n = [];
-        $n['field'] = (string) new Button(I18n::rawMsg('save_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', tooltip: I18n::rawMsg('save_and_close_tooltip'), attributes: new HtmlAttributes([
+        $n['field'] = (string) new Button(new Translatable('save_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', tooltip: I18n::rawMsg('save_and_close_tooltip'), attributes: new HtmlAttributes([
             'name' => 'btn_save',
             'value' => '1',
         ]))->render();
         $formElements[] = $n;
 
         $n = [];
-        $n['field'] = (string) new Button(I18n::rawMsg('update_block'), accesskey: 'apply', type: 'submit', tooltip: I18n::rawMsg('save_and_goon_tooltip'), attributes: new HtmlAttributes([
+        $n['field'] = (string) new Button(new Translatable('update_block'), accesskey: 'apply', type: 'submit', tooltip: I18n::rawMsg('save_and_goon_tooltip'), attributes: new HtmlAttributes([
             'name' => 'btn_update',
             'value' => '1',
             'data-rex-submit-shortcut' => true,
@@ -444,7 +446,7 @@ final class ArticleContentEditor extends ArticleContentBase
 
         $n = [];
         $n['field'] = (string) new Button(
-            I18n::rawMsg('form_abort'),
+            new Translatable('form_abort'),
             Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'content_section_id' => $contentSectionId, 'language' => $this->languageId]) . '#slice' . $sliceId,
             variant: ButtonVariant::Quiet,
             attributes: new HtmlAttributes(['data-align' => 'end']),

@@ -280,7 +280,7 @@ $fragment->setVar('autofocus', true);
 $fragment->setVar('value', $query);
 $searchForm = $fragment->parse('core/form/search.php');
 $toolbar = '<div class="rex-button-toolbar">'
-    . (string) new Button(I18n::rawMsg('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, accesskey: 'add')->render()
+    . (string) new Button(new Translatable('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, accesskey: 'add')->render()
     . '<form method="POST" action="">' . $searchForm . '</form></div>';
 
 $where = '';
@@ -316,11 +316,11 @@ $list->attributes = new HtmlAttributes(['data-hover' => true]);
 $editUrl = static fn (array $row): ?string => !$row['admin'] || $currentUser->admin ? $list->getUrl(['user_id' => (int) $row['id']]) : null;
 
 $list->column('id', 'Id', type: TableColumnType::Id, sortable: true);
-$list->column('name', I18n::rawMsg('name'), sortable: true, link: $editUrl);
-$list->column('login', I18n::rawMsg('login'), static fn (array $row): string|Html => $row['status']
+$list->column('name', new Translatable('name'), sortable: true, link: $editUrl);
+$list->column('login', new Translatable('login'), static fn (array $row): string|Html => $row['status']
     ? (string) $row['login']
     : Html::raw('<span class="rex-u-text-muted">' . escape((string) $row['login']) . '</span>'), sortable: true);
-$list->column('role', I18n::rawMsg('user_role'), static function (array $row) use ($noRole, $separator): Renderable {
+$list->column('role', new Translatable('user_role'), static function (array $row) use ($noRole, $separator): Renderable {
     if ($noRole === $row['role']) {
         return new Badge(I18n::rawMsg('user_no_role'), BadgeVariant::Warning);
     }
@@ -330,29 +330,29 @@ $list->column('role', I18n::rawMsg('user_role'), static function (array $row) us
 
     return Html::raw('<div class="rex-docs"><ul class="rex-u-small"><li>' . implode('</li><li>', explode($separator, escape((string) $row['role']))) . '</li></ul></div>');
 }, sortable: true);
-$list->column('status', I18n::rawMsg('status'), static fn (array $row): StatusToggle => new StatusToggle(
-    I18n::rawMsg($row['status'] ? 'status_active' : 'status_inactive'),
+$list->column('status', new Translatable('status'), static fn (array $row): StatusToggle => new StatusToggle(
+    new Translatable($row['status'] ? 'status_active' : 'status_inactive'),
     (bool) $row['status'],
 ), sortable: true);
-$list->column('lastlogin', I18n::rawMsg('last_login'), static fn (array $row): string => Formatter::intlDateTime(null === $row['lastlogin'] ? null : (string) $row['lastlogin']), sortable: 'desc');
+$list->column('lastlogin', new Translatable('last_login'), static fn (array $row): string => Formatter::intlDateTime(null === $row['lastlogin'] ? null : (string) $row['lastlogin']), sortable: 'desc');
 
 $canDelete = static fn (array $row): bool => $row['id'] != $currentUser->id
     && ($currentUser->admin || !$row['admin'])
     && (!($impersonator = Core::getImpersonator()) || $row['id'] != $impersonator->id);
-$list->column('functions', I18n::rawMsg('user_functions'), static function (array $row) use ($list, $editUrl, $canDelete, $currentUser): Actions {
+$list->column('functions', new Translatable('user_functions'), static function (array $row) use ($list, $editUrl, $canDelete, $currentUser): Actions {
     $edit = $editUrl($row);
     $menu = [];
     if ($currentUser->admin) {
         $canImpersonate = !Core::getImpersonator() && $row['id'] != $currentUser->id;
         $menu[] = new Action(
-            I18n::msg('login_impersonate'),
+            new Translatable('login_impersonate'),
             $canImpersonate ? Url::currentBackendPage(['_impersonate' => (int) $row['id']] + UserImpersonate::getUrlParams()) : null,
             IconName::SignIn,
             disabled: !$canImpersonate,
         );
     }
     $menu[] = new Action(
-        I18n::msg('user_delete'),
+        new Translatable('user_delete'),
         $canDelete($row) ? $list->getUrl(['func' => 'delete', 'user_id' => (int) $row['id']] + CsrfToken::factory('user_delete')->getUrlParams()) : null,
         IconName::Delete,
         danger: true,
@@ -360,7 +360,7 @@ $list->column('functions', I18n::rawMsg('user_functions'), static function (arra
         disabled: !$canDelete($row),
     );
 
-    return new Actions([new Action(I18n::msg('edit'), $edit, IconName::Edit, disabled: null === $edit)], $menu);
+    return new Actions([new Action(new Translatable('edit'), $edit, IconName::Edit, disabled: null === $edit)], $menu);
 }, type: TableColumnType::Action);
 
 $content = (string) $list->render();

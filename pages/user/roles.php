@@ -51,14 +51,14 @@ if ('' == $func) {
     $list->attributes = new HtmlAttributes(['data-hover' => true]);
     $editUrl = static fn (array $row): string => $list->getUrl(['func' => 'edit', 'id' => (int) $row['id']]);
 
-    $list->column('id', I18n::rawMsg('id'), type: TableColumnType::Id);
-    $list->column('name', I18n::rawMsg('name'), link: $editUrl);
-    $list->column('functions', I18n::rawMsg('user_functions'), static fn (array $row): Actions => new Actions(
-        [new Action(I18n::msg('edit'), $editUrl($row), IconName::Edit)],
+    $list->column('id', new Translatable('id'), type: TableColumnType::Id);
+    $list->column('name', new Translatable('name'), link: $editUrl);
+    $list->column('functions', new Translatable('user_functions'), static fn (array $row): Actions => new Actions(
+        [new Action(new Translatable('edit'), $editUrl($row), IconName::Edit)],
         [
-            new Action(I18n::msg('user_role_duplicate'), $list->getUrl(['func' => 'duplicate', 'id' => (int) $row['id']]), IconName::Duplicate),
+            new Action(new Translatable('user_role_duplicate'), $list->getUrl(['func' => 'duplicate', 'id' => (int) $row['id']]), IconName::Duplicate),
             new Action(
-                I18n::msg('user_role_delete'),
+                new Translatable('user_role_delete'),
                 $list->getUrl(['func' => 'delete', 'id' => (int) $row['id']] + CsrfToken::factory('user_role_delete')->getUrlParams()),
                 IconName::Delete,
                 danger: true,
@@ -71,7 +71,7 @@ if ('' == $func) {
 
     $fragment = new Fragment();
     $fragment->setVar('title', $title);
-    $fragment->setVar('options', (string) new Button(I18n::rawMsg('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, accesskey: 'add')->render(), false);
+    $fragment->setVar('options', (string) new Button(new Translatable('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, accesskey: 'add')->render(), false);
     $fragment->setVar('content', $content, false);
     $content = $fragment->parse('core/page/section.php');
 } else {
