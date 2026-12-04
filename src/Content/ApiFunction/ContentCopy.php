@@ -45,7 +45,7 @@ final class ContentCopy extends ApiFunction
         }
 
         $revision = null;
-        if (!ContentHandler::hasRevisionPerm($user, ArticleRevision::LIVE)) {
+        if (!ContentHandler::canEditRevision(ArticleRevision::LIVE)) {
             // the copy lands in the working version, both sides start with their live content
             $revision = ArticleRevision::WORK;
             ArticleRevision::prepare($articleId, $fromLanguageId);

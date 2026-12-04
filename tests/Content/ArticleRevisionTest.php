@@ -28,6 +28,7 @@ use function array_values;
 final class ArticleRevisionTest extends TestCase
 {
     private const int ARTICLE = 2_147_483_645;
+    private const int COPY = 2_147_483_643;
     private const string USER = 'article_revision_test';
 
     /** @var array<string, bool> */
@@ -64,7 +65,7 @@ final class ArticleRevisionTest extends TestCase
     protected function tearDown(): void
     {
         // the translation, the slices and their history are removed by the foreign keys
-        Sql::factory()->setQuery('DELETE FROM rex_article WHERE id = ?', [self::ARTICLE]);
+        Sql::factory()->setQuery('DELETE FROM rex_article WHERE id IN (?, ?)', [self::ARTICLE, self::COPY]);
 
         foreach ($this->users as $user) {
             User::clearInstance($user->id);
@@ -207,6 +208,64 @@ final class ArticleRevisionTest extends TestCase
 
         ContentHandler::deleteSlice($second->id);
         self::assertTrue(ArticleRevision::isOpen(self::ARTICLE, 1), 'deleted slice');
+    }
+
+    public function testFindOpenFollowsTheChangesOfTheContent(): void
+    {
+        $a = ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
+        ArticleRevision::prepare(self::ARTICLE, 1);
+        $work = ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK)[0];
+
+        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+
+        ContentHandler::editSlice($work->id, ['headline' => 'b']);
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE)));
+
+        // taken back
+        ContentHandler::editSlice($work->id, ['headline' => 'a']);
+        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+
+        // a change of the live revision opens the working version as well
+        ContentHandler::editSlice($a->id, ['headline' => 'a2']);
+        self::assertSame([self::ARTICLE], self::ids(ArticleRevision::findOpen(1, self::ARTICLE)));
+
+        ArticleRevision::discard(self::ARTICLE, 1);
+        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+
+        ContentHandler::editSlice($work->id, ['headline' => 'c']);
+        self::assertTrue(ArticleRevision::publish(self::ARTICLE, 1));
+        self::assertSame([], ArticleRevision::findOpen(1, self::ARTICLE));
+    }
+
+    public function testCopiedWorkingVersionKeepsItsLiveCounterparts(): void
+    {
+        Sql::factory()
+            ->setTable('rex_article')
+            ->setValues(['id' => self::COPY, 'parent_id' => null, 'priority' => 1, 'path' => '|'])
+            ->addGlobalCreateFields()
+            ->addGlobalUpdateFields()
+            ->insert();
+        Sql::factory()
+            ->setTable('rex_article_translation')
+            ->setValues(['article_id' => self::COPY, 'language_id' => 1, 'name' => 'copy', 'status' => 1])
+            ->insert();
+
+        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
+        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'b']);
+        ArticleRevision::prepare(self::ARTICLE, 1);
+
+        ContentHandler::copyContent(self::ARTICLE, self::COPY, 1, 1);
+
+        $live = ArticleSlice::getSlicesForArticle(self::COPY, 1, ArticleRevision::LIVE);
+        $liveIds = Sql::factory()->getArray('SELECT live_id FROM rex_article_slice WHERE article_id = ? AND revision = ? ORDER BY priority', [self::COPY, ArticleRevision::WORK]);
+        self::assertSame([$live[0]->id, $live[1]->id], array_map(static fn (array $row): int => (int) $row['live_id'], $liveIds));
+
+        $work = ArticleSlice::getSlicesForArticle(self::COPY, 1, ArticleRevision::WORK);
+        ContentHandler::editSlice($work[0]->id, ['headline' => 'a2']);
+        self::assertTrue(ArticleRevision::publish(self::COPY, 1));
+
+        $published = ArticleSlice::getSlicesForArticle(self::COPY, 1, ArticleRevision::LIVE);
+        self::assertSame([$live[0]->id, $live[1]->id], [$published[0]->id, $published[1]->id]);
     }
 
     public function testWorkingVersionWithoutSlicesEmptiesTheArticle(): void

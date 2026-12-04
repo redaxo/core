@@ -16,7 +16,6 @@ use function array_key_exists;
 use function array_keys;
 use function in_array;
 use function sprintf;
-use function usort;
 
 /**
  * The working version of the articles: with `article_work_version` enabled, the content is edited in the working
@@ -27,6 +26,9 @@ use function usort;
  *
  * A working version exists as soon as it has been started (`rex_article_translation.work_version`) or has slices.
  * Without slices it is empty then, so an article can be published without content.
+ *
+ * Whether it holds unpublished changes is stored as well (`rex_article_translation.work_version_open`), so that the
+ * lists of all open working versions don't compare the content of every article.
  */
 final class ArticleRevision
 {
@@ -35,6 +37,9 @@ final class ArticleRevision
 
     /** Columns that identify a slice and its revision, everything else is content that is transferred */
     private const array IDENTITY_COLUMNS = ['id', 'article_id', 'language_id', 'revision', 'live_id'];
+
+    /** Content columns that don't make a difference between the revisions, the order of the slices covers `priority` */
+    private const array UNCOMPARED_COLUMNS = ['priority', 'createdate', 'createuser', 'updatedate', 'updateuser'];
 
     private function __construct() {}
 
@@ -49,6 +54,7 @@ final class ArticleRevision
             if (!self::exists($articleId, $languageId)) {
                 self::sync($articleId, $languageId, self::LIVE, self::WORK);
                 self::start($articleId, $languageId);
+                self::store($articleId, $languageId, false);
             }
         });
     }
@@ -62,14 +68,44 @@ final class ArticleRevision
         ) || self::hasSlices($articleId, $languageId, self::WORK);
     }
 
-    /** Whether the working version holds changes that are not published yet. */
+    /** Whether the working version holds changes that are not published yet, decided by the content of the slices. */
     public static function isOpen(int $articleId, int $languageId): bool
     {
-        return [] !== self::findOpen($languageId, $articleId);
+        if (!self::exists($articleId, $languageId)) {
+            return false;
+        }
+
+        $contents = [self::LIVE => [], self::WORK => []];
+        $slices = Sql::factory()->getArray(
+            'SELECT * FROM rex_article_slice WHERE article_id = ? AND language_id = ? ORDER BY content_section_id, priority, id',
+            [$articleId, $languageId],
+        );
+        foreach ($slices as $slice) {
+            $revision = (int) $slice['revision'];
+            foreach ([...self::IDENTITY_COLUMNS, ...self::UNCOMPARED_COLUMNS] as $column) {
+                unset($slice[$column]);
+            }
+            $contents[$revision][] = $slice;
+        }
+
+        return $contents[self::LIVE] !== $contents[self::WORK];
+    }
+
+    /**
+     * Brings the stored state of the working version in line with its content, after the slices of the article have
+     * been changed.
+     *
+     * @internal
+     */
+    public static function refresh(int $articleId, int $languageId): void
+    {
+        self::store($articleId, $languageId, self::isOpen($articleId, $languageId));
     }
 
     /**
      * Returns the working versions with unpublished changes, the most recently edited first.
+     *
+     * Relies on the stored state, which `refresh()` keeps up to date.
      *
      * @param User|null $user limits the result to the articles the user may edit
      * @return list<array{articleId: int, languageId: int, user: string, date: string}> with the user and the date of
@@ -80,63 +116,40 @@ final class ArticleRevision
         $where = '';
         $params = [];
         if (null !== $languageId) {
-            $where .= ' AND slice.language_id = ?';
+            $where .= ' AND translation.language_id = ?';
             $params[] = $languageId;
         }
         if (null !== $articleId) {
-            $where .= ' AND slice.article_id = ?';
+            $where .= ' AND translation.article_id = ?';
             $params[] = $articleId;
         }
 
-        // the content of the slices is compared by a hash computed in the database, so it is not transferred
         $rows = Sql::factory()->getArray('
-            SELECT
-                slice.article_id, slice.language_id, slice.revision, slice.updatedate, slice.updateuser,
-                MD5(CONCAT_WS("|", slice.content_section_id, slice.module, slice.status, IFNULL(slice.data, ""))) AS hash
-            FROM rex_article_slice slice
-            JOIN (
-                SELECT article_id, language_id FROM rex_article_translation WHERE work_version = 1
-                UNION
-                SELECT article_id, language_id FROM rex_article_slice WHERE revision = ' . self::WORK . '
-            ) work ON work.article_id = slice.article_id AND work.language_id = slice.language_id
-            WHERE 1 = 1' . $where . '
-            ORDER BY slice.content_section_id, slice.priority, slice.id
+            SELECT translation.article_id, translation.language_id, slice.updatedate, slice.updateuser
+            FROM rex_article_translation translation
+            LEFT JOIN rex_article_slice slice ON slice.id = (
+                SELECT last.id
+                FROM rex_article_slice last
+                WHERE last.article_id = translation.article_id AND last.language_id = translation.language_id AND last.revision = ' . self::WORK . '
+                ORDER BY last.updatedate DESC, last.id DESC
+                LIMIT 1
+            )
+            WHERE translation.work_version_open = 1' . $where . '
+            ORDER BY slice.updatedate DESC, translation.article_id
         ', $params);
 
-        $versions = [];
-        foreach ($rows as $row) {
-            $rowArticleId = (int) $row['article_id'];
-            $rowLanguageId = (int) $row['language_id'];
-            $key = $rowArticleId . '-' . $rowLanguageId;
-            $versions[$key] ??= [
-                'articleId' => $rowArticleId,
-                'languageId' => $rowLanguageId,
-                'user' => '',
-                'date' => '',
-                'hashes' => [self::LIVE => [], self::WORK => []],
-            ];
-            $versions[$key]['hashes'][(int) $row['revision']][] = (string) $row['hash'];
-
-            if (self::WORK === (int) $row['revision'] && (string) $row['updatedate'] > $versions[$key]['date']) {
-                $versions[$key]['user'] = (string) $row['updateuser'];
-                $versions[$key]['date'] = (string) $row['updatedate'];
-            }
-        }
-
         $open = [];
-        foreach ($versions as $version) {
-            if ($version['hashes'][self::WORK] === $version['hashes'][self::LIVE]) {
-                continue;
+        foreach ($rows as $row) {
+            $version = [
+                'articleId' => (int) $row['article_id'],
+                'languageId' => (int) $row['language_id'],
+                'user' => (string) $row['updateuser'],
+                'date' => (string) $row['updatedate'],
+            ];
+            if (!$user || self::canEdit($user, $version['articleId'], $version['languageId'])) {
+                $open[] = $version;
             }
-            if ($user && !self::canEdit($user, $version['articleId'], $version['languageId'])) {
-                continue;
-            }
-
-            unset($version['hashes']);
-            $open[] = $version;
         }
-
-        usort($open, static fn (array $a, array $b): int => $b['date'] <=> $a['date']);
 
         return $open;
     }
@@ -166,6 +179,7 @@ final class ArticleRevision
             }
 
             self::sync($articleId, $languageId, self::WORK, self::LIVE);
+            self::store($articleId, $languageId, false);
             ArticleSliceHistory::clearWorkSnapshots($articleId, $languageId);
 
             return true;
@@ -191,6 +205,7 @@ final class ArticleRevision
         self::locked($articleId, $languageId, static function () use ($articleId, $languageId): void {
             self::sync($articleId, $languageId, self::LIVE, self::WORK);
             self::start($articleId, $languageId);
+            self::store($articleId, $languageId, false);
         });
 
         if ($article = Article::get($articleId, $languageId)) {
@@ -273,6 +288,7 @@ final class ArticleRevision
             }
 
             self::start($articleId, $languageId);
+            self::refresh($articleId, $languageId);
             ArticleCache::deleteContent($articleId, $languageId);
         });
     }
@@ -281,6 +297,11 @@ final class ArticleRevision
     private static function start(int $articleId, int $languageId): void
     {
         Sql::factory()->setQuery('UPDATE rex_article_translation SET work_version = 1 WHERE article_id = ? AND language_id = ?', [$articleId, $languageId]);
+    }
+
+    private static function store(int $articleId, int $languageId, bool $open): void
+    {
+        Sql::factory()->setQuery('UPDATE rex_article_translation SET work_version_open = ? WHERE article_id = ? AND language_id = ?', [(int) $open, $articleId, $languageId]);
     }
 
     private static function canEdit(User $user, int $articleId, int $languageId): bool

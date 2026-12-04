@@ -1,6 +1,8 @@
 <?php
 
+use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ArticleSliceHistory;
+use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesCopying;
 use Redaxo\Core\Content\ExtensionPoint\SliceAdding;
 use Redaxo\Core\Content\ExtensionPoint\SliceDeleting;
@@ -11,6 +13,7 @@ use Redaxo\Core\Content\StructurePermission;
 use Redaxo\Core\Core;
 use Redaxo\Core\ErrorHandler;
 use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\Filesystem\DefaultPathProvider;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
@@ -139,3 +142,8 @@ if (Core::getConfig('article_history', false)) {
         },
     );
 }
+
+// also with the work version disabled, so that the open working versions are right when it is enabled again
+Extension::register(ArticleContentUpdated::NAME, static function (ArticleContentUpdated $ep): void {
+    ArticleRevision::refresh($ep->article->id, $ep->article->languageId);
+}, ExtensionLevel::Early);

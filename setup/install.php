@@ -68,7 +68,10 @@ Table::get('rex_article_translation')
     ->ensureColumn(Column::varchar('template', 191, nullable: true))
     // whether the working version has been started: without slices it is empty then, instead of not yet filled
     ->ensureColumn(Column::bool('work_version', default: false))
+    // whether the working version holds unpublished changes, kept up to date by `ArticleRevision::refresh()`
+    ->ensureColumn(Column::bool('work_version_open', default: false))
     ->setPrimaryKey(['article_id', 'language_id'])
+    ->ensureIndex(new Index('work_version_open', ['work_version_open']))
     ->ensure();
 
 // a category is an article (its start article) with an additional row here, sharing the id. The id changes when
