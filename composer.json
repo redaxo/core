@@ -101,6 +101,7 @@
             "Redaxo\\ComposerPlugin\\Tests\\": "composer-plugin/tests",
             "Redaxo\\Core\\Fixtures\\": ".tools/fixtures",
             "Redaxo\\Core\\Tests\\": "tests",
+            "Redaxo\\PHPStan\\": ".tools/phpstan",
             "Redaxo\\Rector\\": ".tools/rector"
         }
     },
