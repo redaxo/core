@@ -14,8 +14,8 @@ final class rex_command_config_get_test extends TestCase
         $commandTester->execute([
             'config-key' => $key,
         ]);
-        self::assertEquals($expectedValue, $commandTester->getDisplay(true));
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame($expectedValue, $commandTester->getDisplay(true));
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 
     /** @return list<array{string, string}> */
@@ -33,7 +33,7 @@ final class rex_command_config_get_test extends TestCase
         $commandTester->execute([
             'config-key' => 'foo.bar',
         ]);
-        self::assertEquals(1, $commandTester->getStatusCode());
+        self::assertSame(1, $commandTester->getStatusCode());
     }
 
     public function testPackageKeyFound(): void
@@ -43,7 +43,7 @@ final class rex_command_config_get_test extends TestCase
             'config-key' => 'author',
             '--package' => 'backup', ],
         );
-        self::assertEquals("\"Jan Kristinus, Markus Staab\"\n", $commandTester->getDisplay(true));
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame("\"Jan Kristinus, Markus Staab\"\n", $commandTester->getDisplay(true));
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 }

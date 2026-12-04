@@ -11,23 +11,23 @@ final class rex_rex_test extends TestCase
         // initial test on empty config
         self::assertFalse(rex::hasConfig($key), 'the key does not exists at first');
         self::assertNull(rex::getConfig($key), 'getting non existing key returns null');
-        self::assertEquals(rex::getConfig($key, 'defVal'), 'defVal', 'getting non existing key returns a given default');
+        self::assertSame('defVal', rex::getConfig($key, 'defVal'), 'getting non existing key returns a given default');
         self::assertFalse(rex::removeConfig($key), 'remove non existing key returns false');
 
         // test after setting a value
         self::assertFalse(rex::setConfig($key, 'aVal'), 'setting non-existant value returns false');
-        self::assertEquals(rex::getConfig($key, 'defVal'), 'aVal', 'getting existing key returns its value');
+        self::assertSame('aVal', rex::getConfig($key, 'defVal'), 'getting existing key returns its value');
         self::assertTrue(rex::hasConfig($key), 'setted value exists');
 
         // test after re-setting a value
         self::assertTrue(rex::setConfig($key, 'aOtherVal'), 're-setting a value returns true');
-        self::assertEquals(rex::getConfig($key, 'defaOtherVal'), 'aOtherVal', 'getting existing key returns its value');
+        self::assertSame('aOtherVal', rex::getConfig($key, 'defaOtherVal'), 'getting existing key returns its value');
 
         // test after cleanup
         self::assertTrue(rex::removeConfig($key), 'remove a existing key returns true');
         self::assertFalse(rex::hasConfig($key), 'the key does not exists after removal');
         self::assertNull(rex::getConfig($key), 'getting non existing key returns null');
-        self::assertEquals(rex::getConfig($key, 'defVal'), 'defVal', 'getting non existing key returns a given default');
+        self::assertSame('defVal', rex::getConfig($key, 'defVal'), 'getting non existing key returns a given default');
     }
 
     public function testRexProperty(): void
@@ -36,23 +36,23 @@ final class rex_rex_test extends TestCase
         // initial test on empty config
         self::assertFalse(rex::hasProperty($key), 'the key does not exists at first');
         self::assertNull(rex::getProperty($key), 'getting non existing key returns null');
-        self::assertEquals(rex::getProperty($key, 'defVal'), 'defVal', 'getting non existing key returns a given default');
+        self::assertSame('defVal', rex::getProperty($key, 'defVal'), 'getting non existing key returns a given default');
         self::assertFalse(rex::removeProperty($key), 'remove non existing key returns false');
 
         // test after setting a value
         self::assertFalse(rex::setProperty($key, 'aVal'), 'setting non-existant value returns false');
-        self::assertEquals(rex::getProperty($key, 'defVal'), 'aVal', 'getting existing key returns its value');
+        self::assertSame('aVal', rex::getProperty($key, 'defVal'), 'getting existing key returns its value');
         self::assertTrue(rex::hasProperty($key), 'setted value exists');
 
         // test after re-setting a value
         self::assertTrue(rex::setProperty($key, 'aOtherVal'), 're-setting a value returns true');
-        self::assertEquals(rex::getProperty($key, 'defaOtherVal'), 'aOtherVal', 'getting existing key returns its value');
+        self::assertSame('aOtherVal', rex::getProperty($key, 'defaOtherVal'), 'getting existing key returns its value');
 
         // test after cleanup
         self::assertTrue(rex::removeProperty($key), 'remove a existing key returns true');
         self::assertFalse(rex::hasProperty($key), 'the key does not exists after removal');
         self::assertNull(rex::getProperty($key), 'getting non existing key returns null');
-        self::assertEquals(rex::getProperty($key, 'defVal'), 'defVal', 'getting non existing key returns a given default');
+        self::assertSame('defVal', rex::getProperty($key, 'defVal'), 'getting non existing key returns a given default');
     }
 
     public function testIsSetup(): void
@@ -143,17 +143,17 @@ final class rex_rex_test extends TestCase
 
     public function testGetTablePrefix(): void
     {
-        self::assertEquals(rex::getTablePrefix(), 'rex_', 'table prefix defauts to rex_');
+        self::assertSame('rex_', rex::getTablePrefix(), 'table prefix defauts to rex_');
     }
 
     public function testGetTable(): void
     {
-        self::assertEquals(rex::getTable('mytable'), 'rex_mytable', 'tablename gets properly prefixed');
+        self::assertSame('rex_mytable', rex::getTable('mytable'), 'tablename gets properly prefixed');
     }
 
     public function testGetTempPrefix(): void
     {
-        self::assertEquals(rex::getTempPrefix(), 'tmp_', 'temp prefix defaults to tmp_');
+        self::assertSame('tmp_', rex::getTempPrefix(), 'temp prefix defaults to tmp_');
     }
 
     public function testGetServer(): void
@@ -162,9 +162,9 @@ final class rex_rex_test extends TestCase
 
         try {
             rex::setProperty('server', 'http://www.redaxo.org');
-            self::assertEquals('http://www.redaxo.org/', rex::getServer());
-            self::assertEquals('https://www.redaxo.org/', rex::getServer('https'));
-            self::assertEquals('www.redaxo.org/', rex::getServer(''));
+            self::assertSame('http://www.redaxo.org/', rex::getServer());
+            self::assertSame('https://www.redaxo.org/', rex::getServer('https'));
+            self::assertSame('www.redaxo.org/', rex::getServer(''));
         } finally {
             rex::setProperty('server', $origServer);
         }

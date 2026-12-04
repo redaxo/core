@@ -9,10 +9,10 @@ final class rex_path_test extends TestCase
     public function testAbsoluteConversion(): void
     {
         $path = rex_path::absolute('c:/abc/../def/./xy');
-        self::assertEquals($this->path('c:/def/xy'), $path, 'resolves .. and .');
+        self::assertSame($this->path('c:/def/xy'), $path, 'resolves .. and .');
 
         $path = rex_path::absolute('c:\abc\..\def\.\xy');
-        self::assertEquals($this->path('c:\def\xy'), $path, 'resolves .. and .');
+        self::assertSame($this->path('c:\def\xy'), $path, 'resolves .. and .');
     }
 
     #[DataProvider('dataRelative')]

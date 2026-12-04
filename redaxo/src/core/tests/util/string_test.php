@@ -8,7 +8,7 @@ final class rex_string_test extends TestCase
 {
     public function testSize(): void
     {
-        self::assertEquals(3, rex_string::size('aä'));
+        self::assertSame(3, rex_string::size('aä'));
     }
 
     /** @return list<array{0: string, 1: string, 2?: string, 3?: string}> */
@@ -28,7 +28,7 @@ final class rex_string_test extends TestCase
     #[DataProvider('normalizeProvider')]
     public function testNormalize(string $expected, string $string, string $replaceChar = '_', string $allowedChars = ''): void
     {
-        self::assertEquals($expected, rex_string::normalize($string, $replaceChar, $allowedChars));
+        self::assertSame($expected, rex_string::normalize($string, $replaceChar, $allowedChars));
     }
 
     /** @return list<array{string, array<int|string, string|int>}> */
@@ -66,12 +66,12 @@ final class rex_string_test extends TestCase
     #[DataProvider('buildQueryProvider')]
     public function testBuildQuery(string $expected, array $params, string $argSeparator = '&'): void
     {
-        self::assertEquals($expected, rex_string::buildQuery($params, $argSeparator));
+        self::assertSame($expected, rex_string::buildQuery($params, $argSeparator));
     }
 
     public function testBuildAttributes(): void
     {
-        self::assertEquals(
+        self::assertSame(
             ' id="rex-test" class="a b" alt="" checked data-foo="&lt;foo&gt; &amp; &quot;bar&quot;" href="index.php?foo=1&amp;bar=2"',
             rex_string::buildAttributes([
                 'id' => 'rex-test',
