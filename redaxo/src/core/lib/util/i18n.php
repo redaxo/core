@@ -241,6 +241,7 @@ class rex_i18n
      * @return non-empty-string
      *
      * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-escape ($escape is true ? "has_quotes" : null)
      * @psalm-taint-specialize
      */
     private static function getMsg($key, $escape, array $replacements, $locale = null)
@@ -356,6 +357,7 @@ class rex_i18n
      * @throws InvalidArgumentException
      *
      * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-escape ($escape is true ? "has_quotes" : null)
      * @psalm-taint-specialize
      *
      * @return non-empty-string Translated text
@@ -396,6 +398,7 @@ class rex_i18n
      * @return mixed
      *
      * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-escape ($escape is true ? "has_quotes" : null)
      * @psalm-taint-specialize
      */
     public static function translateArray($array, $escape = true, ?callable $i18nFunction = null)
