@@ -51,7 +51,7 @@ class BackendPasswordPolicy extends PasswordPolicy
 
         foreach ($previousPasswords as $previousPassword) {
             if (BackendLogin::passwordVerify($password, $previousPassword[0])) {
-                return I18n::msg('password_already_used');
+                return I18n::rawMsg('password_already_used');
             }
         }
 

@@ -20,6 +20,7 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Message;
@@ -138,7 +139,7 @@ if (1 == $article->getRows()) {
     // The article name is not a meta field, but it is offered in the same form, with the same markup.
     $form = (string) new FieldRow(
         new Input('meta_article_name', $articleName, 'rex-id-meta-article-name'),
-        I18n::msg('header_article_name'),
+        new Translatable('header_article_name'),
         vertical: true,
     )->render();
     $form .= $meta->render(vertical: true);

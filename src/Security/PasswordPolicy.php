@@ -15,32 +15,33 @@ class PasswordPolicy
         private readonly array $options,
     ) {}
 
-    /** @return true|string `true` on success, otherwise an error message */
+    /** @return true|string `true` on success, otherwise the plain text error message */
     public function check(#[SensitiveParameter] string $password, ?int $id = null): true|string
     {
         if ($this->isValid($password)) {
             return true;
         }
 
-        return I18n::msg('password_invalid', $this->getDescription() ?? '');
+        return I18n::rawMsg('password_invalid', $this->getDescription() ?? '');
     }
 
+    /** Returns the rules as plain text, `null` if there are none. */
     public function getDescription(): ?string
     {
         $parts = [];
 
         foreach ($this->options as $key => $options) {
             if (isset($options['min'], $options['max']) && $options['min']) {
-                $constraint = I18n::msg('password_rule_between', $options['min'], $options['max']);
+                $constraint = I18n::rawMsg('password_rule_between', $options['min'], $options['max']);
             } elseif (isset($options['max'])) {
-                $constraint = I18n::msg('password_rule_max', $options['max']);
+                $constraint = I18n::rawMsg('password_rule_max', $options['max']);
             } elseif (isset($options['min']) && $options['min']) {
-                $constraint = I18n::msg('password_rule_min', $options['min']);
+                $constraint = I18n::rawMsg('password_rule_min', $options['min']);
             } else {
                 continue;
             }
 
-            $parts[] = I18n::msg('password_rule_' . $key, $constraint);
+            $parts[] = I18n::rawMsg('password_rule_' . $key, $constraint);
         }
 
         return $parts ? implode('; ', $parts) : null;
