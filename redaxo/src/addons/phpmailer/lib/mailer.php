@@ -244,7 +244,7 @@ class rex_mailer extends PHPMailer
     public static function errorMail(): void
     {
         $addon = rex_addon::get('phpmailer');
-        $logFile = rex_path::log('system.log');
+        $logFile = rex_logger::getPath();
         $lastSendTime = (int) $addon->getConfig('last_log_file_send_time', 0);
         $lastErrors = (string) $addon->getConfig('last_errors', '');
         $currentErrors = '';
