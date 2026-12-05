@@ -5,6 +5,7 @@ namespace Redaxo\Core\Tests\View\Component;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Tabs;
 use Redaxo\Core\View\Component\TabsItem;
 use Redaxo\Core\View\Html;
@@ -17,7 +18,7 @@ final class TabsTest extends TestCase
     {
         $html = self::render(new Tabs(
             [
-                new TabsItem('<One>', 'index.php?page=a&x=1', icon: new Icon('add')),
+                new TabsItem('<One>', 'index.php?page=a&x=1', icon: new Icon(IconName::Add)),
                 new TabsItem(Html::raw('<b>Two</b>'), 'index.php?page=b', active: true, children: [
                     new TabsItem('Sub', 'index.php?page=b/sub', active: true),
                 ]),

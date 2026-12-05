@@ -1,6 +1,5 @@
 <?php
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Form\Role;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Filesystem\Url;
@@ -12,14 +11,15 @@ use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
 use Redaxo\Core\View\Fragment;
-use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
-
-use function Redaxo\Core\View\escape;
 
 $func = Request::request('func', 'string');
 $id = Request::request('id', 'int');
@@ -51,36 +51,27 @@ if ('' == $func) {
     $list->attributes = new HtmlAttributes(['data-hover' => true]);
     $editUrl = static fn (array $row): string => $list->getUrl(['func' => 'edit', 'id' => (int) $row['id']]);
 
-    $list->column(
-        'icon',
-        Html::raw('<a class="rex-u-link-expanded" href="' . escape($list->getUrl(['func' => 'add'])) . '"' . Accesskey::attributes(I18n::msg('create_user_role'), 'add') . '><i class="rex-icon rex-icon-add-userrole" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('create_user_role') . '</span></a>'),
-        static fn (): Html => Html::raw('<i class="rex-icon rex-icon-userrole" aria-hidden="true"></i>'),
-        type: TableColumnType::Icon,
-        link: $editUrl,
-    );
-    $list->column('id', I18n::rawMsg('id'), type: TableColumnType::Id);
-    $list->column('name', I18n::rawMsg('name'), link: $editUrl);
-    $list->column('edit', I18n::rawMsg('user_functions'), static fn (): Html => Html::raw('<i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('edit')), type: TableColumnType::Action, link: $editUrl);
-    $list->column(
-        'duplicate',
-        null,
-        static fn (): Html => Html::raw('<i class="rex-icon rex-icon-duplicate" aria-hidden="true"></i> ' . I18n::msg('user_role_duplicate')),
-        type: TableColumnType::Action,
-        link: static fn (array $row): string => $list->getUrl(['func' => 'duplicate', 'id' => (int) $row['id']]),
-    );
-    $list->column(
-        'delete',
-        null,
-        static fn (): Html => Html::raw('<i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('user_role_delete')),
-        type: TableColumnType::Action,
-        link: static fn (array $row): string => $list->getUrl(['func' => 'delete', 'id' => (int) $row['id']] + CsrfToken::factory('user_role_delete')->getUrlParams()),
-        linkAttributes: ['data-confirm' => I18n::rawMsg('delete') . ' ?'],
-    );
+    $list->column('id', new Translatable('id'), type: TableColumnType::Id);
+    $list->column('name', new Translatable('name'), link: $editUrl);
+    $list->column('functions', new Translatable('user_functions'), static fn (array $row): Actions => new Actions(
+        [new Action(new Translatable('edit'), $editUrl($row), IconName::Edit)],
+        [
+            new Action(new Translatable('user_role_duplicate'), $list->getUrl(['func' => 'duplicate', 'id' => (int) $row['id']]), IconName::Duplicate),
+            new Action(
+                new Translatable('user_role_delete'),
+                $list->getUrl(['func' => 'delete', 'id' => (int) $row['id']] + CsrfToken::factory('user_role_delete')->getUrlParams()),
+                IconName::Delete,
+                danger: true,
+                confirm: I18n::rawMsg('delete') . ' ?',
+            ),
+        ],
+    ), type: TableColumnType::Action);
 
     $content .= (string) $list->render();
 
     $fragment = new Fragment();
     $fragment->setVar('title', $title);
+    $fragment->setVar('options', (string) new Button(new Translatable('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, accesskey: 'add')->render(), false);
     $fragment->setVar('content', $content, false);
     $content = $fragment->parse('core/page/section.php');
 } else {

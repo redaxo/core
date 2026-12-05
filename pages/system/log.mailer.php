@@ -7,8 +7,12 @@ use Redaxo\Core\Log\LogFile;
 use Redaxo\Core\Mailer\Mailer;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Fragment;
@@ -59,19 +63,26 @@ foreach (new LimitIterator($file, 0, 30) as $entry) {
 }
 
 $content = (string) new Table([
-    TableColumn::forKey(I18n::rawMsg('mailer_log_success'), 'state'),
-    TableColumn::forKey(I18n::rawMsg('mailer_log_date'), 'date', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
-    TableColumn::forKey(I18n::rawMsg('mailer_log_from'), 'from'),
-    TableColumn::forKey(I18n::rawMsg('mailer_log_to'), 'to'),
-    TableColumn::forKey(I18n::rawMsg('mailer_log_subject'), 'subject'),
-    TableColumn::forKey(I18n::rawMsg('mailer_log_msg'), 'message'),
+    TableColumn::forKey(new Translatable('mailer_log_success'), 'state'),
+    TableColumn::forKey(new Translatable('mailer_log_date'), 'date', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
+    TableColumn::forKey(new Translatable('mailer_log_from'), 'from'),
+    TableColumn::forKey(new Translatable('mailer_log_to'), 'to'),
+    TableColumn::forKey(new Translatable('mailer_log_subject'), 'subject'),
+    TableColumn::forKey(new Translatable('mailer_log_msg'), 'message'),
 ], $rows, rowAttributes: static fn (array $row): HtmlAttributes => new HtmlAttributes([
     'class' => $row['error'] ? 'rex-state-error' : 'rex-mailer-log-ok',
 ]), attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
 $formElements = [];
 $n = [];
-$n['field'] = '<button class="rex-button" data-variant="danger" type="submit" name="del_btn" data-confirm="' . I18n::msg('mailer_delete_log_msg') . '">' . I18n::msg('syslog_delete') . '</button>';
+$n['field'] = (string) new Button(
+    new Translatable('syslog_delete'),
+    icon: IconName::Delete,
+    variant: ButtonVariant::Danger,
+    confirm: I18n::rawMsg('mailer_delete_log_msg'),
+    type: 'submit',
+    attributes: new HtmlAttributes(['name' => 'del_btn']),
+)->render();
 $formElements[] = $n;
 
 $fragment = new Fragment();

@@ -1,21 +1,24 @@
 <?php
 
 use Redaxo\Core\Form\Widget\CollectionInput;
-use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Html;
-
-use function Redaxo\Core\View\escape;
+use Redaxo\Core\View\HtmlAttributes;
 
 return static function (CollectionInput $input): void {
     $item = static function (Html $fields) use ($input): void { ?>
         <div class="rex-form-collection-item rex-section">
             <?php if (!$input->disabled): ?>
             <div class="rex-section-header rex-u-align-end">
-                <div class="rex-button-group" data-size="xs">
-                    <button type="button" class="rex-button" data-rex-collection-move="up" title="<?= escape(I18n::rawMsg('form_collection_move_up')) ?>" aria-label="<?= escape(I18n::rawMsg('form_collection_move_up')) ?>"><i class="rex-icon rex-icon-up" aria-hidden="true"></i></button>
-                    <button type="button" class="rex-button" data-rex-collection-move="down" title="<?= escape(I18n::rawMsg('form_collection_move_down')) ?>" aria-label="<?= escape(I18n::rawMsg('form_collection_move_down')) ?>"><i class="rex-icon rex-icon-down" aria-hidden="true"></i></button>
-                    <button type="button" class="rex-button" data-variant="danger" data-rex-collection-remove title="<?= escape(I18n::rawMsg('form_collection_remove')) ?>" aria-label="<?= escape(I18n::rawMsg('form_collection_remove')) ?>"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i></button>
-                </div>
+                <?= new Actions([
+                    new Action(new Translatable('form_collection_move_up'), icon: IconName::Up, hiddenLabel: true, attributes: new HtmlAttributes(['data-rex-collection-move' => 'up'])),
+                    new Action(new Translatable('form_collection_move_down'), icon: IconName::Down, hiddenLabel: true, attributes: new HtmlAttributes(['data-rex-collection-move' => 'down'])),
+                    new Action(new Translatable('form_collection_remove'), icon: IconName::Delete, danger: true, attributes: new HtmlAttributes(['data-rex-collection-remove' => true])),
+                ])->render() ?>
             </div>
             <?php endif ?>
             <div class="rex-section-body"><?= $fields ?></div>
@@ -35,7 +38,7 @@ return static function (CollectionInput $input): void {
         </div>
         <?php if (!$input->disabled): ?>
             <template><?php $item($input->template) ?></template>
-            <button type="button" class="rex-button" data-rex-collection-add><i class="rex-icon rex-icon-add" aria-hidden="true"></i> <?= escape(I18n::rawMsg('form_collection_add')) ?></button>
+            <?= new Button(new Translatable('form_collection_add'), icon: IconName::Add, attributes: new HtmlAttributes(['data-rex-collection-add' => true]))->render() ?>
         <?php endif ?>
     </div>
 <?php };

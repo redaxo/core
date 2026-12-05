@@ -1,8 +1,9 @@
 /*
  Buttons (`.rex-button`, Redaxo\Core\View\Component\Button, Redaxo\Core\Form\Widget\Button), on `<button>` and `<a>`.
 
- - variant (`data-variant`): `primary`, `success`, `warning`, `danger`, `field` (aligned with the input fields, e.g.
-   the picker buttons), `link`; without it the neutral secondary button
+ - variant (`data-variant`): `primary` (the one main action of a section), `danger`, `quiet` (without frame, e.g.
+   abort), `field` (aligned with the input fields, e.g. the picker buttons), `insert` (dashed, e.g. a block between the
+   slices); without it the neutral secondary button
  - size (`data-size`): `sm`, `xs`
  - `data-width="full"` spans the container
  - pressed, expanded and current buttons (`aria-pressed`, `aria-expanded`, `aria-current`) show as active
@@ -20,7 +21,12 @@
         --rex-button-bg-hover: var(--rex-color-control-hover);
         --rex-button-border-hover: var(--rex-color-border-input);
 
-        display: inline-block;
+        display: inline-flex;
+        gap: 0.5em;
+        align-items: center;
+        justify-content: center;
+        /* one line of text plus padding and border, so icon-only buttons are as high as the others */
+        min-height: calc(1lh + 14px);
         margin: 0;
         padding: 6px 12px;
         border: 1px solid var(--rex-button-border);
@@ -65,8 +71,10 @@
             }
         }
 
-        & .rex-icon {
-            vertical-align: -0.0625em;
+        /* centered on the label, spaced by the gap; the whitespace next to it is dropped by the flex layout */
+        & > .rex-icon {
+            flex: none;
+            line-height: 1;
         }
     }
 
@@ -78,23 +86,6 @@
         --rex-button-border: var(--rex-color-accent);
         --rex-button-bg-hover: var(--rex-color-accent-hover);
         --rex-button-border-hover: var(--rex-color-accent-hover);
-    }
-
-    /* saving is the primary action of a form, green stays a status color */
-    .rex-button[data-variant="success"] {
-        --rex-button-color: var(--rex-color-on-accent);
-        --rex-button-bg: var(--rex-color-accent);
-        --rex-button-border: var(--rex-color-accent);
-        --rex-button-bg-hover: var(--rex-color-accent-hover);
-        --rex-button-border-hover: var(--rex-color-accent-hover);
-    }
-
-    .rex-button[data-variant="warning"] {
-        --rex-button-color: var(--rex-color-on-warning);
-        --rex-button-bg: var(--rex-color-warning);
-        --rex-button-border: var(--rex-color-warning);
-        --rex-button-bg-hover: var(--rex-color-warning-hover);
-        --rex-button-border-hover: var(--rex-color-warning-hover);
     }
 
     .rex-button[data-variant="danger"] {
@@ -110,22 +101,39 @@
         --rex-button-border: var(--rex-color-border-input);
     }
 
-    .rex-button[data-variant="link"] {
-        --rex-button-color: var(--rex-color-link);
+    /* without frame, e.g. abort next to the buttons of a form */
+    .rex-button[data-variant="quiet"] {
         --rex-button-bg: transparent;
         --rex-button-border: transparent;
-        --rex-button-bg-hover: transparent;
+        --rex-button-bg-hover: var(--rex-color-control-hover);
         --rex-button-border-hover: transparent;
-
-        border-radius: 0;
-
-        &:hover {
-            color: var(--rex-color-link-hover);
-            text-decoration: underline;
-        }
 
         &:active {
             box-shadow: none;
+        }
+    }
+
+    /* inserting an element in between, e.g. a block between the slices */
+    .rex-button[data-variant="insert"] {
+        --rex-button-bg: var(--rex-color-surface);
+        --rex-button-border: var(--rex-color-border-input);
+        --rex-button-bg-hover: var(--rex-color-surface);
+        --rex-button-border-hover: var(--rex-color-text);
+
+        border-style: dashed;
+
+        &:hover {
+            border-style: solid;
+        }
+
+        &:is(:focus-visible, :active, [aria-expanded="true"]) {
+            --rex-button-color: var(--rex-color-on-accent);
+            --rex-button-bg: var(--rex-color-accent);
+            --rex-button-border: var(--rex-color-accent);
+            --rex-button-bg-hover: var(--rex-color-accent-hover);
+            --rex-button-border-hover: var(--rex-color-accent-hover);
+
+            border-style: solid;
         }
     }
 
@@ -162,6 +170,15 @@
         line-height: 1.5;
     }
 
+    /* smaller icons on small buttons, so they don't outweigh the label */
+    :is(.rex-button[data-size="sm"], .rex-button[data-size="xs"], .rex-button-group[data-size="sm"] > .rex-button, .rex-button-group[data-size="xs"] > .rex-button) {
+        gap: 0.45em;
+
+        & > .rex-icon {
+            font-size: 0.875em;
+        }
+    }
+
     .rex-button[data-size="xs"],
     .rex-button-group[data-size="xs"] > .rex-button {
         min-width: 24px;
@@ -169,15 +186,10 @@
         padding: 2px 8px;
         font-size: var(--rex-font-size-small);
         line-height: 1.3334;
-
-        & > .rex-icon {
-            font-size: var(--rex-font-size);
-            vertical-align: middle;
-        }
     }
 
     .rex-button[data-width="full"] {
-        display: block;
+        display: flex;
         width: 100%;
 
         & + & {

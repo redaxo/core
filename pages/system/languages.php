@@ -1,6 +1,5 @@
 <?php
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -16,6 +15,14 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -125,27 +132,39 @@ if ('' != $error) {
 }
 
 $metaToggle = static fn (MetaForm $meta): string => $meta->hasFields()
-    ? '<button type="button" class="rex-button' . ($meta->hasErrors() ? '' : ' collapsed') . '" data-toggle="collapse" data-target="#rex-language-metainfo" aria-controls="rex-language-metainfo" aria-expanded="' . ($meta->hasErrors() ? 'true' : 'false') . '"><i class="rex-icon rex-icon-structure-category-metainfo" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('metadata') . '</span></button>'
+    ? (string) new Action(new Translatable('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
+        'class' => ['collapsed' => !$meta->hasErrors()],
+        'data-toggle' => 'collapse',
+        'data-target' => '#rex-language-metainfo',
+        'aria-controls' => 'rex-language-metainfo',
+        'aria-expanded' => $meta->hasErrors() ? 'true' : 'false',
+    ]))->render()
     : '';
 $metaRow = static fn (MetaForm $meta): ?TableRow => $meta->hasFields()
     ? new TableRow([
-        new TableCell(null, 2),
-        new TableCell(Html::raw('<div class="rex-collapse-content">' . $meta->render() . '</div>'), 6),
+        new TableCell(null),
+        new TableCell(Html::raw('<div class="rex-collapse-content">' . $meta->render() . '</div>'), 5),
     ], new HtmlAttributes(['id' => 'rex-language-metainfo', 'class' => ['collapse', 'in' => $meta->hasErrors(), 'rex-u-mark']]))
     : null;
 
-$icon = Html::raw('<i class="rex-icon rex-icon-language" aria-hidden="true"></i>');
 // cells of the language being added or edited
 $formCells = static fn (string $form, string $code, string $name, int $priority, string $buttons): array => [
     'mark' => true,
-    'icon' => $icon,
     'code' => Html::raw('<input class="rex-input" type="text" id="rex-form-language-code" name="language_code" value="' . escape($code) . '" required maxlength="35" autocapitalize="off" autocorrect="off" autofocus />'),
     'name' => Html::raw('<input class="rex-input" type="text" id="rex-form-language-name" name="language_name" value="' . escape($name) . '" required maxlength="255" />'),
     'priority' => Html::raw('<input class="rex-input" type="number" id="rex-form-language-prio" name="language_prio" value="' . $priority . '" required min="1" inputmode="numeric" />'),
-    'edit' => Html::raw($buttons),
-    'delete' => new TableCell(Html::raw('add' === $form
-        ? '<button class="rex-button" data-variant="success" type="submit" name="add_language_save"' . Accesskey::attributes(I18n::msg('language_add'), 'save') . ' value="1">' . I18n::msg('language_add') . '</button>'
-        : '<button class="rex-button" data-variant="success" type="submit" name="edit_language_save"' . Accesskey::attributes(I18n::msg('language_update'), 'save') . ' value="1">' . I18n::msg('language_update') . '</button>'), 2),
+    'status' => Html::raw($buttons),
+    'functions' => Html::raw('<div class="rex-button-toolbar">'
+        . (string) new Button(
+            new Translatable('add' === $form ? 'language_add' : 'language_update'),
+            variant: ButtonVariant::Primary,
+            size: ButtonSize::Small,
+            accesskey: 'save',
+            type: 'submit',
+            attributes: new HtmlAttributes(['name' => 'add' === $form ? 'add_language_save' : 'edit_language_save', 'value' => '1']),
+        )->render()
+        . (string) new Button(new Translatable('form_abort'), Url::currentBackendPage(), variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
+        . '</div>'),
 ];
 
 $rows = [];
@@ -179,31 +198,40 @@ foreach ($sql as $row) {
     $editLink = Url::currentBackendPage(['func' => 'edit', 'language_id' => $langId]) . '#rex-form-system-language';
     $status = $sql->getBoolValue('status') ? 'online' : 'offline';
 
+    $isStart = $langId == Language::getStartId();
     $rows[] = [
         'mark' => false,
-        'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $editLink . '" title="' . escape($sql->getStringValue('name')) . '" tabindex="-1" aria-hidden="true"><i class="rex-icon rex-icon-language"></i></a>'),
         'id' => $langId,
         'code' => $sql->getStringValue('code'),
-        'name' => $sql->getStringValue('name'),
+        'name' => Html::raw('<a href="' . $editLink . '">' . escape($sql->getStringValue('name')) . '</a>'),
         'priority' => $sql->getIntValue('priority'),
-        'edit' => Html::raw('<a class="rex-u-link-expanded" href="' . $editLink . '"><i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('edit') . '</a>'),
-        'delete' => Html::raw($langId == Language::getStartId()
-            ? '<span class="rex-u-text-muted"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('delete') . '</span>'
-            : '<a class="rex-u-link-expanded" href="' . Url::currentBackendPage(['func' => 'delete', 'language_id' => $langId] + $csrfToken->getUrlParams()) . '" data-confirm="' . I18n::msg('delete') . ' ?"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('delete') . '</a>'),
-        'status' => Html::raw('<a class="rex-u-link-expanded rex-u-' . $status . '" href="' . Url::currentBackendPage(['language_id' => $langId, 'func' => 'editstatus', 'language_status' => $sql->getBoolValue('status') ? 0 : 1] + $csrfToken->getUrlParams()) . '"><i class="rex-icon rex-icon-' . $status . '" aria-hidden="true"></i> ' . I18n::msg('language_' . $status) . '</a>'),
+        'status' => new StatusToggle(
+            new Translatable('language_' . $status),
+            $sql->getBoolValue('status'),
+            Url::currentBackendPage(['language_id' => $langId, 'func' => 'editstatus', 'language_status' => $sql->getBoolValue('status') ? 0 : 1] + $csrfToken->getUrlParams()),
+        ),
+        'functions' => new Actions(
+            [new Action(new Translatable('edit'), $editLink, IconName::Edit)],
+            [new Action(
+                new Translatable('delete'),
+                $isStart ? null : Url::currentBackendPage(['func' => 'delete', 'language_id' => $langId] + $csrfToken->getUrlParams()),
+                IconName::Delete,
+                danger: true,
+                confirm: I18n::rawMsg('delete') . ' ?',
+                disabled: $isStart,
+            )],
+        ),
     ];
 }
 
 $content .= (string) new Table(
     [
-        TableColumn::forKey(Html::raw('<a class="rex-u-link-expanded" href="' . Url::currentBackendPage(['func' => 'add']) . '#language"' . Accesskey::attributes(I18n::msg('language_add'), 'add') . '><i class="rex-icon rex-icon-add-language" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('language_add') . '</span></a>'), 'icon', TableColumnType::Icon),
-        TableColumn::forKey(I18n::rawMsg('id'), 'id', TableColumnType::Id),
-        TableColumn::forKey(I18n::rawMsg('language_code'), 'code'),
-        TableColumn::forKey(I18n::rawMsg('language_name'), 'name'),
-        TableColumn::forKey(I18n::rawMsg('language_priority'), 'priority', TableColumnType::Priority),
-        TableColumn::forKey(I18n::rawMsg('language_function'), 'edit', TableColumnType::Action),
-        TableColumn::forKey(null, 'delete', TableColumnType::Action),
-        TableColumn::forKey(null, 'status', TableColumnType::Action),
+        TableColumn::forKey(new Translatable('id'), 'id', TableColumnType::Id),
+        TableColumn::forKey(new Translatable('language_code'), 'code'),
+        TableColumn::forKey(new Translatable('language_name'), 'name'),
+        TableColumn::forKey(new Translatable('language_priority'), 'priority', TableColumnType::Priority),
+        TableColumn::forKey(new Translatable('status'), 'status'),
+        TableColumn::forKey(new Translatable('actions'), 'functions', TableColumnType::Action),
     ],
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => (bool) ($row['mark'] ?? false)]]),
@@ -214,6 +242,7 @@ echo $message;
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('language_caption'), false);
+$fragment->setVar('options', (string) new Button(new Translatable('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, accesskey: 'add')->render(), false);
 $fragment->setVar('content', $content, false);
 $content = $fragment->parse('core/page/section.php');
 

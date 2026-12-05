@@ -418,7 +418,7 @@ final class Form implements Renderable
             name: $this->name . '[' . self::BUTTON_KEY . ']',
             value: $button->name,
             label: Translatable::text($button->label),
-            style: $button->style,
+            variant: $button->variant,
             accesskey: $button->accesskey,
             attributes: $attributes,
         );

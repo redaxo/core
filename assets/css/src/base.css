@@ -76,6 +76,24 @@
         }
     }
 
+    /*
+     * Text links with an icon: the gap replaces the whitespace, so the underline covers the text only; the text wraps
+     * next to the icon, which stays on the first line. The inline-block glyph keeps the icon itself without underline.
+     */
+    :where(a:has(> .rex-icon)) {
+        display: inline-flex;
+        gap: 0.35em;
+        align-items: baseline;
+
+        & > .rex-icon {
+            flex: none;
+
+            &::before {
+                display: inline-block;
+            }
+        }
+    }
+
     [role="button"] {
         cursor: pointer;
     }

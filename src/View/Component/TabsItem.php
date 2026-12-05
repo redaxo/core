@@ -17,7 +17,7 @@ use function Redaxo\Core\View\escape;
  * Item of {@see Tabs}.
  *
  * ```php
- * new TabsItem('Settings', Url::backendPage('my_addon/settings'), active: true, icon: new Icon('system'), children: [
+ * new TabsItem('Settings', Url::backendPage('my_addon/settings'), active: true, icon: new Icon(IconName::System), children: [
  *     new TabsItem('General', Url::backendPage('my_addon/settings/general'), active: true),
  *     new TabsItem('Mail', Url::backendPage('my_addon/settings/mail')),
  * ]);

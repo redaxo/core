@@ -217,14 +217,10 @@
             margin-left: 30px;
             padding-top: 2px;
 
-            /* as buttons next to the breadcrumb: as high as its bar */
-            &.rex-button-toolbar {
+            /* as segmented control next to the breadcrumb, keeping its own padding */
+            &.rex-segmented {
                 margin-left: 10px;
-                padding-top: 0;
-
-                & .rex-button {
-                    min-height: 36px;
-                }
+                padding-top: 3px;
             }
 
             & :is(.dropdown-menu, .rex-dropdown-menu) {
