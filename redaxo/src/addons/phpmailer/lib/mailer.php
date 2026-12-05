@@ -249,8 +249,13 @@ class rex_mailer extends PHPMailer
         $lastErrors = (string) $addon->getConfig('last_errors', '');
         $currentErrors = '';
 
-        // Check if the log file has content
-        if (!filesize($logFile)) {
+        // At most one mail per interval: return before the log file is read
+        if (time() - $lastSendTime < (int) $addon->getConfig('errormail')) {
+            return;
+        }
+
+        // Check if the log file has content and was changed since the last mail
+        if (!is_file($logFile) || !filesize($logFile) || filemtime($logFile) < $lastSendTime) {
             return;
         }
 
@@ -319,11 +324,8 @@ class rex_mailer extends PHPMailer
         // Create hash of current errors
         $currentErrorsHash = md5($currentErrors);
 
-        // Combine time-based and content-based checks
-        $timeSinceLastSend = time() - $lastSendTime;
-        $errorMailInterval = (int) $addon->getConfig('errormail');
-
-        if ($timeSinceLastSend < $errorMailInterval && $currentErrorsHash === $lastErrors) {
+        // Errors already sent with the last mail
+        if ($currentErrorsHash === $lastErrors) {
             return;
         }
 
