@@ -1,5 +1,6 @@
 <?php
 
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -46,7 +47,8 @@ return static function (Table $table): void {
         }
 
         // the header labels the cell where the rows become blocks on small screens
-        $title = $column->title ?? (is_string($column->label) && '' !== $column->label && !in_array($column->type, [TableColumnType::Icon, TableColumnType::Action], true) ? $column->label : null);
+        $label = $column->label instanceof Translatable ? $column->label->translate() : $column->label;
+        $title = $column->title ?? (is_string($label) && '' !== $label && !in_array($column->type, [TableColumnType::Icon, TableColumnType::Action], true) ? $label : null);
 
         return new TableCell(Html::raw($html), $cell->colspan, $column->attributes->merge($cell->attributes)->with([
             'class' => $typeClass($column->type),
