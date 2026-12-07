@@ -21,7 +21,7 @@
         "psalm/plugin-phpunit": "0.22.2",
         "psalm/plugin-symfony": "v5.3.0",
         "rector/rector": "2.9.3",
-        "redaxo/php-cs-fixer-config": "3.1.4",
+        "redaxo/php-cs-fixer-config": "3.1.5",
         "redaxo/psalm-plugin": "2.2.1",
         "shipmonk/phpstan-baseline-per-identifier": "2.4.0",
         "vimeo/psalm": "6.16.1"
