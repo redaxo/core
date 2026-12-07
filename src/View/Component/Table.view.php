@@ -120,6 +120,20 @@ return static function (Table $table): void {
             <?php if ($empty && $filled($table->empty)): ?>
                 <tr><td colspan="<?= count($table->columns) ?>"><?= Html::from($table->empty) ?></td></tr>
             <?php endif ?>
+            <?php if (null !== $table->add):
+                // below the first column with content, after the leading ids and icons
+                $leading = 0;
+                while (isset($table->columns[$leading]) && in_array($table->columns[$leading]->type, [TableColumnType::Id, TableColumnType::Icon], true)) {
+                    ++$leading;
+                }
+                $span = max(1, count($table->columns) - $leading) ?>
+                <tr>
+                    <?php if ($leading > 0 && $leading < count($table->columns)): ?>
+                        <td<?= $leading > 1 ? ' colspan="' . $leading . '"' : '' ?>></td>
+                    <?php endif ?>
+                    <td<?= $span > 1 ? ' colspan="' . $span . '"' : '' ?>><?= $table->add->render() ?></td>
+                </tr>
+            <?php endif ?>
         </tbody>
     </table>
 <?php };

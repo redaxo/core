@@ -188,9 +188,6 @@ $formActions = static fn (string $hiddenFields, string $label, string $name, str
     . (string) new Button(new Translatable('form_abort'), $cancelUrl, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
     . '</div>');
 
-// the button opening the add form, below the list where the new entry and the form appear
-$addRow = static fn (Button $button, int $columns): TableRow => new TableRow([new TableCell(null), new TableCell($button, $columns - 1)]);
-
 $categoryMetaToggle = static fn (MetaForm $meta): string => $meta->hasFields()
     ? (string) new Action(new Translatable('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
         'class' => ['collapsed' => !$meta->hasErrors()],
@@ -321,17 +318,18 @@ if ('add_cat' === $structureContext->function && $user->hasPerm('addCategory[]')
 
     // ----- EXTENSION POINT
     $rows[] = Html::raw(Extension::dispatch(new CategoryFormAdd($category, $structureContext->languageId, count($categoryColumns))));
-} elseif ($user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()) {
-    $rows[] = $addRow(
-        new Button(new Translatable('add_category'), $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $catPager->getCursor($catPager->getLastPage())]), IconName::AddCategory, ButtonVariant::Insert, accesskey: 'add'),
-        count($categoryColumns),
-    );
 }
+
+// opens the add form, which takes its place at the end of the list
+$addCategory = 'add_cat' !== $structureContext->function && $user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()
+    ? new Button(new Translatable('add_category'), $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $catPager->getCursor($catPager->getLastPage())]), IconName::AddCategory, ButtonVariant::Insert, accesskey: 'add')
+    : null;
 
 $echo .= (string) new Table(
     $categoryColumns,
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
+    add: $addCategory,
     attributes: new HtmlAttributes(['data-hover' => true]),
 )->render();
 
@@ -503,17 +501,17 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
             'status' => null,
             'functions' => $formActions(ArticleAdd::getHiddenFields(), I18n::rawMsg('article_add'), 'artadd_function', $articleCancelUrl),
         ];
-    } elseif ($user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()) {
-        $rows[] = $addRow(
-            new Button(new Translatable('article_add'), $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $artPager->getCursor($artPager->getLastPage())]), IconName::AddArticle, ButtonVariant::Insert, accesskey: 'add_2'),
-            count($articleColumns),
-        );
     }
+
+    $addArticle = 'add_art' !== $structureContext->function && $user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()
+        ? new Button(new Translatable('article_add'), $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $artPager->getCursor($artPager->getLastPage())]), IconName::AddArticle, ButtonVariant::Insert, accesskey: 'add_2')
+        : null;
 
     $echo .= (string) new Table(
         $articleColumns,
         $rows,
         rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
+        add: $addArticle,
         attributes: new HtmlAttributes(['data-hover' => true]),
     )->render();
 

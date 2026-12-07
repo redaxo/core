@@ -169,16 +169,6 @@ $formCells = static fn (string $form, string $code, string $name, int $priority,
 
 $rows = [];
 
-if ('add' == $func) {
-    $meta ??= new MetaForm(new MetaContext(MetaEntity::Language));
-
-    // ----- EXTENSION POINT
-    $rows[] = ['id' => '–'] + $formCells('add', $languageCode, $languageName, $languagePrio ?: Language::count() + 1, $metaToggle($meta) . Extension::dispatch(new LanguageFormButtons()));
-    $rows[] = $metaRow($meta);
-    // ----- EXTENSION POINT
-    $rows[] = Html::raw(Extension::dispatch(new LanguageFormAdd()));
-}
-
 $sql = Sql::factory()->setQuery('SELECT * FROM rex_language ORDER BY priority');
 foreach ($sql as $row) {
     $langId = $sql->getIntValue('id');
@@ -224,6 +214,16 @@ foreach ($sql as $row) {
     ];
 }
 
+if ('add' == $func) {
+    $meta ??= new MetaForm(new MetaContext(MetaEntity::Language));
+
+    // ----- EXTENSION POINT
+    $rows[] = ['id' => '–'] + $formCells('add', $languageCode, $languageName, $languagePrio ?: Language::count() + 1, $metaToggle($meta) . Extension::dispatch(new LanguageFormButtons()));
+    $rows[] = $metaRow($meta);
+    // ----- EXTENSION POINT
+    $rows[] = Html::raw(Extension::dispatch(new LanguageFormAdd()));
+}
+
 $content .= (string) new Table(
     [
         TableColumn::forKey(new Translatable('id'), 'id', TableColumnType::Id),
@@ -235,6 +235,7 @@ $content .= (string) new Table(
     ],
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => (bool) ($row['mark'] ?? false)]]),
+    add: 'add' === $func ? null : new Button(new Translatable('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, ButtonVariant::Insert, accesskey: 'add'),
     attributes: new HtmlAttributes(['data-hover' => true]),
 )->render();
 
@@ -242,7 +243,6 @@ echo $message;
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('language_caption'), false);
-$fragment->setVar('options', (string) new Button(new Translatable('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, accesskey: 'add')->render(), false);
 $fragment->setVar('content', $content, false);
 $content = $fragment->parse('core/page/section.php');
 

@@ -28,6 +28,7 @@ use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\BadgeVariant;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\TableColumnType;
@@ -279,9 +280,7 @@ $fragment->setVar('name', 'user_search');
 $fragment->setVar('autofocus', true);
 $fragment->setVar('value', $query);
 $searchForm = $fragment->parse('core/form/search.php');
-$toolbar = '<div class="rex-button-toolbar">'
-    . (string) new Button(new Translatable('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, accesskey: 'add')->render()
-    . '<form method="POST" action="">' . $searchForm . '</form></div>';
+$toolbar = '<form method="POST" action="">' . $searchForm . '</form>';
 
 $where = '';
 if ($query) {
@@ -363,6 +362,7 @@ $list->column('functions', new Translatable('user_functions'), static function (
     return new Actions([new Action(new Translatable('edit'), $edit, IconName::Edit, disabled: null === $edit)], $menu);
 }, type: TableColumnType::Action);
 
+$list->add = new Button(new Translatable('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, ButtonVariant::Insert, accesskey: 'add');
 $content = (string) $list->render();
 
 $fragment = new Fragment();

@@ -14,6 +14,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
@@ -67,11 +68,11 @@ if ('' == $func) {
         ],
     ), type: TableColumnType::Action);
 
+    $list->add = new Button(new Translatable('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, ButtonVariant::Insert, accesskey: 'add');
     $content .= (string) $list->render();
 
     $fragment = new Fragment();
     $fragment->setVar('title', $title);
-    $fragment->setVar('options', (string) new Button(new Translatable('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, accesskey: 'add')->render(), false);
     $fragment->setVar('content', $content, false);
     $content = $fragment->parse('core/page/section.php');
 } else {

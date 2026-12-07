@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
@@ -34,5 +35,25 @@ final class TableTest extends TestCase
         yield 'empty label' => [null, ''];
         yield 'action column' => [null, new Translatable('actions'), TableColumnType::Action];
         yield 'explicit title' => ['Title', Html::raw('<b>Name</b>'), TableColumnType::Text, 'Title'];
+    }
+
+    /** @param list<TableColumnType> $types */
+    #[DataProvider('provideAdd')]
+    public function testAdd(string $expected, array $types): void
+    {
+        $columns = array_map(static fn (TableColumnType $type): TableColumn => TableColumn::forKey('Label', 'name', $type), $types);
+        $html = (string) new Table($columns, [], add: new Button('Add', '#add'))->render();
+
+        preg_match('/<tbody>.*<tr>\s*(.*?)\s*<\/tr>\s*<\/tbody>/s', $html, $match);
+        self::assertSame($expected, preg_replace(['/>\s+</', '/<a .*<\/a>/s'], ['><', 'button'], $match[1] ?? ''));
+    }
+
+    /** @return iterable<string, array{string, list<TableColumnType>}> */
+    public static function provideAdd(): iterable
+    {
+        yield 'below the first column' => ['<td colspan="3">button</td>', [TableColumnType::Text, TableColumnType::Priority, TableColumnType::Action]];
+        yield 'after the id' => ['<td></td><td colspan="2">button</td>', [TableColumnType::Id, TableColumnType::Text, TableColumnType::Action]];
+        yield 'after the icon and the id' => ['<td colspan="2"></td><td>button</td>', [TableColumnType::Icon, TableColumnType::Id, TableColumnType::Text]];
+        yield 'only ids' => ['<td>button</td>', [TableColumnType::Id]];
     }
 }

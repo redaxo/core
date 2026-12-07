@@ -147,14 +147,14 @@ if ($PERMALL) {
                 )],
             );
         }, TableColumnType::Action),
-    ], [...('add_cat' == $mediaMethod ? [null] : []), ...$OOCats],
+    ], [...$OOCats, ...('add_cat' == $mediaMethod ? [null] : [])],
         rowAttributes: static fn (?MediaCategory $category): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => null === $category || $form($category)]]),
+        add: 'add_cat' == $mediaMethod ? null : new Button(new Translatable('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, ButtonVariant::Insert, accesskey: 'add'),
         attributes: new HtmlAttributes(['data-hover' => true]),
     )->render();
 
     $fragment = new Fragment();
     $fragment->setVar('title', I18n::msg('pool_kat_caption'), false);
-    $fragment->setVar('options', (string) new Button(new Translatable('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, accesskey: 'add')->render(), false);
     $fragment->setVar('content', $table, false);
     $content = $fragment->parse('core/page/section.php');
 
