@@ -33,6 +33,12 @@
         & > thead > tr > :is(th, td) {
             border-bottom: 2px solid var(--rex-table-border);
             vertical-align: bottom;
+
+            /* e.g. the add button above the ids, on the line of the labels without raising the header */
+            & > .rex-button {
+                margin-block: -6px;
+                vertical-align: baseline;
+            }
         }
 
         /* the footer holds controls, e.g. actions for the selected rows */

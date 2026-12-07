@@ -1,6 +1,8 @@
 <?php
 
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -36,6 +38,19 @@ return static function (Table $table): void {
     }
     $hasHead = [] !== array_filter($table->columns, static fn (TableColumn $column): bool => $filled($column->label));
 
+    // the add button also as an icon above the leading id or icon column, reachable without scrolling long lists;
+    // the accesskey goes to this one
+    $add = $table->add;
+    $headAdd = null;
+    if (null !== $add && $hasHead && in_array($table->columns[0]->type ?? null, [TableColumnType::Id, TableColumnType::Icon], true)) {
+        $headAdd = clone $add;
+        $headAdd->variant = ButtonVariant::Quiet;
+        $headAdd->size = ButtonSize::Small;
+        $headAdd->hiddenLabel = true;
+        $add = clone $add;
+        $add->accesskey = null;
+    }
+
     $cell = static function (TableColumn $column, mixed $row) use ($typeClass, $content): TableCell {
         $value = ($column->cell)($row);
         $cell = $value instanceof TableCell ? $value : new TableCell($value);
@@ -67,11 +82,16 @@ return static function (Table $table): void {
         <?php if ($hasHead): ?>
             <thead>
                 <tr>
-                    <?php foreach ($headers as [$column, $colspan]):
+                    <?php foreach ($headers as $index => [$column, $colspan]):
                         $label = (string) Html::from($column->label ?? '');
                         if (null !== $column->sortUrl) {
                             $icon = null === $column->sorted ? '' : ' <i class="rex-icon rex-icon-sort-' . $column->sorted . '" aria-hidden="true"></i>';
                             $label = '<a class="rex-u-link-expanded" href="' . escape($column->sortUrl) . '">' . $label . $icon . '</a>';
+                        } elseif (0 === $index && null !== $headAdd && '' !== $label) {
+                            $label = '<span class="rex-u-visually-hidden">' . $label . '</span>';
+                        }
+                        if (0 === $index && null !== $headAdd) {
+                            $label = (string) $headAdd->render() . $label;
                         }
                         // a header without text, e.g. above icons, is no header for screen readers
                         $tag = '' === $label ? 'td' : 'th' ?>
@@ -120,7 +140,7 @@ return static function (Table $table): void {
             <?php if ($empty && $filled($table->empty)): ?>
                 <tr><td colspan="<?= count($table->columns) ?>"><?= Html::from($table->empty) ?></td></tr>
             <?php endif ?>
-            <?php if (null !== $table->add):
+            <?php if (null !== $add):
                 // below the first column with content, after the leading ids and icons
                 $leading = 0;
                 while (isset($table->columns[$leading]) && in_array($table->columns[$leading]->type, [TableColumnType::Id, TableColumnType::Icon], true)) {
@@ -131,7 +151,7 @@ return static function (Table $table): void {
                     <?php if ($leading > 0 && $leading < count($table->columns)): ?>
                         <td<?= $leading > 1 ? ' colspan="' . $leading . '"' : '' ?>></td>
                     <?php endif ?>
-                    <td<?= $span > 1 ? ' colspan="' . $span . '"' : '' ?>><?= $table->add->render() ?></td>
+                    <td<?= $span > 1 ? ' colspan="' . $span . '"' : '' ?>><?= $add->render() ?></td>
                 </tr>
             <?php endif ?>
         </tbody>

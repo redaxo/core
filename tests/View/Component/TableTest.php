@@ -56,4 +56,21 @@ final class TableTest extends TestCase
         yield 'after the icon and the id' => ['<td colspan="2"></td><td>button</td>', [TableColumnType::Icon, TableColumnType::Id, TableColumnType::Text]];
         yield 'only ids' => ['<td>button</td>', [TableColumnType::Id]];
     }
+
+    #[DataProvider('provideHeadAdd')]
+    public function testHeadAdd(bool $expected, TableColumnType $type): void
+    {
+        $html = (string) new Table([TableColumn::forKey('Label', 'id', $type)], [], add: new Button('Add', '#add'))->render();
+
+        preg_match('/<thead>(.*)<\/thead>/s', $html, $head);
+        self::assertSame($expected, str_contains($head[1] ?? '', 'href="#add"'));
+    }
+
+    /** @return iterable<string, array{bool, TableColumnType}> */
+    public static function provideHeadAdd(): iterable
+    {
+        yield 'above the id' => [true, TableColumnType::Id];
+        yield 'above the icon' => [true, TableColumnType::Icon];
+        yield 'not above text' => [false, TableColumnType::Text];
+    }
 }
