@@ -62,8 +62,18 @@ class PHPMailer
     const RFC822_DATE_FORMAT = 'D, j M Y H:i:s O';
 
     /**
-     * Email priority.
-     * Options: null (default), 1 = High, 3 = Normal, 5 = low.
+     * RFC 5322 atext characters, plus space and quoting characters.
+     *
+     * @var string
+     */
+    const PHRASE_ATOM_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&\'*+/=?^_`{|}~ -';
+
+    /**
+     * Message priority.
+     * This is mapped to the non-standard X-Priority header.
+     * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
+     * Options: null (default), integer 1–5 where 1 = Highest, 3 = Normal, 5 = lowest.
+     * Any other value will result in the header being omitted.
      * When null, the header is not set at all.
      *
      * @var int|null
@@ -400,7 +410,7 @@ class PHPMailer
      * @see SMTP::DEBUG_CLIENT: Client messages
      * @see SMTP::DEBUG_SERVER: Client and server messages
      * @see SMTP::DEBUG_CONNECTION: As SERVER plus connection status
-     * @see SMTP::DEBUG_LOWLEVEL: Noisy, low-level data output, rarely needed
+     * @see SMTP::DEBUG_LOWLEVEL: Noisy, low-level data output, includes unredacted credentials, rarely needed
      *
      * @see SMTP::$do_debug
      *
@@ -769,7 +779,7 @@ class PHPMailer
      *
      * @var string
      */
-    const VERSION = '7.3.0';
+    const VERSION = '7.4.1';
 
     /**
      * Error severity: message only, continue processing.
@@ -1628,10 +1638,17 @@ class PHPMailer
             static::idnSupported()
         ) {
             $domain = substr($address, ++$pos);
+            $charset = $this->CharSet;
+            if (
+                strtolower($charset) === self::CHARSET_ISO88591 &&
+                mb_check_encoding($domain, self::CHARSET_UTF8)
+            ) {
+                $charset = self::CHARSET_UTF8;
+            }
             //Verify CharSet string is a valid one, and domain properly encoded in this CharSet.
-            if ($this->has8bitChars($domain) && @mb_check_encoding($domain, $this->CharSet)) {
+            if ($this->has8bitChars($domain) && @mb_check_encoding($domain, $charset)) {
                 //Convert the domain from whatever charset it's in to UTF-8
-                $domain = mb_convert_encoding($domain, self::CHARSET_UTF8, $this->CharSet);
+                $domain = mb_convert_encoding($domain, self::CHARSET_UTF8, $charset);
                 //Ignore IDE complaints about this line - method signature changed in PHP 5.4
                 $errorcode = 0;
                 if (defined('INTL_IDNA_VARIANT_UTS46')) {
@@ -1783,7 +1800,7 @@ class PHPMailer
 
             $this->setMessageType();
             //Refuse to send an empty message unless we are specifically allowing it
-            if (!$this->AllowEmpty && empty($this->Body)) {
+            if (!$this->AllowEmpty && empty($this->Body) && '0' !== $this->Body) {
                 throw new Exception(self::lang('empty_message'), self::STOP_CRITICAL);
             }
 
@@ -1812,7 +1829,13 @@ class PHPMailer
                 );
             }
 
-            //Sign with DKIM if enabled
+            //Sign with DKIM if enabled and params are valid
+            if (!static::isValidHost($this->DKIM_domain)) {
+                $this->DKIM_domain = '';
+            }
+            if (!$this->validateDKIMSelector($this->DKIM_selector)) {
+                $this->DKIM_selector = '';
+            }
             if (
                 !empty($this->DKIM_domain)
                 && !empty($this->DKIM_selector)
@@ -2782,6 +2805,11 @@ class PHPMailer
                         } elseif ('=' === substr($word, $len - 2, 1)) {
                             $len -= 2;
                         }
+                        if ($len < 1) {
+                            //A run of continuation bytes as long as the line has no character boundary to
+                            //break at; break at the full length, otherwise this loop never ends
+                            $len = $length;
+                        }
                         $part = substr($word, 0, $len);
                         $word = (string) substr($word, $len);
 
@@ -2849,6 +2877,10 @@ class PHPMailer
                 } elseif ($dec < 192) {
                     //Middle byte of a multi byte character, look further back
                     $lookBack += 3;
+                    if ($lookBack > $maxLength) {
+                        //No character starts within the line, so there is no boundary to split at
+                        return 0;
+                    }
                 }
             } else {
                 //No encoded character found
@@ -2957,6 +2989,7 @@ class PHPMailer
             $this->lastMessageID = sprintf('<%s@%s>', $this->uniqueid, $this->serverHostname());
         }
         $result .= $this->headerLine('Message-ID', $this->lastMessageID);
+        $this->Priority = self::sanitisePriority($this->Priority);
         if (null !== $this->Priority) {
             $result .= $this->headerLine('X-Priority', $this->Priority);
         }
@@ -3623,14 +3656,14 @@ class PHPMailer
                 if (!empty($name)) {
                     $mime[] = sprintf(
                         'Content-Type: %s; name=%s%s',
-                        $type,
+                        static::secureHeader($type),
                         static::quotedString($this->encodeHeader($this->secureHeader($name))),
                         static::$LE
                     );
                 } else {
                     $mime[] = sprintf(
                         'Content-Type: %s%s',
-                        $type,
+                        static::secureHeader($type),
                         static::$LE
                     );
                 }
@@ -3764,6 +3797,26 @@ class PHPMailer
     }
 
     /**
+     * Quote and escape a string for use as an RFC 5322 phrase (for example,
+     * an address display name), without encoding it.
+     *
+     * @param string $str The string to quote
+     *
+     * @return string
+     */
+    private static function quotePhrase($str)
+    {
+        //Escape just the characters that need it in a quoted-string: backslash and double quote;
+        //control characters have already been stripped by the caller
+        $encoded = addcslashes($str, "\\\"");
+        if (($str === $encoded) && strlen($str) === strspn($str, self::PHRASE_ATOM_CHARS)) {
+            return $encoded;
+        }
+
+        return "\"$encoded\"";
+    }
+
+    /**
      * Encode a header value (not including its label) optimally.
      * Picks shortest of Q, B, or none. Result includes folding if needed.
      * See RFC822 definitions for phrase, comment and text positions,
@@ -3788,21 +3841,25 @@ class PHPMailer
             );
         }
         if ($this->UseSMTPUTF8 && !("comment" === $position)) {
+            //Sending unencoded UTF-8 is legal when SMTPUTF8 is used.
+            //The phrase position has already been sanitised above, so the raw
+            //text can be returned for all positions except comment.
+            if ('phrase' === $position) {
+                //Under SMTPUTF8, RFC 6532 permits raw UTF-8 in a quoted string,
+                //so quote rather than Q/B-encode; the phrase must still be
+                //quoted and escaped to prevent address-list injection.
+                return self::quotePhrase($str);
+            }
+
             return trim(static::normalizeBreaks($str), self::TRIM_CHARACTERS);
         }
 
         $matchcount = 0;
-        switch (strtolower($position)) {
+        switch ($position) {
             case 'phrase':
                 //A tab can stay in a quoted-string; ESC is only left for 7-bit stateful charsets, which need encoding
                 if (!preg_match('/[\033\200-\377]/', $str)) {
-                    //Can't use addslashes as we don't know the value of magic_quotes_sybase
-                    $encoded = addcslashes($str, "\\\"");
-                    if (($str === $encoded) && !preg_match('/[^A-Za-z0-9!#$%&\'*+\/=?^_`{|}~ -]/', $str)) {
-                        return $encoded;
-                    }
-
-                    return "\"$encoded\"";
+                    return self::quotePhrase($str);
                 }
                 $matchcount = preg_match_all('/[^\040\041\043-\133\135-\176]/', $str, $matches);
                 break;
@@ -4579,6 +4636,23 @@ class PHPMailer
     }
 
     /**
+     * Sanitise and validate an X-Priority header value.
+     * @see https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcmail/2bb19f1b-b35e-4966-b1cb-1afd044e83ab
+     *
+     * @param $priority
+     *
+     * @return int|null
+     */
+    private static function sanitisePriority($priority)
+    {
+        if ($priority === null || (is_int($priority) && $priority >= 1 && $priority <= 5)) {
+            return $priority;
+        }
+
+        return null;
+    }
+
+    /**
      * Get the server hostname.
      * Returns 'localhost.localdomain' if unknown.
      *
@@ -4632,8 +4706,40 @@ class PHPMailer
             //Is it a valid IPv4 address?
             return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false;
         }
+        //Empty labels are invalid, but some PHP versions' URL validation accepts them
+        if (strpos($host, '..') !== false || $host[0] === '.') {
+            return false;
+        }
         //Is it a syntactically valid hostname (when embedded in a URL)?
         return filter_var('https://' . $host, FILTER_VALIDATE_URL) !== false;
+    }
+
+    /**
+     * Validate a DKIM selector.
+     * RFC 6376 defers to RFC5321's `Domain` ABNF syntax for the selector,
+     * which is a series of one or more dot-separated `sub-domain`s.
+     * Underscores are allowed as `atext` characters, as selectors are
+     * commonly served from the `_domainkey` sub-domain.
+     * @see https://www.rfc-editor.org/info/rfc6376/#section-3.1
+     * @see https://www.rfc-editor.org/info/rfc5321/#section-4.1.2
+     * UTF-8 is supported indirectly through punyencode
+     *
+     * @param string $selector
+     *
+     * @return bool
+     */
+    protected function validateDKIMSelector($selector)
+    {
+        if (is_string($selector) && $this->has8bitChars($selector)) {
+            $selector = $this->punyencodeAddress($selector);
+        }
+
+        return is_string($selector)
+            && $selector !== ''
+            && preg_match(
+                '/^[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?(?:\.[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?)*$/',
+                $selector
+            );
     }
 
     /**
@@ -4782,11 +4888,14 @@ class PHPMailer
      * $basedir is prepended when handling relative URLs, e.g. <img src="/images/a.png"> and must not be empty
      * will look for an image file in $basedir/images/a.png and convert it to inline.
      * If you don't provide a $basedir, relative paths will be left untouched (and thus probably break in email)
+     * Instead of a directory, $basedir can be a callable that receives each relative URL and returns
+     * an array with the image `data`, and optionally its `name` and MIME `type`, or null to leave the URL untouched.
      * Converts data-uri images into embedded attachments.
      * If you don't want to apply these transformations to your HTML, just set Body and AltBody directly.
      *
      * @param string        $message    HTML message string
-     * @param string        $basedir    Absolute path to a base directory to prepend to relative paths to images
+     * @param string|callable $basedir  Absolute path to a base directory to prepend to relative paths to images,
+     *                                  or a callable that returns the image for a relative URL
      * @param bool|callable $advanced   Whether to use the internal HTML to text converter
      *                                  or your own custom converter
      * @return string The transformed message body
@@ -4805,6 +4914,11 @@ class PHPMailer
 
         preg_match_all('/(?<!-)(src|background)=["\'](.*)["\']/Ui', $message, $images);
         if (array_key_exists(2, $images)) {
+            $resolver = null;
+            if (!is_string($basedir) && is_callable($basedir)) {
+                $resolver = $basedir;
+                $basedir = '';
+            }
             if (strlen($basedir) > 1 && '/' !== substr($basedir, -1)) {
                 //Ensure $basedir has a trailing /
                 $basedir .= '/';
@@ -4843,8 +4957,8 @@ class PHPMailer
                     continue;
                 }
                 if (
-                    //Only process relative URLs if a basedir is provided (i.e. no absolute local paths)
-                    !empty($basedir)
+                    //Only process relative URLs if a basedir or resolver is provided (i.e. no absolute local paths)
+                    (!empty($basedir) || null !== $resolver)
                     //Ignore URLs containing parent dir traversal (..)
                     && (strpos($url, '..') === false)
                     //Do not change urls that are already inline images
@@ -4859,21 +4973,34 @@ class PHPMailer
                     }
                     //RFC2392 S 2
                     $cid = substr(hash('sha256', $url), 0, 32) . '@' . $cid_domain;
-                    if (strlen($basedir) > 1 && '/' !== substr($basedir, -1)) {
-                        $basedir .= '/';
-                    }
-                    if (strlen($directory) > 1 && '/' !== substr($directory, -1)) {
-                        $directory .= '/';
-                    }
-                    if (
-                        $this->addEmbeddedImage(
+                    if (null !== $resolver) {
+                        $image = $resolver($url);
+                        $added = is_array($image) && isset($image['data'])
+                            && $this->addStringEmbeddedImage(
+                                $image['data'],
+                                $cid,
+                                isset($image['name']) ? $image['name'] : $filename,
+                                static::ENCODING_BASE64,
+                                isset($image['type']) ? $image['type'] : static::_mime_types(
+                                    (string) static::mb_pathinfo($filename, PATHINFO_EXTENSION)
+                                )
+                            );
+                    } else {
+                        if (strlen($basedir) > 1 && '/' !== substr($basedir, -1)) {
+                            $basedir .= '/';
+                        }
+                        if (strlen($directory) > 1 && '/' !== substr($directory, -1)) {
+                            $directory .= '/';
+                        }
+                        $added = $this->addEmbeddedImage(
                             $basedir . $directory . $filename,
                             $cid,
                             $filename,
                             static::ENCODING_BASE64,
                             static::_mime_types((string) static::mb_pathinfo($filename, PATHINFO_EXTENSION))
-                        )
-                    ) {
+                        );
+                    }
+                    if ($added) {
                         $message = preg_replace(
                             '/' . $images[1][$imgindex] . '=["\']' . preg_quote($url, '/') . '["\']/Ui',
                             $images[1][$imgindex] . '="cid:' . $cid . '"',
@@ -4925,11 +5052,22 @@ class PHPMailer
             return call_user_func($advanced, $html);
         }
 
+        //Drop the entire head section before stripping tags; its content is not useful in plain text.
+        //An earlier implementation also removed in-body script and style tags,
+        //but they are not valid, so not our problem; use the `$advanced` option if you want more control.
+        $headEnd = stripos($html, '</head>');
+        if (false !== $headEnd) {
+            $html = substr($html, $headEnd + strlen('</head>'));
+        }
+        //Likewise, drop anything after the end of the body section, which is
+        //where trailing script tags may lurk.
+        $bodyEnd = stripos($html, '</body>');
+        if (false !== $bodyEnd) {
+            $html = substr($html, 0, $bodyEnd);
+        }
+
         return html_entity_decode(
-            trim(
-                strip_tags(preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/si', '', $html)),
-                self::TRIM_CHARACTERS
-            ),
+            trim(strip_tags($html), self::TRIM_CHARACTERS),
             ENT_QUOTES,
             $this->CharSet
         );
@@ -5509,7 +5647,18 @@ class PHPMailer
         //Base64 of packed binary SHA-256 hash of body
         $DKIMb64 = base64_encode(pack('H*', hash('sha256', $body)));
         $ident = '';
-        if ('' !== $this->DKIM_identity) {
+        if (
+            '' !== $this->DKIM_identity &&
+            (
+                //Identity can be an email address
+                self::validateAddress($this->DKIM_identity) ||
+                (
+                    //Or it can be a domain name, prefixed with @
+                    '@' === $this->DKIM_identity[0] &&
+                    self::isValidHost(substr($this->DKIM_identity, 1))
+                )
+            )
+        ) {
             $ident = ' i=' . $this->DKIM_identity . ';' . static::$LE;
         }
         //The DKIM-Signature header is included in the signature *except for* the value of the `b` tag
@@ -5555,7 +5704,7 @@ class PHPMailer
 
     /**
      * If a string contains any "special" characters, double-quote the name,
-     * and escape any double quotes with a backslash.
+     * and escape any double quotes and backslashes with a backslash.
      *
      * @param string $str
      *
@@ -5565,10 +5714,10 @@ class PHPMailer
      */
     public static function quotedString($str)
     {
-        if (preg_match('/[ ()<>@,;:"\/\[\]?=]/', $str)) {
+        if (preg_match('/[ ()<>@,;:"\/\[\]?=\\\\]/', $str)) {
             //If the string contains any of these chars, it must be double-quoted
-            //and any double quotes must be escaped with a backslash
-            return '"' . str_replace('"', '\\"', $str) . '"';
+            //and any double quotes or backslashes must be escaped with a backslash
+            return '"' . addcslashes($str, '\\"') . '"';
         }
 
         //Return the string untouched, it doesn't need quoting
