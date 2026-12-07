@@ -1,6 +1,14 @@
 Changelog
 =========
 
+Version 2.18.7 – 07.12.2026
+---------------------------
+
+### Bugfixes
+
+* `rex_media_service::getList`: Die gewünschte Sortierung wurde nicht angewendet, und in Kombination mit einem Pager kam es zu einer SQL-Exception (@skerbis)
+
+
 Version 2.18.6 – 25.10.2026
 ---------------------------
 
