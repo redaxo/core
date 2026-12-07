@@ -38,6 +38,16 @@ class Tar extends Archive
     const METADATA_TYPEFLAGS = array('L', 'K', 'x');
 
     /**
+     * Pax record keywords with a string value that are applied to an entry
+     */
+    const PAX_STRING_KEYWORDS = array('path', 'uname', 'gname');
+
+    /**
+     * Pax record keywords with a numeric value that are applied to an entry
+     */
+    const PAX_NUMBER_KEYWORDS = array('size', 'mtime', 'uid', 'gid');
+
+    /**
      * Largest metadata header data that is read into memory
      */
     const MAX_METADATA_SIZE = 1048576; // 1MB
@@ -788,7 +798,9 @@ class Tar extends Archive
      * Split the data of a pax header into its records
      *
      * Each record is stored as "<length> <keyword>=<value>\n" with length being the length of
-     * the whole record. Parsing stops at the first malformed record.
+     * the whole record. Parsing stops at the first malformed record. Only records with a keyword
+     * that is applied to an entry are returned, so the records collected over many headers stay
+     * small.
      *
      * @param string $data the data of a pax header
      * @return string[] record values indexed by their keyword
@@ -815,7 +827,13 @@ class Tar extends Archive
             $record = substr($data, $space + 1, $reclen - $digits - 2);
             $equals = strpos($record, '=');
             if ($equals !== false) {
-                $records[substr($record, 0, $equals)] = substr($record, $equals + 1);
+                $keyword = substr($record, 0, $equals);
+                if (
+                    in_array($keyword, self::PAX_STRING_KEYWORDS, true) ||
+                    in_array($keyword, self::PAX_NUMBER_KEYWORDS, true)
+                ) {
+                    $records[$keyword] = substr($record, $equals + 1);
+                }
             }
 
             $position += $reclen;
@@ -838,12 +856,13 @@ class Tar extends Archive
      */
     protected function applyPaxRecords($header, $records)
     {
-        $strings = array_intersect_key($records, array_flip(array('uname', 'gname')));
-        if (isset($records['path'])) {
-            $strings['filename'] = $records['path']; // the only keyword the header names differently
+        $strings = array_intersect_key($records, array_flip(self::PAX_STRING_KEYWORDS));
+        if (isset($strings['path'])) {
+            $strings['filename'] = $strings['path']; // the only keyword the header names differently
+            unset($strings['path']);
         }
 
-        $numbers = array_intersect_key($records, array_flip(array('size', 'mtime', 'uid', 'gid')));
+        $numbers = array_intersect_key($records, array_flip(self::PAX_NUMBER_KEYWORDS));
         $numbers = array_map('intval', array_filter($numbers, 'is_numeric'));
 
         return array_merge($header, $strings, $numbers);
