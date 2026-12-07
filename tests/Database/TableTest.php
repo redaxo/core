@@ -280,7 +280,7 @@ final class TableTest extends TestCase
         self::assertEquals($status, $table->getColumn('status'));
 
         // The display width is normalized away, so the type does not depend on the database engine.
-        self::assertEquals('int', $table->getColumn('amount')?->type);
+        self::assertSame('int', $table->getColumn('amount')?->type);
     }
 
     public function testEnsurePrimaryIdColumn(): void
@@ -700,8 +700,8 @@ final class TableTest extends TestCase
         self::assertTrue($table->hasColumn('name'));
         self::assertTrue($table->hasIndex('i_name'));
         self::assertSame('int unsigned', $table->getColumn('id')?->type);
-        self::assertEquals(['id', 'name'], $table->getPrimaryKey());
-        self::assertEquals(['name'], $table->getIndex('i_name')?->columns);
+        self::assertSame(['id', 'name'], $table->getPrimaryKey());
+        self::assertSame(['name'], $table->getIndex('i_name')?->columns);
     }
 
     public function testEnsure(): void

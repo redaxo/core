@@ -116,7 +116,7 @@ if (Request::post('upd_psw_button', 'bool')) {
     } elseif (!$userpswNew1 || $userpswNew1 != $userpswNew2) {
         $error = I18n::msg('user_psw_new_error');
     } elseif (true !== $msg = $passwordPolicy->check($userpswNew1, $userId)) {
-        $error = $msg;
+        $error = escape($msg);
     } elseif ($passwordChangeRequired && $userpsw === $userpswNew1) {
         $error = I18n::msg('password_not_changed');
     } else {
@@ -241,7 +241,7 @@ $formElements = [];
 $n = [];
 $n['label'] = '<label for="rex-id-userpsw-new-1">' . I18n::msg('new_password') . '</label>';
 $n['field'] = '<input class="rex-input" type="password" id="rex-id-userpsw-new-1" name="userpsw_new_1" autocomplete="new-password" autocorrect="off" autocapitalize="off" required ' . Str::buildAttributes($passwordPolicy->getHtmlAttributes()) . ' />';
-$n['note'] = $passwordPolicy->getDescription();
+$n['note'] = escape($passwordPolicy->getDescription() ?? '');
 $formElements[] = $n;
 
 $n = [];

@@ -14,7 +14,7 @@ final class StrTest extends TestCase
 {
     public function testSize(): void
     {
-        self::assertEquals(3, Str::size('aä'));
+        self::assertSame(3, Str::size('aä'));
     }
 
     /** @return list<array{0: string, 1: string, 2?: string, 3?: string}> */
@@ -34,7 +34,7 @@ final class StrTest extends TestCase
     #[DataProvider('normalizeProvider')]
     public function testNormalize(string $expected, string $string, string $replaceChar = '_', string $allowedChars = ''): void
     {
-        self::assertEquals($expected, Str::normalize($string, $replaceChar, $allowedChars));
+        self::assertSame($expected, Str::normalize($string, $replaceChar, $allowedChars));
     }
 
     /** @return list<array{string, array<int|string, string|int>}> */
@@ -73,12 +73,12 @@ final class StrTest extends TestCase
     #[DataProvider('buildQueryProvider')]
     public function testBuildQuery(string $expected, array $params): void
     {
-        self::assertEquals($expected, Str::buildQuery($params));
+        self::assertSame($expected, Str::buildQuery($params));
     }
 
     public function testBuildAttributes(): void
     {
-        self::assertEquals(
+        self::assertSame(
             ' id="rex-test" class="a b" alt="" checked data-foo="&lt;foo&gt; &amp; &quot;bar&quot;" href="index.php?foo=1&amp;bar=2"',
             Str::buildAttributes([
                 'id' => 'rex-test',

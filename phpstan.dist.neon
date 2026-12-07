@@ -2,6 +2,9 @@ includes:
     - .tools/phpstan/baseline/_loader.php
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon
 
+rules:
+    - Redaxo\PHPStan\Rule\EscapedTranslationAsTextRule
+
 parameters:
     level: 6
     phpVersion: 80500 # PHP 8.5
@@ -41,7 +44,7 @@ parameters:
         consoleApplicationLoader: .tools/phpstan/console.php
     ignoreErrors:
         - '#^Offset .* on .* always exists#'
-        -   identifiers: [possiblyImpure.functionCall, possiblyImpure.methodCall]
+        -   identifiers: [possiblyImpure.methodCall]
         -
             identifier: missingType.checkedException
             path: tests/*

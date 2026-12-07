@@ -23,8 +23,6 @@ use Rector\Renaming\Rector\PropertyFetch\RenamePropertyRector;
 use Rector\Renaming\ValueObject\MethodCallRename;
 use Rector\Renaming\ValueObject\RenameClassAndConstFetch;
 use Rector\Renaming\ValueObject\RenameProperty;
-use Rector\Transform\Rector\StaticCall\StaticCallToNewRector;
-use Rector\Transform\ValueObject\StaticCallToNew;
 use Rector\TypeDeclaration\Rector as TypeDeclaration;
 use Rector\ValueObject\PhpVersion;
 use Redaxo\Core\Addon;
@@ -64,6 +62,7 @@ use Redaxo\Rector\ValueObject\NewToStaticCall;
 use Redaxo\Rector\ValueObject\RenameStaticMethod;
 use Redaxo\Rector\ValueObject\ReplaceArgumentValue;
 use Redaxo\Rector\ValueObject\SetterCallToConstructorArgument;
+use Redaxo\Rector\ValueObject\StaticCallToNew;
 use Redaxo\Rector\ValueObject\StaticCallToStaticPropertyAssign;
 use Redaxo\Rector\ValueObject\StaticCallToStaticPropertyFetch;
 
@@ -402,7 +401,7 @@ return RectorConfig::configure()
         new NewToStaticCall(Log\LogFile::class, Log\LogFile::class, 'factory'),
         new NewToStaticCall('rex_exception', Exception\RuntimeException::class, 'create'), // 2 step modification, see StaticCallToNewRector
     ])
-    ->withConfiguredRule(StaticCallToNewRector::class, [
+    ->withConfiguredRule(RedaxoRule\StaticCallToNewRector::class, [
         new StaticCallToNew(Exception\RuntimeException::class, 'create'), // 2 step modification, see NewToStaticCallRector
     ])
     ->withConfiguredRule(RedaxoRule\MethodCallToStaticCallRector::class, [

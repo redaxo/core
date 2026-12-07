@@ -39,7 +39,7 @@ final class VersionTest extends TestCase
     #[DataProvider('splitProvider')]
     public function testSplit(string $version, array $expected): void
     {
-        self::assertEquals($expected, Version::split($version));
+        self::assertSame($expected, Version::split($version));
     }
 
     /** @return list<array{bool, string, string, '='|'=='|'!='|'<>'|'<'|'<='|'>'|'>='|null}> */

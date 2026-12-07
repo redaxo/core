@@ -46,8 +46,8 @@ final class LanguageTest extends TestCase
 
         $language = $this->createLanguageWithoutConstructor();
 
-        self::assertEquals('teststring', $language->getValue('foo'));
-        self::assertEquals('teststring', $language->getValue('meta_foo'));
+        self::assertSame('teststring', $language->getValue('foo'));
+        self::assertSame('teststring', $language->getValue('meta_foo'));
 
         self::assertNull($language->getValue('bar'));
         self::assertNull($language->getValue('meta_bar'));

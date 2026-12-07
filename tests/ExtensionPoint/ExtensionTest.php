@@ -56,8 +56,8 @@ final class ExtensionTest extends TestCase
 
         $result = Extension::dispatch(new ExtensionPoint($EP, 'test'));
 
-        self::assertEquals($EP, $EPParam, '$params["extension_point"] contains the extension point name');
-        self::assertEquals('test test2 test3', $result, 'dispatch() returns the returned value of last extension');
+        self::assertSame($EP, $EPParam, '$params["extension_point"] contains the extension point name');
+        self::assertSame('test test2 test3', $result, 'dispatch() returns the returned value of last extension');
     }
 
     public function testDispatchReadOnly(): void
@@ -76,7 +76,7 @@ final class ExtensionTest extends TestCase
         $subject = 'test';
         Extension::dispatch(new ExtensionPoint($EP, $subject, [], true));
 
-        self::assertEquals($subject, $subjectActual, "read-only extention points don't change subject param");
+        self::assertSame($subject, $subjectActual, "read-only extention points don't change subject param");
     }
 
     public function testDispatchWithParams(): void
@@ -91,7 +91,7 @@ final class ExtensionTest extends TestCase
         $myparam = 'myparam';
         Extension::dispatch(new ExtensionPoint($EP, null, ['myparam' => $myparam]));
 
-        self::assertEquals($myparam, $myparamActual, 'additional params will be available in extentions');
+        self::assertSame($myparam, $myparamActual, 'additional params will be available in extentions');
     }
 
     public function testRegister(): void
@@ -114,7 +114,7 @@ final class ExtensionTest extends TestCase
         $expected = 'early1 early2 normal1 normal2 late1 late2 ';
         $actual = Extension::dispatch(new ExtensionPoint($EP, ''));
 
-        self::assertEquals($expected, $actual);
+        self::assertSame($expected, $actual);
     }
 
     public function testRegisterMultiple(): void

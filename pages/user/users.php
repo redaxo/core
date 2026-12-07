@@ -141,7 +141,7 @@ if ('add' === $func || $user) {
                 $form->addError(new Translatable('form_required'), 'password');
             }
         } elseif (is_string($password) && true !== $msg = $passwordPolicy->check($password, $user?->id)) {
-            $form->addError($currentUser->admin ? $msg . ' ' . I18n::msg('password_admin_notice') : $msg, 'password');
+            $form->addError($currentUser->admin ? $msg . ' ' . I18n::rawMsg('password_admin_notice') : $msg, 'password');
         }
     }
 
