@@ -582,7 +582,7 @@ foreach ($changedWorkVersions as $version) {
 if ($rows) {
     // header and table like the sections of the categories and articles above
     echo new Section(
-        header: I18n::msg('version_changed_caption'),
+        header: new Translatable('version_changed_caption'),
         content: new Table(
             [
                 TableColumn::forKey('', 'icon', TableColumnType::Icon),

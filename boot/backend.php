@@ -28,6 +28,7 @@ use Redaxo\Core\Security\Login;
 use Redaxo\Core\Security\Permission;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Asset;
@@ -358,7 +359,7 @@ if (Core::getConfig('article_work_version', false)) {
         // the bar stays in view while scrolling, and is highlighted as long as there are unpublished changes
         $return .= (string) new Toolbar(
             Html::raw('<span class="rex-toolbar-text">' . $status . '</span><div class="rex-toolbar-actions">' . $actions . '</div>'),
-            I18n::msg('version_workingversion'),
+            new Translatable('version_workingversion'),
             attributes: new HtmlAttributes([
                 'class' => ['rex-toolbar-subtle', 'rex-toolbar-sticky'],
                 'data-state' => null === $changes ? null : 'changed',
