@@ -235,7 +235,8 @@ $content .= (string) new Table(
     ],
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => (bool) ($row['mark'] ?? false)]]),
-    add: 'add' === $func ? null : new Button(new Translatable('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, ButtonVariant::Insert, accesskey: 'add'),
+    add: new Button(new Translatable('language_add'), Url::currentBackendPage(['func' => 'add']) . '#language', IconName::AddLanguage, ButtonVariant::Insert, accesskey: 'add'),
+    adding: 'add' === $func,
     attributes: new HtmlAttributes(['data-hover' => true]),
 )->render();
 

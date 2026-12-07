@@ -41,6 +41,8 @@ final class Table implements Renderable
          *     leading id or icon column also as an icon.
          */
         public ?Button $add = null,
+        /** Whether the form of a new entry is shown: it replaces the button below, the icon above stays */
+        public bool $adding = false,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 }

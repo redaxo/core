@@ -149,7 +149,8 @@ if ($PERMALL) {
         }, TableColumnType::Action),
     ], [...$OOCats, ...('add_cat' == $mediaMethod ? [null] : [])],
         rowAttributes: static fn (?MediaCategory $category): HtmlAttributes => new HtmlAttributes(['class' => ['rex-u-mark' => null === $category || $form($category)]]),
-        add: 'add_cat' == $mediaMethod ? null : new Button(new Translatable('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, ButtonVariant::Insert, accesskey: 'add'),
+        add: new Button(new Translatable('pool_kat_create'), $link . $catId . '&media_method=add_cat', IconName::AddMediaCategory, ButtonVariant::Insert, accesskey: 'add'),
+        adding: 'add_cat' == $mediaMethod,
         attributes: new HtmlAttributes(['data-hover' => true]),
     )->render();
 

@@ -52,8 +52,8 @@ final class TableTest extends TestCase
     public static function provideAdd(): iterable
     {
         yield 'below the first column' => ['<td colspan="3">button</td>', [TableColumnType::Text, TableColumnType::Priority, TableColumnType::Action]];
-        yield 'after the id' => ['<td></td><td colspan="2">button</td>', [TableColumnType::Id, TableColumnType::Text, TableColumnType::Action]];
-        yield 'after the icon and the id' => ['<td colspan="2"></td><td>button</td>', [TableColumnType::Icon, TableColumnType::Id, TableColumnType::Text]];
+        yield 'after the id' => ['<td class="rex-table-id"></td><td colspan="2">button</td>', [TableColumnType::Id, TableColumnType::Text, TableColumnType::Action]];
+        yield 'after the icon and the id' => ['<td class="rex-table-icon"></td><td class="rex-table-id"></td><td>button</td>', [TableColumnType::Icon, TableColumnType::Id, TableColumnType::Text]];
         yield 'only ids' => ['<td>button</td>', [TableColumnType::Id]];
     }
 
@@ -72,5 +72,14 @@ final class TableTest extends TestCase
         yield 'above the id' => [true, TableColumnType::Id];
         yield 'above the icon' => [true, TableColumnType::Icon];
         yield 'not above text' => [false, TableColumnType::Text];
+    }
+
+    public function testAdding(): void
+    {
+        $html = (string) new Table([TableColumn::forKey('ID', 'id', TableColumnType::Id), TableColumn::forKey('Name', 'name')], [], add: new Button('Add', '#add'), adding: true)->render();
+
+        // the icon above keeps the width of the id column, the form takes the place of the button below
+        self::assertSame(1, substr_count($html, 'href="#add"'));
+        self::assertMatchesRegularExpression('/<thead>.*href="#add".*<\/thead>/s', $html);
     }
 }

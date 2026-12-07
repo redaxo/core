@@ -162,7 +162,8 @@
         margin-bottom: 0;
     }
 
-    .rex-section > :is(.table, .rex-table) {
+    /* also inside a form around the table, e.g. while a row is edited */
+    :is(.rex-section, .rex-section > form, .rex-section > form > fieldset) > :is(.table, .rex-table) {
         & caption {
             padding-inline: 15px;
         }
@@ -189,7 +190,7 @@
     }
 
     /* the first and the last column align with the title of the section, icon columns keep their centered cell */
-    .rex-section > .rex-table > :is(thead, tbody, tfoot) > tr {
+    :is(.rex-section, .rex-section > form, .rex-section > form > fieldset) > .rex-table > :is(thead, tbody, tfoot) > tr {
         & > :first-child:not(.rex-table-icon) {
             padding-left: 15px;
         }

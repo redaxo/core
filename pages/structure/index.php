@@ -320,8 +320,8 @@ if ('add_cat' === $structureContext->function && $user->hasPerm('addCategory[]')
     $rows[] = Html::raw(Extension::dispatch(new CategoryFormAdd($category, $structureContext->languageId, count($categoryColumns))));
 }
 
-// opens the add form, which takes its place at the end of the list
-$addCategory = 'add_cat' !== $structureContext->function && $user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()
+// opens the add form, which takes the place of the button at the end of the list
+$addCategory = $user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()
     ? new Button(new Translatable('add_category'), $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $catPager->getCursor($catPager->getLastPage())]), IconName::AddCategory, ButtonVariant::Insert, accesskey: 'add')
     : null;
 
@@ -330,6 +330,7 @@ $echo .= (string) new Table(
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
     add: $addCategory,
+    adding: 'add_cat' === $structureContext->function,
     attributes: new HtmlAttributes(['data-hover' => true]),
 )->render();
 
@@ -503,7 +504,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
         ];
     }
 
-    $addArticle = 'add_art' !== $structureContext->function && $user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()
+    $addArticle = $user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()
         ? new Button(new Translatable('article_add'), $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $artPager->getCursor($artPager->getLastPage())]), IconName::AddArticle, ButtonVariant::Insert, accesskey: 'add_2')
         : null;
 
@@ -512,6 +513,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
         $rows,
         rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
         add: $addArticle,
+        adding: 'add_art' === $structureContext->function,
         attributes: new HtmlAttributes(['data-hover' => true]),
     )->render();
 

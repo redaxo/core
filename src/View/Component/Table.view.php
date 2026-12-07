@@ -50,6 +50,9 @@ return static function (Table $table): void {
         $add = clone $add;
         $add->accesskey = null;
     }
+    if ($table->adding) {
+        $add = null;
+    }
 
     $cell = static function (TableColumn $column, mixed $row) use ($typeClass, $content): TableCell {
         $value = ($column->cell)($row);
@@ -87,11 +90,9 @@ return static function (Table $table): void {
                         if (null !== $column->sortUrl) {
                             $icon = null === $column->sorted ? '' : ' <i class="rex-icon rex-icon-sort-' . $column->sorted . '" aria-hidden="true"></i>';
                             $label = '<a class="rex-u-link-expanded" href="' . escape($column->sortUrl) . '">' . $label . $icon . '</a>';
-                        } elseif (0 === $index && null !== $headAdd && '' !== $label) {
-                            $label = '<span class="rex-u-visually-hidden">' . $label . '</span>';
                         }
                         if (0 === $index && null !== $headAdd) {
-                            $label = (string) $headAdd->render() . $label;
+                            $label = (string) $headAdd->render() . ' ' . $label;
                         }
                         // a header without text, e.g. above icons, is no header for screen readers
                         $tag = '' === $label ? 'td' : 'th' ?>
@@ -148,9 +149,12 @@ return static function (Table $table): void {
                 }
                 $span = max(1, count($table->columns) - $leading) ?>
                 <tr>
-                    <?php if ($leading > 0 && $leading < count($table->columns)): ?>
-                        <td<?= $leading > 1 ? ' colspan="' . $leading . '"' : '' ?>></td>
-                    <?php endif ?>
+                    <?php if ($leading < count($table->columns)):
+                        // empty, but with the classes of their columns, so these keep their width
+                        foreach (array_slice($table->columns, 0, $leading) as $column): ?>
+                            <td <?= $column->attributes->with(['class' => $typeClass($column->type)]) ?>></td>
+                        <?php endforeach;
+                    endif ?>
                     <td<?= $span > 1 ? ' colspan="' . $span . '"' : '' ?>><?= $add->render() ?></td>
                 </tr>
             <?php endif ?>
