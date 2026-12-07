@@ -256,8 +256,6 @@ class rex_file
      * @param string $filename Filename
      *
      * @return string Extension of $filename
-     *
-     * @psalm-assert-if-true =non-empty-string $filename
      */
     public static function extension($filename)
     {
