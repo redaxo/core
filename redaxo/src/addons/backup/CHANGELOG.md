@@ -1,6 +1,14 @@
 Changelog
 =========
 
+Version 2.10.6 – 07.12.2026
+---------------------------
+
+### Bugfixes
+
+* Vendor-Update `splitbrain/php-archive` 1.6.1 (@gharlan)
+
+
 Version 2.10.5 – 25.10.2026
 ---------------------------
 

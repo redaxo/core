@@ -1,6 +1,18 @@
 Changelog
 =========
 
+Version 2.20.7 – 07.12.2026
+---------------------------
+
+### Bugfixes
+
+* Slices, Artikel und Kategorien, die innerhalb derselben Sekunde hinzugefügt oder verschoben wurden, landeten teils in zufälliger Reihenfolge (@skerbis)
+* History:
+  - Mehrere Snapshots innerhalb derselben Sekunde wurden zu einem Snapshot mit doppelten Slices vermischt (@skerbis)
+  - Die Frontend-Vorschau lieferte die IDs der History-Datensätze als Slice-IDs und zeigte auch Offline-Slices an (@skerbis)
+  - Nach dem Wiederherstellen eines Snapshots wird `ART_CONTENT_UPDATED` (Action `snapshot_restored`) ausgelöst; für nicht (mehr) existierende Artikel bricht das Wiederherstellen ab (@skerbis)
+
+
 Version 2.20.6 – 25.10.2026
 ---------------------------
 
