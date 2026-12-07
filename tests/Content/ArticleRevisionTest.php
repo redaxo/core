@@ -64,8 +64,11 @@ final class ArticleRevisionTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        // the translation, the slices and their history are removed by the foreign keys
-        Sql::factory()->setQuery('DELETE FROM rex_article WHERE id IN (?, ?)', [self::ARTICLE, self::COPY]);
+        // the translation, the slices and their history are removed by the foreign keys; one by one, since MySQL
+        // limits the tables a single cascade may touch
+        foreach ([self::ARTICLE, self::COPY] as $id) {
+            Sql::factory()->setQuery('DELETE FROM rex_article WHERE id = ?', [$id]);
+        }
 
         foreach ($this->users as $user) {
             User::clearInstance($user->id);
