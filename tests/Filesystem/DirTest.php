@@ -85,8 +85,8 @@ final class DirTest extends TestCase
         self::assertDirectoryExists($copy . '/dir2', 'existsing subdir of destination dir still exists');
         self::assertTrue(is_file($copy . '/file1.txt'), 'file of source dir exists in destination dir');
         self::assertTrue(is_file($copy . '/dir3/file1.txt'), 'existing file of destination dir still exists');
-        self::assertEquals('file2_new', File::get($copy . '/file2.txt'), 'existing file in destination dir will be replaced');
-        self::assertEquals('file2_new', File::get($copy . '/dir3/file2.txt'), 'existing file in destination dir will be replaced');
+        self::assertSame('file2_new', File::get($copy . '/file2.txt'), 'existing file in destination dir will be replaced');
+        self::assertSame('file2_new', File::get($copy . '/dir3/file2.txt'), 'existing file in destination dir will be replaced');
     }
 
     public function testDeleteComplete(): void

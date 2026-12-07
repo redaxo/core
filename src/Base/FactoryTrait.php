@@ -51,6 +51,7 @@ trait FactoryTrait
      * Returns the class for the factory. In case no factory is defined the late static binding class is returned.
      *
      * @return class-string<static>
+     * @phpstan-impure
      */
     public static function getFactoryClass(): string
     {
@@ -61,13 +62,18 @@ trait FactoryTrait
      * Returns the explicitly set factory class, otherwise null.
      *
      * @return class-string<static>|null
+     * @phpstan-impure
      */
     public static function getExplicitFactoryClass(): ?string
     {
         return self::$factoryClasses[static::class] ?? null;
     }
 
-    /** Returns if the class has a custom factory class. */
+    /**
+     * Returns if the class has a custom factory class.
+     *
+     * @phpstan-impure
+     */
     public static function hasFactoryClass(): bool
     {
         return isset(self::$factoryClasses[static::class]);

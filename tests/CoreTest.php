@@ -16,23 +16,23 @@ final class CoreTest extends TestCase
         // initial test on empty config
         self::assertFalse(Core::hasConfig($key), 'the key does not exists at first');
         self::assertNull(Core::getConfig($key), 'getting non existing key returns null');
-        self::assertEquals(Core::getConfig($key, 'defVal'), 'defVal', 'getting non existing key returns a given default');
+        self::assertSame('defVal', Core::getConfig($key, 'defVal'), 'getting non existing key returns a given default');
         self::assertFalse(Core::removeConfig($key), 'remove non existing key returns false');
 
         // test after setting a value
         self::assertFalse(Core::setConfig($key, 'aVal'), 'setting non-existant value returns false');
-        self::assertEquals(Core::getConfig($key, 'defVal'), 'aVal', 'getting existing key returns its value');
+        self::assertSame('aVal', Core::getConfig($key, 'defVal'), 'getting existing key returns its value');
         self::assertTrue(Core::hasConfig($key), 'setted value exists');
 
         // test after re-setting a value
         self::assertTrue(Core::setConfig($key, 'aOtherVal'), 're-setting a value returns true');
-        self::assertEquals(Core::getConfig($key, 'defaOtherVal'), 'aOtherVal', 'getting existing key returns its value');
+        self::assertSame('aOtherVal', Core::getConfig($key, 'defaOtherVal'), 'getting existing key returns its value');
 
         // test after cleanup
         self::assertTrue(Core::removeConfig($key), 'remove a existing key returns true');
         self::assertFalse(Core::hasConfig($key), 'the key does not exists after removal');
         self::assertNull(Core::getConfig($key), 'getting non existing key returns null');
-        self::assertEquals(Core::getConfig($key, 'defVal'), 'defVal', 'getting non existing key returns a given default');
+        self::assertSame('defVal', Core::getConfig($key, 'defVal'), 'getting non existing key returns a given default');
     }
 
     public function testIsBackend(): void

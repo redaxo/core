@@ -95,7 +95,7 @@ final class InstancePoolTraitTest extends TestCase
 
     public function testGetInstancePoolKey(): void
     {
-        self::assertEquals('1', TestInstancePool1::getInstancePoolKey(1));
-        self::assertEquals('2###test', TestInstancePool1::getInstancePoolKey([2, 'test']));
+        self::assertSame('1', TestInstancePool1::getInstancePoolKey(1));
+        self::assertSame('2###test', TestInstancePool1::getInstancePoolKey([2, 'test']));
     }
 }

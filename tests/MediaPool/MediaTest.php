@@ -24,8 +24,8 @@ final class MediaTest extends TestCase
     {
         $media = $this->createMediaWithoutConstructor();
 
-        self::assertEquals('teststring', $media->getValue('meta_foo'));
-        self::assertEquals('teststring', $media->getValue('foo'));
+        self::assertSame('teststring', $media->getValue('meta_foo'));
+        self::assertSame('teststring', $media->getValue('foo'));
 
         self::assertNull($media->getValue('bar'));
         self::assertNull($media->getValue('meta_bar'));

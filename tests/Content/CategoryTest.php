@@ -34,8 +34,8 @@ final class CategoryTest extends TestCase
     {
         $instance = $this->createCategoryWithAdditionalData(['meta_foo' => 'teststring']);
 
-        self::assertEquals('teststring', $instance->getValue('foo'));
-        self::assertEquals('teststring', $instance->getValue('meta_foo'));
+        self::assertSame('teststring', $instance->getValue('foo'));
+        self::assertSame('teststring', $instance->getValue('meta_foo'));
 
         self::assertNull($instance->getValue('bar'));
         self::assertNull($instance->getValue('meta_bar'));
