@@ -1,6 +1,14 @@
 Changelog
 =========
 
+Version 2.12.5 – 07.12.2026
+---------------------------
+
+### Bugfixes
+
+* Bei `MEDIA_ADDED`/`MEDIA_UPDATED` wird für kategoriebeschränkte Medien-Metafelder die Kategorie des Mediums verwendet statt der aus der Medienpool-Session; dadurch gingen die Felder beim Speichern über `rex_media_service` außerhalb des Medienpools verloren (@tyrant88)
+
+
 Version 2.12.4 – 03.08.2026
 ---------------------------
 

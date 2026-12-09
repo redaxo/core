@@ -5624,9 +5624,6 @@
     </PossiblyFalseArgument>
   </file>
   <file src="redaxo/src/core/tests/util/socket_test.php">
-    <MixedAssignment>
-      <code><![CDATA[$result]]></code>
-    </MixedAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[$stream]]></code>
       <code><![CDATA[$stream]]></code>

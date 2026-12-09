@@ -1,6 +1,26 @@
 Changelog
 =========
 
+Version 2.20.7 – 07.12.2026
+---------------------------
+
+### Bugfixes
+
+* Slices, Artikel und Kategorien, die innerhalb derselben Sekunde hinzugefügt oder verschoben wurden, landeten teils in zufälliger Reihenfolge (@skerbis)
+* History:
+  - Mehrere Snapshots innerhalb derselben Sekunde wurden zu einem Snapshot mit doppelten Slices vermischt (@skerbis)
+  - Die Frontend-Vorschau lieferte die IDs der History-Datensätze als Slice-IDs und zeigte auch Offline-Slices an (@skerbis)
+  - Nach dem Wiederherstellen eines Snapshots wird `ART_CONTENT_UPDATED` (Action `snapshot_restored`) ausgelöst; für nicht (mehr) existierende Artikel bricht das Wiederherstellen ab (@skerbis)
+
+
+Version 2.20.6 – 25.10.2026
+---------------------------
+
+### Security
+
+* Content/History: Redakteure ohne die Berechtigung `version[live_version]` konnten die Live-Version von Artikeln ändern, da nur die Bearbeitungsseite auf die Arbeitsversion beschränkt war: Slices in der Live-Version anlegen, bearbeiten, löschen, online/offline schalten und verschieben, Inhalte zwischen Sprachen kopieren sowie History-Stände wiederherstellen ([GHSA-6w5f-mr8f-5964](https://github.com/redaxo/core/security/advisories/GHSA-6w5f-mr8f-5964)) (gemeldet von @skerbis) (@gharlan)
+
+
 Version 2.20.5 – 06.10.2026
 ---------------------------
 

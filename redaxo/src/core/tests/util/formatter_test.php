@@ -10,11 +10,11 @@ final class rex_formatter_test extends TestCase
     {
         $format = 'd.m.Y H:i';
 
-        self::assertEquals(
+        self::assertSame(
             '12.05.2012 10:24',
             rex_formatter::date(1336811080, $format),
         );
-        self::assertEquals(
+        self::assertSame(
             '27.06.2016 21:40',
             rex_formatter::date('2016-06-27 21:40:00', $format),
         );
@@ -33,24 +33,24 @@ final class rex_formatter_test extends TestCase
         $value = 1336811080;
 
         $format = '%d.%m.%Y %H:%M';
-        self::assertEquals(
+        self::assertSame(
             '12.05.2012 10:24',
             $strftime($value, $format),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '27.06.2016 21:40',
             $strftime('2016-06-27 21:40:00', $format),
         );
 
         $format = 'date';
-        self::assertEquals(
+        self::assertSame(
             '12 May 2012',
             $strftime($value, $format),
         );
 
         $format = 'datetime';
-        self::assertEquals(
+        self::assertSame(
             '12 May 2012, 10:24',
             $strftime($value, $format),
         );
@@ -145,13 +145,13 @@ final class rex_formatter_test extends TestCase
         $value = 1336811080.23;
 
         $format = [];
-        self::assertEquals(
+        self::assertSame(
             '1 336 811 080,23',
             rex_formatter::number($value, $format),
         );
 
         $format = [5, ':', '`'];
-        self::assertEquals(
+        self::assertSame(
             '1`336`811`080:23000',
             rex_formatter::number($value, $format),
         );
@@ -161,40 +161,40 @@ final class rex_formatter_test extends TestCase
     {
         $value = 1000;
 
-        self::assertEquals(
+        self::assertSame(
             '1 000,00 B',
             rex_formatter::bytes($value),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '976,56 KiB',
             rex_formatter::bytes($value * 1000),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '953,67 MiB',
             rex_formatter::bytes($value * 1000 * 1000),
         );
 
         // in 32 bit php the following tests use too big numbers
         if (PHP_INT_SIZE > 4) {
-            self::assertEquals(
+            self::assertSame(
                 '931,32 GiB',
                 rex_formatter::bytes($value * 1000 * 1000 * 1000),
             );
 
-            self::assertEquals(
+            self::assertSame(
                 '909,49 TiB',
                 rex_formatter::bytes($value * 1000 * 1000 * 1000 * 1000),
             );
 
-            self::assertEquals(
+            self::assertSame(
                 '888,18 PiB',
                 rex_formatter::bytes($value * 1000 * 1000 * 1000 * 1000 * 1000),
             );
 
             $format = [5]; // number of signs behind comma
-            self::assertEquals(
+            self::assertSame(
                 '953,67432 MiB',
                 rex_formatter::bytes($value * 1000 * 1000, $format),
             );
@@ -206,7 +206,7 @@ final class rex_formatter_test extends TestCase
         $value = 'hallo';
         $format = 'X%sX';
 
-        self::assertEquals(
+        self::assertSame(
             'XhalloX',
             rex_formatter::sprintf($value, $format),
         );
@@ -216,7 +216,7 @@ final class rex_formatter_test extends TestCase
     {
         $value = "very\nloooooong\ntext lala";
 
-        self::assertEquals(
+        self::assertSame(
             "very<br />\nloooooong<br />\ntext lala",
             rex_formatter::nl2br($value),
         );
@@ -231,7 +231,7 @@ final class rex_formatter_test extends TestCase
             'etc' => ' usw.',
             'break_words' => true,
         ];
-        self::assertEquals(
+        self::assertSame(
             'very  usw.',
             rex_formatter::truncate($value, $format),
         );
@@ -242,7 +242,7 @@ final class rex_formatter_test extends TestCase
             'etc' => ' usw.',
             'break_words' => false,
         ];
-        self::assertEquals(
+        self::assertSame(
             'very usw.',
             rex_formatter::truncate($value, $format),
         );
@@ -252,12 +252,12 @@ final class rex_formatter_test extends TestCase
     {
         $value = '5.1.2-alpha1';
 
-        self::assertEquals(
+        self::assertSame(
             '5_1',
             rex_formatter::version($value, '%s_%s'),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '2-1-5',
             rex_formatter::version($value, '%3$s-%2$s-%1$s'),
         );
@@ -271,7 +271,7 @@ final class rex_formatter_test extends TestCase
             'attr' => ' data-haha="foo"',
             'params' => 'ilike=+1',
         ];
-        self::assertEquals(
+        self::assertSame(
             '<a href="http://example.org?ilike=+1" data-haha="foo">http://example.org</a>',
             rex_formatter::url($value, $format),
         );
@@ -285,7 +285,7 @@ final class rex_formatter_test extends TestCase
             'attr' => ' data-haha="foo"',
             'params' => 'ilike=+1',
         ];
-        self::assertEquals(
+        self::assertSame(
             '<a href="mailto:dude@example.org?ilike=+1" data-haha="foo">dude@example.org</a>',
             rex_formatter::email($value, $format),
         );
@@ -294,7 +294,7 @@ final class rex_formatter_test extends TestCase
     public function testCustom(): void
     {
         $format = 'strtoupper';
-        self::assertEquals(
+        self::assertSame(
             'TEST',
             rex_formatter::custom('test', $format),
         );
@@ -306,7 +306,7 @@ final class rex_formatter_test extends TestCase
             ['some' => 'more params'],
         ];
 
-        self::assertEquals(
+        self::assertSame(
             '77 more params',
             rex_formatter::custom('77', $format),
         );

@@ -48,8 +48,8 @@ final class rex_clang_test extends TestCase
         /** @psalm-suppress UndefinedPropertyAssignment */
         $clang->clang_foo = 'teststring'; // @phpstan-ignore-line
 
-        self::assertEquals('teststring', $clang->getValue('foo'));
-        self::assertEquals('teststring', $clang->getValue('clang_foo'));
+        self::assertSame('teststring', $clang->getValue('foo'));
+        self::assertSame('teststring', $clang->getValue('clang_foo'));
 
         self::assertNull($clang->getValue('bar'));
         self::assertNull($clang->getValue('clang_bar'));
