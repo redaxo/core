@@ -37,6 +37,15 @@ final class TableTest extends TestCase
         yield 'explicit title' => ['Title', Html::raw('<b>Name</b>'), TableColumnType::Text, 'Title'];
     }
 
+    public function testHiddenLabel(): void
+    {
+        $html = (string) new Table([TableColumn::forKey('ID', 'id', TableColumnType::Id, hiddenLabel: true)], [['id' => 1]])->render();
+
+        // hidden in the header only, the cells keep it as their title on small screens
+        self::assertStringContainsString('<span class="rex-u-visually-hidden">ID</span>', $html);
+        self::assertStringContainsString('data-title="ID"', $html);
+    }
+
     /** @param list<TableColumnType> $types */
     #[DataProvider('provideAdd')]
     public function testAdd(string $expected, array $types): void

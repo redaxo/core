@@ -87,12 +87,15 @@ return static function (Table $table): void {
                 <tr>
                     <?php foreach ($headers as $index => [$column, $colspan]):
                         $label = (string) Html::from($column->label ?? '');
+                        if ($column->hiddenLabel && '' !== $label) {
+                            $label = '<span class="rex-u-visually-hidden">' . $label . '</span>';
+                        }
                         if (null !== $column->sortUrl) {
                             $icon = null === $column->sorted ? '' : ' <i class="rex-icon rex-icon-sort-' . $column->sorted . '" aria-hidden="true"></i>';
                             $label = '<a class="rex-u-link-expanded" href="' . escape($column->sortUrl) . '">' . $label . $icon . '</a>';
                         }
                         if (0 === $index && null !== $headAdd) {
-                            $label = (string) $headAdd->render() . ' ' . $label;
+                            $label = (string) $headAdd->render() . ($column->hiddenLabel ? '' : ' ') . $label;
                         }
                         // a header without text, e.g. above icons, is no header for screen readers
                         $tag = '' === $label ? 'td' : 'th' ?>

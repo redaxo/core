@@ -208,7 +208,7 @@ $canEdit = $user->hasPerm('editCategory[]');
 $canDelete = $user->hasPerm('deleteCategory[]');
 $categoryCancelUrl = $structureContext->getContext()->getUrl(['catstart' => $structureContext->catStart]);
 $categoryColumns = [
-    TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id),
+    TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id, hiddenLabel: true),
     TableColumn::forKey(new Translatable('header_category'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-category']])),
     TableColumn::forKey(new Translatable('header_priority'), 'priority', TableColumnType::Priority),
     TableColumn::forKey(new Translatable('status'), 'status'),
@@ -413,7 +413,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
     $articleCancelUrl = $structureContext->getContext()->getUrl(['artstart' => $structureContext->artStart]);
     $templateCell = static fn (string $template): Html => Html::raw('<div class="rex-u-truncate rex-u-truncate-target" title="' . $template . '" >' . $template . '</div>');
     $articleColumns = [
-        TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id),
+        TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id, hiddenLabel: true),
         TableColumn::forKey(new Translatable('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
         TableColumn::forKey(new Translatable('header_template'), 'template', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
         TableColumn::forKey(new Translatable('header_date'), 'date', TableColumnType::Date),
