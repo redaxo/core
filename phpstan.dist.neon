@@ -44,7 +44,7 @@ parameters:
         consoleApplicationLoader: .tools/phpstan/console.php
     ignoreErrors:
         - '#^Offset .* on .* always exists#'
-        -   identifiers: [possiblyImpure.functionCall, possiblyImpure.methodCall]
+        -   identifiers: [possiblyImpure.methodCall]
         -
             identifier: missingType.checkedException
             path: tests/*

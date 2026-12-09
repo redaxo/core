@@ -47,15 +47,15 @@ final class FileTest extends TestCase
         $file = self::getPath('non_existing.txt');
         self::assertNull(File::get($file), 'get() returns null for non-existing files');
         $myDefault = 'myDefault';
-        self::assertEquals($myDefault, File::get($file, $myDefault), 'get() returns given default value for non-existing files');
+        self::assertSame($myDefault, File::get($file, $myDefault), 'get() returns given default value for non-existing files');
     }
 
     public function testGetCacheDefault(): void
     {
         $file = self::getPath('non_existing.txt');
-        self::assertEquals([], File::getCache($file), 'getCache() returns empty array for non-existing files');
+        self::assertSame([], File::getCache($file), 'getCache() returns empty array for non-existing files');
         $myDefault = ['myDefault'];
-        self::assertEquals($myDefault, File::getCache($file, $myDefault), 'getCache() returns given default value for non-existing files');
+        self::assertSame($myDefault, File::getCache($file, $myDefault), 'getCache() returns given default value for non-existing files');
     }
 
     public function testPutGet(): void
@@ -63,7 +63,7 @@ final class FileTest extends TestCase
         $file = self::getPath('putget.txt');
         $content = 'test';
         self::assertTrue(File::put($file, $content), 'put() returns true on success');
-        self::assertEquals($content, File::get($file), 'get() returns content of file');
+        self::assertSame($content, File::get($file), 'get() returns content of file');
     }
 
     public function testPutGetCache(): void
@@ -71,7 +71,7 @@ final class FileTest extends TestCase
         $file = self::getPath('putgetcache.txt');
         $content = ['test', 'key' => 'value'];
         self::assertTrue(File::putCache($file, $content), 'putCache() returns true on success');
-        self::assertEquals($content, File::getCache($file), 'getCache() returns content of file');
+        self::assertSame($content, File::getCache($file), 'getCache() returns content of file');
     }
 
     public function testPutInNewDir(): void
@@ -79,7 +79,7 @@ final class FileTest extends TestCase
         $file = self::getPath('subdir/test.txt');
         $content = 'test';
         self::assertTrue(File::put($file, $content), 'put() returns true on success');
-        self::assertEquals($content, File::get($file), 'get() returns content of file');
+        self::assertSame($content, File::get($file), 'get() returns content of file');
     }
 
     public function testCopyToFile(): void
@@ -89,8 +89,8 @@ final class FileTest extends TestCase
         $content = 'test';
         File::put($orig, $content);
         self::assertTrue(File::copy($orig, $copy), 'copy() returns true on success');
-        self::assertEquals($content, File::get($orig), 'content of copied file has not changed');
-        self::assertEquals($content, File::get($copy), 'content of new file is the same as of original file');
+        self::assertSame($content, File::get($orig), 'content of copied file has not changed');
+        self::assertSame($content, File::get($copy), 'content of new file is the same as of original file');
     }
 
     public function testCopyToDir(): void
@@ -102,7 +102,7 @@ final class FileTest extends TestCase
         File::put($orig, $content);
         Dir::create($copyDir);
         self::assertTrue(File::copy($orig, $copyDir), 'copy() returns true on success');
-        self::assertEquals($content, File::get($copyFile), 'content of new file is the same as of original file');
+        self::assertSame($content, File::get($copyFile), 'content of new file is the same as of original file');
     }
 
     public function testDelete(): void
@@ -129,7 +129,7 @@ final class FileTest extends TestCase
     #[DataProvider('dataTestExtension')]
     public function testExtension(string $file, string $expectedExtension): void
     {
-        self::assertEquals($expectedExtension, File::extension($file), 'extension() returns file extension');
+        self::assertSame($expectedExtension, File::extension($file), 'extension() returns file extension');
     }
 
     /** @return iterable<int, array{0: string, 1: string, 2?: string}> */
@@ -158,13 +158,13 @@ final class FileTest extends TestCase
             File::put($file, 'Hallo Welt');
         }
 
-        self::assertEquals($expectedMimeType, File::mimeType($file, $filename));
+        self::assertSame($expectedMimeType, File::mimeType($file, $filename));
     }
 
     public function testGetOutput(): void
     {
         $file = self::getPath('test.php');
         File::put($file, 'a<?php echo "b";');
-        self::assertEquals('ab', File::getOutput($file), 'getOutput() returns the executed content');
+        self::assertSame('ab', File::getOutput($file), 'getOutput() returns the executed content');
     }
 }

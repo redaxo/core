@@ -15,10 +15,10 @@ final class PathTest extends TestCase
     public function testAbsoluteConversion(): void
     {
         $path = Path::absolute('c:/abc/../def/./xy');
-        self::assertEquals($this->path('c:/def/xy'), $path, 'resolves .. and .');
+        self::assertSame($this->path('c:/def/xy'), $path, 'resolves .. and .');
 
         $path = Path::absolute('c:\abc\..\def\.\xy');
-        self::assertEquals($this->path('c:\def\xy'), $path, 'resolves .. and .');
+        self::assertSame($this->path('c:\def\xy'), $path, 'resolves .. and .');
     }
 
     #[DataProvider('dataRelative')]

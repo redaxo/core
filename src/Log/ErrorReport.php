@@ -38,7 +38,12 @@ final class ErrorReport
         $lastErrors = (string) Core::getConfig('error_report_last_errors', '');
         $currentErrors = '';
 
-        if (!filesize($logFile)) {
+        // at most one mail per interval: return before the log file is read
+        if (time() - $lastSendTime < self::getInterval()) {
+            return;
+        }
+
+        if (!is_file($logFile) || !filesize($logFile) || filemtime($logFile) < $lastSendTime) {
             return;
         }
 
@@ -104,8 +109,8 @@ final class ErrorReport
 
         $currentErrorsHash = md5($currentErrors);
 
-        $timeSinceLastSend = time() - $lastSendTime;
-        if ($timeSinceLastSend < self::getInterval() && $currentErrorsHash === $lastErrors) {
+        // errors already sent with the last mail
+        if ($currentErrorsHash === $lastErrors) {
             return;
         }
 
@@ -133,7 +138,7 @@ final class ErrorReport
     }
 
     /**
-     * Returns the minimum number of seconds between two error reports with the same errors, defined by the env var
+     * Returns the minimum number of seconds between two error reports, defined by the env var
      * `REX_ERROR_EMAIL_INTERVAL` (default: one hour).
      */
     public static function getInterval(): int

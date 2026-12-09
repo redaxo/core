@@ -58,17 +58,17 @@ final class SelectTest extends TestCase
         $sql->setQuery('SELECT * FROM ' . self::TABLE . ' WHERE col_int = ?', [5]);
 
         self::assertCount(6, $sql->getRow(), 'getRow() returns an array containing all columns of the ResultSet');
-        self::assertEquals(3, $sql->getRows(), 'getRows() returns the number of rows');
+        self::assertSame(3, $sql->getRows(), 'getRows() returns the number of rows');
 
         foreach ($sql as $row) {
             self::assertTrue($row->hasValue('col_str'), 'values exist in each row');
             self::assertTrue($row->hasValue('col_int'), 'values exist in each row');
 
-            self::assertEquals('abc', $row->getValue('col_str'), 'get a string');
-            self::assertEquals(5, $row->getValue('col_int'), 'get an int ');
+            self::assertSame('abc', $row->getValue('col_str'), 'get a string');
+            self::assertSame(5, $row->getValue('col_int'), 'get an int ');
 
-            self::assertEquals('abc', $row->getValue(self::TABLE . '.col_str'), 'get a string with table.col notation');
-            self::assertEquals(5, $row->getValue(self::TABLE . '.col_int'), 'get an int with table.col notation');
+            self::assertSame('abc', $row->getValue(self::TABLE . '.col_str'), 'get a string with table.col notation');
+            self::assertSame(5, $row->getValue(self::TABLE . '.col_int'), 'get an int with table.col notation');
         }
     }
 
@@ -77,13 +77,13 @@ final class SelectTest extends TestCase
         $sql = Sql::factory();
         $sql->setQuery('SELECT * FROM ' . self::TABLE . ' WHERE col_int = 5');
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
 
         self::assertTrue($sql->hasValue('col_str'), 'hasValue() checks field by name');
         self::assertTrue($sql->hasValue(self::TABLE . '.col_str'), 'hasValue() checks field by table.fieldname');
 
-        self::assertEquals('abc', $sql->getValue('col_str'), 'getValue() retrievs field by name');
-        self::assertEquals('abc', $sql->getValue(self::TABLE . '.col_str'), 'getValue() retrievs field by table.fieldname');
+        self::assertSame('abc', $sql->getValue('col_str'), 'getValue() retrievs field by name');
+        self::assertSame('abc', $sql->getValue(self::TABLE . '.col_str'), 'getValue() retrievs field by table.fieldname');
 
         self::assertSame(['id', 'col_str', 'col_int', 'col_date', 'col_time', 'col_text'], $sql->getFieldnames());
     }
@@ -227,13 +227,13 @@ final class SelectTest extends TestCase
         $sql = Sql::factory();
         $array = $sql->getArray('SELECT * FROM ' . self::TABLE . ' WHERE col_int = 5');
 
-        self::assertEquals(1, $sql->getRows(), 'getRows() returns the number of rows');
+        self::assertSame(1, $sql->getRows(), 'getRows() returns the number of rows');
         self::assertCount(1, $array, 'the returned array contain the correct number of rows');
         self::assertArrayHasKey(0, $array);
 
         $row1 = $array[0];
-        self::assertEquals('abc', $row1['col_str']);
-        self::assertEquals('5', $row1['col_int']);
+        self::assertSame('abc', $row1['col_str']);
+        self::assertSame(5, $row1['col_int']);
 
         self::assertSame(['id', 'col_str', 'col_int', 'col_date', 'col_time', 'col_text'], $sql->getFieldnames());
     }
@@ -243,13 +243,13 @@ final class SelectTest extends TestCase
         $sql = Sql::factory();
         $array = $sql->getDBArray('(DB1) SELECT * FROM ' . self::TABLE . ' WHERE col_int = 5');
 
-        self::assertEquals(1, $sql->getRows(), 'getRows() returns the number of rows');
+        self::assertSame(1, $sql->getRows(), 'getRows() returns the number of rows');
         self::assertCount(1, $array, 'the returned array contain the correct number of rows');
         self::assertArrayHasKey(0, $array);
 
         $row1 = $array[0];
-        self::assertEquals('abc', $row1['col_str']);
-        self::assertEquals('5', $row1['col_int']);
+        self::assertSame('abc', $row1['col_str']);
+        self::assertSame(5, $row1['col_int']);
     }
 
     public function testPreparedSetQuery(): void
@@ -259,7 +259,7 @@ final class SelectTest extends TestCase
         $sql = Sql::factory();
         $sql->setQuery('SELECT * FROM ' . self::TABLE . ' WHERE col_str = ? and col_int = ? LIMIT ?', ['abc', 5, 1]);
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testPreparedNamedSetQuery(): void
@@ -269,7 +269,7 @@ final class SelectTest extends TestCase
         $sql = Sql::factory();
         $sql->setQuery('SELECT * FROM ' . self::TABLE . ' WHERE col_str = :mystr and col_int = :myint LIMIT :limit', ['mystr' => 'abc', ':myint' => 5, 'limit' => 1]);
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testPreparedSetQueryWithReset(): void
@@ -279,7 +279,7 @@ final class SelectTest extends TestCase
 
         $sql->reset();
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testGetArrayAfterPreparedSetQuery(): void
@@ -288,12 +288,12 @@ final class SelectTest extends TestCase
         $sql->setQuery('SELECT * FROM ' . self::TABLE . ' WHERE col_int = ?', [5]);
         $array = $sql->getArray();
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
         self::assertArrayHasKey(0, $array);
 
         $row1 = $array[0];
-        self::assertEquals('abc', $row1['col_str']);
-        self::assertEquals('5', $row1['col_int']);
+        self::assertSame('abc', $row1['col_str']);
+        self::assertSame(5, $row1['col_int']);
     }
 
     public function testGetArrayAfterSetQuery(): void
@@ -302,12 +302,12 @@ final class SelectTest extends TestCase
         $sql->setQuery('SELECT * FROM ' . self::TABLE . ' WHERE col_int = 5');
         $array = $sql->getArray();
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
         self::assertArrayHasKey(0, $array);
 
         $row1 = $array[0];
-        self::assertEquals('abc', $row1['col_str']);
-        self::assertEquals('5', $row1['col_int']);
+        self::assertSame('abc', $row1['col_str']);
+        self::assertSame(5, $row1['col_int']);
     }
 
     public function testArrayFetchTypeNum(): void
@@ -316,10 +316,10 @@ final class SelectTest extends TestCase
         $array = $sql->getArray('SELECT * FROM ' . self::TABLE . ' WHERE col_int = 5', [], PDO::FETCH_NUM);
 
         $row1 = $array[0];
-        self::assertEquals('abc', $row1[1]);
-        self::assertEquals('5', $row1[2]);
-        self::assertEquals('mytext', $row1[5]);
-        self::assertEquals('mytext', $row1[5]);
+        self::assertSame('abc', $row1[1]);
+        self::assertSame(5, $row1[2]);
+        self::assertSame('mytext', $row1[5]);
+        self::assertSame('mytext', $row1[5]);
     }
 
     public function testDBArrayFetchTypeNum(): void
@@ -328,10 +328,10 @@ final class SelectTest extends TestCase
         $array = $sql->getDBArray('SELECT * FROM ' . self::TABLE . ' WHERE col_int = 5', [], PDO::FETCH_NUM);
 
         $row1 = $array[0];
-        self::assertEquals('abc', $row1[1]);
-        self::assertEquals('5', $row1[2]);
-        self::assertEquals('mytext', $row1[5]);
-        self::assertEquals('mytext', $row1[5]);
+        self::assertSame('abc', $row1[1]);
+        self::assertSame(5, $row1[2]);
+        self::assertSame('mytext', $row1[5]);
+        self::assertSame('mytext', $row1[5]);
     }
 
     public function testHasNext(): void
@@ -355,7 +355,7 @@ final class SelectTest extends TestCase
         $sql->setQuery('SELECT * FROM ' . self::TABLE);
 
         self::assertFalse($sql->hasError());
-        self::assertEquals(0, $sql->getErrno());
+        self::assertSame('00000', $sql->getErrno());
 
         $exception = null;
         try {
@@ -365,8 +365,8 @@ final class SelectTest extends TestCase
 
         self::assertInstanceOf(SqlException::class, $exception);
         self::assertTrue($sql->hasError());
-        self::assertEquals('42S22', $sql->getErrno());
-        self::assertEquals(1054, $sql->getMysqlErrno());
+        self::assertSame('42S22', $sql->getErrno());
+        self::assertSame(1054, $sql->getMysqlErrno());
         self::assertNotNull($error = $sql->getError());
         self::assertStringStartsWith("Unknown column 'rex_tests' in ", $error);
 
@@ -378,8 +378,8 @@ final class SelectTest extends TestCase
 
         self::assertInstanceOf(SqlException::class, $exception);
         self::assertTrue($sql->hasError());
-        self::assertEquals('42S22', $sql->getErrno());
-        self::assertEquals(1054, $sql->getMysqlErrno());
+        self::assertSame('42S22', $sql->getErrno());
+        self::assertSame(1054, $sql->getMysqlErrno());
         self::assertNotNull($error = $sql->getError());
         self::assertStringStartsWith("Unknown column 'idx' in ", $error);
 

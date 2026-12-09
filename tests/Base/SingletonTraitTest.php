@@ -19,7 +19,7 @@ final class SingletonTraitTest extends TestCase
 {
     public function testGetInstance(): void
     {
-        self::assertEquals(TestSingleton::class, get_class(TestSingleton::getInstance()), 'excact class is returned');
+        self::assertSame(TestSingleton::class, get_class(TestSingleton::getInstance()), 'excact class is returned');
         self::assertTrue(TestSingleton::getInstance() === TestSingleton::getInstance(), 'the very same instance is returned on every invocation');
     }
 

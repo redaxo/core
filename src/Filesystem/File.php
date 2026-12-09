@@ -236,8 +236,6 @@ final class File
      * @param string $filename Filename
      *
      * @return string Extension of $filename
-     *
-     * @psalm-assert-if-true =non-empty-string $filename
      */
     public static function extension(string $filename): string
     {

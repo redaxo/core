@@ -36,11 +36,11 @@ final class FormatterTest extends TestCase
     {
         $format = 'd.m.Y H:i';
 
-        self::assertEquals(
+        self::assertSame(
             '12.05.2012 10:24',
             Formatter::date(1336811080, $format),
         );
-        self::assertEquals(
+        self::assertSame(
             '27.06.2016 21:40',
             Formatter::date('2016-06-27 21:40:00', $format),
         );
@@ -133,13 +133,13 @@ final class FormatterTest extends TestCase
         $value = 1336811080.23;
 
         $format = [];
-        self::assertEquals(
+        self::assertSame(
             '1 336 811 080,23',
             Formatter::number($value, $format),
         );
 
         $format = [5, ':', '`'];
-        self::assertEquals(
+        self::assertSame(
             '1`336`811`080:23000',
             Formatter::number($value, $format),
         );
@@ -149,17 +149,17 @@ final class FormatterTest extends TestCase
     {
         $value = 1000;
 
-        self::assertEquals(
+        self::assertSame(
             '1 000,00 B',
             Formatter::bytes($value),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '976,56 KiB',
             Formatter::bytes($value * 1000),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '953,67 MiB',
             Formatter::bytes($value * 1000 * 1000),
         );
@@ -171,23 +171,23 @@ final class FormatterTest extends TestCase
 
         // in 32 bit php the following tests use too big numbers
         if (PHP_INT_SIZE > 4) {
-            self::assertEquals(
+            self::assertSame(
                 '931,32 GiB',
                 Formatter::bytes($value * 1000 * 1000 * 1000),
             );
 
-            self::assertEquals(
+            self::assertSame(
                 '909,49 TiB',
                 Formatter::bytes($value * 1000 * 1000 * 1000 * 1000),
             );
 
-            self::assertEquals(
+            self::assertSame(
                 '888,18 PiB',
                 Formatter::bytes($value * 1000 * 1000 * 1000 * 1000 * 1000),
             );
 
             $format = [5]; // number of signs behind comma
-            self::assertEquals(
+            self::assertSame(
                 '953,67432 MiB',
                 Formatter::bytes($value * 1000 * 1000, $format),
             );
@@ -199,7 +199,7 @@ final class FormatterTest extends TestCase
         $value = 'hallo';
         $format = 'X%sX';
 
-        self::assertEquals(
+        self::assertSame(
             'XhalloX',
             Formatter::sprintf($value, $format),
         );
@@ -209,7 +209,7 @@ final class FormatterTest extends TestCase
     {
         $value = "very\nloooooong\ntext lala";
 
-        self::assertEquals(
+        self::assertSame(
             "very<br />\nloooooong<br />\ntext lala",
             Formatter::nl2br($value),
         );
@@ -224,7 +224,7 @@ final class FormatterTest extends TestCase
             'etc' => ' usw.',
             'break_words' => true,
         ];
-        self::assertEquals(
+        self::assertSame(
             'very  usw.',
             Formatter::truncate($value, $format),
         );
@@ -235,7 +235,7 @@ final class FormatterTest extends TestCase
             'etc' => ' usw.',
             'break_words' => false,
         ];
-        self::assertEquals(
+        self::assertSame(
             'very usw.',
             Formatter::truncate($value, $format),
         );
@@ -245,12 +245,12 @@ final class FormatterTest extends TestCase
     {
         $value = '5.1.2-alpha1';
 
-        self::assertEquals(
+        self::assertSame(
             '5_1',
             Formatter::version($value, '%s_%s'),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '2-1-5',
             Formatter::version($value, '%3$s-%2$s-%1$s'),
         );
@@ -264,7 +264,7 @@ final class FormatterTest extends TestCase
             'attr' => ' data-haha="foo"',
             'params' => 'ilike=+1',
         ];
-        self::assertEquals(
+        self::assertSame(
             '<a href="http://example.org?ilike=+1" data-haha="foo">http://example.org</a>',
             Formatter::url($value, $format),
         );
@@ -278,7 +278,7 @@ final class FormatterTest extends TestCase
             'attr' => ' data-haha="foo"',
             'params' => 'ilike=+1',
         ];
-        self::assertEquals(
+        self::assertSame(
             '<a href="mailto:dude@example.org?ilike=+1" data-haha="foo">dude@example.org</a>',
             Formatter::email($value, $format),
         );
@@ -289,7 +289,7 @@ final class FormatterTest extends TestCase
         /** @psalm-suppress InvalidArgument */
         $result = Formatter::custom('test', 'strtoupper');
 
-        self::assertEquals('TEST', $result);
+        self::assertSame('TEST', $result);
 
         $format = [
             static function (array $params): string {
@@ -299,7 +299,7 @@ final class FormatterTest extends TestCase
             ['some' => 'more params'],
         ];
 
-        self::assertEquals(
+        self::assertSame(
             '77 more params',
             Formatter::custom('77', $format),
         );

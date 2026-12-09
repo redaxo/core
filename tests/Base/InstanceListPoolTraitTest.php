@@ -56,8 +56,8 @@ final class InstanceListPoolTraitTest extends TestCase
         TestInstanceListPool::getInstanceList(
             4,
             static function (array $keys): ?object {
-                self::assertEquals(3, $keys[0], 'getInstanceList passes instance key array as arguments to callback');
-                self::assertEquals('test', $keys[1], 'getInstanceList passes instance key array as arguments to callback');
+                self::assertSame(3, $keys[0], 'getInstanceList passes instance key array as arguments to callback');
+                self::assertSame('test', $keys[1], 'getInstanceList passes instance key array as arguments to callback');
 
                 return null;
             },
@@ -83,7 +83,7 @@ final class InstanceListPoolTraitTest extends TestCase
 
     public function testGetInstanceListPoolKey(): void
     {
-        self::assertEquals('1', TestInstanceListPool::getInstanceListPoolKey(1));
-        self::assertEquals('2###test', TestInstanceListPool::getInstanceListPoolKey([2, 'test']));
+        self::assertSame('1', TestInstanceListPool::getInstanceListPoolKey(1));
+        self::assertSame('2###test', TestInstanceListPool::getInstanceListPoolKey([2, 'test']));
     }
 }

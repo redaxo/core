@@ -337,7 +337,7 @@ final class SqlTest extends TestCase
         $sql->setValue('col_text', 'mytext');
 
         $sql->insert();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testInsertRawValue(): void
@@ -347,7 +347,7 @@ final class SqlTest extends TestCase
         $sql->setRawValue('col_time', 'NOW()');
 
         $sql->insert();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testInsertWithoutValues(): void
@@ -356,7 +356,7 @@ final class SqlTest extends TestCase
         $sql->setTable(self::TABLE);
 
         $sql->insert();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testInsertRecords(): void
@@ -385,7 +385,7 @@ final class SqlTest extends TestCase
 
         self::assertSame('foo', $sql->getValue('col_str'));
         self::assertSame(new DateTime('now', new DateTimeZone('UTC'))->format('Y-m-d'), $sql->getValue('col_date'));
-        self::assertEquals(3, $sql->getValue('col_int'));
+        self::assertSame(3, $sql->getValue('col_int'));
 
         $sql->next();
 
@@ -403,11 +403,11 @@ final class SqlTest extends TestCase
         $sql->setValue('col_str', 'abc');
 
         $sql->insertOrUpdate();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
 
         $sql->setTable(self::TABLE)->select();
-        self::assertEquals(5, $sql->getValue('col_int'));
-        self::assertEquals('abc', $sql->getValue('col_str'));
+        self::assertSame(5, $sql->getValue('col_int'));
+        self::assertSame('abc', $sql->getValue('col_str'));
 
         $sql->setTable(self::TABLE);
         $sql->setValue('id', 1);
@@ -415,11 +415,11 @@ final class SqlTest extends TestCase
         $sql->setValue('col_str', 'foo');
 
         $sql->insertOrUpdate();
-        self::assertEquals(2, $sql->getRows());
+        self::assertSame(2, $sql->getRows());
 
         $sql->setTable(self::TABLE)->select();
-        self::assertEquals(3, $sql->getValue('col_int'));
-        self::assertEquals('foo', $sql->getValue('col_str'));
+        self::assertSame(3, $sql->getValue('col_int'));
+        self::assertSame('foo', $sql->getValue('col_str'));
     }
 
     public function testInsertOrUpdateRecords(): void
@@ -444,7 +444,7 @@ final class SqlTest extends TestCase
 
         self::assertSame(2, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('foo', $sql->getValue('col_str'));
 
         $sql = Sql::factory();
@@ -467,15 +467,15 @@ final class SqlTest extends TestCase
 
         self::assertSame(3, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('abc', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(2, $sql->getValue('id'));
+        self::assertSame(2, $sql->getValue('id'));
         self::assertSame('bar', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(3, $sql->getValue('id'));
+        self::assertSame(3, $sql->getValue('id'));
         self::assertSame('baz', $sql->getValue('col_str'));
     }
 
@@ -501,7 +501,7 @@ final class SqlTest extends TestCase
 
         self::assertSame(2, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('foo', $sql->getValue('col_str'));
 
         $sql = Sql::factory();
@@ -524,15 +524,15 @@ final class SqlTest extends TestCase
 
         self::assertSame(3, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('abc', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(2, $sql->getValue('id'));
+        self::assertSame(2, $sql->getValue('id'));
         self::assertSame('bar', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(3, $sql->getValue('id'));
+        self::assertSame(3, $sql->getValue('id'));
         self::assertSame('baz', $sql->getValue('col_str'));
     }
 
@@ -548,11 +548,11 @@ final class SqlTest extends TestCase
         $sql->setValue('col_int', 6);
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
 
         $sql->setQuery('SELECT * FROM ' . self::TABLE);
         self::assertSame('def', $sql->getValue('col_str'));
-        self::assertEquals(6, $sql->getValue('col_int'));
+        self::assertSame(6, $sql->getValue('col_int'));
     }
 
     public function testUpdateRowByWhereArrayWithNull(): void
@@ -587,7 +587,7 @@ final class SqlTest extends TestCase
         $sql->setWhere('col_int = :myint', ['myint' => 5]);
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testUpdateRowByStringWhere(): void
@@ -601,7 +601,7 @@ final class SqlTest extends TestCase
         $sql->setWhere('col_int = "5"');
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testDeleteRow(): void
@@ -614,7 +614,7 @@ final class SqlTest extends TestCase
         $sql->setWhere(['col_int' => 5]);
 
         $sql->delete();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testSelect(): void
@@ -629,7 +629,7 @@ final class SqlTest extends TestCase
         $sql->setWhere('col_str = ' . $sql->escape('abc'));
         $sql->select();
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testGetLastId(): void
