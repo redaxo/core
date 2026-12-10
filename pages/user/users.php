@@ -4,8 +4,8 @@ use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\Backend\Form\User as UserData;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Form\FieldRow;
@@ -17,6 +17,10 @@ use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\ApiFunction\UserImpersonate;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\CsrfToken;
+use Redaxo\Core\Security\ExtensionPoint\UserAdded;
+use Redaxo\Core\Security\ExtensionPoint\UserDeleted;
+use Redaxo\Core\Security\ExtensionPoint\UserPasswordUpdated;
+use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Security\UserRole;
 use Redaxo\Core\Security\UserSession;
@@ -71,10 +75,7 @@ if ('delete' === $func) {
         User::clearInstance($user->id);
         $message = Message::info(I18n::msg('user_deleted'));
 
-        Extension::dispatch(new ExtensionPoint('USER_DELETED', '', [
-            'id' => $user->id,
-            'user' => $user,
-        ], true));
+        Extension::dispatch(new UserDeleted($user));
     }
 
     $func = '';
@@ -199,17 +200,12 @@ if ('add' === $func || $user) {
                 UserSession::getInstance()->removeSessionsExceptCurrent($id);
             }
 
-            Extension::dispatch(new ExtensionPoint('USER_UPDATED', '', [
-                'id' => $id,
-                'user' => User::require($id),
-                'password' => $data->password ?? '',
-            ], true));
+            Extension::dispatch(new UserUpdated(User::require($id), $user));
+            if (null !== $data->password) {
+                Extension::dispatch(new UserPasswordUpdated(User::require($id), $data->password));
+            }
         } else {
-            Extension::dispatch(new ExtensionPoint('USER_ADDED', '', [
-                'id' => $id,
-                'user' => User::require($id),
-                'password' => $data->password ?? '',
-            ], true));
+            Extension::dispatch(new UserAdded(User::require($id), $data->password ?? throw new LogicException('Password is required for new users.')));
         }
 
         $saved = $user ? 'updated' : 'added';
