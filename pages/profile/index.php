@@ -16,7 +16,6 @@ use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\CsrfToken;
-use Redaxo\Core\Security\ExtensionPoint\UserPasswordUpdated;
 use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Security\WebAuthn;
@@ -142,7 +141,7 @@ if (Request::post('upd_psw_button', 'bool')) {
         }
         $login->changedPassword($userpswNew1);
 
-        Extension::dispatch(new UserPasswordUpdated(User::require($userId), $userpswNew2));
+        Extension::dispatch(new UserUpdated(User::require($userId), $user, $userpswNew2));
     }
 }
 

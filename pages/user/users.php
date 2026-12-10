@@ -19,7 +19,6 @@ use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Security\ExtensionPoint\UserAdded;
 use Redaxo\Core\Security\ExtensionPoint\UserDeleted;
-use Redaxo\Core\Security\ExtensionPoint\UserPasswordUpdated;
 use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Security\UserRole;
@@ -200,10 +199,7 @@ if ('add' === $func || $user) {
                 UserSession::getInstance()->removeSessionsExceptCurrent($id);
             }
 
-            Extension::dispatch(new UserUpdated(User::require($id), $user));
-            if (null !== $data->password) {
-                Extension::dispatch(new UserPasswordUpdated(User::require($id), $data->password));
-            }
+            Extension::dispatch(new UserUpdated(User::require($id), $user, $data->password));
         } else {
             Extension::dispatch(new UserAdded(User::require($id), $data->password ?? throw new LogicException('Password is required for new users.')));
         }

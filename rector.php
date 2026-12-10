@@ -729,7 +729,7 @@ return RectorConfig::configure()
         'USER_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
         'USER_DELETED' => Security\ExtensionPoint\UserDeleted::class,
         'PROFILE_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
-        'PASSWORD_UPDATED' => Security\ExtensionPoint\UserPasswordUpdated::class,
+        'PASSWORD_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
     ])
     ->withConfiguredRule(RenameClassConstFetchRector::class, [
         new RenameClassAndConstFetch(ExtensionPoint\Extension::class, 'EARLY', ExtensionPoint\ExtensionLevel::class, 'Early'),
