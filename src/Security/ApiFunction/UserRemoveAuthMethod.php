@@ -8,8 +8,10 @@ use Redaxo\Core\ApiFunction\Exception\ApiFunctionException;
 use Redaxo\Core\ApiFunction\Result;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\BackendLogin;
+use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 
@@ -37,6 +39,11 @@ final class UserRemoveAuthMethod extends ApiFunction
 
     private function removePassword(int $userId): Result
     {
+        $previous = User::get($userId);
+        if (!$previous) {
+            return new Result(false, I18n::msg('password_remove_error'));
+        }
+
         $sql = Sql::factory()
             ->setTable('rex_user')
             ->setWhere(['id' => $userId])
@@ -52,6 +59,8 @@ final class UserRemoveAuthMethod extends ApiFunction
 
         User::clearInstance($userId);
         BackendLogin::requireCurrent()->changedPassword(null);
+
+        Extension::dispatch(new UserUpdated(User::require($userId), $previous));
 
         return new Result(true, I18n::msg('password_removed'));
     }

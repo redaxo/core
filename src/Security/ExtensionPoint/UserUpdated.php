@@ -16,7 +16,7 @@ final class UserUpdated extends ExtensionPoint
     public function __construct(
         public readonly User $user,
         public readonly User $previous,
-        /** The new password in plain text, `null` if it has not been changed. */
+        /** The new password in plain text, `null` if unchanged or removed (`$user->password` tells them apart). */
         #[SensitiveParameter]
         public readonly ?string $password = null,
     ) {
