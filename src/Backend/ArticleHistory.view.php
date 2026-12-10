@@ -40,7 +40,7 @@ return static function (ArticleHistory $history): void {
                 <option value="" data-time="<?= time() ?>"><?= escape($current) ?></option>
                 <?php foreach ($history->snapshots as $snapshot): ?>
                     <option <?= new HtmlAttributes(['value' => $snapshot['history_date'], 'data-time' => (string) strtotime($snapshot['history_date']), 'data-revision' => (string) $snapshot['revision']]) ?>>
-                        <?= escape(Formatter::intlDateTime($snapshot['history_date']) . ('' === $snapshot['history_user'] ? '' : ' · ' . $snapshot['history_user']) . (ArticleRevision::WORK === $snapshot['revision'] ? ' · ' . I18n::msg('structure_history_draft') : '')) ?>
+                        <?= escape(Formatter::intlDateTime($snapshot['history_date']) . ('' === $snapshot['history_user'] ? '' : ' · ' . $snapshot['history_user']) . (ArticleRevision::WORK === $snapshot['revision'] ? ' · ' . I18n::rawMsg('structure_history_draft') : '')) ?>
                     </option>
                 <?php endforeach ?>
             </select>
