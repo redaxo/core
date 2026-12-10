@@ -4,7 +4,6 @@ use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\Backend\Form\User as UserData;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
-use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
@@ -201,7 +200,7 @@ if ('add' === $func || $user) {
 
             Extension::dispatch(new UserUpdated(User::require($id), $user, $data->password));
         } else {
-            Extension::dispatch(new UserAdded(User::require($id), $data->password ?? throw new LogicException('Password is required for new users.')));
+            Extension::dispatch(new UserAdded(User::require($id), $data->password));
         }
 
         $saved = $user ? 'updated' : 'added';
