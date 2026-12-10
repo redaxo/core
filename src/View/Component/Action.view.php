@@ -1,6 +1,7 @@
 <?php
 
 use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -17,7 +18,7 @@ return static function (Action $action, bool $inMenu = false): void {
     ]);
     $attributes = $defaults->merge($action->attributes)->with([
         'class' => $inMenu ? [] : ['rex-button'],
-        'data-size' => $inMenu ? null : 'xs',
+        'data-size' => $inMenu ? null : ButtonSize::ExtraSmall->value,
         'data-variant' => !$inMenu && $action->primary ? 'primary' : null,
         'data-tone' => $action->danger ? 'danger' : null,
         'href' => $link ? $action->url : null,

@@ -3,6 +3,7 @@
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\HtmlAttributes;
@@ -21,7 +22,7 @@ return static function (Actions $actions): void {
             <div class="rex-dropdown">
                 <button <?= new HtmlAttributes([
                     'class' => ['rex-button'],
-                    'data-size' => 'xs',
+                    'data-size' => ButtonSize::ExtraSmall->value,
                     'data-shape' => 'square',
                     'type' => 'button',
                     'data-rex-dropdown' => true,

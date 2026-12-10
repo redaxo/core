@@ -24,7 +24,7 @@ final class StatusToggle implements Renderable
         public ?string $url = null,
         /** @var list<array{label: string|Renderable, url: string, active?: bool}> states to choose from in a menu */
         public array $choices = [],
-        /** Question confirmed before switching */
+        /** Question confirmed before switching, with `choices` before switching to one of them */
         public ?string $confirm = null,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
