@@ -1,7 +1,6 @@
 <?php
 
 use Redaxo\Core\ApiFunction\ApiFunction;
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Appearance;
 use Redaxo\Core\Backend\Form\Profile;
 use Redaxo\Core\Core;
@@ -24,11 +23,15 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Str;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
 
@@ -215,8 +218,8 @@ $confirmField = static function (string $id) use ($login, $passkeyVerify): strin
     if ($login->getPasskey()) {
         $n['label'] = '<label for="' . $id . '">' . I18n::msg('passkey_current') . '</label>';
         $n['field'] = '<div data-auth-passkey-verify="' . escape($passkeyVerify) . '">
-        <button type="button" class="rex-button" data-variant="primary" id="' . $id . '">' . I18n::msg('passkey_current_verify') . '</button>
-        <i class="fa-regular fa-circle-check rex-u-text-success rex-u-hidden" aria-hidden="true"></i>
+        ' . (string) new Button(new Translatable('passkey_current_verify'), icon: IconName::Password, attributes: new HtmlAttributes(['id' => $id]))->render() . '
+        <i class="rex-icon rex-icon-success rex-u-text-success rex-u-hidden" aria-hidden="true"></i>
         <input type="hidden" name="passkey_verify"/>
     </div>';
     } else {
@@ -260,7 +263,11 @@ $content .= '</fieldset>';
 $formElements = [];
 
 $n = [];
-$n['field'] = '<button class="rex-button rex-form-aligned" data-variant="success" type="submit" value="1" name="upd_psw_button" ' . Accesskey::attributes(I18n::msg('profile_save_psw'), 'save') . '>' . I18n::msg('profile_save_psw') . '</button>';
+$n['field'] = (string) new Button(new Translatable('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+    'class' => ['rex-form-aligned'],
+    'name' => 'upd_psw_button',
+    'value' => '1',
+]))->render();
 $formElements[] = $n;
 
 $fragment = new Fragment();
@@ -281,7 +288,11 @@ $content .= '</fieldset>';
 $formElements = [];
 
 $n = [];
-$n['field'] = '<button class="rex-button rex-form-aligned" data-variant="success" type="submit" value="1" name="add_passkey" ' . Accesskey::attributes(I18n::msg('passkey_add'), 'save') . '>' . I18n::msg('passkey_add') . '</button>';
+$n['field'] = (string) new Button(new Translatable('passkey_add'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+    'class' => ['rex-form-aligned'],
+    'name' => 'add_passkey',
+    'value' => '1',
+]))->render();
 $formElements[] = $n;
 
 $fragment = new Fragment();

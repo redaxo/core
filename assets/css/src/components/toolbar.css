@@ -88,6 +88,16 @@
             position: relative;
         }
 
+        & > li > .rex-segmented {
+            margin-inline: 15px 5px;
+        }
+
+        & > li > .rex-toolbar-text {
+            display: block;
+            padding: 14px 15px;
+            line-height: 22px;
+        }
+
         & > li > :is(a, button) {
             display: block;
             padding: 14px 15px;

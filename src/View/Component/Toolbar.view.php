@@ -1,6 +1,8 @@
 <?php
 
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Toolbar;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\Renderable;
@@ -13,7 +15,7 @@ return static function (Toolbar $toolbar): void {
             <span class="rex-toolbar-brand"><?= Html::from($toolbar->brand) ?></span>
         <?php endif ?>
         <button type="button" class="rex-toolbar-toggle" data-toggle="collapse" data-target="#<?= $target ?>" aria-controls="<?= $target ?>" aria-expanded="false">
-            <i class="rex-icon fa-solid fa-bars" aria-hidden="true"></i><span class="rex-u-visually-hidden"><?= I18n::msg('toolbar_toggle') ?></span>
+            <?= new Icon(IconName::Menu)->render() ?><span class="rex-u-visually-hidden"><?= I18n::msg('toolbar_toggle') ?></span>
         </button>
         <div class="rex-toolbar-content" id="<?= $target ?>">
             <?= Html::from($toolbar->content) ?>

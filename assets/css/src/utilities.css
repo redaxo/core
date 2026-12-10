@@ -250,6 +250,11 @@
             margin: -7px -11px;
             padding: 7px 11px;
         }
+
+        /* keeps the layout of text links with an icon (see base.css) */
+        &:has(> .rex-icon) {
+            display: inline-flex;
+        }
     }
 
     /* effects */

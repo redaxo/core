@@ -36,6 +36,13 @@ final class Table implements Renderable
         public string|Renderable $footer = '',
         /** Whether the footer stays visible at the bottom of the viewport */
         public bool $stickyFooter = false,
+        /**
+         * Adds an entry, below the rows where the new one appears, e.g. a {@see ButtonVariant::Insert} button; above a
+         *     leading id or icon column also as an icon.
+         */
+        public ?Button $add = null,
+        /** Whether the form of a new entry is shown: it replaces the button below, the icon above stays */
+        public bool $adding = false,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 }

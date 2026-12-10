@@ -36,6 +36,7 @@
     .rex-icon-user-inactive,
     .rex-icon-view,
     .rex-icon-view-media,
+    .rex-icon-success,
     .rex-icon-hide {
         font-weight: 400;
     }
@@ -50,7 +51,12 @@
         animation: fa-spin 1s steps(8) infinite;
     }
 
-    .rex-icon-action, .rex-icon-view-list { --fa: "\f0c9"; }
+    .rex-icon-action, .rex-icon-menu, .rex-icon-view-list { --fa: "\f0c9"; }
+    .rex-icon-close { --fa: "\f00d"; }
+    .rex-icon-move { --fa: "\f362"; }
+    .rex-icon-pick { --fa: "\f00c"; }
+    .rex-icon-success { --fa: "\f058"; }
+    .rex-icon-more { --fa: "\f141"; }
     .rex-icon-active-false { --fa: "\f0c8"; }
     .rex-icon-active-true { --fa: "\f14a"; }
     .rex-icon-add,

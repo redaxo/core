@@ -1,8 +1,8 @@
 <?php
 
 use Redaxo\Core\Backend\Accesskey;
-use Redaxo\Core\Form\ButtonStyle;
 use Redaxo\Core\Form\Widget\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 
 use function Redaxo\Core\View\escape;
 
@@ -10,13 +10,9 @@ return static function (Button $button): void {
     $accesskey = null === $button->accesskey ? null : Accesskey::get($button->accesskey) ?>
     <button <?= $button->attributes->with([
         'class' => ['rex-button'],
-        'data-variant' => match ($button->style) {
-            ButtonStyle::Primary => 'success',
-            ButtonStyle::Secondary => null,
-            ButtonStyle::Danger => 'danger',
-        },
+        'data-variant' => ButtonVariant::Secondary === $button->variant ? null : $button->variant->value,
         // forms.js clicks this button on cmd/ctrl + enter, to save without leaving the form
-        'data-rex-submit-shortcut' => ButtonStyle::Primary === $button->style && 'apply' === $button->value,
+        'data-rex-submit-shortcut' => 'apply' === $button->value,
         'type' => 'submit',
         'name' => $button->name,
         'value' => $button->value,

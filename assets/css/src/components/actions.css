@@ -1,0 +1,77 @@
+/*
+ Actions on an object (`.rex-actions`, Redaxo\Core\View\Component\Actions): small framed buttons with icon and label,
+ further actions in a menu behind a square "…" button. `data-tone="danger"` marks destructive actions with red text
+ instead of a red fill, so a row of actions stays calm.
+ */
+
+@layer components {
+    .rex-actions {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        align-items: center;
+        vertical-align: middle;
+    }
+
+    .rex-button[data-tone="danger"] {
+        --rex-button-color: var(--rex-color-danger-text);
+        --rex-button-border: color-mix(in srgb, var(--rex-color-danger-text) 40%, var(--rex-color-border-strong));
+        --rex-button-border-hover: var(--rex-color-danger-text);
+    }
+
+    /* as wide as high, e.g. the menu button or an action showing its icon only */
+    .rex-button[data-shape="square"],
+    .rex-actions > .rex-button:has(> .rex-u-visually-hidden:only-of-type) {
+        padding-inline: 0;
+        aspect-ratio: 1;
+    }
+
+    .rex-actions .rex-button[data-size="xs"] {
+        min-height: 26px;
+        padding-block: 2px;
+        line-height: 20px;
+    }
+
+    .rex-actions-menu > li > :is(a, button) {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 4px 16px;
+        border: 0;
+        background: none;
+        color: var(--rex-color-text);
+        font: inherit;
+        line-height: var(--rex-line-height);
+        text-align: left;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--rex-color-surface-subtle);
+            color: var(--rex-color-text);
+        }
+
+        &[data-tone="danger"],
+        &[data-tone="danger"]:is(:hover, :focus-visible) {
+            color: var(--rex-color-danger-text);
+        }
+
+        &:disabled {
+            color: var(--rex-color-text-muted);
+            cursor: not-allowed;
+        }
+
+        & > .rex-icon {
+            width: 1.25em;
+            text-align: center;
+        }
+    }
+
+    .rex-actions-menu > .rex-dropdown-divider {
+        margin-block: 4px;
+    }
+}
