@@ -17,7 +17,7 @@ use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Security\ExtensionPoint\UserPasswordUpdated;
-use Redaxo\Core\Security\ExtensionPoint\UserProfileUpdated;
+use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Security\WebAuthn;
 use Redaxo\Core\Translation\I18n;
@@ -76,7 +76,7 @@ if ($profileForm->handleRequest()) {
     $profileStorage->save($profile);
     User::clearInstance($userId);
 
-    Extension::dispatch(new UserProfileUpdated(User::require($userId), $user));
+    Extension::dispatch(new UserUpdated(User::require($userId), $user));
 
     // trigger a fullpage-reload which immediately reflects a possible changed language
     Response::sendRedirect(Url::currentBackendPage(['rex_user_updated' => true]));

@@ -6,7 +6,7 @@ use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Security\User;
 
 /**
- * Dispatched after a user has been edited in the user management.
+ * Dispatched after a user has been edited, in the user management or by the users themselves in their profile.
  *
  * A changed password is reported additionally via `UserPasswordUpdated`.
  *
