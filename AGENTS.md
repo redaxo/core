@@ -8,6 +8,9 @@ REDAXO is a PHP Content Management System. This repository (`redaxo/core`) conta
 
 The default development branch is `6.x` — PRs target this branch unless stated otherwise. `5.x` is the maintenance branch.
 
+Bugfixes for code that also exists in `5.x` target `5.x` only — `5.x` is merged up into `6.x` regularly, so no separate
+`6.x` PR is needed. PRs against `6.x` are for new features, changes and bugs that only exist in `6.x`.
+
 ## Common Commands
 
 ### Quality Checks

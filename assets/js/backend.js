@@ -65,7 +65,7 @@ var Overlay = class {
     this.body.autofocus = true;
     const close = this.dialog.querySelector(".rex-overlay-close");
     close.setAttribute("aria-label", window.rex.i18n?.overlay_close ?? "Close");
-    close.innerHTML = '<i class="rex-icon fa-solid fa-xmark" aria-hidden="true"></i>';
+    close.innerHTML = '<i class="rex-icon rex-icon-close" aria-hidden="true"></i>';
     this.dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       this.close();
@@ -280,7 +280,7 @@ function dialog({ title = "", content, buttons = [], className = "", role = "dia
         <form method="dialog" class="rex-dialog-inner">
             <header class="rex-dialog-header">
                 <h2 class="rex-dialog-title" id="${id}-title"></h2>
-                <button class="rex-dialog-close" value=""><i class="rex-icon fa-solid fa-xmark" aria-hidden="true"></i></button>
+                <button class="rex-dialog-close" value=""><i class="rex-icon rex-icon-close" aria-hidden="true"></i></button>
             </header>
             <div class="rex-dialog-body" id="${id}-body"></div>
             <footer class="rex-dialog-footer"></footer>
@@ -303,18 +303,18 @@ function dialog({ title = "", content, buttons = [], className = "", role = "dia
   const body = element.querySelector(".rex-dialog-body");
   body.append(contentOf(content));
   const footer = element.querySelector(".rex-dialog-footer");
-  for (const { label, icon, value = "", className: className2 = "", primary = false, onClick } of buttons) {
+  for (const { label, icon, value = "", className: className2 = "", primary = false, variant = primary ? "primary" : null, autofocus = "primary" === variant, onClick } of buttons) {
     const button = document.createElement("button");
     button.className = ("rex-button " + className2).trim();
-    if (primary) {
-      button.dataset.variant = "primary";
+    if (variant) {
+      button.dataset.variant = variant;
     }
     button.value = value;
     if (icon) {
       button.insertAdjacentHTML("beforeend", `<i class="rex-icon rex-icon-${CSS.escape(icon)}" aria-hidden="true"></i> `);
     }
     button.append(contentOf(label));
-    button.autofocus = primary;
+    button.autofocus = autofocus;
     if (onClick) {
       button.addEventListener("click", onClick);
     }
@@ -331,20 +331,24 @@ function dialog({ title = "", content, buttons = [], className = "", role = "dia
   element.showModal();
   return { element, body, close: (value = "") => element.close(value), closed };
 }
-async function confirm(message) {
+async function confirm(message, { danger = false, label = "" } = {}) {
   const i18n3 = window.rex.i18n ?? {};
   const { closed } = dialog({
     content: Object.assign(document.createElement("p"), { textContent: message }),
     size: "sm",
     role: "alertdialog",
     buttons: [
-      { label: i18n3.dialog_cancel ?? "Cancel", value: "cancel" },
-      { label: i18n3.dialog_confirm ?? "OK", value: "confirm", primary: true }
+      { label: danger && label || (i18n3.dialog_confirm ?? "OK"), value: "confirm", variant: danger ? "danger" : "primary", autofocus: !danger },
+      { label: i18n3.dialog_cancel ?? "Cancel", value: "cancel", variant: "quiet", autofocus: danger }
     ]
   });
   return "confirm" === await closed;
 }
 var confirmed = /* @__PURE__ */ new WeakSet();
+var DANGER = '[data-variant="danger"], [data-tone="danger"]';
+function confirmOptions(element) {
+  return element?.matches(DANGER) ? { danger: true, label: element.textContent.trim() || element.value || "" } : {};
+}
 window.addEventListener("click", (event) => {
   const element = event.target.closest?.("a[data-confirm], button[data-confirm], input[data-confirm]");
   if (!element || confirmed.delete(element)) {
@@ -353,7 +357,7 @@ window.addEventListener("click", (event) => {
   event.preventDefault();
   event.stopImmediatePropagation();
   const newTab = element.matches("a[href]") && (event.ctrlKey || event.metaKey || event.shiftKey);
-  confirm(element.dataset.confirm).then((ok) => {
+  confirm(element.dataset.confirm, confirmOptions(element)).then((ok) => {
     if (!ok) {
       return;
     }
@@ -372,7 +376,7 @@ window.addEventListener("auxclick", (event) => {
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  confirm(link.dataset.confirm).then((ok) => {
+  confirm(link.dataset.confirm, confirmOptions(link)).then((ok) => {
     if (ok) {
       window.open(link.href, "_blank", "noopener");
     }
@@ -385,7 +389,7 @@ window.addEventListener("submit", (event) => {
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  confirm(form.dataset.confirm).then((ok) => {
+  confirm(form.dataset.confirm, confirmOptions(event.submitter)).then((ok) => {
     if (ok) {
       confirmed.add(form);
       form.requestSubmit(event.submitter);
@@ -1256,11 +1260,11 @@ function showFailed() {
 function showExpand() {
   const message = i18n2.session_timeout_message_expand.replace("{1}", String(Math.trunc(rex.session_duration / 60)));
   const box = show(message, [
-    logout,
     { label: i18n2.session_timeout_refresh_label, icon: "refresh", value: "refresh", primary: true, onClick: () => {
       keepAlive();
       setSessionWarningAt();
-    } }
+    } },
+    logout
   ]);
   countdown(box, () => sessionWarningAt + warningTime * 1e3);
   box.closed.then((value) => {

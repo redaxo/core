@@ -6,10 +6,15 @@ use Redaxo\Core\Http\Request;
 use Redaxo\Core\Mailer\MailArchive;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridLayoutSplit;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -96,9 +101,14 @@ if ($archiveExists) {
     $content .= '<form method="post" action="' . Url::currentBackendPage() . '">';
     $content .= CsrfToken::factory('mailer-delete-archive')->getHiddenField();
     $content .= '<input type="hidden" name="func" value="delete_archive">';
-    $content .= '<button type="submit" class="rex-button" data-variant="danger" data-size="sm" data-confirm="' . I18n::msg('mailer_archive_delete_confirm') . '">';
-    $content .= '<i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('mailer_archive_delete');
-    $content .= '</button>';
+    $content .= (string) new Button(
+        new Translatable('mailer_archive_delete'),
+        icon: IconName::Delete,
+        variant: ButtonVariant::Danger,
+        size: ButtonSize::Small,
+        confirm: I18n::rawMsg('mailer_archive_delete_confirm'),
+        type: 'submit',
+    )->render();
     $content .= '</form>';
 }
 
@@ -126,11 +136,11 @@ if ($archiveExists) {
     }
 
     $content = (string) new Table([
-        TableColumn::forKey(I18n::rawMsg('mailer_archive_date'), 'date', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
-        TableColumn::forKey(I18n::rawMsg('mailer_archive_subject'), 'subject'),
-        TableColumn::forKey(I18n::rawMsg('mailer_archive_to'), 'to'),
-        TableColumn::forKey(I18n::rawMsg('mailer_archive_size'), 'size', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
-    ], $rows ?: [new TableRow([new TableCell(I18n::rawMsg('mailer_archive_no_files'), 4, new HtmlAttributes(['class' => ['rex-u-text-muted', 'rex-u-align-center']]))])],
+        TableColumn::forKey(new Translatable('mailer_archive_date'), 'date', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
+        TableColumn::forKey(new Translatable('mailer_archive_subject'), 'subject'),
+        TableColumn::forKey(new Translatable('mailer_archive_to'), 'to'),
+        TableColumn::forKey(new Translatable('mailer_archive_size'), 'size', attributes: new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
+    ], $rows ?: [new TableRow([new TableCell(new Translatable('mailer_archive_no_files'), 4, new HtmlAttributes(['class' => ['rex-u-text-muted', 'rex-u-align-center']]))])],
         attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
     $fragment = new Fragment();

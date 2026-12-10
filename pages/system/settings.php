@@ -10,7 +10,6 @@ use Redaxo\Core\Env;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
-use Redaxo\Core\Form\ButtonStyle;
 use Redaxo\Core\Form\Form;
 use Redaxo\Core\Form\Storage\ConfigStorage;
 use Redaxo\Core\Form\SubmitButton;
@@ -23,9 +22,12 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Version;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Fragment;
@@ -76,7 +78,7 @@ $editorForm = new Form(
     title: new Translatable('system_editor'),
     buttons: [
         SubmitButton::save(new Translatable('system_editor_update_cookie')),
-        new SubmitButton('delete_cookie', new Translatable('system_editor_delete_cookie'), style: ButtonStyle::Danger),
+        new SubmitButton('delete_cookie', new Translatable('system_editor_delete_cookie'), ButtonVariant::Danger),
     ],
 );
 
@@ -134,7 +136,7 @@ $sideContent = [];
 $content = '
     <h3>' . I18n::msg('delete_cache') . '</h3>
     <p>' . I18n::msg('delete_cache_description') . '</p>
-    <p><a class="rex-button" data-variant="danger" href="' . Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()) . '"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('delete_cache') . '</a></p>';
+    <p>' . (string) new Button(new Translatable('delete_cache'), Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()), IconName::Delete, ButtonVariant::Danger)->render() . '</p>';
 
 $fragment = new Fragment();
 $fragment->setVar('title', I18n::msg('system_features'));

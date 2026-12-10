@@ -1,7 +1,6 @@
 <?php
 
 use Redaxo\Core\ApiFunction\ApiFunction;
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Form\User as UserData;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
@@ -24,8 +23,14 @@ use Redaxo\Core\Security\UserSession;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\BadgeVariant;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
 use Redaxo\Core\View\Fragment;
@@ -309,21 +314,12 @@ $list->attributes = new HtmlAttributes(['data-hover' => true]);
 // only admins edit admins
 $editUrl = static fn (array $row): ?string => !$row['admin'] || $currentUser->admin ? $list->getUrl(['user_id' => (int) $row['id']]) : null;
 
-$list->column(
-    'icon',
-    Html::raw('<a class="rex-u-link-expanded" href="' . escape($list->getUrl(['func' => 'add'])) . '"' . Accesskey::attributes(I18n::msg('create_user'), 'add') . '><i class="rex-icon rex-icon-add-user" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('create_user') . '</span></a>'),
-    static fn (array $row): Html => $row['status']
-        ? Html::raw('<i class="rex-icon rex-icon-user" title="' . I18n::msg('user_status_active') . '" role="img"></i>')
-        : Html::raw('<i class="rex-icon rex-icon-user-inactive rex-u-text-muted" title="' . I18n::msg('user_status_inactive') . '" role="img"></i>'),
-    type: TableColumnType::Icon,
-    link: $editUrl,
-);
 $list->column('id', 'Id', type: TableColumnType::Id, sortable: true);
-$list->column('name', I18n::rawMsg('name'), sortable: true, link: $editUrl);
-$list->column('login', I18n::rawMsg('login'), static fn (array $row): string|Html => $row['status']
+$list->column('name', new Translatable('name'), sortable: true, link: $editUrl);
+$list->column('login', new Translatable('login'), static fn (array $row): string|Html => $row['status']
     ? (string) $row['login']
     : Html::raw('<span class="rex-u-text-muted">' . escape((string) $row['login']) . '</span>'), sortable: true);
-$list->column('role', I18n::rawMsg('user_role'), static function (array $row) use ($noRole, $separator): Renderable {
+$list->column('role', new Translatable('user_role'), static function (array $row) use ($noRole, $separator): Renderable {
     if ($noRole === $row['role']) {
         return new Badge(I18n::rawMsg('user_no_role'), BadgeVariant::Warning);
     }
@@ -333,31 +329,40 @@ $list->column('role', I18n::rawMsg('user_role'), static function (array $row) us
 
     return Html::raw('<div class="rex-docs"><ul class="rex-u-small"><li>' . implode('</li><li>', explode($separator, escape((string) $row['role']))) . '</li></ul></div>');
 }, sortable: true);
-$list->column('lastlogin', I18n::rawMsg('last_login'), static fn (array $row): string => Formatter::intlDateTime(null === $row['lastlogin'] ? null : (string) $row['lastlogin']), sortable: 'desc');
+$list->column('status', new Translatable('status'), static fn (array $row): StatusToggle => new StatusToggle(
+    new Translatable($row['status'] ? 'status_active' : 'status_inactive'),
+    (bool) $row['status'],
+), sortable: true);
+$list->column('lastlogin', new Translatable('last_login'), static fn (array $row): string => Formatter::intlDateTime(null === $row['lastlogin'] ? null : (string) $row['lastlogin']), sortable: 'desc');
 
-$list->column('edit', I18n::rawMsg('user_functions'), static fn (): Html => Html::raw('<i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('edit')), type: TableColumnType::Action, link: $editUrl);
 $canDelete = static fn (array $row): bool => $row['id'] != $currentUser->id
     && ($currentUser->admin || !$row['admin'])
     && (!($impersonator = Core::getImpersonator()) || $row['id'] != $impersonator->id);
-$list->column(
-    'delete',
-    null,
-    static fn (array $row): Html => Html::raw(($canDelete($row) ? '' : '<span class="rex-u-text-muted">') . '<i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('user_delete') . ($canDelete($row) ? '' : '</span>')),
-    type: TableColumnType::Action,
-    link: static fn (array $row): ?string => $canDelete($row) ? $list->getUrl(['func' => 'delete', 'user_id' => (int) $row['id']] + CsrfToken::factory('user_delete')->getUrlParams()) : null,
-    linkAttributes: ['data-confirm' => I18n::rawMsg('delete') . ' ?'],
-);
+$list->column('functions', new Translatable('user_functions'), static function (array $row) use ($list, $editUrl, $canDelete, $currentUser): Actions {
+    $edit = $editUrl($row);
+    $menu = [];
+    if ($currentUser->admin) {
+        $canImpersonate = !Core::getImpersonator() && $row['id'] != $currentUser->id;
+        $menu[] = new Action(
+            new Translatable('login_impersonate'),
+            $canImpersonate ? Url::currentBackendPage(['_impersonate' => (int) $row['id']] + UserImpersonate::getUrlParams()) : null,
+            IconName::SignIn,
+            disabled: !$canImpersonate,
+        );
+    }
+    $menu[] = new Action(
+        new Translatable('user_delete'),
+        $canDelete($row) ? $list->getUrl(['func' => 'delete', 'user_id' => (int) $row['id']] + CsrfToken::factory('user_delete')->getUrlParams()) : null,
+        IconName::Delete,
+        danger: true,
+        confirm: I18n::rawMsg('delete') . ' ?',
+        disabled: !$canDelete($row),
+    );
 
-if ($currentUser->admin) {
-    $list->column('impersonate', null, static function (array $row) use ($currentUser): Html {
-        $label = '<i class="rex-icon rex-icon-sign-in" aria-hidden="true"></i> ' . I18n::msg('login_impersonate');
-        if (Core::getImpersonator() || $row['id'] == $currentUser->id) {
-            return Html::raw('<span class="rex-u-text-muted">' . $label . '</span>');
-        }
-        return Html::raw('<a class="rex-u-link-expanded" href="' . escape(Url::currentBackendPage(['_impersonate' => (int) $row['id']] + UserImpersonate::getUrlParams())) . '">' . $label . '</a>');
-    }, type: TableColumnType::Action);
-}
+    return new Actions([new Action(new Translatable('edit'), $edit, IconName::Edit, disabled: null === $edit)], $menu);
+}, type: TableColumnType::Action);
 
+$list->add = new Button(new Translatable('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, ButtonVariant::Insert, accesskey: 'add');
 $content = (string) $list->render();
 
 $fragment = new Fragment();

@@ -6,8 +6,11 @@ use Redaxo\Core\SystemReport;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Version;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridLayoutSplit;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -54,8 +57,8 @@ foreach ($report as $title => $group) {
     $fragment->setVar('title', $title);
 
     if (SystemReport::TITLE_PHP === $title) {
-        $phpinfo = '<a href="' . Url::backendPage('system/phpinfo') . '" class="rex-button" data-variant="primary" data-size="xs" target="_blank" rel="noopener">phpinfo</a>';
-        $fragment->setVar('options', $phpinfo, false);
+        $phpinfo = new Button('phpinfo', Url::backendPage('system/phpinfo'), IconName::Phpinfo, size: ButtonSize::Small, attributes: new HtmlAttributes(['target' => '_blank', 'rel' => 'noopener']));
+        $fragment->setVar('options', (string) $phpinfo->render(), false);
     }
 
     $fragment->setVar('content', $content, false);

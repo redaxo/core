@@ -9,9 +9,13 @@ use Redaxo\Core\Log\LogFile;
 use Redaxo\Core\Log\Logger;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
@@ -105,26 +109,33 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
 }
 
 $content = (string) new Table([
-    TableColumn::forKey(I18n::rawMsg('syslog_timestamp'), 'time', TableColumnType::Date, new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
-    TableColumn::forKey(I18n::rawMsg('syslog_message'), 'message'),
+    TableColumn::forKey(new Translatable('syslog_timestamp'), 'time', TableColumnType::Date, new HtmlAttributes(['class' => ['rex-table-tabular-nums']])),
+    TableColumn::forKey(new Translatable('syslog_message'), 'message'),
 ], $rows, attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
 $formElements = [];
 
 $n = [];
-$n['field'] = '<button class="rex-button" data-variant="danger" type="submit" name="del_btn" data-confirm="' . I18n::msg('delete') . '?">' . I18n::msg('syslog_delete') . '</button>';
+$n['field'] = (string) new Button(
+    new Translatable('syslog_delete'),
+    icon: IconName::Delete,
+    variant: ButtonVariant::Danger,
+    confirm: I18n::rawMsg('delete') . '?',
+    type: 'submit',
+    attributes: new HtmlAttributes(['name' => 'del_btn']),
+)->render();
 $formElements[] = $n;
 
 if ($url = $editor->getUrl($logFile, 0)) {
     $n = [];
-    $n['field'] = '<a class="rex-button" data-variant="success" href="' . $url . '">' . I18n::msg('system_editor_open_file', Path::basename($logFile)) . '</a>';
+    $n['field'] = (string) new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
     $formElements[] = $n;
 }
 
 if (is_file($logFile)) {
     $url = Url::currentBackendPage(['func' => 'download'] + $csrfToken->getUrlParams());
     $n = [];
-    $n['field'] = '<a class="rex-button" data-variant="success" href="' . $url . '" download>' . I18n::msg('syslog_download', Path::basename($logFile)) . '</a>';
+    $n['field'] = (string) new Button(new Translatable('syslog_download', Path::basename($logFile)), $url, IconName::Download, attributes: new HtmlAttributes(['download' => true]))->render();
     $formElements[] = $n;
 }
 

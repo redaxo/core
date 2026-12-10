@@ -1,5 +1,6 @@
 <?php
 
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -17,7 +18,7 @@ return static function (Dropdown $dropdown): void {
     <?php if ($dropdown->link): ?>
         <button <?= new HtmlAttributes(['class' => ['rex-dropdown-link'], 'type' => 'button', 'data-rex-dropdown' => true, 'aria-expanded' => 'false', 'disabled' => $dropdown->disabled]) ?>><?= $toggle ?> <span class="rex-caret" aria-hidden="true"></span></button>
     <?php else: ?>
-        <button <?= new HtmlAttributes(['class' => ['rex-button'], 'data-width' => $dropdown->block ? 'full' : null, 'type' => 'button', 'data-rex-dropdown' => true, 'aria-expanded' => 'false', 'disabled' => $dropdown->disabled]) ?>><?= $toggle ?> <span class="rex-caret" aria-hidden="true"></span></button>
+        <button <?= new HtmlAttributes(['class' => ['rex-button'], 'data-variant' => ButtonVariant::Secondary === $dropdown->variant ? null : $dropdown->variant->value, 'data-width' => $dropdown->block ? 'full' : null, 'type' => 'button', 'data-rex-dropdown' => true, 'aria-expanded' => 'false', 'disabled' => $dropdown->disabled]) ?>><?= $toggle ?> <span class="rex-caret" aria-hidden="true"></span></button>
     <?php endif ?>
     <ul <?= new HtmlAttributes(['class' => ['rex-dropdown-menu'], 'data-align' => $dropdown->alignEnd ? 'end' : null, 'data-width' => $dropdown->block ? 'full' : null]) ?>>
         <?php if ($filled($dropdown->header)): ?>

@@ -3,12 +3,14 @@
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\SystemReport;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 
 use function Redaxo\Core\View\escape;
 
 $report = SystemReport::factory()->asMarkdown();
 
-echo '<p><clipboard-copy for="rex-system-report-markdown" class="rex-button" data-variant="primary">' . I18n::msg('copy_to_clipboard') . '</clipboard-copy></p>';
+echo '<p><clipboard-copy for="rex-system-report-markdown" class="rex-button">' . (string) new Icon(IconName::Duplicate)->render() . ' ' . I18n::msg('copy_to_clipboard') . '</clipboard-copy></p>';
 
 // there must be no whitespace between div and pre and within pre
 // otherwise the copied markdown via clipboard-copy can be invalid

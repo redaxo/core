@@ -2,7 +2,6 @@
 
 namespace Redaxo\Core\View;
 
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Backend\Navigation;
 use Redaxo\Core\Backend\Page;
@@ -22,15 +21,19 @@ use Redaxo\Core\MediaPool\MediaCategoryChoices;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Button;
-use Redaxo\Core\View\Component\ButtonGroup;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\PageHeader;
 use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\SectionVariant;
+use Redaxo\Core\View\Component\SegmentedControl;
+use Redaxo\Core\View\Component\SegmentedControlItem;
 use Redaxo\Core\View\Component\Tabs;
 use Redaxo\Core\View\Component\TabsItem;
 use Redaxo\Core\View\Component\Toolbar;
@@ -101,7 +104,10 @@ final class View
         return (string) new PageHeader(Html::raw($title), navigation: Html::raw($subtitle))->render() . Extension::dispatch(new ExtensionPoint('PAGE_TITLE_SHOWN', ''));
     }
 
-    /** Returns a language switch. */
+    /**
+     * Returns the language switch: a segmented control with the online state of each language, a dropdown from four
+     * languages on.
+     */
     public static function languageSwitch(Context $context, bool $asDropDown = true): string
     {
         if (1 == Language::count()) {
@@ -115,45 +121,16 @@ final class View
         $items = [];
         foreach (Language::getAll() as $id => $language) {
             if (Core::requireUser()->getComplexPerm('language')->hasPerm($id)) {
-                $active = $id === $context->getParam('language');
-                $items[] = new TabsItem(
+                $items[] = new SegmentedControlItem(
                     I18n::translate($language->name, false),
                     $context->getUrl(['language' => $id]),
-                    $active,
-                    new Icon($active ? 'language-active' : 'language'),
+                    $id === $context->getParam('language'),
+                    $language->isOnline(),
                 );
             }
         }
 
-        return (string) new Tabs($items)->render();
-    }
-
-    /** Returns a language switch. */
-    public static function languageSwitchAsButtons(Context $context, bool $asDropDown = true): string
-    {
-        if (1 == Language::count()) {
-            return '';
-        }
-
-        if ($asDropDown && Language::count() >= 4) {
-            return self::languageSwitchAsDropdown($context);
-        }
-
-        $buttons = [];
-        foreach (Language::getAll() as $id => $language) {
-            if (Core::requireUser()->getComplexPerm('language')->hasPerm($id)) {
-                $buttons[] = new Button(
-                    I18n::translate($language->name, false),
-                    $context->getUrl(['language' => $id]),
-                    $language->isOnline() ? 'online' : 'offline',
-                    attributes: new HtmlAttributes([
-                        'aria-current' => $id === $context->getParam('language') ? 'page' : null,
-                    ]),
-                );
-            }
-        }
-
-        return '<div class="rex-button-toolbar rex-language">' . (string) new ButtonGroup($buttons)->render() . '</div>';
+        return (string) new SegmentedControl(I18n::rawMsg('language'), $items, new HtmlAttributes(['class' => ['rex-language']]))->render();
     }
 
     /** Returns a language switch. */
@@ -185,7 +162,7 @@ final class View
             label: $buttonLabel,
             prefix: I18n::rawMsg('language'),
             header: I18n::rawMsg('language_select'),
-            footer: $user->admin ? Html::raw('<a href="' . Url::backendPage('system/lang') . '"><i class="fa fa-flag" aria-hidden="true"></i> ' . I18n::msg('languages_edit') . '</a>') : '',
+            footer: $user->admin ? Html::raw('<a href="' . Url::backendPage('system/lang') . '">' . (string) new Icon(IconName::Language)->render() . ' ' . I18n::msg('languages_edit') . '</a>') : '',
             attributes: new HtmlAttributes(['class' => ['rex-language']]),
         )->render();
     }
@@ -255,7 +232,7 @@ final class View
 
         $addSubmit = '';
         if ($closeForm && '' !== $picker) {
-            $addSubmit = '<button class="rex-button" data-variant="success" type="submit" name="saveandexit" value="' . I18n::msg('pool_file_upload_get') . '"' . Accesskey::attributes(I18n::msg('save_and_close_tooltip'), 'save') . '>' . I18n::msg('pool_file_upload_get') . '</button>';
+            $addSubmit = (string) new Button(new Translatable('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']))->render();
         }
 
         $panel = '';
@@ -299,7 +276,11 @@ final class View
         $formElements = [];
 
         $e = [];
-        $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="success" type="submit" name="save" value="' . $buttonTitle . '"' . Accesskey::attributes($buttonTitle, 'save') . '>' . $buttonTitle . '</button>';
+        $e['field'] = (string) new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+            'class' => ['rex-form-aligned'],
+            'name' => 'save',
+            'value' => '1',
+        ]))->render();
         $formElements[] = $e;
 
         $e = [];

@@ -33,7 +33,9 @@ use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Asset;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Toolbar;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -342,17 +344,15 @@ if (Core::getConfig('article_work_version', false)) {
             $status = I18n::msg('version_status_changed_by', escape($editor?->name ?: $changes['user']), Formatter::intlDateTime($changes['date'], IntlDateFormatter::SHORT));
         }
 
-        $actions = (string) new Button(I18n::rawMsg('version_preview'), Url::article($articleId, $languageId, ['rex_version' => ArticleRevision::WORK]), 'external-link', small: true, attributes: new HtmlAttributes([
+        $actions = (string) new Button(new Translatable('version_preview'), Url::article($articleId, $languageId, ['rex_version' => ArticleRevision::WORK]), IconName::ExternalLink, size: ButtonSize::Small, attributes: new HtmlAttributes([
             'target' => '_blank',
             'rel' => 'noopener noreferrer',
         ]))->render();
 
         if (null !== $changes) {
-            $actions .= (string) new Button(I18n::rawMsg('version_discard'), $context->getUrl(['rex_version_func' => 'discard'] + $csrfToken->getUrlParams()), small: true, attributes: new HtmlAttributes([
-                'data-confirm' => I18n::msg('version_confirm_discard'),
-            ]))->render();
+            $actions .= (string) new Button(new Translatable('version_discard'), $context->getUrl(['rex_version_func' => 'discard'] + $csrfToken->getUrlParams()), size: ButtonSize::Small, confirm: I18n::rawMsg('version_confirm_discard'))->render();
             if (ContentHandler::canPublish($user)) {
-                $actions .= (string) new Button(I18n::rawMsg('version_publish'), $context->getUrl(['rex_version_func' => 'publish'] + $csrfToken->getUrlParams()), variant: ButtonVariant::Success, small: true)->render();
+                $actions .= (string) new Button(new Translatable('version_publish'), $context->getUrl(['rex_version_func' => 'publish'] + $csrfToken->getUrlParams()), variant: ButtonVariant::Primary, size: ButtonSize::Small)->render();
             }
         }
 

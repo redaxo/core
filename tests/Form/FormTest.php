@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Exception\LogicException;
-use Redaxo\Core\Form\ButtonStyle;
 use Redaxo\Core\Form\Field\Text;
 use Redaxo\Core\Form\Form;
 use Redaxo\Core\Form\SubmitButton;
@@ -15,6 +14,7 @@ use Redaxo\Core\Tests\Form\Fixtures\Color;
 use Redaxo\Core\Tests\Form\Fixtures\Fieldsets;
 use Redaxo\Core\Tests\Form\Fixtures\Settings;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\ButtonVariant;
 
 /** @internal */
 final class FormTest extends TestCase
@@ -124,18 +124,18 @@ final class FormTest extends TestCase
     public function testButtons(): void
     {
         $form = new Form(new Settings(), csrf: false);
-        self::assertStringContainsString('<button class="rex-button rex-form-aligned" data-variant="success" type="submit" name="settings[_button]" value="save" accesskey="s" title="Save [s]">Save</button>', (string) $form->buttons());
-        self::assertStringContainsString('<button class="rex-button foo" data-variant="success" type="submit"', (string) $form->button('save', ['class' => ['foo']]));
+        self::assertStringContainsString('<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="settings[_button]" value="save" accesskey="s" title="Save [s]">Save</button>', (string) $form->buttons());
+        self::assertStringContainsString('<button class="rex-button foo" data-variant="primary" type="submit"', (string) $form->button('save', ['class' => ['foo']]));
 
         $form = new Form(
             new Settings(),
             csrf: false,
-            buttons: [new SubmitButton('reset', 'Reset <all>', style: ButtonStyle::Danger), SubmitButton::save('Store')],
+            buttons: [new SubmitButton('reset', 'Reset <all>', ButtonVariant::Danger), SubmitButton::save('Store')],
             cancelUrl: 'index.php?a=1&b=2',
         );
 
         $html = (string) $form->buttons();
-        self::assertMatchesRegularExpression('/<button class="rex-button rex-form-aligned" data-variant="danger" type="submit" name="settings\[_button\]" value="reset">Reset &lt;all&gt;<\/button>\s*<button class="rex-button" data-variant="success" [^>]*value="save"[^>]*>Store<\/button>\s*<a class="rex-button" data-align="end" href="index.php\?a=1&amp;b=2">/', $html);
+        self::assertMatchesRegularExpression('/<button class="rex-button rex-form-aligned" data-variant="danger" type="submit" name="settings\[_button\]" value="reset">Reset &lt;all&gt;<\/button>\s*<button class="rex-button" data-variant="primary" [^>]*value="save"[^>]*>Store<\/button>\s*<a class="rex-button" data-variant="quiet" href="index.php\?a=1&amp;b=2" data-align="end">/', $html);
 
         self::assertTrue($form->submit(['title' => 'Saved', 'size' => '1']));
         self::assertFalse($form->isSubmittedBy('save'), 'no button when submitted without one, e.g. by script');

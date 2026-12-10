@@ -1,5 +1,8 @@
 <?php
 
+use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -35,6 +38,22 @@ return static function (Table $table): void {
     }
     $hasHead = [] !== array_filter($table->columns, static fn (TableColumn $column): bool => $filled($column->label));
 
+    // the add button also as an icon above the leading id or icon column, reachable without scrolling long lists;
+    // the accesskey goes to this one
+    $add = $table->add;
+    $headAdd = null;
+    if (null !== $add && $hasHead && in_array($table->columns[0]->type ?? null, [TableColumnType::Id, TableColumnType::Icon], true)) {
+        $headAdd = clone $add;
+        $headAdd->variant = ButtonVariant::Quiet;
+        $headAdd->size = ButtonSize::Small;
+        $headAdd->hiddenLabel = true;
+        $add = clone $add;
+        $add->accesskey = null;
+    }
+    if ($table->adding) {
+        $add = null;
+    }
+
     $cell = static function (TableColumn $column, mixed $row) use ($typeClass, $content): TableCell {
         $value = ($column->cell)($row);
         $cell = $value instanceof TableCell ? $value : new TableCell($value);
@@ -46,7 +65,8 @@ return static function (Table $table): void {
         }
 
         // the header labels the cell where the rows become blocks on small screens
-        $title = $column->title ?? (is_string($column->label) && '' !== $column->label && !in_array($column->type, [TableColumnType::Icon, TableColumnType::Action], true) ? $column->label : null);
+        $label = $column->label instanceof Translatable ? $column->label->translate() : $column->label;
+        $title = $column->title ?? (is_string($label) && '' !== $label && !in_array($column->type, [TableColumnType::Icon, TableColumnType::Action], true) ? $label : null);
 
         return new TableCell(Html::raw($html), $cell->colspan, $column->attributes->merge($cell->attributes)->with([
             'class' => $typeClass($column->type),
@@ -65,11 +85,17 @@ return static function (Table $table): void {
         <?php if ($hasHead): ?>
             <thead>
                 <tr>
-                    <?php foreach ($headers as [$column, $colspan]):
+                    <?php foreach ($headers as $index => [$column, $colspan]):
                         $label = (string) Html::from($column->label ?? '');
+                        if ($column->hiddenLabel && '' !== $label) {
+                            $label = '<span class="rex-u-visually-hidden">' . $label . '</span>';
+                        }
                         if (null !== $column->sortUrl) {
                             $icon = null === $column->sorted ? '' : ' <i class="rex-icon rex-icon-sort-' . $column->sorted . '" aria-hidden="true"></i>';
                             $label = '<a class="rex-u-link-expanded" href="' . escape($column->sortUrl) . '">' . $label . $icon . '</a>';
+                        }
+                        if (0 === $index && null !== $headAdd) {
+                            $label = (string) $headAdd->render() . ($column->hiddenLabel ? '' : ' ') . $label;
                         }
                         // a header without text, e.g. above icons, is no header for screen readers
                         $tag = '' === $label ? 'td' : 'th' ?>
@@ -117,6 +143,23 @@ return static function (Table $table): void {
             <?php endforeach ?>
             <?php if ($empty && $filled($table->empty)): ?>
                 <tr><td colspan="<?= count($table->columns) ?>"><?= Html::from($table->empty) ?></td></tr>
+            <?php endif ?>
+            <?php if (null !== $add):
+                // below the first column with content, after the leading ids and icons
+                $leading = 0;
+                while (isset($table->columns[$leading]) && in_array($table->columns[$leading]->type, [TableColumnType::Id, TableColumnType::Icon], true)) {
+                    ++$leading;
+                }
+                $span = max(1, count($table->columns) - $leading) ?>
+                <tr>
+                    <?php if ($leading < count($table->columns)):
+                        // empty, but with the classes of their columns, so these keep their width
+                        foreach (array_slice($table->columns, 0, $leading) as $column): ?>
+                            <td <?= $column->attributes->with(['class' => $typeClass($column->type)]) ?>></td>
+                        <?php endforeach;
+                    endif ?>
+                    <td<?= $span > 1 ? ' colspan="' . $span . '"' : '' ?>><?= $add->render() ?></td>
+                </tr>
             <?php endif ?>
         </tbody>
     </table>

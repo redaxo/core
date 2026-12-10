@@ -4,6 +4,7 @@ namespace Redaxo\Core\Form;
 
 use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\ButtonVariant;
 
 /**
  * A submit button of a {@see Form}.
@@ -16,7 +17,7 @@ final readonly class SubmitButton
     public function __construct(
         public string $name,
         public string|Translatable $label,
-        public ButtonStyle $style = ButtonStyle::Primary,
+        public ButtonVariant $variant = ButtonVariant::Primary,
         /** Key of {@see Accesskey::$keys}. */
         public ?string $accesskey = null,
     ) {}
@@ -29,6 +30,6 @@ final readonly class SubmitButton
     /** The button for saving without leaving the form. */
     public static function apply(): self
     {
-        return new self('apply', new Translatable('form_apply'), accesskey: 'apply');
+        return new self('apply', new Translatable('form_apply'), ButtonVariant::Secondary, accesskey: 'apply');
     }
 }

@@ -33,6 +33,12 @@
         & > thead > tr > :is(th, td) {
             border-bottom: 2px solid var(--rex-table-border);
             vertical-align: bottom;
+
+            /* e.g. the add button above the ids, on the line of the labels without raising the header */
+            & > .rex-button {
+                margin-block: -6px;
+                vertical-align: baseline;
+            }
         }
 
         /* the footer holds controls, e.g. actions for the selected rows */
@@ -199,10 +205,15 @@
             &.rex-table-action > * {
                 white-space: nowrap;
             }
+
+            &.rex-table-action > .rex-button-toolbar {
+                flex-wrap: nowrap;
+            }
         }
 
-        #rex-page-structure .rex-table-action {
-            white-space: nowrap;
+        /* the 26px controls overlap the padding so they line up with the text of the row */
+        .rex-table > tbody > tr > td > :is(.rex-actions, .rex-status) {
+            margin-block: -2px;
         }
 
         #rex-page-mediapool-media td.rex-table-action:last-child {
