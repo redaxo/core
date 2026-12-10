@@ -42,6 +42,8 @@ final class TableColumn
         public bool $rowHeader = false,
         /** Label of the cells where the rows become blocks on small screens, defaults to a plain string label */
         public ?string $title = null,
+        /** Whether the header label is only read by screen readers, e.g. the ids next to the add icon */
+        public bool $hiddenLabel = false,
     ) {}
 
     /**
@@ -57,6 +59,7 @@ final class TableColumn
         HtmlAttributes $attributes = new HtmlAttributes(),
         bool $rowHeader = false,
         ?string $title = null,
+        bool $hiddenLabel = false,
     ): self {
         $cell = static function (array $row) use ($key): string|int|float|Renderable|TableCell|null {
             if (!array_key_exists($key, $row)) {
@@ -72,7 +75,7 @@ final class TableColumn
 
         // Psalm does not infer the template of the class within the class itself
         /** @var self<array<array-key, mixed>> $column */
-        $column = new self($label, $cell, $type, attributes: $attributes, rowHeader: $rowHeader, title: $title);
+        $column = new self($label, $cell, $type, attributes: $attributes, rowHeader: $rowHeader, title: $title, hiddenLabel: $hiddenLabel);
 
         return $column;
     }

@@ -13,6 +13,8 @@ use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Pager;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Pagination;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
@@ -48,6 +50,8 @@ final class DataList implements Renderable, UrlProviderInterface
     public ?Closure $rowAttributes = null;
     /** Attributes of the table, e.g. `data-hover` */
     public HtmlAttributes $attributes;
+    /** Adds an entry, below the rows, e.g. a {@see ButtonVariant::Insert} button */
+    public ?Button $add = null;
 
     /** @var array<string, string|int> */
     private array $params = [];
@@ -216,7 +220,7 @@ final class DataList implements Renderable, UrlProviderInterface
             $columns[] = $column;
         }
 
-        $table = new Table($columns, $this->getPageRows(), $this->caption, $this->empty, $this->rowAttributes, attributes: $this->attributes);
+        $table = new Table($columns, $this->getPageRows(), $this->caption, $this->empty, $this->rowAttributes, add: $this->add, attributes: $this->attributes);
 
         return Html::raw(($this->pager ? (string) new Pagination($this->pager, $this)->render() : '') . (string) $table->render());
     }

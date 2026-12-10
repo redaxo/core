@@ -33,8 +33,8 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Asset;
-use Redaxo\Core\View\Component\Dropdown;
-use Redaxo\Core\View\Html;
+use Redaxo\Core\View\Component\SegmentedControl;
+use Redaxo\Core\View\Component\SegmentedControlItem;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
 
@@ -367,9 +367,9 @@ if (Core::getConfig('article_work_version', false)) {
 
         $revisions = [];
         if ($user->hasPerm('version[live_version]')) {
-            $revisions[ArticleRevision::LIVE] = I18n::msg('version_liveversion');
+            $revisions[ArticleRevision::LIVE] = I18n::rawMsg('version_liveversion');
         }
-        $revisions[ArticleRevision::WORK] = I18n::msg('version_workingversion');
+        $revisions[ArticleRevision::WORK] = I18n::rawMsg('version_workingversion');
 
         $context = new Context([
             'page' => 'content/edit',
@@ -378,28 +378,17 @@ if (Core::getConfig('article_work_version', false)) {
             'content_section_id' => $ep->contentSectionId,
         ]);
 
-        $items = [];
-        $currentRevision = '';
-        foreach ($revisions as $version => $label) {
-            $item = [];
-            $item['title'] = $label;
-            $item['href'] = $context->getUrl(['rex_set_version' => $version]);
-            if ($revision == $version) {
-                $item['active'] = true;
-                $currentRevision = $label;
-            }
-            $items[] = $item;
-        }
-
         $toolbar = '';
 
-        $toolbar .= '<li class="rex-dropdown">' . (string) new Dropdown(
-            $items,
-            prefix: Html::raw('<b>' . escape($currentRevision) . '</b>'),
-            disabled: !$user->hasPerm('version[live_version]'),
-            link: true,
-            wrapped: false,
-        )->render() . '</li>';
+        if (count($revisions) > 1) {
+            $items = [];
+            foreach ($revisions as $version => $label) {
+                $items[] = new SegmentedControlItem($label, $context->getUrl(['rex_set_version' => $version]), $revision == $version);
+            }
+            $toolbar .= '<li>' . (string) new SegmentedControl(I18n::rawMsg('structure_history_version'), $items)->render() . '</li>';
+        } else {
+            $toolbar .= '<li><b class="rex-toolbar-text">' . escape(reset($revisions)) . '</b></li>';
+        }
 
         if (!$user->hasPerm('version[live_version]')) {
             if ($revision > 0) {

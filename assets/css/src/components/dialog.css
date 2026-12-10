@@ -68,7 +68,6 @@
     .rex-dialog-footer {
         display: flex;
         flex-wrap: wrap;
-        justify-content: flex-end;
         gap: 8px;
         padding: 0 var(--rex-gutter) var(--rex-gutter);
     }

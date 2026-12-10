@@ -23,11 +23,16 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
+use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Breakpoint;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -208,15 +213,11 @@ if ('' != $success) {
 
 $openerLink = '';
 if ('' !== $picker) {
-    $openerLink = '<button ' . new HtmlAttributes([
-        'type' => 'button',
-        'class' => ['rex-button'],
-        'data-variant' => 'primary',
-        'data-size' => 'xs',
+    $openerLink = (string) new Action(new Translatable('pool_file_get'), icon: IconName::Pick, primary: true, attributes: new HtmlAttributes([
         'data-effect' => 'multiple' === $picker ? 'flash' : null,
         'data-rex-pick' => $fname,
         'data-rex-pick-label' => $gf->getStringValue('title'),
-    ])->toString() . '>' . I18n::msg('pool_file_get') . '</button>';
+    ]))->render();
 
     $openerLink = ' | ' . $openerLink;
 }
@@ -285,10 +286,18 @@ if ($TPERM) {
     $formElements = [];
 
     $e = [];
-    $e['field'] = '<button class="rex-button rex-form-aligned" data-variant="success" data-rex-submit-shortcut type="submit" value="' . I18n::msg('pool_file_update') . '" name="btn_update">' . I18n::msg('pool_file_update') . '</button>';
+    $e['field'] = (string) new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-form-aligned'],
+        'data-rex-submit-shortcut' => true,
+        'name' => 'btn_update',
+        'value' => '1',
+    ]))->render();
     $formElements[] = $e;
     $e = [];
-    $e['field'] = '<button class="rex-button" data-variant="danger" type="submit" value="' . I18n::msg('pool_file_delete') . '" name="btn_delete" data-confirm="' . I18n::msg('delete') . ' ?">' . I18n::msg('delete') . '</button>';
+    $e['field'] = (string) new Button(new Translatable('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
+        'name' => 'btn_delete',
+        'value' => '1',
+    ]))->render();
     $formElements[] = $e;
 
     $fragment = new Fragment();

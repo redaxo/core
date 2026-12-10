@@ -4,33 +4,27 @@ namespace Redaxo\Core\Content\ExtensionPoint;
 
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Http\Context;
-use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\StatusToggle;
 
 /**
+ * The actions in the header of a slice; listeners replace or remove them (`null`) and add their own.
+ *
  * @extends ExtensionPoint<null>
  */
 final class SliceMenu extends ExtensionPoint
 {
     public const string NAME = 'SLICE_MENU';
 
-    /** @var list<array<string, mixed>> */
+    /** @var list<Action> further actions, shown after deleting; from four actions on in the menu of further actions */
     public array $additionalActions = [];
 
-    /**
-     * Each action is an item of the fragment `core/buttons/button_group.php`, `variant` a {@see ButtonVariant} value.
-     *
-     * @param array{label?: string, url?: string, variant?: string, attributes?: array{class?: list<string>, title?: string}} $menuEditAction
-     * @param array{label?: string, url?: string, variant?: string, attributes?: array{class?: list<string>, title?: string, data-confirm?: string}} $menuDeleteAction
-     * @param array{label?: string, url?: string, variant?: string, attributes?: array{class?: list<string>}} $menuStatusAction
-     * @param array{hidden_label?: string, url?: string, icon?: string, attributes?: array{class?: list<string>, title?: string}} $menuMoveupAction
-     * @param array{hidden_label?: string, url?: string, icon?: string, attributes?: array{class?: list<string>, title?: string}} $menuMovedownAction
-     */
     public function __construct(
-        public array $menuEditAction,
-        public array $menuDeleteAction,
-        public array $menuStatusAction,
-        public array $menuMoveupAction,
-        public array $menuMovedownAction,
+        public ?Action $editAction,
+        public ?Action $deleteAction,
+        public ?StatusToggle $status,
+        public ?Action $moveUpAction,
+        public ?Action $moveDownAction,
         public readonly Context $context,
         public readonly string $fragment,
         public readonly int $articleId,

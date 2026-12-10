@@ -1,7 +1,6 @@
 <?php
 
 use Redaxo\Core\ApiFunction\ApiFunction;
-use Redaxo\Core\Backend\Accesskey;
 use Redaxo\Core\Content\ApiFunction\ArticleAdd;
 use Redaxo\Core\Content\ApiFunction\ArticleDelete;
 use Redaxo\Core\Content\ApiFunction\ArticleEdit;
@@ -33,7 +32,15 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Pager;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Action;
+use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Icon;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Pagination;
+use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -81,7 +88,7 @@ if (0 === $structureContext->languageId) {
 echo View::title(I18n::msg('title_structure'));
 
 // --------------------------------------------- Languages
-echo View::languageSwitchAsButtons($structureContext->getContext());
+echo View::languageSwitch($structureContext->getContext());
 
 // --------------------------------------------- Path
 $categoryId = $structureContext->categoryId;
@@ -100,13 +107,6 @@ $category = Category::get($structureContext->categoryId, $structureContext->lang
 if ($category) {
     $catName = $category->name;
 }
-
-$addCategory = '';
-if ($user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()) {
-    $addCategory = '<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $structureContext->catStart]) . '"' . Accesskey::attributes(I18n::msg('add_category'), 'add') . '><i class="rex-icon rex-icon-add-category" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('add_category') . '</span></a>';
-}
-
-$dataColspan = 5;
 
 // --------------------- COUNT CATEGORY ROWS
 
@@ -157,57 +157,66 @@ if ('add_cat' === $structureContext->function || 'edit_cat' === $structureContex
             <input type="hidden" name="edit_id" value="' . $structureContext->editId . '" />';
 }
 
+// the status of a category or an article, switchable with a url built by `$url` (the target status, `null` for the next one)
+$statusToggle = /** @param (Closure(int|null): string)|null $url */ static function (int $status, ?Closure $url) use ($statusTypes): StatusToggle {
+    $label = $statusTypes[$status][0];
+    $on = 1 === $status;
+    if (null === $url) {
+        return new StatusToggle($label, $on);
+    }
+    if (count($statusTypes) > 2) {
+        $choices = [];
+        foreach ($statusTypes as $key => $type) {
+            $choices[] = ['label' => $type[0], 'url' => $url($key), 'active' => $key === $status];
+        }
+        return new StatusToggle($label, $on, choices: $choices);
+    }
+    return new StatusToggle($label, $on, $url(null));
+};
+
+// "change" as the main action, "delete" in the menu; disabled without url, left out without permission
+$rowActions = static function (bool $canEdit, ?string $editUrl, bool $canDelete, ?string $deleteUrl): ?Actions {
+    $actions = $canEdit ? [new Action(new Translatable('change'), $editUrl, IconName::Edit, disabled: null === $editUrl)] : [];
+    $menu = $canDelete ? [new Action(new Translatable('delete'), $deleteUrl, IconName::Delete, danger: true, confirm: I18n::rawMsg('structure_delete_all_languages'), disabled: null === $deleteUrl)] : [];
+
+    return [] === $actions && [] === $menu ? null : new Actions($actions, $menu);
+};
+
+// save and cancel of a form row
+$formActions = static fn (string $hiddenFields, string $label, string $name, string $cancelUrl): Html => Html::raw($hiddenFields . '<div class="rex-button-toolbar">'
+    . (string) new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => $name]))->render()
+    . (string) new Button(new Translatable('form_abort'), $cancelUrl, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
+    . '</div>');
+
 $categoryMetaToggle = static fn (MetaForm $meta): string => $meta->hasFields()
-    ? '<button type="button" class="rex-button' . ($meta->hasErrors() ? '' : ' collapsed') . '" data-toggle="collapse" data-target="#rex-structure-category-metainfo" aria-controls="rex-structure-category-metainfo" aria-expanded="' . ($meta->hasErrors() ? 'true' : 'false') . '"><i class="rex-icon rex-icon-structure-category-metainfo" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('metadata') . '</span></button>'
+    ? (string) new Action(new Translatable('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
+        'class' => ['collapsed' => !$meta->hasErrors()],
+        'data-toggle' => 'collapse',
+        'data-target' => '#rex-structure-category-metainfo',
+        'aria-controls' => 'rex-structure-category-metainfo',
+        'aria-expanded' => $meta->hasErrors() ? 'true' : 'false',
+    ]))->render()
     : '';
 $categoryMetaRow = static fn (MetaForm $meta): ?TableRow => $meta->hasFields()
     ? new TableRow([
-        new TableCell(null, 2),
-        new TableCell(Html::raw('<div class="rex-collapse-content">' . $meta->render() . '</div>'), 5),
+        new TableCell(null),
+        new TableCell(Html::raw('<div class="rex-collapse-content">' . $meta->render() . '</div>'), 4),
     ], new HtmlAttributes(['id' => 'rex-structure-category-metainfo', 'class' => ['collapse', 'in' => $meta->hasErrors(), 'rex-u-mark']]))
     : null;
 
 $canEdit = $user->hasPerm('editCategory[]');
 $canDelete = $user->hasPerm('deleteCategory[]');
-$colspan = (int) $canEdit + (int) $canDelete + 1;
-// the buttons of a form row span all action columns, starting with the first one
-$firstAction = $canEdit ? 'edit' : ($canDelete ? 'delete' : 'status');
-// one header for all action columns
-$actionColumns = static fn (array $keys): array => array_values(array_map(
-    static fn (string $key): TableColumn => TableColumn::forKey($key === $keys[0] ? new Translatable('header_status') : null, $key, TableColumnType::Action),
-    $keys,
-));
-$muted = static fn (string $icon, string $label): Html => Html::raw('<span class="rex-u-text-muted"><i class="rex-icon ' . $icon . '" aria-hidden="true"></i> ' . $label . '</span>');
+$categoryCancelUrl = $structureContext->getContext()->getUrl(['catstart' => $structureContext->catStart]);
+$categoryColumns = [
+    TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id, hiddenLabel: true),
+    TableColumn::forKey(new Translatable('header_category'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-category']])),
+    TableColumn::forKey(new Translatable('header_priority'), 'priority', TableColumnType::Priority),
+    TableColumn::forKey(new Translatable('status'), 'status'),
+    TableColumn::forKey(new Translatable('actions'), 'functions', TableColumnType::Action),
+];
 
 /** @var list<array<string, mixed>|TableRow|Html|null> $rows */
 $rows = [];
-
-// --------------------- KATEGORIE ADD FORM
-
-if ('add_cat' === $structureContext->function && $user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()) {
-    $meta = new MetaForm(new MetaContext(MetaEntity::Category, category: Category::get($structureContext->categoryId, $structureContext->languageId)));
-    if ($categoryApiFailed) {
-        $meta->submit();
-    }
-
-    $metaButtons = $categoryMetaToggle($meta) . Extension::dispatch(new CategoryFormButtons(null, $category, $structureContext->languageId));
-    $addButtons = CategoryAdd::getHiddenFields() . '
-        <input type="hidden" name="parent-category-id" value="' . $structureContext->categoryId . '" />
-        <button class="rex-button" data-variant="success" type="submit" name="category-add-button"' . Accesskey::attributes(I18n::msg('add_category'), 'save') . '>' . I18n::msg('add_category') . '</button>';
-
-    $rows[] = [
-        'attributes' => new HtmlAttributes(['class' => 'rex-u-mark']),
-        'icon' => Html::raw('<i class="rex-icon rex-icon-category" aria-hidden="true"></i>'),
-        'id' => '-',
-        'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_category') . '" name="category-name" value="' . escape(Request::post('category-name', 'string')) . '" required maxlength="255" autofocus />'),
-        'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="category-position" value="' . ($categoryApiFailed ? Request::post('category-position', 'int') : $catPager->getRowCount() + 1) . '" required min="1" inputmode="numeric" />'),
-        $firstAction => new TableCell(Html::raw($metaButtons . $addButtons), $colspan),
-    ];
-    $rows[] = $categoryMetaRow($meta);
-
-    // ----- EXTENSION POINT
-    $rows[] = Html::raw(Extension::dispatch(new CategoryFormAdd($category, $structureContext->languageId, $dataColspan + 1)));
-}
 
 // --------------------- KATEGORIE LIST
 for ($i = 0; $i < $KAT->getRows(); ++$i, $KAT->next()) {
@@ -218,38 +227,21 @@ for ($i = 0; $i < $KAT->getRows(); ++$i, $KAT->next()) {
     /** @var Category $katObject */
     $katObject = Category::get($iCategoryId);
     $katHasChildElements = (count($katObject->getChildren()) > 0 || count($katObject->getArticles()) > 1); // contains child categories or articles other than the start article
-    $katIconClass = $katHasChildElements ? 'rex-icon-category' : 'rex-icon-category-without-elements';
-    $katIconTitle = $katHasChildElements ? I18n::msg('category_has_child_elements') : I18n::msg('category_without_child_elements');
+    $katIcon = new Icon(
+        $katHasChildElements ? IconName::Category : IconName::CategoryWithoutElements,
+        $katHasChildElements ? I18n::rawMsg('category_has_child_elements') : I18n::rawMsg('category_without_child_elements'),
+    );
 
     $status = $KAT->getIntValue('status');
-    $katStatus = $statusTypes[$status][0];
-    $statusClass = $statusTypes[$status][1];
-    $statusIcon = $statusTypes[$status][2];
 
     $row = [
         'attributes' => new HtmlAttributes(['data-status' => $status]),
-        // the same link as the name, so it is no tab stop and hidden from screen readers
-        'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $katLink . '" title="' . escape($KAT->getStringValue('catname')) . '" tabindex="-1" aria-hidden="true"><i class="rex-icon ' . $katIconClass . '" title="' . $katIconTitle . '"></i></a>'),
         'id' => $iCategoryId,
-        'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $katLink . '">' . escape($KAT->getStringValue('catname')) . '</a>'),
+        'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $katLink . '">' . (string) $katIcon->render() . ' ' . escape($KAT->getStringValue('catname')) . '</a>'),
         'priority' => $KAT->getIntValue('catpriority'),
     ];
 
     if ($structureContext->hasCategoryPermission()) {
-        if ($user->hasPerm('publishCategory[]')) {
-            if (count($statusTypes) > 2) {
-                $katStatus = '<div class="rex-dropdown"><button type="button" class="rex-dropdown-link ' . $statusClass . '" data-rex-dropdown aria-expanded="false"><i class="rex-icon ' . $statusIcon . '" aria-hidden="true"></i>&nbsp;' . $katStatus . '&nbsp;<span class="rex-caret" aria-hidden="true"></span></button><ul class="rex-dropdown-menu" data-align="end">';
-                foreach ($statusTypes as $catStatusKey => $catStatusType) {
-                    $katStatus .= '<li><a class="' . $catStatusType[1] . '" href="' . $structureContext->getContext()->getUrl(['category-id' => $iCategoryId, 'catstart' => $structureContext->catStart, 'cat_status' => $catStatusKey] + CategoryStatusChange::getUrlParams()) . '">' . $catStatusType[0] . '</a></li>';
-                }
-                $katStatus .= '</ul></div>';
-            } else {
-                $katStatus = '<a class="rex-u-link-expanded ' . $statusClass . '" href="' . $structureContext->getContext()->getUrl(['category-id' => $iCategoryId, 'catstart' => $structureContext->catStart] + CategoryStatusChange::getUrlParams()) . '"><i class="rex-icon ' . $statusIcon . '" aria-hidden="true"></i>&nbsp;' . $katStatus . '</a>';
-            }
-        } else {
-            $katStatus = '<span class="' . $statusClass . ' rex-u-text-muted"><i class="rex-icon ' . $statusIcon . '" aria-hidden="true"></i> ' . $katStatus . '</span>';
-        }
-
         if ($canEdit && $structureContext->editId === $iCategoryId && 'edit_cat' === $structureContext->function) {
             // --------------------- KATEGORIE EDIT FORM
 
@@ -259,57 +251,86 @@ for ($i = 0; $i < $KAT->getRows(); ++$i, $KAT->next()) {
                 $meta->submit();
             }
 
-            // ----- EXTENSION POINT
-            $metaButtons = $categoryMetaToggle($meta) . Extension::dispatch(new CategoryFormButtons($editCategory, $category, $structureContext->languageId));
-
-            $addButtons = CategoryEdit::getHiddenFields() . '
-                <input type="hidden" name="category-id" value="' . $structureContext->editId . '" />
-                <button class="rex-button" data-variant="success" type="submit" name="category-edit-button"' . Accesskey::attributes(I18n::msg('save_category'), 'save') . '>' . I18n::msg('save_category') . '</button>';
-
             $rows[] = [
                 'attributes' => new HtmlAttributes(['class' => ['rex-u-mark'], 'data-status' => $status]),
                 'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_category') . '" name="category-name" value="' . escape($categoryApiFailed ? Request::post('category-name', 'string') : $KAT->getStringValue('catname')) . '" required maxlength="255" autofocus />'),
                 'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="category-position" value="' . ($categoryApiFailed ? Request::post('category-position', 'int') : $KAT->getIntValue('catpriority')) . '" required min="1" inputmode="numeric" />'),
-                $firstAction => new TableCell(Html::raw($metaButtons . $addButtons), $colspan),
+                // ----- EXTENSION POINT
+                'status' => Html::raw($categoryMetaToggle($meta) . Extension::dispatch(new CategoryFormButtons($editCategory, $category, $structureContext->languageId))),
+                'functions' => $formActions(
+                    CategoryEdit::getHiddenFields() . '<input type="hidden" name="category-id" value="' . $structureContext->editId . '" />',
+                    I18n::rawMsg('save_category'),
+                    'category-edit-button',
+                    $categoryCancelUrl,
+                ),
             ] + $row;
             $rows[] = $categoryMetaRow($meta);
 
             // ----- EXTENSION POINT
-            $rows[] = Html::raw(Extension::dispatch(new CategoryFormEdit($editCategory, $dataColspan + 1)));
+            $rows[] = Html::raw(Extension::dispatch(new CategoryFormEdit($editCategory, count($categoryColumns))));
         } else {
             // --------------------- KATEGORIE WITH WRITE
 
             $rows[] = $row + [
-                'edit' => Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['edit_id' => $iCategoryId, 'function' => 'edit_cat', 'catstart' => $structureContext->catStart]) . '"><i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('change') . '</a>'),
-                'delete' => Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['category-id' => $iCategoryId, 'catstart' => $structureContext->catStart] + CategoryDelete::getUrlParams()) . '" data-confirm="' . I18n::msg('structure_delete_all_languages') . '"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('delete') . '</a>'),
-                'status' => Html::raw($katStatus),
+                'status' => $statusToggle($status, $user->hasPerm('publishCategory[]')
+                    ? static fn (?int $target): string => $structureContext->getContext()->getUrl(['category-id' => $iCategoryId, 'catstart' => $structureContext->catStart] + (null === $target ? [] : ['cat_status' => $target]) + CategoryStatusChange::getUrlParams())
+                    : null),
+                'functions' => $rowActions(
+                    $canEdit,
+                    $structureContext->getContext()->getUrl(['edit_id' => $iCategoryId, 'function' => 'edit_cat', 'catstart' => $structureContext->catStart]),
+                    $canDelete,
+                    $structureContext->getContext()->getUrl(['category-id' => $iCategoryId, 'catstart' => $structureContext->catStart] + CategoryDelete::getUrlParams()),
+                ),
             ];
         }
     } elseif ($user->getComplexPerm('structure')->hasCategoryPerm($iCategoryId)) {
         // --------------------- KATEGORIE WITH READ
 
         $rows[] = $row + [
-            'edit' => $muted('rex-icon-edit', I18n::msg('change')),
-            'delete' => $muted('rex-icon-delete', I18n::msg('delete')),
-            'status' => Html::raw('<span class="' . $statusClass . ' rex-u-text-muted"><i class="rex-icon ' . $statusIcon . '" aria-hidden="true"></i> ' . $katStatus . '</span>'),
+            'status' => $statusToggle($status, null),
+            'functions' => $rowActions($canEdit, null, $canDelete, null),
         ];
     }
 }
 
-if (0 === $KAT->getRows()) {
-    $rows[] = new TableRow([new TableCell(Html::raw('&nbsp;')), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null, $colspan)]);
+// --------------------- KATEGORIE ADD FORM
+
+if ('add_cat' === $structureContext->function && $user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()) {
+    $meta = new MetaForm(new MetaContext(MetaEntity::Category, category: Category::get($structureContext->categoryId, $structureContext->languageId)));
+    if ($categoryApiFailed) {
+        $meta->submit();
+    }
+
+    $rows[] = [
+        'attributes' => new HtmlAttributes(['class' => 'rex-u-mark']),
+        'id' => '-',
+        'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_category') . '" name="category-name" value="' . escape(Request::post('category-name', 'string')) . '" required maxlength="255" autofocus />'),
+        'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="category-position" value="' . ($categoryApiFailed ? Request::post('category-position', 'int') : $catPager->getRowCount() + 1) . '" required min="1" inputmode="numeric" />'),
+        'status' => Html::raw($categoryMetaToggle($meta) . Extension::dispatch(new CategoryFormButtons(null, $category, $structureContext->languageId))),
+        'functions' => $formActions(
+            CategoryAdd::getHiddenFields() . '<input type="hidden" name="parent-category-id" value="' . $structureContext->categoryId . '" />',
+            I18n::rawMsg('add_category'),
+            'category-add-button',
+            $categoryCancelUrl,
+        ),
+    ];
+    $rows[] = $categoryMetaRow($meta);
+
+    // ----- EXTENSION POINT
+    $rows[] = Html::raw(Extension::dispatch(new CategoryFormAdd($category, $structureContext->languageId, count($categoryColumns))));
 }
 
+// opens the add form, which takes the place of the button at the end of the list
+$addCategory = $user->hasPerm('addCategory[]') && $structureContext->hasCategoryPermission()
+    ? new Button(new Translatable('add_category'), $structureContext->getContext()->getUrl(['function' => 'add_cat', 'catstart' => $catPager->getCursor($catPager->getLastPage())]), IconName::AddCategory, ButtonVariant::Insert, accesskey: 'add')
+    : null;
+
 $echo .= (string) new Table(
-    [
-        TableColumn::forKey(Html::raw($addCategory), 'icon', TableColumnType::Icon),
-        TableColumn::forKey(I18n::rawMsg('header_id'), 'id', TableColumnType::Id),
-        TableColumn::forKey(I18n::rawMsg('header_category'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-category']])),
-        TableColumn::forKey(I18n::rawMsg('header_priority'), 'priority', TableColumnType::Priority),
-        ...$actionColumns(array_keys(array_filter(['edit' => $canEdit, 'delete' => $canDelete, 'status' => true]))),
-    ],
+    $categoryColumns,
     array_filter($rows),
     rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
+    add: $addCategory,
+    adding: 'add_cat' === $structureContext->function,
     attributes: new HtmlAttributes(['data-hover' => true]),
 )->render();
 
@@ -342,11 +363,6 @@ $templateChoices = $templateChoices ?: ['' => I18n::msg('option_no_template')];
 
 if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId && !$user->getComplexPerm('structure')->hasMountpoints())) {
     // --------------------- ARTIKEL LIST
-    $artAddLink = '';
-    if ($user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()) {
-        $artAddLink = '<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $structureContext->artStart]) . '"' . Accesskey::attributes(I18n::msg('article_add'), 'add_2') . '><i class="rex-icon rex-icon-add-article" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . I18n::msg('article_add') . '</span></a>';
-    }
-
     $articleOrderBy = Extension::dispatch(new ArticleListOrder($category, $structureContext->languageId));
 
     // ---------- COUNT DATA
@@ -394,48 +410,36 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
 
     $canEdit = $user->hasPerm('editArticle[]');
     $canDelete = $user->hasPerm('deleteArticle[]');
-    $colspan = (int) $canEdit + (int) $canDelete + 1;
-    $firstAction = $canEdit ? 'edit' : ($canDelete ? 'delete' : 'status');
+    $articleCancelUrl = $structureContext->getContext()->getUrl(['artstart' => $structureContext->artStart]);
     $templateCell = static fn (string $template): Html => Html::raw('<div class="rex-u-truncate rex-u-truncate-target" title="' . $template . '" >' . $template . '</div>');
+    $articleColumns = [
+        TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id, hiddenLabel: true),
+        TableColumn::forKey(new Translatable('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
+        TableColumn::forKey(new Translatable('header_template'), 'template', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
+        TableColumn::forKey(new Translatable('header_date'), 'date', TableColumnType::Date),
+        TableColumn::forKey(new Translatable('header_priority'), 'priority', TableColumnType::Priority),
+        TableColumn::forKey(new Translatable('status'), 'status'),
+        TableColumn::forKey(new Translatable('actions'), 'functions', TableColumnType::Action),
+    ];
 
     $rows = [];
-
-    // --------------------- ARTIKEL ADD FORM
-    if ('add_art' === $structureContext->function && $user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()) {
-        // new articles inherit the template of the start article
-        $template = Article::get($structureContext->categoryId, $structureContext->languageId)?->templateKey;
-        $template = isset($templates[$template ?? '']) ? $template : Template::getDefaultKey();
-
-        $rows[] = [
-            'attributes' => new HtmlAttributes(['class' => 'rex-u-mark']),
-            'icon' => Html::raw('<i class="rex-icon rex-icon-article" aria-hidden="true"></i>'),
-            'id' => '-',
-            'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_article_name') . '" name="article-name" required maxlength="255" autofocus />'),
-            'template' => new SelectInput('template', $templateChoices, $template, attributes: new HtmlAttributes(['aria-label' => I18n::rawMsg('header_template')])),
-            'date' => Formatter::intlDate(time()),
-            'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="article-position" value="' . ($artPager->getRowCount() + 1) . '" required min="1" inputmode="numeric" />'),
-            $firstAction => new TableCell(Html::raw(ArticleAdd::getHiddenFields() . '<button class="rex-button" data-variant="success" type="submit" name="artadd_function"' . Accesskey::attributes(I18n::msg('article_add'), 'save') . '>' . I18n::msg('article_add') . '</button>'), $colspan),
-        ];
-    } elseif (0 === $sql->getRows()) {
-        $rows[] = new TableRow([new TableCell(Html::raw('&nbsp;')), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null), new TableCell(null, $colspan)]);
-    }
 
     // --------------------- ARTIKEL LIST
     for ($i = 0; $i < $sql->getRows(); ++$i, $sql->next()) {
         $articleId = $sql->getIntValue('id');
-        if ($articleId === Article::getSiteStartArticleId()) {
-            $class = ' rex-icon-sitestartarticle';
-        } elseif ($sql->getBoolValue('startarticle')) {
-            $class = ' rex-icon-startarticle';
-        } else {
-            $class = ' rex-icon-article';
-        }
+        $isStartArticle = $sql->getBoolValue('startarticle');
+        $articleIcon = match (true) {
+            $articleId === Article::getSiteStartArticleId() => new Icon(IconName::Sitestartarticle, I18n::rawMsg('startpage')),
+            $isStartArticle => new Icon(IconName::Startarticle, I18n::rawMsg('start_article')),
+            default => new Icon(IconName::Article),
+        };
 
         $status = $sql->getIntValue('status');
         $tmplKey = ($sql->getNullableStringValue('template') ?? '');
         $tmpl = escape(null !== ($t = Template::get($tmplKey)) ? $t->name : '');
 
         $row = [
+            'attributes' => new HtmlAttributes(['data-status' => $status, 'data-article-id' => $articleId]),
             'id' => $articleId,
             'template' => $templateCell($tmpl),
             'date' => Formatter::intlDate($sql->getDateTimeValue('createdate')),
@@ -447,79 +451,69 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
         if ($canEdit && 'edit_art' === $structureContext->function && $articleId === $structureContext->articleId && $structureContext->hasCategoryPermission()) {
             $rows[] = [
                 'attributes' => new HtmlAttributes(['class' => ['rex-u-mark']]),
-                'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['page' => 'content/edit', 'article_id' => $articleId]) . '" title="' . escape($sql->getStringValue('name')) . '"><i class="rex-icon' . $class . '" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . escape($sql->getStringValue('name')) . '</span></a>'),
                 'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_article_name') . '" name="article-name" value="' . escape($sql->getStringValue('name')) . '" required maxlength="255" autofocus />'),
                 'template' => new SelectInput('template', $templateChoices, $sql->getNullableStringValue('template'), attributes: new HtmlAttributes(['aria-label' => I18n::rawMsg('header_template')])),
                 'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="article-position" value="' . $sql->getIntValue('priority') . '" required min="1" inputmode="numeric" />'),
-                $firstAction => new TableCell(Html::raw(ArticleEdit::getHiddenFields() . '<button class="rex-button" data-variant="success" type="submit" name="artedit_function"' . Accesskey::attributes(I18n::msg('article_save'), 'save') . '>' . I18n::msg('article_save') . '</button>'), $colspan),
+                'status' => null,
+                'functions' => $formActions(ArticleEdit::getHiddenFields(), I18n::rawMsg('article_save'), 'artedit_function', $articleCancelUrl),
             ] + $row;
         } elseif ($structureContext->hasCategoryPermission()) {
             // --------------------- ARTIKEL NORMAL VIEW | EDIT AND ENTER
 
-            $articleStatus = $statusTypes[$status][0];
-            $articleClass = $statusTypes[$status][1];
-            $articleIcon = $statusTypes[$status][2];
-
-            if ($sql->getBoolValue('startarticle')) {
-                // the start article is deleted and switched with its category
-                $delete = $muted('rex-icon-delete', I18n::msg('delete'));
-                $statusCell = new TableCell(Html::raw('<span class="' . $articleClass . ' rex-u-text-muted"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i> ' . $articleStatus . '</span>'));
-            } else {
-                $delete = Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['article_id' => $articleId, 'artstart' => $structureContext->artStart] + ArticleDelete::getUrlParams()) . '" data-confirm="' . I18n::msg('structure_delete_all_languages') . '"><i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . I18n::msg('delete') . '</a>');
-
-                if ($user->hasPerm('publishArticle[]')) {
-                    if (count($statusTypes) > 2) {
-                        $articleStatus = '<div class="rex-dropdown"><button type="button" class="rex-dropdown-link ' . $articleClass . '" data-rex-dropdown aria-expanded="false"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i>&nbsp;' . $articleStatus . '&nbsp;<span class="rex-caret" aria-hidden="true"></span></button><ul class="rex-dropdown-menu" data-align="end">';
-                        foreach ($statusTypes as $artStatusKey => $artStatusType) {
-                            $articleStatus .= '<li><a  class="' . $artStatusType[1] . '" href="' . $structureContext->getContext()->getUrl(['article_id' => $articleId, 'artstart' => $structureContext->artStart, 'art_status' => $artStatusKey] + ArticleStatusChange::getUrlParams()) . '">' . $artStatusType[0] . '</a></li>';
-                        }
-                        $articleStatus .= '</ul></div>';
-                    } else {
-                        $articleStatus = '<a class="' . $articleClass . '" href="' . $structureContext->getContext()->getUrl(['article_id' => $articleId, 'artstart' => $structureContext->artStart] + ArticleStatusChange::getUrlParams()) . '"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i>&nbsp;' . $articleStatus . '</a>';
-                    }
-                } else {
-                    $articleStatus = '<span class="' . $articleClass . ' rex-u-text-muted"><i class="rex-icon ' . $articleIcon . '" aria-hidden="true"></i> ' . $articleStatus . '</span>';
-                }
-
-                $statusCell = Html::raw($articleStatus);
-            }
-
             $editModeUrl = $structureContext->getContext()->getUrl(['page' => 'content/edit', 'article_id' => $articleId, 'mode' => 'edit']);
 
             $rows[] = $row + [
-                'attributes' => new HtmlAttributes(['data-status' => $status, 'data-article-id' => $articleId]),
-                'icon' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '" title="' . escape($sql->getStringValue('name')) . '" tabindex="-1" aria-hidden="true"><i class="rex-icon' . $class . '"></i></a>'),
-                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . escape($sql->getStringValue('name')) . '</a>'),
-                'edit' => Html::raw('<a class="rex-u-link-expanded" href="' . $structureContext->getContext()->getUrl(['article_id' => $articleId, 'function' => 'edit_art', 'artstart' => $structureContext->artStart]) . '"><i class="rex-icon rex-icon-edit" aria-hidden="true"></i> ' . I18n::msg('change') . '</a>'),
-                'delete' => $delete,
-                'status' => $statusCell,
+                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . (string) $articleIcon->render() . ' ' . escape($sql->getStringValue('name')) . '</a>'),
+                // the status and the deletion of the start article are those of its category
+                'status' => $statusToggle($status, !$isStartArticle && $user->hasPerm('publishArticle[]')
+                    ? static fn (?int $target): string => $structureContext->getContext()->getUrl(['article_id' => $articleId, 'artstart' => $structureContext->artStart] + (null === $target ? [] : ['art_status' => $target]) + ArticleStatusChange::getUrlParams())
+                    : null),
+                'functions' => $rowActions(
+                    $canEdit,
+                    $structureContext->getContext()->getUrl(['article_id' => $articleId, 'function' => 'edit_art', 'artstart' => $structureContext->artStart]),
+                    $canDelete,
+                    $isStartArticle ? null : $structureContext->getContext()->getUrl(['article_id' => $articleId, 'artstart' => $structureContext->artStart] + ArticleDelete::getUrlParams()),
+                ),
             ];
         } else {
             // --------------------- ARTIKEL NORMAL VIEW | NO EDIT NO ENTER
 
             $rows[] = $row + [
-                'attributes' => new HtmlAttributes(['data-status' => $status, 'data-article-id' => $articleId]),
-                'icon' => Html::raw('<i class="rex-icon' . $class . '" aria-hidden="true"></i>'),
-                'name' => $sql->getStringValue('name'),
-                'edit' => $muted('rex-icon-edit', I18n::msg('change')),
-                'delete' => $muted('rex-icon-delete', I18n::msg('delete')),
-                'status' => Html::raw('<span class="' . $statusTypes[$status][1] . ' rex-u-text-muted"><i class="rex-icon ' . $statusTypes[$status][2] . '" aria-hidden="true"></i> ' . $statusTypes[$status][0] . '</span>'),
+                'name' => Html::raw((string) $articleIcon->render() . ' ' . escape($sql->getStringValue('name'))),
+                'status' => $statusToggle($status, null),
+                'functions' => $rowActions($canEdit, null, $canDelete, null),
             ];
         }
     }
 
+    // --------------------- ARTIKEL ADD FORM
+    if ('add_art' === $structureContext->function && $user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()) {
+        // new articles inherit the template of the start article
+        $template = Article::get($structureContext->categoryId, $structureContext->languageId)?->templateKey;
+        $template = isset($templates[$template ?? '']) ? $template : Template::getDefaultKey();
+
+        $rows[] = [
+            'attributes' => new HtmlAttributes(['class' => 'rex-u-mark']),
+            'id' => '-',
+            'name' => Html::raw('<input class="rex-input" type="text" aria-label="' . I18n::msg('header_article_name') . '" name="article-name" required maxlength="255" autofocus />'),
+            'template' => new SelectInput('template', $templateChoices, $template, attributes: new HtmlAttributes(['aria-label' => I18n::rawMsg('header_template')])),
+            'date' => Formatter::intlDate(time()),
+            'priority' => Html::raw('<input class="rex-input" type="number" aria-label="' . I18n::msg('header_priority') . '" name="article-position" value="' . ($artPager->getRowCount() + 1) . '" required min="1" inputmode="numeric" />'),
+            'status' => null,
+            'functions' => $formActions(ArticleAdd::getHiddenFields(), I18n::rawMsg('article_add'), 'artadd_function', $articleCancelUrl),
+        ];
+    }
+
+    $addArticle = $user->hasPerm('addArticle[]') && $structureContext->hasCategoryPermission()
+        ? new Button(new Translatable('article_add'), $structureContext->getContext()->getUrl(['function' => 'add_art', 'artstart' => $artPager->getCursor($artPager->getLastPage())]), IconName::AddArticle, ButtonVariant::Insert, accesskey: 'add_2')
+        : null;
+
     $echo .= (string) new Table(
-        [
-            TableColumn::forKey(Html::raw($artAddLink), 'icon', TableColumnType::Icon),
-            TableColumn::forKey(I18n::rawMsg('header_id'), 'id', TableColumnType::Id),
-            TableColumn::forKey(I18n::rawMsg('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
-            TableColumn::forKey(I18n::rawMsg('header_template'), 'template', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
-            TableColumn::forKey(I18n::rawMsg('header_date'), 'date', TableColumnType::Date),
-            TableColumn::forKey(I18n::rawMsg('header_priority'), 'priority', TableColumnType::Priority),
-            ...$actionColumns(array_keys(array_filter(['edit' => $canEdit, 'delete' => $canDelete, 'status' => true]))),
-        ],
+        $articleColumns,
         $rows,
         rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
+        add: $addArticle,
+        adding: 'add_art' === $structureContext->function,
         attributes: new HtmlAttributes(['data-hover' => true]),
     )->render();
 

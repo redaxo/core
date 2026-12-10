@@ -1,0 +1,71 @@
+/*
+ Segmented control (`.rex-segmented`, Redaxo\Core\View\Component\SegmentedControl), e.g. the language switch: a track
+ of links choosing a view, the current one (`aria-current`) set off in the surface color instead of the accent, since
+ it triggers nothing. An optional dot (`.rex-segmented-dot`, `data-state="on"` green) shows the state of an item.
+ */
+
+@layer components {
+    .rex-segmented {
+        --rex-segmented-track: var(--rex-color-surface-muted);
+        --rex-segmented-border: var(--rex-color-border);
+        --rex-segmented-text: var(--rex-color-text-muted);
+
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--rex-segmented-border);
+        border-radius: calc(var(--rex-radius) + 2px);
+        background: var(--rex-segmented-track);
+        vertical-align: middle;
+    }
+
+    .rex-segmented-item {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: var(--rex-radius);
+        color: var(--rex-segmented-text);
+        line-height: 20px;
+        white-space: nowrap;
+        text-decoration: none;
+
+        &:hover {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        &[aria-current] {
+            background: var(--rex-color-surface);
+            box-shadow: var(--rex-shadow-xs);
+            color: var(--rex-color-text);
+            font-weight: 600;
+        }
+    }
+
+    .rex-segmented-dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--rex-color-text-muted);
+
+        &[data-state="on"] {
+            background: var(--rex-color-success-edge);
+        }
+    }
+
+    /* on the colored bar of a toolbar, e.g. the version bar of the content editor */
+    .rex-toolbar .rex-segmented {
+        --rex-segmented-track: color-mix(in srgb, currentColor 14%, transparent);
+        --rex-segmented-border: transparent;
+        --rex-segmented-text: inherit;
+
+        margin-block: 8px;
+
+        & .rex-segmented-item:hover:not([aria-current]) {
+            background: color-mix(in srgb, currentColor 12%, transparent);
+        }
+    }
+}
