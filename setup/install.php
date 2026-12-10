@@ -102,8 +102,9 @@ Table::get('rex_article_slice')
     ->ensureColumn(Column::smallint('content_section_id', unsigned: true))
     ->ensureColumn(Column::varchar('module', 191))
     ->ensureColumn(Column::tinyint('revision', unsigned: true))
-    // the live counterpart of a slice of the working version, which keeps its id when the working version is published
-    ->ensureForeignIdColumn('live_id', 'rex_article_slice', nullable: true, onDelete: ForeignKey::SET_NULL)
+    // the live counterpart of a slice of the working version, which keeps its id when the working version is published;
+    // no foreign key, since MySQL 9.7 miscounts self-referencing cascades, so it may point to a deleted slice
+    ->ensureColumn(Column::int('live_id', unsigned: true, nullable: true))
     ->ensureColumn(Column::smallint('priority', unsigned: true))
     ->ensureColumn(Column::bool('status', default: true))
     ->ensureColumn(Column::json('data', nullable: true))

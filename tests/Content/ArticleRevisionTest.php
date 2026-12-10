@@ -64,11 +64,8 @@ final class ArticleRevisionTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        // the translation, the slices and their history are removed by the foreign keys; one by one, since MySQL
-        // limits the tables a single cascade may touch
-        foreach ([self::ARTICLE, self::COPY] as $id) {
-            Sql::factory()->setQuery('DELETE FROM rex_article WHERE id = ?', [$id]);
-        }
+        // the translation, the slices and their history are removed by the foreign keys
+        Sql::factory()->setQuery('DELETE FROM rex_article WHERE id IN (?, ?)', [self::ARTICLE, self::COPY]);
 
         foreach ($this->users as $user) {
             User::clearInstance($user->id);
@@ -158,6 +155,33 @@ final class ArticleRevisionTest extends TestCase
         self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
         self::assertSame(['a'], $this->headlines(ArticleRevision::WORK));
         self::assertSame($work[0]->id, ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK)[0]->id);
+    }
+
+    public function testLiveCounterpartMayBeDeleted(): void
+    {
+        $a = ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'a']);
+        $b = ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'b']);
+        ArticleRevision::prepare(self::ARTICLE, 1);
+        $work = ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::WORK);
+
+        // e.g. edited directly while the working version was disabled, the working version still points to it
+        ContentHandler::deleteSlice($b->id);
+        ArticleRevision::refresh(self::ARTICLE, 1);
+        self::assertTrue(ArticleRevision::hasChanges(self::ARTICLE, 1));
+
+        // publishing brings the slice back as a new live slice, which becomes the counterpart
+        self::assertTrue(ArticleRevision::publish(self::ARTICLE, 1));
+        $live = ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::LIVE);
+        self::assertSame(['a', 'b'], $this->headlines(ArticleRevision::LIVE));
+        self::assertSame($a->id, $live[0]->id);
+        self::assertNotSame($b->id, $live[1]->id);
+        self::assertFalse(ArticleRevision::hasChanges(self::ARTICLE, 1));
+
+        // and is updated in place from now on
+        Sql::factory()->setQuery('UPDATE rex_article_slice SET data = ? WHERE id = ?', ['{"headline": "b2"}', $work[1]->id]);
+        self::assertTrue(ArticleRevision::publish(self::ARTICLE, 1));
+        self::assertSame($live[1]->id, ArticleSlice::getSlicesForArticle(self::ARTICLE, 1, ArticleRevision::LIVE)[1]->id);
+        self::assertSame(['a', 'b2'], $this->headlines(ArticleRevision::LIVE));
     }
 
     public function testChangesAreDecidedByTheContentOfTheSlices(): void
