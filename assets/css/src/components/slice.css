@@ -95,9 +95,12 @@
         }
     }
 
-    /* on the darker heads of offline and edited slices the number takes the text color */
-    .rex-slice-offline .rex-section:not([data-variant]) .rex-section-title::before,
+    /* on the darker heads of edited slices the number keeps its color in a darker shade, on offline heads it takes the text color */
     .rex-slice .rex-section:is([data-variant="edit"], [data-variant="add"]) .rex-section-title::before {
+        color: var(--rex-color-canvas-edit-number);
+    }
+
+    .rex-slice-offline .rex-section:not([data-variant]) .rex-section-title::before {
         color: inherit;
     }
 

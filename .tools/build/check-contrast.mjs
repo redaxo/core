@@ -17,7 +17,8 @@ const UI = 3;
 const pairs = [
     ['text', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'control', 'canvas', 'canvas-edit', 'edit', 'edit-subtle', 'info-subtle', 'success-subtle', 'warning-subtle', 'danger-subtle'], TEXT],
     ['text-muted', ['bg', 'surface', 'surface-subtle', 'surface-muted', 'surface-raised', 'edit-subtle'], TEXT],
-    ['link', ['bg', 'surface', 'surface-subtle', 'surface-raised'], TEXT],
+    ['link', ['bg', 'surface', 'surface-subtle', 'surface-raised', 'canvas-header'], TEXT],
+    ['canvas-edit-number', ['canvas-edit'], TEXT],
     ['link-hover', ['bg', 'surface', 'surface-muted', 'accent-subtle', 'accent-subtle-hover'], TEXT],
     ['on-accent', ['accent', 'accent-hover'], TEXT],
     ['on-success', ['success', 'success-hover'], TEXT],
