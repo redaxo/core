@@ -9,7 +9,9 @@ final class rex_response_test extends TestCase
     #[DataProvider('provideEtagMatches')]
     public function testEtagMatches(bool $expected, string $ifNoneMatch, string $etag = '"abc"'): void
     {
-        self::assertSame($expected, rex_response::etagMatches($ifNoneMatch, $etag));
+        $method = new ReflectionMethod(rex_response::class, 'etagMatches');
+
+        self::assertSame($expected, $method->invoke(null, $ifNoneMatch, $etag));
     }
 
     /** @return list<array{0: bool, 1: string, 2?: string}> */

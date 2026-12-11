@@ -459,10 +459,8 @@ class rex_response
      *
      * The header may contain a list of etags or "*", and etags may be weak (`W/"…"`), e.g. when a web server
      * compresses the response and marks the etag as weak.
-     *
-     * @internal
      */
-    public static function etagMatches(string $ifNoneMatch, string $etag): bool
+    private static function etagMatches(string $ifNoneMatch, string $etag): bool
     {
         if ('*' === trim($ifNoneMatch)) {
             return true;
