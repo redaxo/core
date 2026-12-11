@@ -445,13 +445,42 @@ class rex_response
 
         // CacheKey gefunden
         // => den Browser anweisen, den Cache zu verwenden
-        if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && $_SERVER['HTTP_IF_NONE_MATCH'] == $cacheKey) {
+        if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && self::etagMatches((string) $_SERVER['HTTP_IF_NONE_MATCH'], $cacheKey)) {
             self::cleanOutputBuffers();
 
             header('HTTP/1.1 ' . self::HTTP_NOT_MODIFIED);
             exit;
         }
         self::$sentEtag = true;
+    }
+
+    /**
+     * Checks an If-None-Match header against an etag (weak comparison, RFC 9110 section 13.1.2).
+     *
+     * The header may contain a list of etags or "*", and etags may be weak (`W/"…"`), e.g. when a web server
+     * compresses the response and marks the etag as weak.
+     */
+    private static function etagMatches(string $ifNoneMatch, string $etag): bool
+    {
+        $ifNoneMatch = trim($ifNoneMatch);
+        if ('*' === $ifNoneMatch) {
+            return true;
+        }
+
+        $opaque = static function (string $tag): string {
+            $tag = trim($tag);
+
+            return str_starts_with($tag, 'W/') ? substr($tag, 2) : $tag;
+        };
+
+        $etag = $opaque($etag);
+        foreach (explode(',', $ifNoneMatch) as $candidate) {
+            if ($opaque($candidate) === $etag) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
