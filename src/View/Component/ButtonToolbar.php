@@ -1,19 +1,17 @@
 <?php
 
-namespace Redaxo\Core\Form\Widget;
+namespace Redaxo\Core\View\Component;
 
 use Redaxo\Core\View\Renderable;
 use Redaxo\Core\View\RendersView;
 
-/** The submit buttons of a form together with its cancel link. */
+/** Buttons in a row with space between them, e.g. save and cancel of a form row; {@see ButtonGroup} joins them instead. */
 final class ButtonToolbar implements Renderable
 {
     use RendersView;
 
-    /** @internal */
     public function __construct(
-        /** @var list<Button> */
+        /** @var list<Renderable> */
         public array $buttons,
-        public ?CancelLink $cancelLink = null,
     ) {}
 }
