@@ -5,11 +5,11 @@ namespace Redaxo\Core\Form;
 use Closure;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Form\Widget\Button;
-use Redaxo\Core\Form\Widget\ButtonToolbar;
 use Redaxo\Core\Form\Widget\CancelLink;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
@@ -23,6 +23,7 @@ use function array_key_exists;
 use function array_key_last;
 use function array_keys;
 use function array_map;
+use function array_slice;
 use function implode;
 use function is_array;
 use function is_int;
@@ -383,11 +384,15 @@ final class Form implements Renderable
     /** Renders the toolbar with the {@see self::$buttons} and the cancel link. */
     public function buttons(): Html
     {
-        return new ButtonToolbar(
-            array_map($this->createButton(...), $this->buttons),
-            null === $this->cancelUrl ? null : new CancelLink($this->cancelUrl),
-            !$this->vertical,
-        )->render();
+        $buttons = array_map($this->createButton(...), $this->buttons);
+        // the first button starts at the fields of a form with labels beside them
+        if (!$this->vertical && [] !== $buttons) {
+            /** @var Button $first */
+            $first = clone ($buttons[0], ['attributes' => $buttons[0]->attributes->with(['class' => ['rex-form-aligned']])]);
+            $buttons = [$first, ...array_slice($buttons, 1)];
+        }
+
+        return new ButtonToolbar([...$buttons, ...(null === $this->cancelUrl ? [] : [new CancelLink($this->cancelUrl)])])->render();
     }
 
     /**

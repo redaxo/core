@@ -23,6 +23,7 @@ use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
+use Redaxo\Core\View\Renderable;
 
 use function Redaxo\Core\View\escape;
 
@@ -130,7 +131,7 @@ if ($PERMALL) {
             $form($category) => Html::raw('<input class="rex-input" type="text" name="cat_name" value="' . escape($category->name) . '" aria-label="' . I18n::msg('pool_kat_name') . '" autofocus />'),
             default => Html::raw('<a class="rex-u-link-expanded" href="' . $link . $category->id . '">' . $categoryIcon . ' ' . escape($category->name) . '</a>'),
         }),
-        new TableColumn(new Translatable('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Html|ButtonToolbar|Actions {
+        new TableColumn(new Translatable('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Renderable {
             if (null === $category) {
                 return $formActions(I18n::rawMsg('pool_kat_create'));
             }
