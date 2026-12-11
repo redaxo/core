@@ -43,7 +43,12 @@ class rex_api_user_remove_auth_method extends rex_api_function
         }
 
         rex_user::clearInstance($userId);
-        rex::getProperty('login')->changedPassword(null);
+
+        // the session holds the password hash of the logged-in user (of the impersonator while impersonating)
+        $login = rex::getProperty('login');
+        if ($userId === rex::requireUser()->getId() && !$login->getImpersonator()) {
+            $login->changedPassword(null);
+        }
 
         return new rex_api_result(true, rex_i18n::msg('password_removed'));
     }
