@@ -88,16 +88,11 @@ final class MetaForm
         return false === $this->valid;
     }
 
-    /**
-     * Renders the fields, with the submitted values and their errors after a submit.
-     *
-     * @param bool $vertical whether to place the labels above the fields, e.g. in narrow columns
-     */
-    public function render(bool $vertical = false): string
+    /** Renders the fields, with the submitted values and their errors after a submit. */
+    public function render(): string
     {
         $html = '';
         foreach ($this->forms as $form) {
-            $form->vertical = $vertical;
             foreach ($form->getFormErrors() as $error) {
                 $html .= Message::error((string) Html::from($error));
             }
