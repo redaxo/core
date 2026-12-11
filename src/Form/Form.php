@@ -23,7 +23,6 @@ use function array_key_exists;
 use function array_key_last;
 use function array_keys;
 use function array_map;
-use function array_slice;
 use function implode;
 use function is_array;
 use function is_int;
@@ -97,8 +96,6 @@ final class Form implements Renderable
         public readonly bool $csrf = true,
         ?array $only = null,
         array $disabled = [],
-        /** Whether the rows place their labels above the widgets instead of next to them, e.g. in narrow columns. */
-        public bool $vertical = false,
         ?array $buttons = null,
         /** Target of a cancel link next to the submit buttons; `null` for none. */
         public ?string $cancelUrl = null,
@@ -286,12 +283,7 @@ final class Form implements Renderable
         $field = $this->field($name);
         $this->rendered[$name] = true;
 
-        $row = $field->field->row($field);
-        if ($this->vertical && $row instanceof FieldRow) {
-            $row->vertical = true;
-        }
-
-        return $row->render();
+        return $field->field->row($field)->render();
     }
 
     /** Renders the bare control of the field. */
@@ -385,14 +377,11 @@ final class Form implements Renderable
     public function buttons(): Html
     {
         $buttons = array_map($this->createButton(...), $this->buttons);
-        // the first button starts at the fields of a form with labels beside them
-        if (!$this->vertical && [] !== $buttons) {
-            /** @var Button $first */
-            $first = clone ($buttons[0], ['attributes' => $buttons[0]->attributes->with(['class' => ['rex-form-aligned']])]);
-            $buttons = [$first, ...array_slice($buttons, 1)];
+        if (null !== $this->cancelUrl) {
+            $buttons[] = new CancelLink($this->cancelUrl);
         }
 
-        return new ButtonToolbar([...$buttons, ...(null === $this->cancelUrl ? [] : [new CancelLink($this->cancelUrl)])])->render();
+        return new ButtonToolbar($buttons)->render();
     }
 
     /**

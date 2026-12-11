@@ -335,6 +335,7 @@ async function confirm(message, { danger = false, label = "" } = {}) {
   const i18n3 = window.rex.i18n ?? {};
   const { closed } = dialog({
     content: Object.assign(document.createElement("p"), { textContent: message }),
+    className: "rex-dialog-confirm",
     size: "sm",
     role: "alertdialog",
     buttons: [

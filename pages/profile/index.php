@@ -264,7 +264,6 @@ $formElements = [];
 
 $n = [];
 $n['field'] = (string) new Button(new Translatable('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
-    'class' => ['rex-form-aligned'],
     'name' => 'upd_psw_button',
     'value' => '1',
 ]))->render();
@@ -289,7 +288,6 @@ $formElements = [];
 
 $n = [];
 $n['field'] = (string) new Button(new Translatable('passkey_add'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
-    'class' => ['rex-form-aligned'],
     'name' => 'add_passkey',
     'value' => '1',
 ]))->render();
