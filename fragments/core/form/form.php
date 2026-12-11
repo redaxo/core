@@ -7,7 +7,7 @@ use Redaxo\Core\View\Fragment;
  * @psalm-scope-this Fragment
  */
 
-/** @var list<array{id?: string, label?: string, field?: string, before?: string, after?: string, header?: string, footer?: string, error?: string, note?: string, class?: string, vertical?: bool}> $elements */
+/** @var list<array{id?: string, label?: string, field?: string, before?: string, after?: string, header?: string, footer?: string, error?: string, note?: string, class?: string}> $elements */
 $elements = $this->elements;
 
 $out = '';
@@ -48,10 +48,9 @@ foreach ($elements as $element) {
     if (isset($element['class']) && '' != $element['class']) {
         $classes .= ' ' . $element['class'];
     }
-    $layout = isset($element['vertical']) && $element['vertical'] ? ' data-layout="vertical"' : '';
 
     $out .= $header;
-    $out .= '<div class="' . $classes . '"' . $layout . $id . '>';
+    $out .= '<div class="' . $classes . '"' . $id . '>';
     $out .= '' == $label ? '' : '<div class="rex-field-label">' . $label . '</div>';
     $out .= '<div class="rex-field-control">' . $before . $field . $after . $note . $error . '</div>';
     $out .= '</div>';

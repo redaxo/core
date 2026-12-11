@@ -287,7 +287,6 @@ if ($TPERM) {
 
     $e = [];
     $e['field'] = (string) new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-form-aligned'],
         'data-rex-submit-shortcut' => true,
         'name' => 'btn_update',
         'value' => '1',
