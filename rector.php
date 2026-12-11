@@ -730,6 +730,9 @@ return RectorConfig::configure()
         'USER_DELETED' => Security\ExtensionPoint\UserDeleted::class,
         'PROFILE_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
         'PASSWORD_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
+        'MAILER_PRE_SEND' => Mailer\ExtensionPoint\MailSending::class,
+        'MAILER_SENT' => Mailer\ExtensionPoint\MailSent::class,
+        'MAILER_FAILED' => Mailer\ExtensionPoint\MailFailed::class,
     ])
     ->withConfiguredRule(RenameClassConstFetchRector::class, [
         new RenameClassAndConstFetch(ExtensionPoint\Extension::class, 'EARLY', ExtensionPoint\ExtensionLevel::class, 'Early'),
