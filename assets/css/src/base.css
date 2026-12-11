@@ -58,13 +58,9 @@
         line-height: var(--rex-line-height);
     }
 
+    [hidden],
     template {
         display: none;
-    }
-
-    /* layered !important: the hidden attribute wins over every display rule of components, utilities and addons */
-    [hidden]:not([hidden="until-found"]) {
-        display: none !important;
     }
 
     /* links */

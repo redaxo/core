@@ -281,6 +281,11 @@
             padding: 15px;
         }
     }
+
+    /* last rule of the last layer: the hidden attribute wins over the display of every component and utility */
+    [hidden]:not([hidden="until-found"]) {
+        display: none;
+    }
 }
 
 @keyframes rex-pulse {
