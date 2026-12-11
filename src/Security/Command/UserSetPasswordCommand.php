@@ -6,8 +6,8 @@ use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Environment;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Security\BackendLogin;
+use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -84,11 +84,9 @@ final class UserSetPasswordCommand extends AbstractCommand
             ->setValue('password_change_required', (int) $passwordChangeRequired)
             ->update();
 
-        Extension::dispatch(new ExtensionPoint('PASSWORD_UPDATED', '', [
-            'user_id' => $id,
-            'user' => $user,
-            'password' => $password,
-        ], true));
+        User::clearInstance($id);
+
+        Extension::dispatch(new UserUpdated(User::require($id), $user, $password));
 
         $io->success(sprintf('Saved new password for user "%s".', $username));
 

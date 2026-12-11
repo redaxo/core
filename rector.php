@@ -725,6 +725,11 @@ return RectorConfig::configure()
         'MEDIA_LIST_FUNCTIONS' => MediaPool\ExtensionPoint\MediaListFunctions::class,
         'MEDIA_LIST_THUMBNAIL' => MediaPool\ExtensionPoint\MediaListThumbnail::class,
         'MEDIA_LIST_TOOLBAR' => MediaPool\ExtensionPoint\MediaListToolbar::class,
+        'USER_ADDED' => Security\ExtensionPoint\UserAdded::class,
+        'USER_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
+        'USER_DELETED' => Security\ExtensionPoint\UserDeleted::class,
+        'PROFILE_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
+        'PASSWORD_UPDATED' => Security\ExtensionPoint\UserUpdated::class,
     ])
     ->withConfiguredRule(RenameClassConstFetchRector::class, [
         new RenameClassAndConstFetch(ExtensionPoint\Extension::class, 'EARLY', ExtensionPoint\ExtensionLevel::class, 'Early'),

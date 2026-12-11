@@ -20,6 +20,7 @@ use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\StatusToggle;
@@ -154,17 +155,17 @@ $formCells = static fn (string $form, string $code, string $name, int $priority,
     'name' => Html::raw('<input class="rex-input" type="text" id="rex-form-language-name" name="language_name" value="' . escape($name) . '" required maxlength="255" />'),
     'priority' => Html::raw('<input class="rex-input" type="number" id="rex-form-language-prio" name="language_prio" value="' . $priority . '" required min="1" inputmode="numeric" />'),
     'status' => Html::raw($buttons),
-    'functions' => Html::raw('<div class="rex-button-toolbar">'
-        . (string) new Button(
+    'functions' => new ButtonToolbar([
+        new Button(
             new Translatable('add' === $form ? 'language_add' : 'language_update'),
             variant: ButtonVariant::Primary,
             size: ButtonSize::Small,
             accesskey: 'save',
             type: 'submit',
             attributes: new HtmlAttributes(['name' => 'add' === $form ? 'add_language_save' : 'edit_language_save', 'value' => '1']),
-        )->render()
-        . (string) new Button(new Translatable('form_abort'), Url::currentBackendPage(), variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
-        . '</div>'),
+        ),
+        new Button(new Translatable('form_abort'), Url::currentBackendPage(), variant: ButtonVariant::Quiet, size: ButtonSize::Small),
+    ]),
 ];
 
 $rows = [];
