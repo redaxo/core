@@ -7,9 +7,11 @@ use Redaxo\Core\Env;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Log\LogFile;
+use Redaxo\Core\Mailer\ExtensionPoint\MailFailed;
+use Redaxo\Core\Mailer\ExtensionPoint\MailSending;
+use Redaxo\Core\Mailer\ExtensionPoint\MailSent;
 use Redaxo\Core\Util\Timer;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -78,8 +80,8 @@ final readonly class Mailer implements MailerInterface
      * Sends the message, a `TransportExceptionInterface` is thrown if it could not be sent, a `LogicException` if the
      * message is invalid (e.g. has no sender).
      *
-     * The extension points `MAILER_PRE_SEND` (the message can still be modified there), `MAILER_SENT` and
-     * `MAILER_FAILED` are dispatched while sending.
+     * The extension points `MailSending` (the message can still be modified there), `MailSent` and `MailFailed` are
+     * dispatched while sending.
      *
      * @param bool|null $archive Overrides the `REX_MAILER_ARCHIVE` setting for this message
      */
@@ -92,7 +94,7 @@ final readonly class Mailer implements MailerInterface
                 $message->getHeaders()->addMailboxListHeader('From', [$this->defaultFrom]);
             }
 
-            Extension::dispatch(new ExtensionPoint('MAILER_PRE_SEND', $message, ['envelope' => $envelope], true));
+            Extension::dispatch(new MailSending($message, $envelope));
 
             if ($message instanceof Message && !$message->getHeaders()->has('From') && !$message->getHeaders()->has('Sender')) {
                 throw new LogicException('The mail has no sender, set a "From" header or the env var "REX_MAILER_FROM".');
@@ -100,21 +102,22 @@ final readonly class Mailer implements MailerInterface
 
             // the detour is applied after the extension point, so that no listener can bypass it
             $messageToSend = $message;
+            $envelopeToSend = $envelope;
             if ($this->detourRecipients) {
-                [$messageToSend, $envelope] = $this->detour($message, $envelope);
+                [$messageToSend, $envelopeToSend] = $this->detour($message, $envelope);
             }
 
             try {
-                $sentMessage = $this->transport->send($messageToSend, $envelope);
+                $sentMessage = $this->transport->send($messageToSend, $envelopeToSend);
             } catch (TransportExceptionInterface $exception) {
                 if (MailLogMode::None !== $this->logMode) {
                     $this->log('ERROR', $message, $envelope, $exception->getMessage());
                 }
                 if ($archive) {
-                    MailArchive::add($messageToSend->toString(), ($envelope ?? Envelope::create($messageToSend))->getRecipients(), sent: false);
+                    MailArchive::add($messageToSend->toString(), ($envelopeToSend ?? Envelope::create($messageToSend))->getRecipients(), sent: false);
                 }
 
-                Extension::dispatch(new ExtensionPoint('MAILER_FAILED', $message, ['envelope' => $envelope, 'exception' => $exception], true));
+                Extension::dispatch(new MailFailed($message, $envelope, $exception));
 
                 throw $exception;
             }
@@ -122,7 +125,7 @@ final readonly class Mailer implements MailerInterface
             if ($archive) {
                 MailArchive::add(
                     $sentMessage?->toString() ?? $messageToSend->toString(),
-                    ($sentMessage?->getEnvelope() ?? $envelope ?? Envelope::create($messageToSend))->getRecipients(),
+                    ($sentMessage?->getEnvelope() ?? $envelopeToSend ?? Envelope::create($messageToSend))->getRecipients(),
                 );
             }
             if (MailLogMode::All === $this->logMode) {
@@ -130,7 +133,7 @@ final readonly class Mailer implements MailerInterface
             }
 
             if ($sentMessage instanceof SentMessage) {
-                Extension::dispatch(new ExtensionPoint('MAILER_SENT', $sentMessage, [], true));
+                Extension::dispatch(new MailSent($message, $envelope, $sentMessage));
             }
         });
     }

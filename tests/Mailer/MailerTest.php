@@ -6,8 +6,15 @@ use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\Mailer\ExtensionPoint\MailFailed;
+use Redaxo\Core\Mailer\ExtensionPoint\MailSending;
+use Redaxo\Core\Mailer\ExtensionPoint\MailSent;
 use Redaxo\Core\Mailer\Mailer;
 use Redaxo\Core\Mailer\MailLogMode;
+use Redaxo\Core\Util\Type;
+use ReflectionProperty;
+use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
@@ -25,11 +32,15 @@ final class MailerTest extends TestCase
     /** @var array<mixed> */
     private array $origEnv = [];
 
+    /** @var array<mixed> */
+    private array $origExtensions = [];
+
     #[Override]
     protected function setUp(): void
     {
         $this->origServer = $_SERVER;
         $this->origEnv = $_ENV;
+        $this->origExtensions = Type::array(new ReflectionProperty(Extension::class, 'extensions')->getValue());
 
         foreach (self::ENV_VARS as $name) {
             unset($_SERVER[$name], $_ENV[$name]);
@@ -41,6 +52,7 @@ final class MailerTest extends TestCase
     {
         $_SERVER = $this->origServer;
         $_ENV = $this->origEnv;
+        new ReflectionProperty(Extension::class, 'extensions')->setValue(null, $this->origExtensions);
     }
 
     public function testFromEnv(): void
@@ -155,6 +167,66 @@ final class MailerTest extends TestCase
             $mailer->send(self::createEmail());
         } finally {
             self::assertNull($transport->sent);
+        }
+    }
+
+    public function testSendDispatchesExtensionPoints(): void
+    {
+        $transport = new RecordingTransport();
+        $detour = [new Address('test@example.org')];
+        $mailer = new Mailer($transport, defaultFrom: new Address('from@example.org'), detourRecipients: $detour, logMode: MailLogMode::None);
+
+        $email = self::createEmail();
+        $envelope = new Envelope(new Address('from@example.org'), [new Address('to@example.org')]);
+
+        $sending = null;
+        Extension::register(MailSending::class, static function (MailSending $ep) use (&$sending): void {
+            $sending = $ep;
+            self::assertInstanceOf(Email::class, $ep->message);
+            $ep->message->getHeaders()->addTextHeader('X-Test', 'modified');
+        });
+        $sent = null;
+        Extension::register(MailSent::class, static function (MailSent $ep) use (&$sent): void {
+            $sent = $ep;
+        });
+
+        $mailer->send($email, $envelope);
+
+        self::assertInstanceOf(MailSending::class, $sending);
+        self::assertSame($email, $sending->message);
+        self::assertSame($envelope, $sending->envelope);
+
+        self::assertSame('modified', self::getSentEmail($transport)->getHeaders()->get('X-Test')?->getBodyAsString());
+
+        self::assertInstanceOf(MailSent::class, $sent);
+        self::assertSame($email, $sent->message);
+        self::assertSame($envelope, $sent->envelope);
+        self::assertSame($transport->sent, $sent->sentMessage);
+        self::assertEquals($detour, $sent->sentMessage->getEnvelope()->getRecipients());
+    }
+
+    public function testSendDispatchesFailedExtensionPoint(): void
+    {
+        $transport = new RecordingTransport(fail: true);
+        $mailer = new Mailer($transport, defaultFrom: new Address('from@example.org'), detourRecipients: [new Address('test@example.org')], logMode: MailLogMode::None);
+
+        $email = self::createEmail();
+        $envelope = new Envelope(new Address('from@example.org'), [new Address('to@example.org')]);
+
+        $failed = null;
+        Extension::register(MailFailed::class, static function (MailFailed $ep) use (&$failed): void {
+            $failed = $ep;
+        });
+        Extension::register(MailSent::class, static fn () => self::fail('MailSent must not be dispatched'));
+
+        try {
+            $mailer->send($email, $envelope);
+            self::fail('Expected a TransportException');
+        } catch (TransportException $exception) {
+            self::assertInstanceOf(MailFailed::class, $failed);
+            self::assertSame($email, $failed->message);
+            self::assertSame($envelope, $failed->envelope);
+            self::assertSame($exception, $failed->exception);
         }
     }
 
