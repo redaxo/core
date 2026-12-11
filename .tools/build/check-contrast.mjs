@@ -26,7 +26,7 @@ const pairs = [
     ['warning-text', ['bg', 'surface'], TEXT],
     ['on-danger', ['danger', 'danger-hover'], TEXT],
     ['danger-text', ['bg', 'surface', 'danger-subtle'], TEXT],
-    ['on-neutral', ['neutral', 'neutral-hover'], TEXT],
+    ['on-neutral', ['neutral', 'neutral-hover', 'canvas-offline'], TEXT],
     ['inverse-text', ['inverse-bg', 'inverse-bg-strong'], TEXT],
     ['inverse-text-strong', ['inverse-bg', 'inverse-bg-strong'], TEXT],
     ['inverse-link', ['inverse-bg', 'inverse-bg-strong'], TEXT],
