@@ -47,8 +47,8 @@ final class rex_article_test extends TestCase
         /** @psalm-suppress UndefinedPropertyAssignment */
         $instance->art_foo = 'teststring'; // @phpstan-ignore-line
 
-        self::assertEquals('teststring', $instance->getValue('foo'));
-        self::assertEquals('teststring', $instance->getValue('art_foo'));
+        self::assertSame('teststring', $instance->getValue('foo'));
+        self::assertSame('teststring', $instance->getValue('art_foo'));
 
         self::assertNull($instance->getValue('bar'));
         self::assertNull($instance->getValue('art_bar'));

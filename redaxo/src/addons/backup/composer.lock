@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "97b62399b410b3f7eefd7570d7811462",
+    "content-hash": "f186a3e99990a18eaf421ec972447132",
     "packages": [
         {
             "name": "splitbrain/php-archive",
-            "version": "1.5.1",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/splitbrain/php-archive.git",
-                "reference": "0d8801eaac5342b26ff1776089d4a124117b652c"
+                "reference": "d9c75532a9e9bbb8688a45517b498b234a24766e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/splitbrain/php-archive/zipball/0d8801eaac5342b26ff1776089d4a124117b652c",
-                "reference": "0d8801eaac5342b26ff1776089d4a124117b652c",
+                "url": "https://api.github.com/repos/splitbrain/php-archive/zipball/d9c75532a9e9bbb8688a45517b498b234a24766e",
+                "reference": "d9c75532a9e9bbb8688a45517b498b234a24766e",
                 "shasum": ""
             },
             "require": {
@@ -62,7 +62,7 @@
             ],
             "support": {
                 "issues": "https://github.com/splitbrain/php-archive/issues",
-                "source": "https://github.com/splitbrain/php-archive/tree/1.5.1"
+                "source": "https://github.com/splitbrain/php-archive/tree/1.6.1"
             },
             "funding": [
                 {
@@ -70,7 +70,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-08-19T11:50:37+00:00"
+            "time": "2026-12-03T14:48:30+00:00",
+            "published-time": "2026-12-03T14:50:16+00:00"
         }
     ],
     "packages-dev": [],
@@ -84,5 +85,5 @@
     "platform-overrides": {
         "php": "8.3.5"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

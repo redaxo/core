@@ -140,7 +140,7 @@ abstract class AbstractString implements \Stringable, \JsonSerializable
             $j = $this->indexOfLast($n, $offset);
 
             if (null !== $j && $j >= $i) {
-                $i = $offset = $j;
+                $i = $j;
                 $str->string = $n;
             }
         }
@@ -208,7 +208,7 @@ abstract class AbstractString implements \Stringable, \JsonSerializable
             $j = $this->indexOfLast($n, $offset);
 
             if (null !== $j && $j >= $i) {
-                $i = $offset = $j;
+                $i = $j;
                 $str->string = $n;
             }
         }
@@ -371,7 +371,7 @@ abstract class AbstractString implements \Stringable, \JsonSerializable
             $j = $this->indexOfLast((string) $n, $offset);
 
             if (null !== $j && $j >= $i) {
-                $i = $offset = $j;
+                $i = $j;
             }
         }
 
@@ -511,20 +511,20 @@ abstract class AbstractString implements \Stringable, \JsonSerializable
 
         $toEncoding = \in_array($toEncoding, ['utf8', 'utf-8', 'UTF8'], true) ? 'UTF-8' : $toEncoding;
 
-        if (null === $toEncoding || $toEncoding === $fromEncoding = $this instanceof AbstractUnicodeString || preg_match('//u', $b->string) ? 'UTF-8' : 'Windows-1252') {
+        if (null === $toEncoding || $toEncoding === $fromEncoding = $this instanceof AbstractUnicodeString || preg_match('//u', $this->string) ? 'UTF-8' : 'Windows-1252') {
             $b->string = $this->string;
 
             return $b;
         }
 
         try {
-            $b->string = mb_convert_encoding($this->string, $toEncoding, 'UTF-8');
+            $b->string = mb_convert_encoding($this->string, $toEncoding, $fromEncoding);
         } catch (\ValueError $e) {
             if (!\function_exists('iconv')) {
                 throw new InvalidArgumentException($e->getMessage(), $e->getCode(), $e);
             }
 
-            $b->string = iconv('UTF-8', $toEncoding, $this->string);
+            $b->string = iconv($fromEncoding, $toEncoding, $this->string);
         }
 
         return $b;
@@ -685,7 +685,9 @@ abstract class AbstractString implements \Stringable, \JsonSerializable
         $string = '';
         $j = 0;
         $b = $i = -1;
-        $mask = wordwrap($mask, $width, '#', $cut);
+        // wordwrap() does not recognize a break at the very end of its input and counts it as part of the last line
+        $wrapped = rtrim($mask, '#');
+        $mask = wordwrap($wrapped, $width, '#', $cut).substr($mask, \strlen($wrapped));
 
         while (false !== $b = strpos($mask, '#', $b + 1)) {
             for (++$i; $i < $b; ++$i) {

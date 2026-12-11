@@ -1,6 +1,18 @@
 Changelog
 =========
 
+Version 2.17.4 – 07.12.2026
+---------------------------
+
+### Security
+
+* Update auf PHPMailer 7.4.1, inklusive mehrerer Security-Fixes (u.a. Header-Injection): https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.0 (@gharlan)
+
+### Bugfixes
+
+* Fehler-Mails werden wieder höchstens einmal pro eingestelltem Intervall versendet; vorher löste jeder neue Log-Eintrag sofort eine Mail aus (@skerbis)
+
+
 Version 2.17.3 – 31.07.2026
 ---------------------------
 

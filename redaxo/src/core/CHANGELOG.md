@@ -1,6 +1,35 @@
 Changelog
 =========
 
+Version 5.21.7 – 07.12.2026
+---------------------------
+
+### Security
+
+* Update `voku/anti-xss` auf 4.1.50: Mehrere Bypässe des XSS-Filters behoben, der von `rex_string::sanitizeHtml` genutzt wird (@gharlan)
+
+### Bugfixes
+
+* `rex_response::enforceHttps`: Die Weiterleitung auf HTTPS wird mit `Cache-Control: private` gesendet, damit Shared Caches die aus dem Host-Header gebaute Weiterleitung nicht an andere Clients ausliefern (@gharlan)
+* `rex_sql::getArray`/`getDBArray`: Schlug die Query fehl, blieb `PDO::ATTR_FETCH_TABLE_NAMES` für den Rest des Requests deaktiviert, wodurch spätere Zugriffe auf Spalten mit Tabellenname (z.B. `rex_article_slice.value1`) fehlschlugen (@gharlan)
+* `rex_form` und Systemeinstellungen (Setup erneut aufrufen): Bei Weiterleitungen wurde die bis dahin gepufferte Ausgabe als Body der Redirect-Response mitgesendet (@tyrant88)
+* Weitere Vendor-Updates (@gharlan)
+
+
+Version 5.21.6 – 25.10.2026
+---------------------------
+
+### Security
+
+* Session-Übersicht (Profil und Benutzerverwaltung): Die Session-IDs wurden im Klartext ausgegeben und beim Entfernen einer Session als URL-Parameter übertragen; nun wird nur noch ein gekürzter Hash angezeigt und verwendet (gemeldet von @skerbis) (@gharlan)
+
+### Bugfixes
+
+* Überschreitet ein Request `post_max_size`, verwirft PHP sämtliche POST-Daten und Uploads; das Backend zeigt nun eine Fehlermeldung, statt das Formular kommentarlos neu zu laden (@gharlan)
+* `rex_user::clearInstance` konnte im Instance-Pool gecachte `null`-Einträge nicht entfernen (@gharlan)
+* Vendor-Updates (u.a. `enshrined/svg-sanitize` 1.1 mit gehärteter SVG-Bereinigung) (@gharlan)
+
+
 Version 5.21.5 – 06.10.2026
 ---------------------------
 

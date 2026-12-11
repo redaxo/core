@@ -632,6 +632,8 @@ class rex_response
     {
         if (!rex_request::isHttps()) {
             self::setStatus(self::HTTP_MOVED_PERMANENTLY);
+            // the target is built from the Host header, so shared caches must not serve it to other clients
+            self::sendCacheControl('private');
             self::sendRedirect('https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
         }
     }

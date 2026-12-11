@@ -3806,13 +3806,6 @@
     </MixedAssignment>
   </file>
   <file src="redaxo/src/core/lib/console/application.php">
-    <PossiblyFalseArgument>
-      <code><![CDATA[fileowner(rex_path::backend())]]></code>
-    </PossiblyFalseArgument>
-    <PossiblyInvalidArrayAccess>
-      <code><![CDATA[$currentuser['name']]]></code>
-      <code><![CDATA[$webuser['name']]]></code>
-    </PossiblyInvalidArrayAccess>
     <PossiblyNullReference>
       <code><![CDATA[boot]]></code>
     </PossiblyNullReference>
@@ -5631,9 +5624,6 @@
     </PossiblyFalseArgument>
   </file>
   <file src="redaxo/src/core/tests/util/socket_test.php">
-    <MixedAssignment>
-      <code><![CDATA[$result]]></code>
-    </MixedAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[$stream]]></code>
       <code><![CDATA[$stream]]></code>

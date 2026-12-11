@@ -42,6 +42,7 @@ jobs:
                 with:
                     ref: ${{ github.head_ref }}
                     token: ${{ secrets.BOT_TOKEN }}
+                    fetch-depth: 3 # for the screenshot commit limit
             -   name: Checkout fork
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: env.writable == 0
@@ -52,9 +53,10 @@ jobs:
                     token: ${{ secrets.BOT_TOKEN }}
                     repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
                     ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    fetch-depth: 3 # for the screenshot commit limit
 
             -   name: Setup nodejs
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+                uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
                 with:
                     node-version: 23
                     cache: npm
@@ -74,7 +76,7 @@ jobs:
                 if: steps.playwright-cache.outputs.cache-hit != 'true'
 
             -   name: Setup PHP
-                uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+                uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
                 with:
                     php-version: '8.5'
                     ini-values: 'error_reporting=E_ALL, display_errors=On, display_startup_errors=On'
@@ -126,9 +128,21 @@ jobs:
                     git add .tools/visual-tests/screenshots/
                     git diff --cached --exit-code --name-only .tools/visual-tests/screenshots/
 
-            -   name: Commit changed files
-                uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7.2.0
+            # Stops endless commit loops when screenshots are not deterministic: after three screenshot commits in a row
+            # the job only fails, until another commit resets the streak.
+            -   name: Check screenshot commit limit
+                id: commit-limit
                 if: failure() && env.writable == 1
+                run: |
+                    streak=$(git log -3 --format='%cn|%s' | awk '$0 != "rex-bot|test: update screenshots" { exit } { n++ } END { print n + 0 }')
+                    if [ "$streak" -ge 3 ]; then
+                        echo "::error::Screenshots still differ after $streak screenshot commits in a row, not committing again. Probably the screenshots are not deterministic."
+                        echo "reached=1" >> "$GITHUB_OUTPUT"
+                    fi
+
+            -   name: Commit changed files
+                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+                if: failure() && env.writable == 1 && steps.commit-limit.outputs.reached != 1
                 with:
                     commit_message: 'test: update screenshots'
                     commit_user_name: rex-bot
