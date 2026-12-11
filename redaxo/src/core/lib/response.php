@@ -445,7 +445,7 @@ class rex_response
 
         // CacheKey gefunden
         // => den Browser anweisen, den Cache zu verwenden
-        if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && self::etagMatches((string) $_SERVER['HTTP_IF_NONE_MATCH'], $cacheKey)) {
+        if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && self::etagMatches($_SERVER['HTTP_IF_NONE_MATCH'], $cacheKey)) {
             self::cleanOutputBuffers();
 
             header('HTTP/1.1 ' . self::HTTP_NOT_MODIFIED);
