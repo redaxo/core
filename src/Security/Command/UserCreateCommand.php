@@ -5,7 +5,10 @@ namespace Redaxo\Core\Security\Command;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Environment;
+use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Security\BackendLogin;
+use Redaxo\Core\Security\ExtensionPoint\UserAdded;
+use Redaxo\Core\Security\User;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -82,6 +85,8 @@ final class UserCreateCommand extends AbstractCommand
         $user->setValue('password_change_required', (int) $passwordChangeRequired);
         $user->setValue('status', '1');
         $user->insert();
+
+        Extension::dispatch(new UserAdded(User::require($user->getLastId()), $password));
 
         $io->success(sprintf('User "%s" successfully created.', $login));
 
