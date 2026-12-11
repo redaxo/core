@@ -135,9 +135,8 @@ if (1 == $article->getRows()) {
     $form = (string) new FieldRow(
         new Input('meta_article_name', $articleName, 'rex-id-meta-article-name'),
         new Translatable('header_article_name'),
-        vertical: true,
     )->render();
-    $form .= $meta->render(vertical: true);
+    $form .= $meta->render();
 
     $content[] = '
               <div id="rex-page-sidebar-metainfo">

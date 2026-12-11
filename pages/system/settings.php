@@ -216,7 +216,7 @@ $mainContent[] = $editorForm->capture(static function (Form $form) use ($viaCook
         <footer class="rex-section-footer">
             <div class="rex-form-panel-footer">
                 <div class="rex-button-toolbar">
-                    <?= $form->button('save', ['class' => ['rex-form-aligned']]) ?>
+                    <?= $form->button('save') ?>
                     <?php if ($viaCookie): ?>
                         <?= $form->button('delete_cookie') ?>
                     <?php endif ?>
