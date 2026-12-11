@@ -459,28 +459,18 @@ class rex_response
      *
      * The header may contain a list of etags or "*", and etags may be weak (`W/"…"`), e.g. when a web server
      * compresses the response and marks the etag as weak.
+     *
+     * @internal
      */
-    private static function etagMatches(string $ifNoneMatch, string $etag): bool
+    public static function etagMatches(string $ifNoneMatch, string $etag): bool
     {
-        $ifNoneMatch = trim($ifNoneMatch);
-        if ('*' === $ifNoneMatch) {
+        if ('*' === trim($ifNoneMatch)) {
             return true;
         }
 
-        $opaque = static function (string $tag): string {
-            $tag = trim($tag);
+        preg_match_all('~(?:W/)?("[^"]*")~', $ifNoneMatch, $matches);
 
-            return str_starts_with($tag, 'W/') ? substr($tag, 2) : $tag;
-        };
-
-        $etag = $opaque($etag);
-        foreach (explode(',', $ifNoneMatch) as $candidate) {
-            if ($opaque($candidate) === $etag) {
-                return true;
-            }
-        }
-
-        return false;
+        return in_array($etag, $matches[1], true);
     }
 
     /**
