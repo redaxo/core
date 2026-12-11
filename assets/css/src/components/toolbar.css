@@ -1,6 +1,7 @@
 /*
  Toolbar (`.rex-toolbar`, Redaxo\Core\View\Component\Toolbar), e.g. the version bar of the content editor: a bar of
- links and controls, `data-variant="inverse"` for the dark one. Below 992px its content collapses behind a toggle.
+ links and controls, `data-variant="inverse"` for the dark one, `.rex-toolbar-subtle` for a quiet one,
+ `.rex-toolbar-sticky` to keep it in view. Below 992px its content collapses behind a toggle.
  */
 
 @layer components {
@@ -123,5 +124,50 @@
                 opacity: 0.65;
             }
         }
+
+    }
+
+    /* plain text in the bar, e.g. a state */
+    .rex-toolbar-text {
+        padding: 14px 0;
+        line-height: 22px;
+    }
+
+    /* quiet bar in the colors of the page instead of the accent color; `data-state="changed"` highlights it */
+    .rex-toolbar-subtle {
+        --rex-toolbar-bg: var(--rex-color-surface-muted);
+        --rex-toolbar-text: var(--rex-color-text);
+        --rex-toolbar-hover-text: var(--rex-color-link);
+        --rex-toolbar-active-bg: var(--rex-color-surface-strong);
+
+        & .rex-toolbar-text {
+            color: var(--rex-color-text-muted);
+        }
+
+        &[data-state="changed"] {
+            --rex-toolbar-bg: var(--rex-color-highlight);
+
+            box-shadow: inset 4px 0 0 var(--rex-color-warning);
+        }
+    }
+
+    /* buttons at the end of the bar */
+    .rex-toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-left: auto;
+        padding-block: 8px;
+
+        @media (max-width: 991px) {
+            margin-left: 0;
+        }
+    }
+
+    /* stays at the top of the viewport while the page scrolls, above the sticky footers of the slices */
+    .rex-toolbar-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 101;
     }
 }

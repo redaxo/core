@@ -30,19 +30,27 @@ final class ContentHandler
     private function __construct() {}
 
     /**
-     * Checks whether the user may change the slices of the given revision.
+     * Checks whether the slices of the given revision may be changed directly.
      *
-     * With the work version enabled, the live revision may only be changed by users with the `version[live_version]` perm.
+     * With the work version enabled, the slices of the live revision are not changed directly: they are edited in the
+     * working version, which is published as a whole (see `canPublish()`).
      *
      * @internal
      */
-    public static function hasRevisionPerm(User $user, int $revision): bool
+    public static function canEditRevision(int $revision): bool
     {
-        if (ArticleRevision::LIVE !== $revision || !Core::getConfig('article_work_version', false)) {
-            return true;
-        }
+        return ArticleRevision::LIVE !== $revision || !Core::getConfig('article_work_version', false);
+    }
 
-        return $user->hasPerm('version[live_version]');
+    /**
+     * Checks whether the user may replace the live revision as a whole, by publishing the working version or by
+     * restoring a version of the history.
+     *
+     * @internal
+     */
+    public static function canPublish(User $user): bool
+    {
+        return !Core::getConfig('article_work_version', false) || $user->hasPerm('version[live_version]');
     }
 
     /**
@@ -319,6 +327,10 @@ final class ContentHandler
 
         $user = self::getUser();
 
+        // id of the source slice => id of its copy, and the live counterparts of the copied slices of the working version
+        $copies = [];
+        $liveIds = [];
+
         foreach ($gc as $slice) {
             foreach ($cols as $col) {
                 $colname = $col->getStringValue('Field');
@@ -326,6 +338,9 @@ final class ContentHandler
                     $value = $toLanguageId;
                 } elseif ('article_id' == $colname) {
                     $value = $toId;
+                } elseif ('live_id' == $colname) {
+                    // set below to the copy of the live counterpart, if it is copied as well
+                    $value = null;
                 } elseif ('priority' == $colname) {
                     $contentSectionId = $slice->getIntValue('content_section_id');
                     $value = $slice->getIntValue($colname) + ($maxPriority[$contentSectionId][$slice->getIntValue('revision')] ?? 0);
@@ -348,7 +363,18 @@ final class ContentHandler
             $ins->setTable('rex_article_slice');
             $ins->insert();
 
+            $copies[$slice->getIntValue('id')] = $ins->getLastId();
+            if (null !== $liveId = $slice->getNullableIntValue('live_id')) {
+                $liveIds[$ins->getLastId()] = $liveId;
+            }
+
             ArticleSliceReference::copy($slice->getIntValue('id'), $ins->getLastId());
+        }
+
+        foreach ($liveIds as $copyId => $liveId) {
+            if (isset($copies[$liveId])) {
+                Sql::factory()->setQuery('UPDATE rex_article_slice SET live_id = ? WHERE id = ?', [$copies[$liveId], $copyId]);
+            }
         }
 
         foreach ($ctypes as $ctype => $revisions) {

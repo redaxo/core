@@ -3,14 +3,11 @@
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\Backend\Appearance;
 use Redaxo\Core\Backend\Controller;
-use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
-use Redaxo\Core\Content\ArticleSliceHistory;
-use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
+use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageBeforeSlices;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageHeader;
 use Redaxo\Core\Core;
-use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -29,12 +26,19 @@ use Redaxo\Core\Security\ContentSecurityPolicy;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Security\Login;
 use Redaxo\Core\Security\Permission;
+use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Asset;
-use Redaxo\Core\View\Component\SegmentedControl;
-use Redaxo\Core\View\Component\SegmentedControlItem;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Toolbar;
+use Redaxo\Core\View\Html;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
 
@@ -268,29 +272,21 @@ Asset::addCssFile(Url::coreAssets('css/backend.css'));
 Asset::addJsFile(Url::coreAssets('js/backend.js'), [Asset::JS_IMMUTABLE => true, Asset::JS_MODULE => true]);
 
 if (Core::getConfig('article_work_version', false)) {
+    // the content is edited in the working version, which starts with the live content
     Extension::register(ContentPageHeader::class, static function (ContentPageHeader $ep): void {
         if ('content/edit' !== $ep->page) {
             return;
         }
 
-        $articleId = $ep->article->id;
+        $ep->sliceRevision = ArticleRevision::WORK;
 
-        $version = ArticleRevision::getSessionArticleRevision($articleId);
-        $newVersion = Request::request('rex_set_version', 'int', null);
-
-        if (ArticleRevision::LIVE === $newVersion) {
-            $version = ArticleRevision::LIVE;
-        } elseif (ArticleRevision::WORK === $newVersion) {
-            $version = ArticleRevision::WORK;
+        $user = Core::requireUser();
+        if (
+            $user->getComplexPerm('language')->hasPerm($ep->article->languageId)
+            && $user->getComplexPerm('structure')->hasCategoryPerm($ep->article->categoryId ?? 0)
+        ) {
+            ArticleRevision::prepare($ep->article->id, $ep->article->languageId);
         }
-
-        if (!Core::requireUser()->hasPerm('version[live_version]')) {
-            $version = ArticleRevision::WORK;
-        }
-
-        ArticleRevision::setSessionArticleRevision($articleId, $version);
-
-        $ep->sliceRevision = $version;
     });
 
     Extension::register(ContentPageBeforeSlices::class, static function (ContentPageBeforeSlices $ep): ?string {
@@ -303,15 +299,7 @@ if (Core::getConfig('article_work_version', false)) {
         $languageId = $ep->article->languageId;
         $return = $ep->subject;
 
-        $workingVersionEmpty = true;
-        $gw = Sql::factory();
-        $gw->setQuery(
-            'select * from rex_article_slice where article_id=? and language_id=? and revision=1 LIMIT 1',
-            [$articleId, $languageId],
-        );
-        if ($gw->getRows() > 0) {
-            $workingVersionEmpty = false;
-        }
+        $ep->sliceRevision = ArticleRevision::WORK;
 
         $csrfToken = CsrfToken::factory('structure_version');
 
@@ -322,54 +310,20 @@ if (Core::getConfig('article_work_version', false)) {
         }
 
         switch ($func) {
-            case 'copy_work_to_live':
-                if ($workingVersionEmpty) {
-                    $return .= Message::error(I18n::msg('version_warning_working_version_to_live'));
-                } elseif ($user->hasPerm('version[live_version]')) {
-                    if (true === Core::getConfig('article_history', false)) {
-                        ArticleSliceHistory::makeSnapshot($articleId, $languageId, 'work_to_live');
-                    }
-
-                    ArticleRevision::copyContent(
-                        $articleId,
-                        $languageId,
-                        ArticleRevision::WORK,
-                        ArticleRevision::LIVE,
-                    );
-                    $return .= Message::success(I18n::msg('version_info_working_version_to_live'));
-
-                    $article = Type::instanceOf(Article::get($articleId, $languageId), Article::class);
-                    ArticleRevision::setSessionArticleRevision($articleId, ArticleRevision::LIVE);
-                    $ep->sliceRevision = ArticleRevision::LIVE;
-                    $return = Extension::dispatch(
-                        new ArticleContentUpdated($article, 'work_to_live', subject: $return),
-                    );
+            case 'publish':
+                if (!ContentHandler::canPublish($user)) {
+                    $return .= Message::error(I18n::msg('no_rights_to_this_function'));
+                } elseif (ArticleRevision::publish($articleId, $languageId)) {
+                    $return .= Message::success(I18n::msg('version_info_published'));
+                } else {
+                    $return .= Message::warning(I18n::msg('version_warning_nothing_to_publish'));
                 }
                 break;
-            case 'copy_live_to_work':
-                ArticleRevision::copyContent(
-                    $articleId,
-                    $languageId,
-                    ArticleRevision::LIVE,
-                    ArticleRevision::WORK,
-                );
-                $return .= Message::success(I18n::msg('version_info_live_version_to_working'));
-                ArticleRevision::setSessionArticleRevision($articleId, ArticleRevision::WORK);
-                $ep->sliceRevision = ArticleRevision::WORK;
-                break;
-            case 'clear_work':
-                ArticleRevision::clearContent($articleId, $languageId, ArticleRevision::WORK);
-                $return .= Message::success(I18n::msg('version_info_clear_workingversion'));
+            case 'discard':
+                ArticleRevision::discard($articleId, $languageId);
+                $return .= Message::success(I18n::msg('version_info_discarded'));
                 break;
         }
-
-        $revision = ArticleRevision::getSessionArticleRevision($articleId);
-
-        $revisions = [];
-        if ($user->hasPerm('version[live_version]')) {
-            $revisions[ArticleRevision::LIVE] = I18n::rawMsg('version_liveversion');
-        }
-        $revisions[ArticleRevision::WORK] = I18n::rawMsg('version_workingversion');
 
         $context = new Context([
             'page' => 'content/edit',
@@ -378,39 +332,39 @@ if (Core::getConfig('article_work_version', false)) {
             'content_section_id' => $ep->contentSectionId,
         ]);
 
-        $toolbar = '';
+        $changes = ArticleRevision::findChanged($languageId, $articleId)[0] ?? null;
 
-        if (count($revisions) > 1) {
-            $items = [];
-            foreach ($revisions as $version => $label) {
-                $items[] = new SegmentedControlItem($label, $context->getUrl(['rex_set_version' => $version]), $revision == $version);
-            }
-            $toolbar .= '<li>' . (string) new SegmentedControl(I18n::rawMsg('structure_history_version'), $items)->render() . '</li>';
+        if (null === $changes) {
+            $status = I18n::msg('version_status_published');
+        } elseif ('' === $changes['date']) {
+            // a working version without slices: nobody and no time to name
+            $status = I18n::msg('version_status_changed');
         } else {
-            $toolbar .= '<li><b class="rex-toolbar-text">' . escape(reset($revisions)) . '</b></li>';
+            $editor = User::forLogin($changes['user']);
+            $status = I18n::msg('version_status_changed_by', escape($editor?->name ?: $changes['user']), Formatter::intlDateTime($changes['date'], IntlDateFormatter::SHORT));
         }
 
-        if (!$user->hasPerm('version[live_version]')) {
-            if ($revision > 0) {
-                $toolbar .= '<li><a href="' . $context->getUrl(['rex_version_func' => 'copy_live_to_work'] + $csrfToken->getUrlParams()) . '">' . I18n::msg('version_copy_from_liveversion') . '</a></li>';
-                $toolbar .= '<li><a href="' . Url::article($articleId, $languageId, ['rex_version' => ArticleRevision::WORK]) . '" rel="noopener noreferrer" target="_blank">' . I18n::msg('version_preview') . '</a></li>';
-            }
-        } else {
-            if ($revision > 0) {
-                if (!$workingVersionEmpty) {
-                    $toolbar .= '<li><a href="' . $context->getUrl(['rex_version_func' => 'clear_work'] + $csrfToken->getUrlParams()) . '" data-confirm="' . I18n::msg('version_confirm_clear_workingversion') . '">' . I18n::msg('version_clear_workingversion') . '</a></li>';
-                    $toolbar .= '<li><a href="' . $context->getUrl(['rex_version_func' => 'copy_work_to_live'] + $csrfToken->getUrlParams()) . '">' . I18n::msg('version_working_to_live') . '</a></li>';
-                }
-                $toolbar .= '<li><a href="' . Url::article($articleId, $languageId, ['rex_version' => ArticleRevision::WORK]) . '" rel="noopener noreferrer" target="_blank">' . I18n::msg('version_preview') . '</a></li>';
-            } else {
-                $toolbar .= '<li><a href="' . $context->getUrl(['rex_version_func' => 'copy_live_to_work'] + $csrfToken->getUrlParams()) . '" data-confirm="' . I18n::msg('version_confirm_copy_live_to_workingversion') . '">' . I18n::msg('version_copy_live_to_workingversion') . '</a></li>';
+        $actions = (string) new Button(new Translatable('version_preview'), Url::article($articleId, $languageId, ['rex_version' => ArticleRevision::WORK]), IconName::ExternalLink, size: ButtonSize::Small, attributes: new HtmlAttributes([
+            'target' => '_blank',
+            'rel' => 'noopener noreferrer',
+        ]))->render();
+
+        if (null !== $changes) {
+            $actions .= (string) new Button(new Translatable('version_discard'), $context->getUrl(['rex_version_func' => 'discard'] + $csrfToken->getUrlParams()), size: ButtonSize::Small, confirm: I18n::rawMsg('version_confirm_discard'))->render();
+            if (ContentHandler::canPublish($user)) {
+                $actions .= (string) new Button(new Translatable('version_publish'), $context->getUrl(['rex_version_func' => 'publish'] + $csrfToken->getUrlParams()), variant: ButtonVariant::Primary, size: ButtonSize::Small)->render();
             }
         }
 
-        // the working version shows in the dark variant
-        $inverse = ArticleRevision::WORK == $revision;
-
-        $return .= View::toolbar('<ul class="rex-toolbar-nav" role="list">' . $toolbar . '</ul>', null, null, $inverse);
+        // the bar stays in view while scrolling, and is highlighted as long as there are unpublished changes
+        $return .= (string) new Toolbar(
+            Html::raw('<span class="rex-toolbar-text">' . $status . '</span><div class="rex-toolbar-actions">' . $actions . '</div>'),
+            new Translatable('version_workingversion'),
+            attributes: new HtmlAttributes([
+                'class' => ['rex-toolbar-subtle', 'rex-toolbar-sticky'],
+                'data-state' => null === $changes ? null : 'changed',
+            ]),
+        )->render();
 
         return $return;
     });
