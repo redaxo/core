@@ -12,6 +12,7 @@ use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
@@ -117,10 +118,10 @@ if ($PERMALL) {
 
     $categoryIcon = (string) new Icon(IconName::MediaCategory)->render();
     // save and cancel of a form row
-    $formActions = static fn (string $label): Html => Html::raw('<div class="rex-button-toolbar">'
-        . (string) new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit')->render()
-        . (string) new Button(new Translatable('form_abort'), $link . $catId, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
-        . '</div>');
+    $formActions = static fn (string $label): ButtonToolbar => new ButtonToolbar([
+        new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit'),
+        new Button(new Translatable('form_abort'), $link . $catId, variant: ButtonVariant::Quiet, size: ButtonSize::Small),
+    ]);
 
     $table = (string) new Table([
         new TableColumn(new Translatable('id'), static fn (?MediaCategory $category): int|string => $category->id ?? '-', TableColumnType::Id),
@@ -129,12 +130,12 @@ if ($PERMALL) {
             $form($category) => Html::raw('<input class="rex-input" type="text" name="cat_name" value="' . escape($category->name) . '" aria-label="' . I18n::msg('pool_kat_name') . '" autofocus />'),
             default => Html::raw('<a class="rex-u-link-expanded" href="' . $link . $category->id . '">' . $categoryIcon . ' ' . escape($category->name) . '</a>'),
         }),
-        new TableColumn(new Translatable('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Html|Actions {
+        new TableColumn(new Translatable('actions'), static function (?MediaCategory $category) use ($form, $formActions, $link, $catId, $editId, $csrf): Html|ButtonToolbar|Actions {
             if (null === $category) {
                 return $formActions(I18n::rawMsg('pool_kat_create'));
             }
             if ($form($category)) {
-                return Html::raw('<input type="hidden" name="edit_id" value="' . $editId . '" />' . (string) $formActions(I18n::rawMsg('pool_kat_update')));
+                return Html::raw('<input type="hidden" name="edit_id" value="' . $editId . '" />' . (string) $formActions(I18n::rawMsg('pool_kat_update'))->render());
             }
             return new Actions(
                 [new Action(new Translatable('pool_kat_edit'), $link . $catId . '&media_method=update_file_cat&edit_id=' . $category->id, IconName::Edit)],

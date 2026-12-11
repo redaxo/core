@@ -36,6 +36,7 @@ use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
@@ -183,10 +184,10 @@ $rowActions = static function (bool $canEdit, ?string $editUrl, bool $canDelete,
 };
 
 // save and cancel of a form row
-$formActions = static fn (string $hiddenFields, string $label, string $name, string $cancelUrl): Html => Html::raw($hiddenFields . '<div class="rex-button-toolbar">'
-    . (string) new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => $name]))->render()
-    . (string) new Button(new Translatable('form_abort'), $cancelUrl, variant: ButtonVariant::Quiet, size: ButtonSize::Small)->render()
-    . '</div>');
+$formActions = static fn (string $hiddenFields, string $label, string $name, string $cancelUrl): Html => Html::raw($hiddenFields . (string) new ButtonToolbar([
+    new Button($label, variant: ButtonVariant::Primary, size: ButtonSize::Small, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => $name])),
+    new Button(new Translatable('form_abort'), $cancelUrl, variant: ButtonVariant::Quiet, size: ButtonSize::Small),
+])->render());
 
 $categoryMetaToggle = static fn (MetaForm $meta): string => $meta->hasFields()
     ? (string) new Action(new Translatable('metadata'), icon: IconName::StructureCategoryMetainfo, attributes: new HtmlAttributes([
