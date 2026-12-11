@@ -38,6 +38,7 @@ use Redaxo\Core\View\Component\Tabs;
 use Redaxo\Core\View\Component\TabsItem;
 use Redaxo\Core\View\Component\Toolbar;
 
+use function array_slice;
 use function count;
 use function ini_get;
 use function is_array;
@@ -69,6 +70,18 @@ final class View
      */
     public static function title(string $head, string|array|null $subtitle = null): string
     {
+        // with the subpages as tabs, the heading names the current subpage and the pages above it as a path
+        $path = [];
+        if (null === $subtitle) {
+            $parts = Controller::getCurrentPagePart();
+            for ($i = 2, $count = count($parts); $i <= $count; ++$i) {
+                $page = Controller::getPageObject(array_slice($parts, 0, $i));
+                if ($page && !$page->isHidden() && '' !== $page->getTitle()) {
+                    $path[] = $page->getTitle();
+                }
+            }
+        }
+
         if (null === $subtitle) {
             $subtitle = Controller::getPageObject(Controller::getCurrentPagePart(1))->getSubpages();
         }
@@ -101,7 +114,11 @@ final class View
 
         $title = Extension::dispatch(new ExtensionPoint('PAGE_TITLE', $head));
 
-        return (string) new PageHeader(Html::raw($title), navigation: Html::raw($subtitle))->render() . Extension::dispatch(new ExtensionPoint('PAGE_TITLE_SHOWN', ''));
+        $header = [] === $path
+            ? new PageHeader(Html::raw($title), navigation: Html::raw($subtitle))
+            : new PageHeader(array_pop($path), navigation: Html::raw($subtitle), path: [Html::raw($title), ...$path]);
+
+        return (string) $header->render() . Extension::dispatch(new ExtensionPoint('PAGE_TITLE_SHOWN', ''));
     }
 
     /**

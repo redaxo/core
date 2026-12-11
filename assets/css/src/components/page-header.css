@@ -8,6 +8,22 @@
         font-weight: 400;
         line-height: 1.1;
 
+        /* the pages above the current one, in the size of the heading */
+        .rex-pageheader-parent {
+            color: var(--rex-color-text-muted);
+        }
+
+        .rex-pageheader-separator {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            margin-inline: 12px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.4;
+            vertical-align: middle;
+        }
+
         small {
             color: var(--rex-color-text-muted);
             font-size: 65%;
