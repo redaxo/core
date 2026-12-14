@@ -1,8 +1,10 @@
 /*
  Input fields (`.rex-input` on `<input>`, `<select>` and `<textarea>`), `data-size` `sm` or `xs`; invalid fields have
- `aria-invalid="true"`. Input groups (`.rex-input-group`) attach text (`.rex-input-group-text`) and buttons
+ `aria-invalid="true"`. Editable fields share one background, read-only fields (like the value of a media or link
+ widget) recede into the page background, disabled fields are muted and lose the strong border. Input groups (`.rex-input-group`) attach text (`.rex-input-group-text`) and buttons
  (`.rex-input-group-actions`) to a field. Checkboxes and radio buttons sit in their label (`.rex-check`,
- `data-layout="inline"` side by side). `.rex-field-value` shows a value in place of a field.
+ `data-layout="inline"` side by side, `data-variant="switch"` shows the checkbox as a switch). `.rex-field-value`
+ shows a value in place of a field.
  */
 
 @layer components {
@@ -12,9 +14,8 @@
         margin: 0;
         padding: 6px 12px;
         border: 1px solid var(--rex-color-border-input);
-        border-radius: 0;
-        background: var(--rex-color-surface-subtle);
-        box-shadow: var(--rex-shadow-inset);
+        border-radius: var(--rex-radius);
+        background-color: var(--rex-color-surface);
         color: var(--rex-color-text);
         font: inherit;
         font-size: var(--rex-font-size);
@@ -25,22 +26,20 @@
             border-color: var(--rex-color-focus);
         }
 
-        &:focus:not([readonly]) {
-            background: var(--rex-color-surface);
-        }
-
         &::placeholder {
             color: var(--rex-color-text-muted);
             opacity: 1;
         }
 
-        /* read-only fields (like the value of a media or link widget) keep the border of the other fields */
-        &:is(:disabled, [readonly]) {
-            background: var(--rex-color-surface-muted);
+        &[readonly] {
+            background-color: var(--rex-color-bg);
         }
 
+        /* the muted text tells disabled fields from read-only ones also in dark mode, where both backgrounds are close */
         &:disabled {
             border-color: var(--rex-color-border-strong);
+            background-color: var(--rex-color-surface-muted);
+            color: var(--rex-color-text-muted);
             cursor: not-allowed;
         }
 
@@ -190,14 +189,14 @@
         & label {
             min-height: 22px;
             margin-bottom: 0;
-            padding-left: 20px;
+            padding-left: 24px;
             font-weight: 400;
             cursor: pointer;
         }
 
         & input:is([type="checkbox"], [type="radio"]) {
             position: absolute;
-            margin: 4px 0 0 -20px;
+            margin: 3px 0 0 -24px;
         }
 
         &:has(:disabled) label {
@@ -209,10 +208,87 @@
             margin: 0 15px 0 0;
         }
 
-        .rex-field-control & {
-            @media (min-width: 992px) {
-                margin-block: 7px;
+        /* off an outlined track with a knob in the border color, on a filled track; the knob is a background layer,
+           input elements have no reliable pseudo-elements; forced colors show a native checkbox */
+        &[data-variant="switch"] {
+            --rex-switch-knob: var(--rex-color-border-input);
+
+            & label {
+                padding-left: 46px;
             }
+
+            & input[type="checkbox"] {
+                box-sizing: border-box;
+                width: 36px;
+                height: 20px;
+                margin: 1px 0 0 -46px;
+                border: 1px solid var(--rex-color-border-input);
+                border-radius: 10px;
+                background:
+                    radial-gradient(circle closest-side, var(--rex-switch-knob) 96%, transparent) 2px center / 14px 14px
+                    no-repeat,
+                    var(--rex-color-surface);
+                cursor: inherit;
+                transition:
+                    background-position 0.15s ease-in-out,
+                    background-color 0.15s ease-in-out,
+                    border-color 0.15s ease-in-out;
+                appearance: none;
+
+                &:checked {
+                    --rex-switch-knob: var(--rex-color-on-accent);
+
+                    border-color: var(--rex-color-accent);
+                    background-color: var(--rex-color-accent);
+                    background-position: 18px center;
+                }
+
+                &:disabled {
+                    opacity: 0.5;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    transition: none;
+                }
+
+                @media (forced-colors: active) {
+                    width: 16px;
+                    height: 16px;
+                    margin-left: -24px;
+                }
+            }
+
+            @media (forced-colors: active) {
+                & label {
+                    padding-left: 24px;
+                }
+            }
+        }
+
+        .rex-field-control &:not([data-layout="inline"]) {
+            margin: 0;
+
+            & + & {
+                margin-top: 6px;
+            }
+        }
+    }
+
+    /* a group of a choice list: its heading is a subordinate label, smaller and quieter than the label of the field */
+    .rex-check-group {
+        min-width: 0;
+        margin: 12px 0 0;
+        padding: 0;
+        border: 0;
+
+        & > legend {
+            margin: 0 0 6px;
+            padding: 0;
+            border: 0;
+            color: var(--rex-color-text-muted);
+            font-size: var(--rex-font-size-small);
+            font-weight: 600;
+            letter-spacing: 0.01em;
         }
     }
 

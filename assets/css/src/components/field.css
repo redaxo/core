@@ -1,15 +1,31 @@
 /*
  Form field: label, control, note and error (Redaxo\Core\Form\FieldRow, fragment core/form/form.php); the label always
  sits above the control. A group of controls is a fieldset with a legend.
+
+ The label is set smaller than the value and sits close to its control, the fields keep a larger distance to each
+ other (`--rex-field-gap`), so that label and control read as one unit. Fields holding only a checkbox keep half the
+ distance to each other, so that a row of them reads as a list.
  */
 
 @layer components {
     .rex-field {
+        --rex-field-gap: 20px;
+
         display: flow-root;
         min-width: 0;
-        margin: 0 0 15px;
+        margin: 0 0 var(--rex-field-gap);
         padding: 0;
         border: 0;
+
+        &:not(:has(> .rex-field-label)):has(> .rex-field-control > .rex-check)
+            + &:not(:has(> .rex-field-label)):has(> .rex-field-control > .rex-check) {
+            margin-top: calc(var(--rex-field-gap) / -2);
+        }
+
+        /* in a grid the gap separates the fields */
+        .rex-grid > * > &:last-child {
+            margin-bottom: 0;
+        }
     }
 
     .rex-field.rex-form-group-no-margin {
@@ -18,12 +34,18 @@
 
     .rex-field-label {
         display: block;
-        margin: 0 0 5px;
+        margin: 0 0 6px;
         padding: 0;
         border: 0;
         color: inherit;
-        font-size: var(--rex-font-size);
-        font-weight: 700;
+        font-size: var(--rex-font-size-small);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+
+        & label {
+            margin: 0;
+            font-weight: inherit;
+        }
     }
 
     .rex-field-required {
@@ -32,12 +54,19 @@
     }
 
     .rex-field-note {
-        margin: 5px 0 10px;
+        margin: 6px 0 0;
         color: var(--rex-color-text-muted);
+        font-size: var(--rex-font-size-small);
+
+        .rex-check & {
+            display: block;
+            margin-top: 2px;
+        }
     }
 
     .rex-field-error {
-        margin: 5px 0 0;
+        margin: 6px 0 0;
+        font-size: var(--rex-font-size-small);
         color: var(--rex-color-danger-text);
         font-weight: 700;
     }

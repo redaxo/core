@@ -56,6 +56,12 @@
         --rex-color-accent: light-dark(#e0321a, #b8361f);
         --rex-color-accent-hover: light-dark(#c42a10, #a32f1b);
         --rex-color-on-accent: #fff;
+
+        /* marks of a checked and an indeterminate checkbox and of a checked radio button, drawn in the color of
+           --rex-color-on-accent */
+        --rex-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --rex-radio-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='2.5' fill='%23fff'/%3E%3C/svg%3E");
+        --rex-check-mark-indeterminate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6h6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
         --rex-color-accent-subtle: light-dark(#fdeae5, #3a241c);
         --rex-color-accent-subtle-hover: light-dark(#f8cabe, #4a2c21);
 
