@@ -62,10 +62,13 @@
             background-color: var(--rex-color-accent);
         }
 
-        &:disabled {
-            border-color: var(--rex-color-border-strong);
+        /* unchecked keeps the outline of the enabled box on a muted background, checked fades the filled box */
+        &:disabled:not(:checked, [type="checkbox"]:indeterminate) {
             background-color: var(--rex-color-surface-muted);
-            opacity: 0.6;
+        }
+
+        &:disabled:is(:checked, [type="checkbox"]:indeterminate) {
+            opacity: 0.5;
         }
 
         &:is([disabled], .disabled),

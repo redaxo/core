@@ -55,6 +55,71 @@
             line-height: inherit;
         }
 
+        /* the swatch fills the field */
+        &[type="color"] {
+            width: 64px;
+            height: 36px;
+            padding: 3px;
+            cursor: pointer;
+
+            &::-webkit-color-swatch-wrapper {
+                padding: 0;
+            }
+
+            /* separate rules, a browser drops a selector list with a pseudo-element it does not know */
+            &::-webkit-color-swatch {
+                border: 0;
+                border-radius: 2px;
+            }
+
+            &::-moz-color-swatch {
+                border: 0;
+                border-radius: 2px;
+            }
+        }
+
+        /* a range slider draws its own track (see forms.css) */
+        &[type="range"] {
+            height: 36px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        /* the button choosing the files looks like a REDAXO button */
+        &[type="file"] {
+            padding: 3px;
+            cursor: pointer;
+
+            &::file-selector-button {
+                margin: 0 10px 0 0;
+                padding: 2px 10px;
+                border: 1px solid var(--rex-color-border-strong);
+                border-radius: 2px;
+                background: var(--rex-color-control);
+                color: var(--rex-color-text);
+                font: inherit;
+                cursor: inherit;
+                transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+            }
+
+            &:hover::file-selector-button {
+                border-color: var(--rex-color-border-input);
+                background: var(--rex-color-control-hover);
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                &::file-selector-button {
+                    transition: none;
+                }
+            }
+        }
+
         &[data-size="sm"] {
             height: 30px;
             padding: 5px 10px;
