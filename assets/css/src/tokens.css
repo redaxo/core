@@ -23,6 +23,8 @@
         --rex-color-surface-muted: light-dark(#e9e7e0, #191612);
         --rex-color-surface-strong: light-dark(#d3cdc1, #433c33);
         --rex-color-surface-raised: light-dark(#fff, #26221d);
+        /* read-only fields recede in light mode and are a step lighter than the editable ones in dark mode */
+        --rex-color-surface-readonly: light-dark(#f1f0ec, #26221d);
         --rex-color-canvas: light-dark(#cbc5b8, #0f0d0b);
         /* headers of the boxes and inactive tabs on the canvas */
         --rex-color-canvas-header: light-dark(#e9e7e0, #2b2722);

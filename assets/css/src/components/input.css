@@ -32,7 +32,7 @@
         }
 
         &[readonly] {
-            background-color: var(--rex-color-bg);
+            background-color: var(--rex-color-surface-readonly);
         }
 
         /* the muted text tells disabled fields from read-only ones also in dark mode, where both backgrounds are close */
