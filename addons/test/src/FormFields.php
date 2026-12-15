@@ -4,9 +4,12 @@ namespace Redaxo\Test;
 
 use DateTimeImmutable;
 use Redaxo\Core\Content\Article;
+use Redaxo\Core\Content\CategoryChoices;
+use Redaxo\Core\Content\Template;
 use Redaxo\Core\Form\Field\ArticlePicker;
 use Redaxo\Core\Form\Field\Checkbox;
 use Redaxo\Core\Form\Field\Choice;
+use Redaxo\Core\Form\Field\Collection;
 use Redaxo\Core\Form\Field\DatePicker;
 use Redaxo\Core\Form\Field\DateTimePicker;
 use Redaxo\Core\Form\Field\Email;
@@ -16,7 +19,9 @@ use Redaxo\Core\Form\Field\Text;
 use Redaxo\Core\Form\Field\Textarea;
 use Redaxo\Core\Form\Field\TimePicker;
 use Redaxo\Core\Form\Field\Url;
+use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\Media;
+use Redaxo\Core\MediaPool\MediaCategoryChoices;
 
 /** All form field types, shown on the form page of the test addon. */
 final class FormFields
@@ -90,6 +95,37 @@ final class FormFields
     )]
     public array $checkboxes = [];
 
+    #[Choice(
+        'Select with placeholder',
+        choices: self::CHOICES,
+        placeholder: 'Please choose',
+    )]
+    public ?string $selectPlaceholder = null;
+
+    #[Choice(
+        'Template',
+        choices: self::templates(...),
+    )]
+    public ?string $template = null;
+
+    #[Choice(
+        'Category',
+        choices: new CategoryChoices(root: true),
+    )]
+    public ?int $category = null;
+
+    #[Choice(
+        'Media category',
+        choices: new MediaCategoryChoices(root: true),
+    )]
+    public ?int $mediaCategory = null;
+
+    #[Choice(
+        'Language',
+        choices: self::languages(...),
+    )]
+    public ?int $language = null;
+
     #[DatePicker(
         'Date',
         min: 'today',
@@ -129,6 +165,37 @@ final class FormFields
         types: ['jpg', 'png'],
     )]
     public array $media = [];
+
+    /** @var list<FormFieldsLink> */
+    #[Collection(
+        'Links',
+        item: FormFieldsLink::class,
+        max: 5,
+    )]
+    public array $links = [];
+
+    // disabled fields, the form page passes them as disabled
+
+    #[Text('Disabled text')]
+    public string $disabledText = 'Not editable';
+
+    #[Choice(
+        'Disabled select',
+        choices: self::CHOICES,
+    )]
+    public ?string $disabledSelect = 'green';
+
+    #[Checkbox('Disabled checkbox')]
+    public bool $disabledCheckbox = true;
+
+    #[Checkbox(
+        'Disabled switch',
+        switch: true,
+    )]
+    public bool $disabledSwitch = true;
+
+    #[ArticlePicker('Disabled article')]
+    public ?Article $disabledArticle = null;
 
     // fields side by side, arranged in a grid by the form page
 
@@ -175,4 +242,16 @@ final class FormFields
         switch: true,
     )]
     public bool $showNickname = false;
+
+    /** @return array<string, string> */
+    public static function templates(): array
+    {
+        return array_map(static fn (Template $template): string => $template->name, Template::getAll());
+    }
+
+    /** @return array<int, string> */
+    public static function languages(): array
+    {
+        return array_map(static fn (Language $language): string => $language->name, Language::getAll());
+    }
 }
