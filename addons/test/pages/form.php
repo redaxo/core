@@ -26,7 +26,8 @@ use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 use Redaxo\Test\FormFields;
 
-$data = new FormFields();
+// filled with example values, the saved values replace them
+$data = FormFields::example();
 $storage = new ConfigStorage('test_form');
 $storage->load($data);
 

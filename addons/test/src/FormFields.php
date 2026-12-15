@@ -23,7 +23,7 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaCategoryChoices;
 
-/** All form field types, shown on the form page of the test addon. */
+/** All form field types, shown on the form page of the test addon; {@see self::example()} fills them. */
 final class FormFields
 {
     private const array CHOICES = ['red' => 'Red', 'green' => 'Green', 'Dark' => ['black' => 'Black', 'navy' => 'Navy']];
@@ -253,5 +253,56 @@ final class FormFields
     public static function languages(): array
     {
         return array_map(static fn (Language $language): string => $language->name, Language::getAll());
+    }
+
+    /**
+     * All fields filled, so the form page shows how the fields look with values; the placeholder select stays empty to
+     * show its placeholder. Articles and media come from the fixtures of the visual tests.
+     */
+    public static function example(): self
+    {
+        $data = new self();
+        $data->text = 'Hello world';
+        $data->email = 'info@example.org';
+        $data->url = 'https://redaxo.org';
+        $data->textarea = "First line\nSecond line";
+        $data->number = 42;
+        $data->decimal = 3.14;
+        $data->checkbox = true;
+        $data->select = 'green';
+        $data->multiSelect = ['red', 'navy'];
+        $data->radios = 'black';
+        $data->checkboxes = ['green', 'navy'];
+        $data->template = 'default';
+        $data->category = 1;
+        $data->language = 1;
+        $data->date = new DateTimeImmutable('2030-06-15');
+        $data->dateTime = new DateTimeImmutable('2030-06-15 14:30');
+        $data->time = '09:30';
+        $data->article = Article::get(2);
+        $data->articles = array_values(array_filter([Article::get(1), Article::get(2)]));
+        $data->medium = Media::get('redaxo_2018_berlin_sticker.jpg');
+        $data->media = array_filter([$data->medium]);
+
+        $first = new FormFieldsLink();
+        $first->title = 'REDAXO';
+        $first->url = 'https://redaxo.org';
+        $second = new FormFieldsLink();
+        $second->title = 'Documentation';
+        $data->links = [$first, $second];
+
+        $data->disabledArticle = Article::get(1);
+
+        $data->firstName = 'Jane';
+        $data->lastName = 'Doe';
+        $data->zip = '10115';
+        $data->city = 'Berlin';
+        $data->from = new DateTimeImmutable('2030-07-01');
+        $data->size = 'm';
+        $data->quantity = 3;
+        $data->nickname = 'jd';
+        $data->showNickname = true;
+
+        return $data;
     }
 }
