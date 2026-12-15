@@ -96,7 +96,7 @@ final class ImageManagerFactoryTest extends TestCase
             }
 
             try {
-                $manager->decode($sample);
+                $manager->decodeBinary($sample);
                 $reallyDecodes = true;
             } catch (Throwable) {
                 $reallyDecodes = false;
