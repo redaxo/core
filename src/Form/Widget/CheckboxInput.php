@@ -23,6 +23,8 @@ final class CheckboxInput implements Widget
         public ?string $id = null,
         public bool $required = false,
         public bool $disabled = false,
+        /** Shows the checkbox as a switch (`role="switch"`), for settings that are turned on or off. */
+        public bool $switch = false,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 

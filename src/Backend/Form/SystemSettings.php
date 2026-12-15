@@ -36,10 +36,16 @@ final class SystemSettings
     )]
     public ?Article $notFoundArticle = null;
 
-    #[Checkbox(new Translatable('system_setting_article_history'))]
+    #[Checkbox(
+        new Translatable('system_setting_article_history'),
+        switch: true,
+    )]
     public bool $articleHistory = false;
 
-    #[Checkbox(new Translatable('system_setting_article_work_version'))]
+    #[Checkbox(
+        new Translatable('system_setting_article_work_version'),
+        switch: true,
+    )]
     public bool $articleWorkVersion = false;
 
     /** @return array<string, string> */

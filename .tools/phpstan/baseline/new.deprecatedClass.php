@@ -30,7 +30,7 @@ The fragment system will be removed before the 6.0 release',
 $ignoreErrors[] = [
     'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
 The fragment system will be removed before the 6.0 release',
-    'count' => 8,
+    'count' => 6,
     'path' => __DIR__ . '/../../../pages/login.php',
 ];
 $ignoreErrors[] = [
@@ -42,14 +42,7 @@ The fragment system will be removed before the 6.0 release',
 $ignoreErrors[] = [
     'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
 The fragment system will be removed before the 6.0 release',
-    'count' => 2,
     'path' => __DIR__ . '/../../../pages/mediapool/media.list.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
-The fragment system will be removed before the 6.0 release',
-    'count' => 2,
-    'path' => __DIR__ . '/../../../pages/mediapool/media.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
@@ -180,7 +173,6 @@ The fragment system will be removed before the 6.0 release',
 $ignoreErrors[] = [
     'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
 The fragment system will be removed before the 6.0 release',
-    'count' => 2,
     'path' => __DIR__ . '/../../../pages/user/users.php',
 ];
 $ignoreErrors[] = [

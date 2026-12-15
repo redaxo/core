@@ -4,6 +4,7 @@ use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\Input;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
@@ -15,13 +16,10 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
-use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
-use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\View;
-
-use function Redaxo\Core\View\escape;
 
 assert(isset($rexFileCategory) && is_int($rexFileCategory));
 assert(isset($argFields) && is_string($argFields));
@@ -51,23 +49,11 @@ $selMedia = new SelectInput(
     attributes: new HtmlAttributes(['data-rex-autosubmit' => true, 'aria-label' => I18n::rawMsg('pool_file_category')]),
 );
 
-$formElements = [];
-$n = [];
-$n['field'] = '<input class="rex-input" type="text" name="media_name" id="be_search-media-name" value="' . escape($mediaName) . '" aria-label="' . I18n::msg('pool_search') . '" />';
-$n['right'] = (string) new Button(new Translatable('pool_search'), icon: IconName::Search, variant: ButtonVariant::Field, hiddenLabel: true, type: 'submit')->render();
-$formElements[] = $n;
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-
-$formElements = [];
-$n = [];
-$n['before'] = $selMedia->render();
-$n['after'] = '<search role="search">' . $fragment->parse('core/form/input_group.php') . '</search>';
-$formElements[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-$toolbar = '<div class="rex-truncate-dropdown">' . $fragment->parse('core/form/input_group.php') . '</div>';
+$toolbar = '<div class="rex-truncate-dropdown">' . (string) new InputGroup([
+    $selMedia,
+    new Input('media_name', $mediaName, 'be_search-media-name', attributes: new HtmlAttributes(['aria-label' => I18n::rawMsg('pool_search')])),
+    new Button(new Translatable('pool_search'), icon: IconName::Search, hiddenLabel: true, type: 'submit'),
+], search: true)->render() . '</div>';
 
 $toolbar = '
 <div>
