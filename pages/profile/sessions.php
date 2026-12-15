@@ -13,9 +13,9 @@ use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\BadgeVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 
@@ -57,7 +57,4 @@ $list->column('remove_session', new Translatable('actions'), static fn (array $r
 )]), type: TableColumnType::Action);
 $content = (string) $list->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('session_caption'));
-$fragment->setVar('content', $content, false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(new Translatable('session_caption'), content: Html::raw($content))->render();

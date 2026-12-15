@@ -16,11 +16,12 @@ use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -77,35 +78,27 @@ $content .= (string) new Table([
     'class' => $row['error'] ? 'rex-state-error' : 'rex-state-success',
 ]), attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-$formElements = [];
+$buttons = [];
 
 // XXX calc last line and use it instead
 if ($url = Editor::factory()->getUrl($logFile, 1)) {
-    $n = [];
-    $n['field'] = (string) new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
-    $formElements[] = $n;
+    $buttons[] = new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit);
 }
 
-$n = [];
-$n['field'] = (string) new Button(
+$buttons[] = new Button(
     new Translatable('syslog_delete'),
     icon: IconName::Delete,
     variant: ButtonVariant::Danger,
     confirm: I18n::rawMsg('cronjob_delete_log_msg') . '?',
     type: 'submit',
     attributes: new HtmlAttributes(['name' => 'del_btn']),
+);
+
+$content = (string) new Section(
+    new Translatable('cronjob_log'),
+    content: Html::raw($content),
+    footer: new ButtonToolbar($buttons),
 )->render();
-$formElements[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
-
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('cronjob_log'), false);
-$fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
-$content = $fragment->parse('core/page/section.php');
 
 $content = '
     <form action="' . Url::currentBackendPage() . '" method="post">
@@ -174,11 +167,11 @@ if (!$cronjobs) {
     ], $cronjobs, attributes: new HtmlAttributes(['data-hover' => true]))->render();
 }
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('cronjob_caption'), false);
-$fragment->setVar('body', $overviewBody, false);
-$fragment->setVar('content', $overview, false);
-$fragment->setVar('footer', I18n::rawMsg('cronjob_notice', escape(Path::bin('console') . ' cronjob:run')), false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(
+    new Translatable('cronjob_caption'),
+    Html::raw($overviewBody),
+    Html::raw($overview),
+    Html::raw(I18n::rawMsg('cronjob_notice', escape(Path::bin('console') . ' cronjob:run'))),
+)->render();
 
 echo $content;

@@ -23,8 +23,9 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\StatusToggle;
-use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 
@@ -160,12 +161,8 @@ if (1 == $article->getRows()) {
 
 // ------------------
 
-$fragment = new Fragment();
-$fragment->setVar('title', '<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata'), false);
-$fragment->setVar('body', implode('', $content), false);
-$fragment->setVar('article_id', $articleId, false);
-$fragment->setVar('language', $languageId, false);
-$fragment->setVar('ctype', $ctype, false);
-$fragment->setVar('collapse', true);
-$fragment->setVar('collapsed', false);
-return $fragment->parse('core/page/section.php');
+return new Section(
+    Html::raw('<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata')),
+    Html::raw(implode('', $content)),
+    collapsible: true,
+)->render();

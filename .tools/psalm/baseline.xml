@@ -98,18 +98,6 @@
       <code><![CDATA[$rightSide]]></code>
     </MixedOperand>
   </file>
-  <file src="fragments/core/form/submit.php">
-    <MixedArrayAccess>
-      <code><![CDATA[$element['field']]]></code>
-    </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$element]]></code>
-      <code><![CDATA[$field]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$field]]></code>
-    </MixedOperand>
-  </file>
   <file src="fragments/core/page/docs.php">
     <MixedArgument>
       <code><![CDATA[$this->getVar('content')]]></code>

@@ -11,9 +11,9 @@ use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 
@@ -50,7 +50,4 @@ $list->column('remove_auth', new Translatable('actions'), static fn (array $row)
 
 $content = (string) $list->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('auth_methods_caption'));
-$fragment->setVar('content', $content, false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(new Translatable('auth_methods_caption'), content: Html::raw($content))->render();

@@ -9,9 +9,12 @@ use Redaxo\Core\Security\WebAuthn;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
@@ -113,19 +116,12 @@ $content .= $fragment->parse('core/form/checkbox.php');
 
 $content .= '</fieldset>';
 
-$formElements = [];
-$n = [];
-$n['field'] = (string) new Button(new Translatable('login'), icon: IconName::SignIn, variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes(['data-width' => 'full']))->render();
-$formElements[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
-
-$fragment = new Fragment();
-$fragment->setVar('body', $content, false);
-$fragment->setVar('buttons', $buttons, false);
-$content = $fragment->parse('core/page/section.php');
+$content = (string) new Section(
+    body: Html::raw($content),
+    footer: new ButtonToolbar([
+        new Button(new Translatable('login'), icon: IconName::SignIn, variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes(['data-width' => 'full'])),
+    ]),
+)->render();
 
 $webauthn = new WebAuthn();
 
