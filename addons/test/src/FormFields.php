@@ -129,4 +129,50 @@ final class FormFields
         types: ['jpg', 'png'],
     )]
     public array $media = [];
+
+    // fields side by side, arranged in a grid by the form page
+
+    #[Text(
+        'First name',
+        required: true,
+    )]
+    public string $firstName = '';
+
+    #[Text('Last name')]
+    public string $lastName = '';
+
+    #[Text(
+        'Zip code',
+        maxLength: 10,
+    )]
+    public string $zip = '';
+
+    #[Text('City')]
+    public string $city = '';
+
+    #[DatePicker('From')]
+    public ?DateTimeImmutable $from = null;
+
+    #[Choice(
+        'Size',
+        choices: ['s' => 'Small', 'm' => 'Medium', 'l' => 'Large'],
+    )]
+    public ?string $size = null;
+
+    #[Number(
+        'Quantity',
+        note: 'Between 1 and 10',
+        min: 1,
+        max: 10,
+    )]
+    public int $quantity = 1;
+
+    #[Text('Nickname')]
+    public string $nickname = '';
+
+    #[Checkbox(
+        'Show the nickname',
+        switch: true,
+    )]
+    public bool $showNickname = false;
 }

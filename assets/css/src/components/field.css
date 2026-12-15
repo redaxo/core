@@ -22,6 +22,14 @@
             margin-top: calc(var(--rex-field-gap) / -2);
         }
 
+        /* a checkbox without a label above it moves down to the middle of the fields beside it in a row of a split
+           grid: by the height of a label and half the difference between a field and a checkbox line */
+        &:not(:has(> .rex-field-label)):has(> .rex-field-control > .rex-check) {
+            padding-top: calc(
+                var(--rex-grid-in-row, 0) * (var(--rex-font-size-small) * var(--rex-line-height) + 6px + 7px)
+            );
+        }
+
         /* in a grid the gap separates the fields */
         .rex-grid > * > &:last-child {
             margin-bottom: 0;
