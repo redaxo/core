@@ -109,6 +109,13 @@
             border-end-start-radius: 0;
         }
 
+        &[data-size="sm"] > :is(.rex-input, .rex-input-group-text, .rex-input-group-actions > .rex-button) {
+            height: 30px;
+            padding: 5px 10px;
+            font-size: var(--rex-font-size-small);
+            line-height: 1.5;
+        }
+
         &[data-size="xs"] > :is(.rex-input, .rex-input-group-text, .rex-input-group-actions > .rex-button) {
             height: 24px;
             padding: 3px 8px;
@@ -168,11 +175,6 @@
     /* the add-ons of narrow selects in toolbars keep their natural width */
     .rex-truncate-dropdown .rex-input-group > :is(.rex-input-group-text, .rex-input-group-actions) {
         width: auto;
-    }
-
-    /* a search field right after a select shares the select's border, e.g. in the toolbar of the media pool */
-    search .rex-input-group > .rex-input:first-child {
-        border-left: 0;
     }
 
     /* checkboxes and radio buttons ---------------------------------------------------------------------------- */
