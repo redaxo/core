@@ -66,7 +66,12 @@ Table::get('rex_article_translation')
     ->ensureColumn(Column::varchar('name', 255))
     ->ensureColumn(Column::bool('status'))
     ->ensureColumn(Column::varchar('template', 191, nullable: true))
+    // whether the working version has been started: without slices it is empty then, instead of not yet filled
+    ->ensureColumn(Column::bool('work_version', default: false))
+    // whether the working version holds unpublished changes, kept up to date by `ArticleRevision::refresh()`
+    ->ensureColumn(Column::bool('work_version_changed', default: false))
     ->setPrimaryKey(['article_id', 'language_id'])
+    ->ensureIndex(new Index('work_version_changed', ['work_version_changed']))
     ->ensure();
 
 // a category is an article (its start article) with an additional row here, sharing the id. The id changes when
@@ -97,6 +102,9 @@ Table::get('rex_article_slice')
     ->ensureColumn(Column::smallint('content_section_id', unsigned: true))
     ->ensureColumn(Column::varchar('module', 191))
     ->ensureColumn(Column::tinyint('revision', unsigned: true))
+    // the live counterpart of a slice of the working version, which keeps its id when the working version is published;
+    // no foreign key, since MySQL 9.7 miscounts self-referencing cascades, so it may point to a deleted slice
+    ->ensureColumn(Column::int('live_id', unsigned: true, nullable: true))
     ->ensureColumn(Column::smallint('priority', unsigned: true))
     ->ensureColumn(Column::bool('status', default: true))
     ->ensureColumn(Column::json('data', nullable: true))
@@ -131,6 +139,7 @@ Table::get('rex_article_slice_history')
     ->ensureColumn(Column::varchar('module', 191))
     ->ensureGlobalColumns()
     ->ensureColumn(Column::tinyint('revision', unsigned: true))
+    ->ensureColumn(Column::int('live_id', unsigned: true, nullable: true))
     ->ensureIndex(new Index('snapshot', ['article_id', 'language_id', 'revision', 'history_date']))
     // the cleanup cronjob deletes the old tail of this ever-growing table by date alone
     ->ensureIndex(new Index('history_date', ['history_date']))

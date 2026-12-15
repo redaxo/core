@@ -666,12 +666,10 @@ final class ArticleHandler
 
             $translation->insert();
 
-            $revisions = Sql::factory();
-            $revisions->setQuery('select revision from rex_article_slice where priority=1 AND article_id=? AND language_id=? GROUP BY revision', [$id, $languageId]);
-            foreach ($revisions as $rev) {
-                // FIXME this dependency is very ugly!
-                // ArticleSlices kopieren
-                ContentHandler::copyContent($id, $newId, $languageId, $languageId, $rev->getIntValue('revision'));
+            // all revisions at once, so that the slices of the working version keep their live counterparts
+            $slices = Sql::factory()->getArray('SELECT 1 FROM rex_article_slice WHERE article_id = ? AND language_id = ? LIMIT 1', [$id, $languageId]);
+            if ($slices) {
+                ContentHandler::copyContent($id, $newId, $languageId, $languageId);
             }
         }
 

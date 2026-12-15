@@ -185,7 +185,7 @@ if (
             $moduleKey = $module->slice->moduleKey;
             $category = $categoryId > 0 ? Category::get($categoryId) : null;
 
-            if (!ContentHandler::hasRevisionPerm($user, $module->slice->revision)) {
+            if (!ContentHandler::canEditRevision($module->slice->revision)) {
                 $globalWarning = I18n::msg('no_rights_to_this_function');
                 $sliceId = 0;
                 $function = '';

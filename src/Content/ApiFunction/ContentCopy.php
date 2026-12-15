@@ -44,8 +44,13 @@ final class ContentCopy extends ApiFunction
             throw new ApiFunctionException(I18n::msg('no_rights_to_this_function'));
         }
 
-        // without the live perm only the working version may be changed
-        $revision = ContentHandler::hasRevisionPerm($user, ArticleRevision::LIVE) ? null : ArticleRevision::WORK;
+        $revision = null;
+        if (!ContentHandler::canEditRevision(ArticleRevision::LIVE)) {
+            // the copy lands in the working version, both sides start with their live content
+            $revision = ArticleRevision::WORK;
+            ArticleRevision::prepare($articleId, $fromLanguageId);
+            ArticleRevision::prepare($articleId, $toLanguageId);
+        }
 
         ContentHandler::copyContent($articleId, $articleId, $fromLanguageId, $toLanguageId, $revision, $overwrite);
 

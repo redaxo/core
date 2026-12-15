@@ -9,6 +9,7 @@ use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Database\Table;
 use Redaxo\Core\ExtensionPoint\Extension;
 
+use function array_map;
 use function count;
 use function in_array;
 
@@ -25,8 +26,15 @@ final class ArticleSliceHistory
         return 'rex_article_slice_history';
     }
 
-    /** Only Snapshots from LiveVersion. */
-    public static function makeSnapshot(int $articleId, int $languageId, string $historyType): void
+    /**
+     * Saves the slices of a revision.
+     *
+     * The history is the archive of the live revision. Of the working version only the changes that are about to be
+     * replaced are saved (see `ArticleRevision`), until it is published.
+     *
+     * @param ArticleRevision::LIVE|ArticleRevision::WORK $revision
+     */
+    public static function makeSnapshot(int $articleId, int $languageId, string $historyType, int $revision = ArticleRevision::LIVE): void
     {
         self::checkTables();
 
@@ -37,7 +45,7 @@ final class ArticleSliceHistory
         $sql = Sql::factory();
         $existing = $sql->getArray(
             'select 1 from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision=? and history_date=? limit 1',
-            [$articleId, $languageId, 0, $historyDate],
+            [$articleId, $languageId, $revision, $historyDate],
         );
         if ($existing) {
             return;
@@ -48,7 +56,7 @@ final class ArticleSliceHistory
             [
                 $articleId,
                 $languageId,
-                0,
+                $revision,
             ],
         );
 
@@ -69,19 +77,33 @@ final class ArticleSliceHistory
         }
     }
 
-    /** @return list<array{history_date: string, history_type: string, history_user: string}> */
-    public static function getSnapshots(int $articleId, int $languageId): array
+    /**
+     * @param bool $workVersion whether the saved states of the working version are included
+     * @return list<array{history_date: string, history_type: string, history_user: string, revision: int}> newest first
+     */
+    public static function getSnapshots(int $articleId, int $languageId, bool $workVersion = false): array
     {
         $sql = Sql::factory();
-
-        /** @var list<array{history_date: string, history_type: string, history_user: string}> */
-        return $sql->getArray(
-            'select distinct history_date, history_type, history_user from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision=? order by history_date desc',
-            [$articleId, $languageId, 0],
+        $snapshots = $sql->getArray(
+            'select distinct history_date, history_type, history_user, revision from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision in (' . $sql->in($workVersion ? [ArticleRevision::LIVE, ArticleRevision::WORK] : [ArticleRevision::LIVE]) . ') order by history_date desc, revision',
+            [$articleId, $languageId],
         );
+
+        return array_map(static fn (array $snapshot): array => [
+            'history_date' => (string) $snapshot['history_date'],
+            'history_type' => (string) $snapshot['history_type'],
+            'history_user' => (string) $snapshot['history_user'],
+            'revision' => (int) $snapshot['revision'],
+        ], $snapshots);
     }
 
-    public static function restoreSnapshot(string $historyDate, int $articleId, int $languageId): bool
+    /**
+     * Restores a snapshot: with the work version enabled into the working version, so that it is published like any
+     * other change, otherwise straight into the live revision.
+     *
+     * @param ArticleRevision::LIVE|ArticleRevision::WORK $revision revision the snapshot was taken from
+     */
+    public static function restoreSnapshot(string $historyDate, int $articleId, int $languageId, int $revision = ArticleRevision::LIVE): bool
     {
         self::checkTables();
 
@@ -90,11 +112,24 @@ final class ArticleSliceHistory
             return false;
         }
 
+        $workVersion = true === Core::getConfig('article_work_version', false);
+        if (ArticleRevision::LIVE !== $revision && !$workVersion) {
+            return false;
+        }
+
         $sql = Sql::factory();
-        $slices = $sql->getArray('select id from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision=? and history_date=?', [$articleId, $languageId, 0, $historyDate]);
+        $slices = $sql->getArray('select * from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision=? and history_date=?', [$articleId, $languageId, $revision, $historyDate]);
 
         if (0 == count($slices)) {
             return false;
+        }
+
+        if ($workVersion) {
+            ArticleRevision::restore($articleId, $languageId, $slices, $revision);
+
+            Extension::dispatch(new ArticleContentUpdated($article, 'snapshot_restored'));
+
+            return true;
         }
 
         self::makeSnapshot($articleId, $languageId, 'version set ' . $historyDate);
@@ -103,9 +138,6 @@ final class ArticleSliceHistory
 
         $sql = Sql::factory();
         $sql->setQuery('delete from rex_article_slice where article_id=? and language_id=? and revision=?', [$articleId, $languageId, 0]);
-
-        $slices = Sql::factory();
-        $slices = $slices->getArray('select * from ' . $slices->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision=? and history_date=?', [$articleId, $languageId, 0, $historyDate]);
 
         foreach ($slices as $slice) {
             $sql = Sql::factory();
@@ -133,6 +165,17 @@ final class ArticleSliceHistory
     }
 
     /**
+     * Removes the saved states of the working version of an article.
+     *
+     * @internal
+     */
+    public static function clearWorkSnapshots(int $articleId, int $languageId): void
+    {
+        $sql = Sql::factory();
+        $sql->setQuery('delete from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and language_id=? and revision=?', [$articleId, $languageId, ArticleRevision::WORK]);
+    }
+
+    /**
      * Query for the slices of a snapshot, in the shape of the regular slices query of the article content
      * (`ArticleSlicesQuery`) in the frontend.
      *
@@ -140,8 +183,10 @@ final class ArticleSliceHistory
      * Like in the frontend, offline slices are left out.
      *
      * @internal
+     *
+     * @param ArticleRevision::LIVE|ArticleRevision::WORK $revision revision the snapshot was taken from
      */
-    public static function getSlicesQuery(string $historyDate, int $articleId, int $languageId): string
+    public static function getSlicesQuery(string $historyDate, int $articleId, int $languageId, int $revision = ArticleRevision::LIVE): string
     {
         self::checkTables();
 
@@ -165,7 +210,7 @@ final class ArticleSliceHistory
                 SELECT slice_id AS id, {$columns}
                 FROM {$historyTable}
                 WHERE history_date = {$historyDate} AND article_id = {$articleId} AND language_id = {$languageId}
-                    AND revision = 0 AND status = 1
+                    AND revision = {$revision} AND status = 1
             ) AS rex_article_slice
             LEFT JOIN rex_article ON rex_article_slice.article_id = rex_article.id
             ORDER BY rex_article_slice.content_section_id, rex_article_slice.priority

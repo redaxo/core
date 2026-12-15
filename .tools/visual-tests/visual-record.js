@@ -97,7 +97,8 @@ function countDiffPixels(img1path, img2path ) {
         return MIN_DIFF_PIXELS;
     }
 
-    return pixelmatch(img1.data, img2.data, null, img1.width, img1.height, {threshold: 0.1});
+    // tolerates the ±1 color jitter of the rasterization at rounded corners, but catches even subtle color changes
+    return pixelmatch(img1.data, img2.data, null, img1.width, img1.height, {threshold: 0.01});
 }
 
 async function processScreenshot(page, screenshotName) {

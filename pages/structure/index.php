@@ -11,6 +11,7 @@ use Redaxo\Core\Content\ApiFunction\CategoryEdit;
 use Redaxo\Core\Content\ApiFunction\CategoryStatusChange;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleHandler;
+use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Content\ExtensionPoint\ArticleListOrder;
 use Redaxo\Core\Content\ExtensionPoint\CategoryFormAdd;
@@ -27,6 +28,7 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\MetaInfo\MetaContext;
 use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
+use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
@@ -34,6 +36,8 @@ use Redaxo\Core\Util\Pager;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Badge;
+use Redaxo\Core\View\Component\BadgeVariant;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
@@ -41,6 +45,7 @@ use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Pagination;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
@@ -354,6 +359,13 @@ echo $fragment->parse('core/page/section.php');
 
 $echo = '';
 
+// working versions with unpublished changes of the articles the user may edit, by article id
+$changedWorkVersions = [];
+if (Core::getConfig('article_work_version', false)) {
+    $changedWorkVersions = array_column(ArticleRevision::findChanged($structureContext->languageId, user: $user), null, 'articleId');
+}
+$workVersionBadge = ' ' . (string) new Badge(I18n::rawMsg('version_workingversion'), BadgeVariant::Warning)->render();
+
 // --------------------- READ TEMPLATES
 
 $templates = Template::getTemplatesForCategory($structureContext->categoryId);
@@ -464,7 +476,7 @@ if ($structureContext->categoryId > 0 || (0 === $structureContext->categoryId &&
             $editModeUrl = $structureContext->getContext()->getUrl(['page' => 'content/edit', 'article_id' => $articleId, 'mode' => 'edit']);
 
             $rows[] = $row + [
-                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . (string) $articleIcon->render() . ' ' . escape($sql->getStringValue('name')) . '</a>'),
+                'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $editModeUrl . '">' . (string) $articleIcon->render() . ' ' . escape($sql->getStringValue('name')) . '</a>' . (isset($changedWorkVersions[$articleId]) ? $workVersionBadge : '')),
                 // the status and the deletion of the start article are those of its category
                 'status' => $statusToggle($status, !$isStartArticle && $user->hasPerm('publishArticle[]')
                     ? static fn (?int $target): string => $structureContext->getContext()->getUrl(['article_id' => $articleId, 'artstart' => $structureContext->artStart] + (null === $target ? [] : ['art_status' => $target]) + ArticleStatusChange::getUrlParams())
@@ -533,3 +545,48 @@ $fragment = new Fragment();
 $fragment->setVar('heading', $heading, false);
 $fragment->setVar('content', $echo, false);
 echo $fragment->parse('core/page/section.php');
+
+// --------------------------------------------- UNPUBLISHED CHANGES
+
+// the working versions with unpublished changes on this level and below it, in the look of the article list
+$rows = [];
+foreach ($changedWorkVersions as $version) {
+    $article = Article::require($version['articleId'], $version['languageId']);
+    if (0 !== $structureContext->categoryId && $article->categoryId !== $structureContext->categoryId && !in_array($structureContext->categoryId, $article->path, true)) {
+        continue;
+    }
+
+    $articleIcon = match (true) {
+        $article->id === Article::getSiteStartArticleId() => new Icon(IconName::Sitestartarticle, I18n::rawMsg('startpage')),
+        $article->isStartArticle() => new Icon(IconName::Startarticle, I18n::rawMsg('start_article')),
+        default => new Icon(IconName::Article),
+    };
+    $url = $structureContext->getContext()->getUrl(['page' => 'content/edit', 'article_id' => $article->id, 'category_id' => $article->categoryId ?? 0, 'mode' => 'edit']);
+
+    $rows[] = [
+        'attributes' => new HtmlAttributes(['data-status' => (int) $article->isOnline(), 'data-article-id' => $article->id]),
+        'id' => $article->id,
+        'name' => Html::raw('<a class="rex-u-link-expanded" href="' . $url . '">' . (string) $articleIcon->render() . ' ' . escape($article->name) . '</a>'),
+        // a working version without slices names nobody and no time
+        'editor' => User::forLogin($version['user'])?->name ?: $version['user'],
+        'date' => '' === $version['date'] ? '' : Formatter::intlDateTime($version['date']),
+    ];
+}
+
+if ($rows) {
+    // header and table like the sections of the categories and articles above
+    echo new Section(
+        header: new Translatable('version_changed_caption'),
+        content: new Table(
+            [
+                TableColumn::forKey(new Translatable('header_id'), 'id', TableColumnType::Id, hiddenLabel: true),
+                TableColumn::forKey(new Translatable('header_article_name'), 'name', attributes: new HtmlAttributes(['class' => ['rex-table-article-name']])),
+                TableColumn::forKey(new Translatable('version_changed_editor'), 'editor', attributes: new HtmlAttributes(['class' => ['rex-table-template']])),
+                TableColumn::forKey(new Translatable('version_changed_date'), 'date', TableColumnType::Date),
+            ],
+            $rows,
+            rowAttributes: static fn (array $row): HtmlAttributes => Type::instanceOf($row['attributes'], HtmlAttributes::class),
+            attributes: new HtmlAttributes(['data-hover' => true]),
+        ),
+    )->render();
+}

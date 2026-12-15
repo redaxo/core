@@ -69,6 +69,33 @@
             margin-left: -1px;
             background: var(--rex-color-text);
         }
+
+        /* a saved state of the working version: a dot in the warning color instead of a line, as it was never live */
+        &[data-draft] {
+            top: -12px;
+            width: 7px;
+            height: 7px;
+            margin-left: -3px;
+            border-radius: 50%;
+            background: var(--rex-color-warning);
+
+            &[data-selected] {
+                top: -13px;
+                width: 9px;
+                height: 9px;
+                margin-left: -4px;
+                outline: 2px solid var(--rex-color-text);
+            }
+        }
+    }
+
+    /* the stretch of time after a draft was saved belongs to no published version */
+    .rex-history-segment[data-draft] {
+        background: color-mix(in srgb, var(--rex-color-warning) 35%, var(--rex-color-surface));
+
+        &[data-past] {
+            background: color-mix(in srgb, var(--rex-color-warning) 70%, var(--rex-color-surface));
+        }
     }
 
     .rex-history-range {
