@@ -16,9 +16,10 @@ use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
-use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 
@@ -71,10 +72,7 @@ if ('' == $func) {
     $list->add = new Button(new Translatable('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, ButtonVariant::Insert, accesskey: 'add');
     $content .= (string) $list->render();
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', $title);
-    $fragment->setVar('content', $content, false);
-    $content = $fragment->parse('core/page/section.php');
+    $content = (string) new Section($title, content: Html::raw($content))->render();
 } else {
     $role = new Role();
     $source = new DatabaseStorage('rex_user_role', $id, globalFields: true);

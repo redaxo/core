@@ -25,6 +25,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Component\Icon;
@@ -230,11 +231,6 @@ final class View
             $argFields .= '<input type="hidden" name="picker" value="' . escape($picker) . '" />' . "\n";
         }
 
-        $addSubmit = '';
-        if ($closeForm && '' !== $picker) {
-            $addSubmit = (string) new Button(new Translatable('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']))->render();
-        }
-
         $panel = '';
         $panel .= '<fieldset>';
         $formElements = [];
@@ -273,24 +269,15 @@ final class View
         }
         $panel .= '</fieldset>';
 
-        $formElements = [];
-
-        $e = [];
-        $e['field'] = (string) new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+        $buttons = [new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
             'name' => 'save',
             'value' => '1',
-        ]))->render();
-        $formElements[] = $e;
+        ]))];
+        if ($closeForm && '' !== $picker) {
+            $buttons[] = new Button(new Translatable('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']));
+        }
 
-        $e = [];
-        $e['field'] = $addSubmit;
-        $formElements[] = $e;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $buttons = $fragment->parse('core/form/submit.php');
-
-        $content = (string) new Section(Html::raw($formTitle), Html::raw($panel), footer: Html::raw($buttons), variant: SectionVariant::Edit)->render();
+        $content = (string) new Section(Html::raw($formTitle), Html::raw($panel), footer: new ButtonToolbar($buttons), variant: SectionVariant::Edit)->render();
 
         $s .= ' <form action="' . Url::currentBackendPage() . '" method="post" enctype="multipart/form-data">
                 ' . CsrfToken::factory('mediapool')->getHiddenField() . '

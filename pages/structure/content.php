@@ -32,8 +32,11 @@ use Redaxo\Core\Security\ContentSecurityPolicy;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Tabs;
+use Redaxo\Core\View\Component\TabsItem;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
+use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
 
@@ -347,12 +350,11 @@ if (
         'linkAttr' => ['target' => '_blank', 'rel' => 'noopener'],
     ];
 
-    $fragment = new Fragment();
-    $fragment->setVar('id', 'rex-js-structure-content-nav', false);
-    $fragment->setVar('left', $contentNaviLeft, false);
-    $fragment->setVar('right', $contentNaviRight, false);
-
-    $contentMain = $fragment->parse('core/navigations/content.php');
+    $contentMain = (string) new Tabs(
+        array_map(TabsItem::fromNavigation(...), $contentNaviLeft),
+        array_map(TabsItem::fromNavigation(...), $contentNaviRight),
+        new HtmlAttributes(['id' => 'rex-js-structure-content-nav']),
+    )->render();
 
     // ------------------------------------------ END: CONTENT HEAD MENUE
 
