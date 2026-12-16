@@ -5,11 +5,11 @@ namespace Redaxo\Core\Form;
 use Closure;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Form\Widget\Button;
-use Redaxo\Core\Form\Widget\ButtonToolbar;
 use Redaxo\Core\Form\Widget\CancelLink;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
@@ -96,8 +96,6 @@ final class Form implements Renderable
         public readonly bool $csrf = true,
         ?array $only = null,
         array $disabled = [],
-        /** Whether the rows place their labels above the widgets instead of next to them, e.g. in narrow columns. */
-        public bool $vertical = false,
         ?array $buttons = null,
         /** Target of a cancel link next to the submit buttons; `null` for none. */
         public ?string $cancelUrl = null,
@@ -285,12 +283,7 @@ final class Form implements Renderable
         $field = $this->field($name);
         $this->rendered[$name] = true;
 
-        $row = $field->field->row($field);
-        if ($this->vertical && $row instanceof FieldRow) {
-            $row->vertical = true;
-        }
-
-        return $row->render();
+        return $field->field->row($field)->render();
     }
 
     /** Renders the bare control of the field. */
@@ -383,11 +376,12 @@ final class Form implements Renderable
     /** Renders the toolbar with the {@see self::$buttons} and the cancel link. */
     public function buttons(): Html
     {
-        return new ButtonToolbar(
-            array_map($this->createButton(...), $this->buttons),
-            null === $this->cancelUrl ? null : new CancelLink($this->cancelUrl),
-            !$this->vertical,
-        )->render();
+        $buttons = array_map($this->createButton(...), $this->buttons);
+        if (null !== $this->cancelUrl) {
+            $buttons[] = new CancelLink($this->cancelUrl);
+        }
+
+        return new ButtonToolbar($buttons)->render();
     }
 
     /**

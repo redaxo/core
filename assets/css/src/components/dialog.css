@@ -5,11 +5,13 @@
         width: min(560px, 100vw - 32px);
         max-height: calc(100dvh - 32px);
         margin: auto;
+        overflow: hidden;
         padding: 0;
-        border: 0;
-        border-radius: var(--rex-radius);
+        border: 1px solid var(--rex-color-text);
+        border-radius: 5px;
         background: var(--rex-color-surface);
-        box-shadow: var(--rex-shadow-lg);
+        /* the offset shadow in the brand color, as on the login box */
+        box-shadow: 8px 8px 0 var(--rex-color-brand);
         color: var(--rex-color-text);
 
         &::backdrop {
@@ -21,7 +23,12 @@
         width: min(440px, 100vw - 32px);
     }
 
+    /* head and footer stay, a long content scrolls */
     .rex-dialog-inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        max-height: inherit;
         margin: 0;
     }
 
@@ -32,6 +39,20 @@
         gap: 16px;
         padding: 8px 8px 8px var(--rex-gutter);
         border-bottom: 1px solid var(--rex-color-border);
+    }
+
+    /* without title only the close button remains, in the corner */
+    .rex-dialog-header:not(:has(.rex-dialog-title)) {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        padding: 0;
+        border: 0;
+
+        & ~ .rex-dialog-body {
+            padding-block-start: 28px;
+            padding-inline-end: 56px;
+        }
     }
 
     .rex-dialog-title {
@@ -58,6 +79,7 @@
     }
 
     .rex-dialog-body {
+        overflow: auto;
         padding: var(--rex-gutter);
 
         & > :last-child {
@@ -65,10 +87,18 @@
         }
     }
 
+    /* the buttons in a bar of their own, as in the form footers */
     .rex-dialog-footer {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        padding: 0 var(--rex-gutter) var(--rex-gutter);
+        padding: 14px var(--rex-gutter);
+        border-top: 1px solid var(--rex-color-border);
+        background: var(--rex-color-surface-muted);
+    }
+
+    /* the short question of a confirmation stands out */
+    .rex-dialog-confirm .rex-dialog-body {
+        font-size: var(--rex-font-size-large);
     }
 }

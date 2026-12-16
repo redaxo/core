@@ -193,7 +193,7 @@ class Collection extends Field implements ReferencesItems
     {
         $disabled = $disabled ? array_keys(FormSchema::of($this->item)->fields) : [];
 
-        return new Form($item ?? $this->newItem(), name: $name, csrf: false, vertical: true, disabled: $disabled);
+        return new Form($item ?? $this->newItem(), name: $name, csrf: false, disabled: $disabled);
     }
 
     /** @return list<object> */

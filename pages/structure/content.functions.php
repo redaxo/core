@@ -80,7 +80,6 @@ if ($user->hasPerm('article2startarticle[]')) {
         $formElements = [];
         $n = [];
         $n['field'] = (string) new Button(new Translatable('content_tostartarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tostartarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-            'class' => ['rex-form-aligned'],
             'name' => 'article2startarticle',
             'value' => '1',
             'data-rex-submit-params' => $apiParams(ArticleToStartArticle::getUrlParams()),
@@ -122,7 +121,6 @@ if (!$isStartpage && $user->hasPerm('article2category[]')) {
     $formElements = [];
     $n = [];
     $n['field'] = (string) new Button(new Translatable('content_tocategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tocategory') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-form-aligned'],
         'name' => 'article2category',
         'value' => '1',
         'data-rex-submit-params' => $apiParams(ArticleToCategory::getUrlParams()),
@@ -175,7 +173,6 @@ if ($isStartpage && $user->hasPerm('article2category[]') && $user->getComplexPer
         $formElements = [];
         $n = [];
         $n['field'] = (string) new Button(new Translatable('content_toarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_toarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-            'class' => ['rex-form-aligned'],
             'name' => 'category2article',
             'value' => '1',
             'data-rex-submit-params' => $apiParams(CategoryToArticle::getUrlParams()),
@@ -250,7 +247,6 @@ if ($user->hasPerm('copyContent[]') && $user->getComplexPerm('language')->count(
     $formElements = [];
     $n = [];
     $n['field'] = (string) new Button(new Translatable('content_submitcopycontent'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopycontent') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-form-aligned'],
         'name' => 'content_copy',
         'value' => '1',
         'data-rex-submit-params' => $apiParams(ContentCopy::getUrlParams()),
@@ -299,7 +295,6 @@ if (!$isStartpage && $user->hasPerm('moveArticle[]')) {
     $formElements = [];
     $n = [];
     $n['field'] = (string) new Button(new Translatable('content_submitmovearticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovearticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-form-aligned'],
         'name' => 'article_move',
         'value' => '1',
         'data-rex-submit-params' => $apiParams(ArticleMove::getUrlParams()),
@@ -339,7 +334,6 @@ if ($user->hasPerm('copyArticle[]')) {
     $formElements = [];
     $n = [];
     $n['field'] = (string) new Button(new Translatable('content_submitcopyarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopyarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-form-aligned'],
         'name' => 'article_copy',
         'value' => '1',
         'data-rex-submit-params' => $apiParams(ArticleCopy::getUrlParams()),
@@ -379,7 +373,6 @@ if ($isStartpage && $user->hasPerm('moveCategory[]') && $user->getComplexPerm('s
     $formElements = [];
     $n = [];
     $n['field'] = (string) new Button(new Translatable('content_submitmovecategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovecategory') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-form-aligned'],
         'name' => 'category_move',
         'value' => '1',
         'data-rex-submit-params' => $apiParams(CategoryMove::getUrlParams()),

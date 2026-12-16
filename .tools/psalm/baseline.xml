@@ -346,15 +346,6 @@
       <code><![CDATA[$message]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Console/Application.php">
-    <PossiblyFalseArgument>
-      <code><![CDATA[fileowner(Path::backend())]]></code>
-    </PossiblyFalseArgument>
-    <PossiblyInvalidArrayAccess>
-      <code><![CDATA[$currentuser['name']]]></code>
-      <code><![CDATA[$webuser['name']]]></code>
-    </PossiblyInvalidArrayAccess>
-  </file>
   <file src="src/Content/ArticleContentBase.php">
     <FalsableReturnStatement>
       <code><![CDATA[$CONTENT]]></code>
@@ -365,11 +356,6 @@
     <PossiblyFalseArgument>
       <code><![CDATA[$CONTENT]]></code>
     </PossiblyFalseArgument>
-  </file>
-  <file src="src/Content/ArticleRevision.php">
-    <NoValue>
-      <code><![CDATA[$fromRevisionId]]></code>
-    </NoValue>
   </file>
   <file src="src/Content/CategoryNavigation.php">
     <ArgumentTypeCoercion>

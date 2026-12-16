@@ -48,7 +48,7 @@ final class ArticleSliceStatusChange extends ApiFunction
         // categories the user has no permission for could be addressed
         $slice = Sql::factory();
         $slice->setQuery('SELECT revision FROM rex_article_slice WHERE id = ? AND article_id = ? AND language_id = ?', [$sliceId, $articleId, $languageId]);
-        if (1 !== $slice->getRows() || !ContentHandler::hasRevisionPerm($user, $slice->getIntValue('revision'))) {
+        if (1 !== $slice->getRows() || !ContentHandler::canEditRevision($slice->getIntValue('revision'))) {
             throw new ApiFunctionException(I18n::msg('no_rights_to_this_function'));
         }
 

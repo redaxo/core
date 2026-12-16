@@ -52,6 +52,13 @@ final class ArticleSliceReference
         );
     }
 
+    /** Replaces the references of a slice by those of the slice whose field values it took over. */
+    public static function replace(int $fromSliceId, int $toSliceId): void
+    {
+        Sql::factory()->setQuery('DELETE FROM ' . self::TABLE . ' WHERE slice_id = ?', [$toSliceId]);
+        self::copy($fromSliceId, $toSliceId);
+    }
+
     /**
      * Returns the articles (in all languages and revisions) having a slice that references the given item.
      *

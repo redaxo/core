@@ -142,28 +142,3 @@
         margin-bottom: 0;
     }
 }
-
-@layer utilities {
-    /* aligns buttons with the fields of a REDAXO form; the toolbar is moved 5px to the left */
-    @media (min-width: 992px) {
-        .rex-form-aligned {
-            margin-left: 185px;
-        }
-    }
-
-    @media (min-width: 1200px) {
-        .rex-form-aligned {
-            margin-left: 215px;
-        }
-    }
-
-    @media (min-width: 1400px) {
-        .rex-form-aligned {
-            margin-left: 305px;
-        }
-    }
-
-    :is(.table, .rex-table) + .rex-section-footer .rex-form-aligned {
-        margin-left: 0;
-    }
-}

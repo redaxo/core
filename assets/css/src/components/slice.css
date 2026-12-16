@@ -52,14 +52,59 @@
             height: auto;
         }
 
+        /* the head: number and module on the left, status and tools on the right */
+        & .rex-section-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            align-items: center;
+            padding-block: 8px;
+        }
+
+        & .rex-section-title {
+            order: -1;
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            font-size: var(--rex-font-size-small);
+            font-weight: 700;
+        }
+
         & .rex-section-options {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             align-items: center;
-            float: right;
+            margin-left: auto;
         }
+    }
 
+    /* slices are numbered in their order, the add buttons between them are not counted */
+    .rex-slices {
+        counter-reset: rex-slice;
+    }
+
+    .rex-slice:not(.rex-slice-select) {
+        counter-increment: rex-slice;
+
+        & .rex-section-title::before {
+            content: counter(rex-slice, decimal-leading-zero);
+            color: var(--rex-color-link);
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+        }
+    }
+
+    /* on the darker heads of edited slices the number keeps its color in a darker shade, on offline heads it takes the text color */
+    .rex-slice .rex-section:is([data-variant="edit"], [data-variant="add"]) .rex-section-title::before {
+        color: var(--rex-color-canvas-edit-number);
+    }
+
+    .rex-slice-offline .rex-section:not([data-variant]) .rex-section-title::before {
+        color: inherit;
+    }
+
+    .rex-slice {
         /* the buttons stay in reach while editing a long slice */
         & .rex-section-footer {
             position: sticky;
@@ -84,7 +129,7 @@
         opacity: 0.8;
 
         & .rex-section:not([data-variant]) {
-            --rex-section-color: var(--rex-color-neutral);
+            --rex-section-color: var(--rex-color-canvas-offline);
             --rex-section-header-text: var(--rex-color-on-neutral);
         }
 
@@ -98,7 +143,7 @@
                 inset: 0;
                 z-index: 100;
                 display: block;
-                background: color-mix(in srgb, var(--rex-color-neutral) 60%, transparent);
+                background: color-mix(in srgb, var(--rex-color-canvas-offline) 60%, transparent);
             }
         }
     }

@@ -28,6 +28,10 @@
         --rex-color-canvas-header: light-dark(#e9e7e0, #2b2722);
         /* headers and borders of edit and add sections on the canvas, a step darker than the canvas */
         --rex-color-canvas-edit: light-dark(#b6afa2, #39342b);
+        /* the slice number on edit heads: the link color, in light mode darkened for the contrast on canvas-edit */
+        --rex-color-canvas-edit-number: light-dark(#7a1705, #eb9a84);
+        /* headers and veil of offline slices on the canvas: the neutral color, in dark mode a step below the canvas headers so they recede */
+        --rex-color-canvas-offline: light-dark(#4e483f, #191612);
         /* frontend previews keep the white page background of the frontend */
         --rex-color-preview-bg: #fff;
         /* the construction grid drawn on the canvas */

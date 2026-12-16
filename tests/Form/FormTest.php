@@ -124,7 +124,7 @@ final class FormTest extends TestCase
     public function testButtons(): void
     {
         $form = new Form(new Settings(), csrf: false);
-        self::assertStringContainsString('<button class="rex-button rex-form-aligned" data-variant="primary" type="submit" name="settings[_button]" value="save" accesskey="s" title="Save [s]">Save</button>', (string) $form->buttons());
+        self::assertStringContainsString('<button class="rex-button" data-variant="primary" type="submit" name="settings[_button]" value="save" accesskey="s" title="Save [s]">Save</button>', (string) $form->buttons());
         self::assertStringContainsString('<button class="rex-button foo" data-variant="primary" type="submit"', (string) $form->button('save', ['class' => ['foo']]));
 
         $form = new Form(
@@ -135,7 +135,7 @@ final class FormTest extends TestCase
         );
 
         $html = (string) $form->buttons();
-        self::assertMatchesRegularExpression('/<button class="rex-button rex-form-aligned" data-variant="danger" type="submit" name="settings\[_button\]" value="reset">Reset &lt;all&gt;<\/button>\s*<button class="rex-button" data-variant="primary" [^>]*value="save"[^>]*>Store<\/button>\s*<a class="rex-button" data-variant="quiet" href="index.php\?a=1&amp;b=2" data-align="end">/', $html);
+        self::assertMatchesRegularExpression('/<button class="rex-button" data-variant="danger" type="submit" name="settings\[_button\]" value="reset">Reset &lt;all&gt;<\/button>\s*<button class="rex-button" data-variant="primary" [^>]*value="save"[^>]*>Store<\/button>\s*<a class="rex-button" data-variant="quiet" href="index.php\?a=1&amp;b=2" data-align="end">/', $html);
 
         self::assertTrue($form->submit(['title' => 'Saved', 'size' => '1']));
         self::assertFalse($form->isSubmittedBy('save'), 'no button when submitted without one, e.g. by script');
@@ -200,17 +200,6 @@ final class FormTest extends TestCase
         <?php }, ['class' => ['my-form']]);
 
         self::assertMatchesRegularExpression('/^<form [^>]*class="my-form"[^>]*><input type="hidden" name="settings\\[_submit\\]" value="1">\s*<div class="custom">.*name="settings\\[title\\]".*<\/div>\s*<\/form>$/s', $html);
-    }
-
-    public function testVertical(): void
-    {
-        $form = new Form(new Settings(), csrf: false);
-        self::assertStringNotContainsString('data-layout="vertical"', (string) $form->row('title'));
-
-        $form = new Form(new Settings(), csrf: false, vertical: true);
-        self::assertStringContainsString('data-layout="vertical"', (string) $form->row('title'));
-        self::assertStringContainsString('data-layout="vertical"', (string) $form->row('active'), 'checkbox rows as well');
-        self::assertStringNotContainsString('rex-form-aligned', (string) $form->buttons(), 'no label column to align the buttons with');
     }
 
     public function testUnknownField(): void

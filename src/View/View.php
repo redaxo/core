@@ -277,7 +277,6 @@ final class View
 
         $e = [];
         $e['field'] = (string) new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
-            'class' => ['rex-form-aligned'],
             'name' => 'save',
             'value' => '1',
         ]))->render();

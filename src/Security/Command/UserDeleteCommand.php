@@ -5,7 +5,7 @@ namespace Redaxo\Core\Security\Command;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Security\ExtensionPoint\UserDeleted;
 use Redaxo\Core\Security\User;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -56,9 +56,6 @@ final class UserDeleteCommand extends AbstractCommand
 
         User::clearInstance($user->id);
 
-        Extension::dispatch(new ExtensionPoint('USER_DELETED', '', [
-            'id' => $user->id,
-            'user' => $user,
-        ], true));
+        Extension::dispatch(new UserDeleted($user));
     }
 }

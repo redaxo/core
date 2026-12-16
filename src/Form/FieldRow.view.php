@@ -27,7 +27,6 @@ return static function (FieldRow $row): void {
     $labelTag = $group ? 'legend' : 'label' ?>
     <<?= $tag ?> <?= new HtmlAttributes([
         'class' => ['rex-field'],
-        'data-layout' => $row->vertical ? 'vertical' : null,
         ...($group ? $description : []),
     ]) ?>>
         <?php if (null !== $row->label): ?>

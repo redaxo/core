@@ -55,7 +55,7 @@ final class ArticleSliceReferenceTest extends TestCase
         ContentHandler::copyContent(self::ARTICLE, self::LINKED);
         self::assertSame([self::ARTICLE, self::LINKED], $this->findLinkingArticles());
 
-        ArticleRevision::copyContent(self::ARTICLE, 1, ArticleRevision::LIVE, ArticleRevision::WORK);
+        ArticleRevision::prepare(self::ARTICLE, 1);
         self::assertSame(2, $this->countReferences(self::ARTICLE));
 
         ContentHandler::deleteSlice($slice->id);
