@@ -197,12 +197,18 @@ jobs:
                     extensions: gd, intl, imagick, pdo_mysql
                     coverage: none # disable xdebug, pcov
 
+            # Started without waiting, it comes up while the dependencies install
+            -   name: Start MySQL
+                run: sudo systemctl start mysql.service --no-block
+
             -   name: Composer install
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
+            -   name: Wait for MySQL
+                run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
+
             -   name: Setup REDAXO
                 run: |
-                    sudo systemctl start mysql.service
                     mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
                     php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
                     php redaxo/bin/console config:set --type boolean debug.enabled true -v
