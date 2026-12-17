@@ -1,0 +1,26 @@
+.github/workflows/visual-tests.yml
+  s_1e371fc3ad8676::t_c879a6a854fc74 95
+  s_1e371fc3ad8676::t_eee82083024b56 60-63,93-94
+.github/workflows/static-analysis.yml
+  s_1e371fc3ad8676::t_eee82083024b56 200-203,207-208
+  s_1e371fc3ad8676::t_b6b8dac03b6e94 209
+.github/workflows/styles-compile.yml
+  s_1e371fc3ad8676::t_eee82083024b56 57-60,69-70
+  s_1e371fc3ad8676::t_9c2d9649b69bcd 71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a1fc07755627228b1852a3d1a76cad97a79187cc",
+  "prompts": {},
+  "sessions": {
+    "s_1e371fc3ad8676": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "50ab4ddf-ced6-4ef7-8fc9-a3c13db42c59",
+        "model": "unknown"
+      },
+      "human_author": "Markus Staab <47448731+clxmstaab@users.noreply.github.com>"
+    }
+  }
+}
