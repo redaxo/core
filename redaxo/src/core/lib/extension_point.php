@@ -19,6 +19,8 @@ class rex_extension_point
      * @param T $subject
      * @param array<string, mixed> $params
      * @param bool $readonly
+     *
+     * @psalm-suppress InvalidParamDefault checked against the T bound by subclasses, which pass a subject
      */
     public function __construct(
         private $name,
