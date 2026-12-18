@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f186a3e99990a18eaf421ec972447132",
+    "content-hash": "4f57d650e091bfbfababc692083e75e4",
     "packages": [
         {
             "name": "splitbrain/php-archive",
-            "version": "1.6.1",
+            "version": "1.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/splitbrain/php-archive.git",
-                "reference": "d9c75532a9e9bbb8688a45517b498b234a24766e"
+                "reference": "ea3903ae4c5c008504d37069c43b9fa0bb044faa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/splitbrain/php-archive/zipball/d9c75532a9e9bbb8688a45517b498b234a24766e",
-                "reference": "d9c75532a9e9bbb8688a45517b498b234a24766e",
+                "url": "https://api.github.com/repos/splitbrain/php-archive/zipball/ea3903ae4c5c008504d37069c43b9fa0bb044faa",
+                "reference": "ea3903ae4c5c008504d37069c43b9fa0bb044faa",
                 "shasum": ""
             },
             "require": {
@@ -62,7 +62,7 @@
             ],
             "support": {
                 "issues": "https://github.com/splitbrain/php-archive/issues",
-                "source": "https://github.com/splitbrain/php-archive/tree/1.6.1"
+                "source": "https://github.com/splitbrain/php-archive/tree/1.6.2"
             },
             "funding": [
                 {
@@ -70,8 +70,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-03T14:48:30+00:00",
-            "published-time": "2026-12-03T14:50:16+00:00"
+            "time": "2026-12-08T12:21:14+00:00",
+            "published-time": "2026-12-08T12:22:15+00:00"
         }
     ],
     "packages-dev": [],
