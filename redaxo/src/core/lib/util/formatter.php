@@ -93,6 +93,7 @@ abstract class rex_formatter
         }
 
         if (function_exists('strftime')) {
+            /** @psalm-suppress DeprecatedFunction */ // kept for BC
             return strftime($format, $timestamp);
         }
 

@@ -538,9 +538,11 @@ class rex_login
             $sessionConfig = rex_type::array(rex::getProperty('session', []));
 
             if (isset($sessionConfig[$env]['sid_length'])) {
+                /** @psalm-suppress DeprecatedFunction */ // opt-in config option, PHP reports the deprecation itself
                 ini_set('session.sid_length', (int) $sessionConfig[$env]['sid_length']);
             }
             if (isset($sessionConfig[$env]['sid_bits_per_character'])) {
+                /** @psalm-suppress DeprecatedFunction */ // opt-in config option, PHP reports the deprecation itself
                 ini_set('session.sid_bits_per_character', (int) $sessionConfig[$env]['sid_bits_per_character']);
             }
             if (isset($sessionConfig[$env]['save_path'])) {
