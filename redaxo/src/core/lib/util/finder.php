@@ -132,7 +132,7 @@ class rex_finder implements IteratorAggregate, Countable
     {
         $var = $recursive ? 'ignoreFilesRecursive' : 'ignoreFiles';
         if (is_array($glob)) {
-            $this->$var += $glob;
+            $this->$var = array_merge($this->$var, $glob);
         } else {
             $this->$var[] = $glob;
         }
@@ -152,7 +152,7 @@ class rex_finder implements IteratorAggregate, Countable
     {
         $var = $recursive ? 'ignoreDirsRecursive' : 'ignoreDirs';
         if (is_array($glob)) {
-            $this->$var += $glob;
+            $this->$var = array_merge($this->$var, $glob);
         } else {
             $this->$var[] = $glob;
         }
