@@ -523,7 +523,7 @@ class Zip extends Archive
         @touch($output, $fileinfo->getMtime());
         if ($header['mode']) {
             // only archives that stored a mode get one applied
-            @chmod($output, $header['mode'] & 07777);
+            @chmod($output, $header['mode'] & 0777);
         }
     }
 
