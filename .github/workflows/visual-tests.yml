@@ -164,13 +164,6 @@ jobs:
                     GH_TOKEN: ${{ secrets.BOT_TOKEN }}
                 run: gh pr merge --disable-auto "${{ github.event.pull_request.number || github.event.client_payload.pull_request.number }}"
 
-            -   name: Remove automerge label
-                uses: actions-ecosystem/action-remove-labels@2ce5d41b4b6aa8503e285553f75ed56e0a40bae0 # v1.3.0
-                if: failure() && env.writable == 1
-                with:
-                    github_token: ${{ secrets.BOT_TOKEN }}
-                    labels: automerge
-
     # Caches are scoped to the ref they were saved on: PRs can only restore the caches of their base branch.
     warm-cache:
         runs-on: ubuntu-26.04
