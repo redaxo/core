@@ -49,6 +49,7 @@ function rex_escape($value, $strategy = 'html')
         }
 
         if ($value instanceof Stringable) {
+            /** @psalm-suppress ImpureMethodCall */ // rex_escape() assumes a pure __toString()
             $value = (string) $value;
         } else {
             return $value;
