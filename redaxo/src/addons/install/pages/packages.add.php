@@ -131,7 +131,7 @@ if ($addonkey && isset($addons[$addonkey]) && !rex_addon::exists($addonkey)) {
 
         if ('published' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
-                return reset($addon1['files'])['created'] <=> reset($addon2['files'])['created'];
+                return (reset($addon1['files'])['created'] ?? '') <=> (reset($addon2['files'])['created'] ?? '');
             });
         } elseif ('downloads' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
@@ -144,7 +144,7 @@ if ($addonkey && isset($addons[$addonkey]) && !rex_addon::exists($addonkey)) {
 
         if ('published' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
-                return reset($addon2['files'])['created'] <=> reset($addon1['files'])['created'];
+                return (reset($addon2['files'])['created'] ?? '') <=> (reset($addon1['files'])['created'] ?? '');
             });
         } elseif ('downloads' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
