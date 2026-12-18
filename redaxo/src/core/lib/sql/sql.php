@@ -373,6 +373,7 @@ class rex_sql implements Iterator
         $buffered = null;
         $pdo = $this->getConnection();
         if (isset($options[self::OPT_BUFFERED])) {
+            /** @psalm-suppress DeprecatedConstant */
             $bufferedAttr = PHP_VERSION_ID >= 8_04_00 ? Mysql::ATTR_USE_BUFFERED_QUERY : PDO::MYSQL_ATTR_USE_BUFFERED_QUERY;
             $buffered = $pdo->getAttribute($bufferedAttr);
             $pdo->setAttribute($bufferedAttr, $options[self::OPT_BUFFERED]);
@@ -401,6 +402,7 @@ class rex_sql implements Iterator
             throw new rex_sql_exception('Error while executing statement "' . $this->query . '" using params ' . json_encode($params) . '! ' . $e->getMessage(), $e, $this);
         } finally {
             if (null !== $buffered) {
+                /** @psalm-suppress DeprecatedConstant */
                 $pdo->setAttribute(PHP_VERSION_ID >= 8_04_00 ? Mysql::ATTR_USE_BUFFERED_QUERY : PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, $buffered);
             }
 
@@ -2043,6 +2045,7 @@ class rex_sql implements Iterator
         $mysqlClass = PHP_VERSION_ID >= 8_04_00;
 
         if ($dbConfig->sslKey && $dbConfig->sslCert) {
+            /** @psalm-suppress DeprecatedConstant */
             $options = [
                 $mysqlClass ? Mysql::ATTR_SSL_KEY : PDO::MYSQL_ATTR_SSL_KEY => $dbConfig->sslKey,
                 $mysqlClass ? Mysql::ATTR_SSL_CERT : PDO::MYSQL_ATTR_SSL_CERT => $dbConfig->sslCert,
@@ -2050,9 +2053,11 @@ class rex_sql implements Iterator
         }
         if (true === $dbConfig->sslCa) {
             // ssl_ca = true enables SSL CA verification without specific file
+            /** @psalm-suppress DeprecatedConstant */
             $options[$mysqlClass ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA] = true;
         } elseif ($dbConfig->sslCa) {
             // ssl_ca = string path to CA file
+            /** @psalm-suppress DeprecatedConstant */
             $options[$mysqlClass ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA] = $dbConfig->sslCa;
         }
 
