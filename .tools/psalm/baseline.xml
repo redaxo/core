@@ -32,6 +32,10 @@
       <code><![CDATA[$conts]]></code>
       <code><![CDATA[$conts]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[md5($content)]]></code>
+      <code><![CDATA[md5($content)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/backup/lib/compressor.php">
     <PossiblyFalseArgument>
@@ -596,6 +600,9 @@
     <PossiblyNullArgument>
       <code><![CDATA[preg_replace('/[^a-z0-9-_.]/i', '_', rex::getVersion())]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[md5_file($archivefile)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/install/lib/api/api_package_add.php">
     <ArgumentTypeCoercion>
@@ -611,6 +618,10 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$addonkey]]></code>
     </ArgumentTypeCoercion>
+    <WeakHash>
+      <code><![CDATA[md5($addonkey . time())]]></code>
+      <code><![CDATA[md5_file($archive)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/install/lib/command/download.php">
     <ArgumentTypeCoercion>
@@ -634,6 +645,9 @@
     <PropertyTypeCoercion>
       <code><![CDATA[rex_path::basename($addonkey)]]></code>
     </PropertyTypeCoercion>
+    <WeakHash>
+      <code><![CDATA[md5_file($archivefile)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/install/lib/package/package_update.php">
     <MixedArgument>
@@ -685,6 +699,9 @@
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
     </MixedAssignment>
+    <WeakHash>
+      <code><![CDATA[md5($filename)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/install/pages/packages.add.php">
     <MixedArgument>
@@ -767,6 +784,10 @@
       <code><![CDATA[$this->media->getMediaPath()]]></code>
       <code><![CDATA[$this->media->getMediaPath()]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[md5($inputFile)]]></code>
+      <code><![CDATA[md5($this->media->getMediaPath())]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_crop.php">
     <MixedArgument>
@@ -1893,6 +1914,9 @@
     <PossiblyNullArgument>
       <code><![CDATA[$address]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[md5($currentErrors)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/phpmailer/lib/system_setting_phpmailer_errormail.php">
     <MixedArgument>
@@ -2456,6 +2480,9 @@
       <code><![CDATA[$TEMPLATE->getTemplate()]]></code>
       <code><![CDATA[$template->getKey()]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[sha1((string) time())]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/addons/structure/plugins/content/lib/article_content_editor.php">
     <MixedArgument>
@@ -3650,6 +3677,9 @@
     <PossiblyNullOperand>
       <code><![CDATA[$message]]></code>
     </PossiblyNullOperand>
+    <WeakHash>
+      <code><![CDATA[sha1($result)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/autoload.php">
     <MixedArgument>
@@ -3842,6 +3872,10 @@
     <PossiblyFalseOperand>
       <code><![CDATA[$folder2]]></code>
     </PossiblyFalseOperand>
+    <WeakHash>
+      <code><![CDATA[md5_file($f1File)]]></code>
+      <code><![CDATA[md5_file($f2File)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/console/command.php">
     <PossiblyNullArgument>
@@ -4065,6 +4099,9 @@
     <PossiblyNullOperand>
       <code><![CDATA[$fieldset]]></code>
     </PossiblyNullOperand>
+    <WeakHash>
+      <code><![CDATA[md5($namespace . $fieldset)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/form/elements/checkbox.php">
     <InvalidOperand>
@@ -4238,6 +4275,9 @@
       <code><![CDATA[$this->languageSupport['id']]]></code>
       <code><![CDATA[$this->languageSupport['id']]]></code>
     </MixedArgument>
+    <WeakHash>
+      <code><![CDATA[md5($tableName . $whereCondition . $method)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/form/form_base.php">
     <InvalidArrayOffset>
@@ -4345,6 +4385,9 @@
     <PossiblyNullOperand>
       <code><![CDATA[$sortType]]></code>
     </PossiblyNullOperand>
+    <WeakHash>
+      <code><![CDATA[md5($query)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/login/api_has_user_session.php">
     <MixedArgument>
@@ -4395,6 +4438,9 @@
     <PossiblyNullArgument>
       <code><![CDATA[rex::getProperty('session_duration')]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[sha1($instname)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/login/backend_password_policy.php">
     <ArgumentTypeCoercion>
@@ -4409,6 +4455,9 @@
     <MixedAssignment>
       <code><![CDATA[$previousPasswords]]></code>
     </MixedAssignment>
+    <WeakHash>
+      <code><![CDATA[sha1($password)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/login/complex_perm.php">
     <MixedAssignment>
@@ -4450,6 +4499,11 @@
     <PossiblyNullArgument>
       <code><![CDATA[$this->userPassword]]></code>
     </PossiblyNullArgument>
+    <WeakHash>
+      <code><![CDATA[sha1($password)]]></code>
+      <code><![CDATA[sha1($password)]]></code>
+      <code><![CDATA[sha1($password)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/login/password_policy.php">
     <PossiblyFalseArgument>
@@ -4748,6 +4802,9 @@
     <RedundantCondition>
       <code><![CDATA[$path]]></code>
     </RedundantCondition>
+    <WeakHash>
+      <code><![CDATA[md5(preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content))]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/rex.php">
     <LessSpecificReturnStatement>
@@ -5204,6 +5261,9 @@
     <PossiblyFalseArgument>
       <code><![CDATA[ini_get('suhosin.executor.include.whitelist')]]></code>
     </PossiblyFalseArgument>
+    <WeakHash>
+      <code><![CDATA[sha1($content)]]></code>
+    </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/util/string.php">
     <MixedArgument>
