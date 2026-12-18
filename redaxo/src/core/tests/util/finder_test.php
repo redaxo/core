@@ -88,6 +88,27 @@ final class rex_finder_test extends TestCase
         $this->assertIteratorContains($iterator, ['file1.txt', 'file2.yml', 'dir2', 'dir2/file4.yml', 'dir2/dir', 'dir2/dir/file5.yml']);
     }
 
+    public function testIgnoreFilesWithMultipleCalls(): void
+    {
+        $iterator = rex_finder::factory($this->getPath())
+            ->recursive()
+            ->filesOnly()
+            ->ignoreFiles('file1.txt')
+            ->ignoreFiles(['file2.yml', 'file3.txt'])
+            ->ignoreFiles(['file4.yml']);
+        $this->assertIteratorContains($iterator, ['dir2/dir/file5.yml']);
+    }
+
+    public function testIgnoreDirsWithMultipleCalls(): void
+    {
+        $iterator = rex_finder::factory($this->getPath())
+            ->recursive()
+            ->dirsOnly()
+            ->ignoreDirs('dir2')
+            ->ignoreDirs(['dir', 'foo']);
+        $this->assertIteratorContains($iterator, ['dir1']);
+    }
+
     public function testIgnoreSystemStuff(): void
     {
         $iterator = rex_finder::factory($this->getPath())->recursive()->ignoreSystemStuff(false);
