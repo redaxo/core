@@ -477,7 +477,7 @@ class rex_path
             if ('' === $out[0]) {
                 throw new rex_exception('empty binary path found.');
             }
-            return (string) $out[0];
+            return $out[0];
         }
 
         return null;

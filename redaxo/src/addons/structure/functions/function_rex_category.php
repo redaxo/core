@@ -17,7 +17,6 @@ $KAToutARR = []; // Variable definiert und vorbelegt wenn nicht existent
 
 $navigation = [];
 
-/** @psalm-suppress RedundantCondition */
 $objectId = $articleId > 0 ? $articleId : $categoryId;
 $object = rex_article::get($objectId, $clang);
 if ($object) {

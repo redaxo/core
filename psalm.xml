@@ -37,6 +37,7 @@
     </projectFiles>
     <stubs>
         <file name="redaxo/src/core/.phpstorm.meta.php" />
+        <file name="redaxo/src/core/vendor/symfony/var-dumper/Resources/functions/dump.php" />
     </stubs>
     <universalObjectCrates>
         <class name="rex_fragment" />

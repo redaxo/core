@@ -181,7 +181,6 @@ class rex
      */
     public static function getProperty($key, $default = null)
     {
-        /** @psalm-suppress TypeDoesNotContainType */
         if (!is_string($key)) {
             throw new InvalidArgumentException('Expecting $key to be string, but ' . gettype($key) . ' given!');
         }
@@ -379,6 +378,7 @@ class rex
     {
         $user = self::getProperty('user');
 
+        /** @psalm-suppress TypeDoesNotContainType */ // .phpstorm.meta.php types the property as non-nullable
         if (!$user instanceof rex_user) {
             throw new rex_exception('User object does not exist');
         }

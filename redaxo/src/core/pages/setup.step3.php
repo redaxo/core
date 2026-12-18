@@ -45,7 +45,7 @@ $sslCaFile = '';
 if ($dbConfig['ssl_ca'] ?? false) {
     if (true === $dbConfig['ssl_ca']) {
         $sslCaMode = 'system';
-    } elseif (is_string($dbConfig['ssl_ca'])) {
+    } else {
         $sslCaMode = 'file';
         $sslCaFile = $dbConfig['ssl_ca'];
     }
