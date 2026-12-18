@@ -106,6 +106,11 @@ class rex_effect_convert2img extends rex_effect_abstract
             return;
         }
 
+        // PDF: Poppler first – faster and without the Ghostscript delegate that ImageMagick policies often block
+        if ('pdf' === strtolower($ext) && false !== $fromPath && $this->convertPdfWithPoppler($fromPath, $density, (string) $color, $convertTo)) {
+            return;
+        }
+
         if (class_exists(Imagick::class)) {
             $imagick = new Imagick();
             $imagick->setResolution($density, $density);
@@ -205,6 +210,77 @@ class rex_effect_convert2img extends rex_effect_abstract
                 'notice' => rex_i18n::msg('media_manager_effect_convert2img_color_notice'),
             ],
         ];
+    }
+
+    /**
+     * Renders the first page of a PDF with Poppler (pdftocairo). Returns false if Poppler is not available or fails,
+     * so that the ImageMagick based conversion is used instead.
+     *
+     * @param array{ext: string, content-type: string} $convertTo
+     */
+    private function convertPdfWithPoppler(string $fromPath, int $density, string $color, array $convertTo): bool
+    {
+        $pdftocairo = self::getPdftocairoPath();
+        if ('' === $pdftocairo) {
+            return false;
+        }
+
+        $rgb = self::parseColor($color);
+        $transparent = null === $rgb && 'png' === $convertTo['ext'];
+
+        $toBase = rex_path::addonCache('media_manager', 'media_manager__convert2img_' . md5($fromPath) . '_poppler');
+        $toPath = $toBase . '.png';
+        rex_dir::create(dirname($toBase));
+
+        $cmd = escapeshellarg($pdftocairo) . ' -png -singlefile -f 1 -l 1 -r ' . $density . ($transparent ? ' -transp' : '')
+            . ' ' . escapeshellarg($fromPath) . ' ' . escapeshellarg($toBase) . ' 2>&1';
+        exec($cmd, $out, $ret);
+
+        $gd = 0 === $ret && is_file($toPath) ? @imagecreatefrompng($toPath) : false;
+        rex_file::delete($toPath);
+        if (false === $gd) {
+            return false;
+        }
+
+        $flat = null !== $rgb ? imagecreatetruecolor(imagesx($gd), imagesy($gd)) : false;
+        if (null !== $rgb && false !== $flat) {
+            imagefill($flat, 0, 0, (int) imagecolorallocate($flat, $rgb[0], $rgb[1], $rgb[2]));
+            imagecopy($flat, $gd, 0, 0, 0, 0, imagesx($gd), imagesy($gd));
+            $gd = $flat;
+        }
+
+        $this->media->setImage($gd);
+        $this->media->setFormat($convertTo['ext']);
+        $this->media->setHeader('Content-Type', $convertTo['content-type']);
+        $this->media->refreshImageDimensions();
+
+        return true;
+    }
+
+    /** @return array{int, int, int}|null */
+    private static function parseColor(string $color): ?array
+    {
+        $hex = ltrim(trim($color), '#');
+        if (3 === strlen($hex)) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        if (1 !== preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+            return null;
+        }
+
+        return [(int) hexdec(substr($hex, 0, 2)), (int) hexdec(substr($hex, 2, 2)), (int) hexdec(substr($hex, 4, 2))];
+    }
+
+    private static function getPdftocairoPath(): string
+    {
+        if (!function_exists('exec')) {
+            return '';
+        }
+
+        $out = [];
+        exec('command -v pdftocairo || which pdftocairo', $out, $ret);
+
+        return 0 === $ret && isset($out[0]) ? (string) $out[0] : '';
     }
 
     /** @return string */
