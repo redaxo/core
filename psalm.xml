@@ -71,11 +71,13 @@
         <InternalClass errorLevel="info" />
         <InternalMethod errorLevel="info" />
         <InternalProperty errorLevel="info" />
+        <LooseEqualityComparison errorLevel="info" />
         <MissingClassConstType errorLevel="info" />
         <MissingClosureParamType errorLevel="info" />
         <MissingClosureReturnType errorLevel="info" />
         <MissingExtensionRequirement errorLevel="suppress" />
         <MissingParamType errorLevel="info" />
+        <MissingStrictParameter errorLevel="info" />
         <PropertyNotSetInConstructor errorLevel="info" />
         <RedundantCastGivenDocblockType errorLevel="info" />
         <RedundantConditionGivenDocblockType errorLevel="info" />
