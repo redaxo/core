@@ -1877,7 +1877,7 @@ class rex_sql implements Iterator
      */
     public function getDbType(): string
     {
-        $version = $this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = rex_type::string($this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION));
 
         return false === stripos($version, 'mariadb') ? self::MYSQL : self::MARIADB;
     }
@@ -1889,7 +1889,7 @@ class rex_sql implements Iterator
      */
     public function getDbVersion(): string
     {
-        $version = $this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = rex_type::string($this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION));
 
         if (preg_match('/^(\d+\.\d+\.\d+)(?:-(\d+\.\d+\.\d+)-mariadb)?/i', $version, $match)) {
             return $match[2] ?? $match[1];
