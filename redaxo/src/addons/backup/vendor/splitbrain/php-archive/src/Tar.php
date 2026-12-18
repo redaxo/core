@@ -543,7 +543,7 @@ class Tar extends Archive
         }
         fclose($fp);
         @touch($output, $fileinfo->getMtime());
-        @chmod($output, $fileinfo->getMode());
+        @chmod($output, $fileinfo->getMode() & 0777);
     }
 
     /**
