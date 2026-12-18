@@ -4951,14 +4951,6 @@
       <code><![CDATA[$filename]]></code>
       <code><![CDATA[$pattern]]></code>
     </MixedArgument>
-    <MixedArrayAssignment>
-      <code><![CDATA[$this->$var[]]]></code>
-      <code><![CDATA[$this->$var[]]]></code>
-    </MixedArrayAssignment>
-    <MixedOperand>
-      <code><![CDATA[$this->$var]]></code>
-      <code><![CDATA[$this->$var]]></code>
-    </MixedOperand>
   </file>
   <file src="redaxo/src/core/lib/util/formatter.php">
     <FalsableReturnStatement>
