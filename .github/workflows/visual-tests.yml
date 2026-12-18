@@ -57,6 +57,10 @@ jobs:
                     ref: ${{ github.event.client_payload.pull_request.head.ref }}
                     fetch-depth: 3 # for the screenshot commit limit
 
+            # Started without waiting, it comes up while the dependencies install
+            -   name: Start MySQL
+                run: sudo systemctl start mysql.service --no-block
+
             -   name: Setup nodejs
                 uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
                 with:
@@ -86,9 +90,11 @@ jobs:
                     coverage: none # disable xdebug, pcov
                     tools: cs2pr
 
+            -   name: Wait for MySQL
+                run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
+
             -   name: Init database
                 run: |
-                    sudo systemctl start mysql.service
                     mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
                     php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
                     php redaxo/bin/console config:set --type boolean debug.enabled true -v
