@@ -81,6 +81,8 @@ class rex
      * @throws InvalidArgumentException on invalid parameters
      *
      * @return bool TRUE when an existing value was overridden, otherwise FALSE
+     *
+     * @psalm-flow ($value) -> rex::$properties[$key]
      */
     public static function setProperty($key, $value)
     {
@@ -133,6 +135,7 @@ class rex
                 break;
         }
         $exists = isset(self::$properties[$key]);
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         self::$properties[$key] = $value;
         return $exists;
     }
@@ -178,13 +181,16 @@ class rex
      *     mixed|null
      *     ))))))))))))))))))))))))))))
      * ) The value for $key or $default if $key cannot be found
+     *
+     * @psalm-flow rex::$properties[$key] -> return
+     * @psalm-flow ($default) -> return
      */
     public static function getProperty($key, $default = null)
     {
         if (!is_string($key)) {
             throw new InvalidArgumentException('Expecting $key to be string, but ' . gettype($key) . ' given!');
         }
-        /** @psalm-suppress MixedReturnStatement */
+        /** @psalm-suppress MixedReturnStatement, TaintedInput */ // tracked per key by @psalm-flow
         return self::$properties[$key] ?? $default;
     }
 

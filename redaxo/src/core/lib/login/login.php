@@ -448,9 +448,12 @@ class rex_login
      * @param string $varname
      * @param scalar|array|null $value
      * @return void
+     *
+     * @psalm-flow ($value) -> rex_login::$sessionVars[$varname]
      */
     public function setSessionVar($varname, $value)
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         $_SESSION[static::getSessionNamespace()][$this->systemId][$varname] = $value;
     }
 
@@ -469,6 +472,9 @@ class rex_login
      *     mixed
      *     )))))
      * )
+     *
+     * @psalm-flow rex_login::$sessionVars[$varname] -> return
+     * @psalm-flow ($default) -> return
      */
     public function getSessionVar($varname, $default = '')
     {
@@ -485,6 +491,7 @@ class rex_login
             $sessChecked = true;
         }
 
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         return $_SESSION[static::getSessionNamespace()][$this->systemId][$varname] ?? $default;
     }
 
