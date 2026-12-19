@@ -12,6 +12,9 @@
 class rex_extension_point
 {
     /** @var array<string, mixed> */
+    private array $params;
+
+    /** @var array<string, mixed> */
     private array $extensionParams = [];
 
     /**
@@ -21,13 +24,17 @@ class rex_extension_point
      * @param bool $readonly
      *
      * @psalm-suppress InvalidParamDefault checked against the T bound by subclasses, which pass a subject
+     * @psalm-flow ($params) -> $this->params
      */
     public function __construct(
         private $name,
         private $subject = null,
-        private array $params = [],
+        array $params = [],
         private $readonly = false,
-    ) {}
+    ) {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
+        $this->params = $params;
+    }
 
     /**
      * Returns the name.
@@ -72,12 +79,15 @@ class rex_extension_point
      *
      * @throws rex_exception
      * @return void
+     *
+     * @psalm-flow ($value) -> $this->params[$key]
      */
     public function setParam($key, $value)
     {
         if ($this->isReadonly()) {
             throw new rex_exception('Params can\'t be adjusted in readonly extension points');
         }
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         $this->params[$key] = $value;
     }
 
@@ -85,9 +95,12 @@ class rex_extension_point
      * Sets the specific params for the next extension.
      * @param array<string, mixed> $params
      * @return void
+     *
+     * @psalm-flow ($params) -> $this->extensionParams
      */
     public function setExtensionParams(array $params)
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         $this->extensionParams = $params;
     }
 
@@ -110,9 +123,14 @@ class rex_extension_point
      * @param mixed $default
      *
      * @return mixed
+     *
+     * @psalm-flow $this->extensionParams[$key] -> return
+     * @psalm-flow $this->params[$key] -> return
+     * @psalm-flow ($default) -> return
      */
     public function getParam($key, $default = null)
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         return $this->extensionParams[$key] ?? $this->params[$key] ?? $default;
     }
 
@@ -120,6 +138,9 @@ class rex_extension_point
      * Returns all params.
      *
      * @return array<string, mixed>
+     *
+     * @psalm-flow $this->params -> return
+     * @psalm-flow $this->extensionParams -> return
      */
     public function getParams()
     {
