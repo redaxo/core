@@ -115,7 +115,17 @@ $toolbar = $modal ? $languageSwitch : Extension::dispatch(new MediaListToolbar($
 // *************************************** Subpage: Media
 
 if ($fileId) {
+    // in a modal the header of the form holds the language switch; opened directly, the switch is shown above
+    // the form and the search stays with the list
+    $listToolbar = $toolbar;
+    if (!$modal) {
+        $toolbar = '';
+    }
+
     require __DIR__ . '/media.detail.php';
+
+    // after deleting the medium the list follows
+    $toolbar = $listToolbar;
 }
 
 // *************************************** SUBPAGE: "" -> MEDIEN ANZEIGEN

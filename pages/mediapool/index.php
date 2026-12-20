@@ -109,7 +109,7 @@ if ($modal) {
 echo View::title($head, '');
 
 // opened directly instead of in a modal, the pages lead back to the list
-if (!$modal && 'media' !== $subpage) {
+if (!$modal && ('media' !== $subpage || $fileId > 0)) {
     echo '<p>' . (string) new Button(new Translatable('pool_file_list'), Url::backendPage('mediapool/media', $argUrl), IconName::Back)->render() . '</p>';
 }
 
