@@ -206,6 +206,23 @@ final class View
      *
      * @internal
      */
+    /**
+     * Wraps a file input of the media pool into a drop zone (`assets/js/src/dropzone.js`): files are chosen or dropped
+     * onto it, the chosen ones are listed.
+     *
+     * @internal
+     */
+    public static function mediaPoolDropzone(string $input, bool $multiple): string
+    {
+        return '
+            <div class="rex-dropzone" data-rex-dropzone data-rex-dropzone-too-many="' . I18n::msg('pool_dropzone_too_many') . '" data-rex-dropzone-max-size="' . Request::getMaxUploadSize() . '" data-rex-dropzone-too-large="' . I18n::msg('pool_dropzone_too_large', Formatter::bytes(Request::getMaxUploadSize())) . '">
+                <p class="rex-dropzone-hint">' . (string) new Icon(IconName::AddMedia)->render() . ' ' . I18n::msg($multiple ? 'pool_dropzone_multiple' : 'pool_dropzone_single') . '<br><small>' . I18n::msg('pool_dropzone_max_size', Formatter::bytes(Request::getMaxUploadSize())) . '</small></p>
+                ' . $input . '
+                <p class="rex-dropzone-error" role="alert" hidden></p>
+                <ul class="rex-dropzone-files" hidden></ul>
+            </div>';
+    }
+
     public static function mediaPoolMediaForm(string $formTitle, string $buttonTitle, int $rexFileCategory, bool $fileChooser, bool $closeForm, MetaForm $meta): string
     {
         $s = '';
@@ -228,6 +245,10 @@ final class View
         $picker = Request::request('picker', 'string');
         if ('' !== $picker) {
             $argFields .= '<input type="hidden" name="picker" value="' . escape($picker) . '" />' . "\n";
+        }
+
+        if (Request::request('modal', 'boolean')) {
+            $argFields .= '<input type="hidden" name="modal" value="1" />' . "\n";
         }
 
         $addSubmit = '';
@@ -258,8 +279,8 @@ final class View
 
         if ($fileChooser) {
             $e = [];
-            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg('pool_file_file') . '</label>';
-            $e['field'] = '<input id="rex-mediapool-choose-file" type="file" name="file_new" />';
+            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg('pool_file_files') . '</label>';
+            $e['field'] = self::mediaPoolDropzone('<input id="rex-mediapool-choose-file" type="file" name="file_new[]" multiple />', true);
             $e['after'] = '<h3>' . I18n::msg('phpini_settings') . '</h3>
                         <dl class="rex-u-dl-horizontal rex-u-align-start">
                         ' . ((0 == ini_get('file_uploads')) ? '<dt><span class="rex-u-text-warning">' . I18n::msg('pool_upload') . '</span></dt><dd><span class="rex-u-text-warning">' . I18n::msg('pool_upload_disabled') . '</span></dd>' : '') . '

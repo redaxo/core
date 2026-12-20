@@ -116,7 +116,7 @@
     .rex-icon-online { --fa: "\f192"; }
     .rex-icon-offline { --fa: "\f111"; }
     .rex-icon-package-addon { --fa: "\f02e"; }
-    .rex-icon-password { --fa: "\f023"; }
+    .rex-icon-locked, .rex-icon-password { --fa: "\f023"; }
     .rex-icon-permissions { --fa: "\f205"; }
     .rex-icon-previous { --fa: "\f104"; }
     .rex-icon-refresh { --fa: "\f021"; }

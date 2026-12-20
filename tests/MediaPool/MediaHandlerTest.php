@@ -12,9 +12,11 @@ use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Fixtures\TestMediaMetaSchema;
 use Redaxo\Core\Http\Request;
+use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaAdding;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaListQuery;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaUpdated;
+use Redaxo\Core\MediaPool\FocusPoint;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaHandler;
 use Redaxo\Core\MediaPool\MediaKind;
@@ -377,6 +379,35 @@ final class MediaHandlerTest extends TestCase
 
         // without test mode the file must have been uploaded via http
         MediaHandler::add(['file' => new UploadedFile($srcFile, 'media_handler_test.txt'), 'category_id' => null]);
+    }
+
+    public function testEditFocusPoint(): void
+    {
+        $srcFile = self::getPath('media_handler_test.txt');
+        File::put($srcFile, 'content');
+
+        $media = MediaHandler::add([
+            'file' => new SymfonyFile($srcFile),
+            'category_id' => null,
+            'title' => 'title',
+        ], subindexing: false);
+        $filename = $media->fileName;
+
+        try {
+            self::assertNull($media->focusPoint);
+
+            $media = MediaHandler::edit($filename, Language::getCurrentId(), ['focus_point' => new FocusPoint(20, 80.5)]);
+            self::assertSame('20.0,80.5', (string) $media->focusPoint);
+
+            // other edits keep the point
+            $media = MediaHandler::edit($filename, Language::getCurrentId(), ['title' => 'other title']);
+            self::assertSame('20.0,80.5', (string) $media->focusPoint);
+
+            $media = MediaHandler::edit($filename, Language::getCurrentId(), ['focus_point' => null]);
+            self::assertNull($media->focusPoint);
+        } finally {
+            MediaHandler::delete($filename);
+        }
     }
 
     public function testEditReplacesFile(): void

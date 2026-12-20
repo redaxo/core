@@ -4,12 +4,15 @@ use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Session;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\Translation\I18n;
-use Redaxo\Core\Util\Str;
+use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
@@ -49,6 +52,13 @@ if ('' !== $picker) {
     $argFields .= '<input type="hidden" name="picker" value="' . escape($picker) . '"/>' . "\n";
 }
 
+// ----- modal mode: the page runs in a modal overlay above the media list, which is reloaded once the modal is done
+$modal = Request::request('modal', 'boolean');
+if ($modal) {
+    $argUrl['modal'] = 1;
+    $argFields .= '<input type="hidden" name="modal" value="1"/>' . "\n";
+}
+
 // -------------- CatId in Session speichern
 $fileId = Request::request('file_id', 'int');
 $fileName = Request::request('file_name', 'string');
@@ -84,15 +94,24 @@ $session->set('media[rex_file_category]', $rexFileCategory);
 $PERMALL = Core::requireUser()->getComplexPerm('media')->hasCategoryPerm(0);
 
 // -------------- Header
-$subline = Controller::getPageObject('mediapool')->getSubpages();
-
-$argUrlString = Str::buildQuery($argUrl);
-$argUrlString = $argUrlString ? '&' . $argUrlString : '';
-foreach ($subline as $sp) {
-    $sp->setHref($sp->getHref() . $argUrlString);
+// the pages besides the list open in modals above it, so there is no sub navigation; a modal is named after its page
+$head = I18n::msg('pool_media');
+if ($modal) {
+    $head = match (true) {
+        'upload' === $subpage => I18n::msg('pool_file_insert'),
+        'structure' === $subpage => I18n::msg('pool_cat_list'),
+        // media of categories the user has no permission for are shown read-only
+        $fileId > 0 => I18n::msg(Core::requireUser()->getComplexPerm('media')->hasCategoryPerm(Media::forId($fileId)?->categoryId) ? 'pool_file_edit' : 'pool_file_details'),
+        default => $head,
+    };
 }
 
-echo View::title(I18n::msg('pool_media'), $subline);
+echo View::title($head, '');
+
+// opened directly instead of in a modal, the pages lead back to the list
+if (!$modal && 'media' !== $subpage) {
+    echo '<p>' . (string) new Button(new Translatable('pool_file_list'), Url::backendPage('mediapool/media', $argUrl), IconName::Back)->render() . '</p>';
+}
 
 // -------------- Messages
 if ('' != $success) {
@@ -111,4 +130,4 @@ if ('' !== $picker && null !== $pickedMedia = Media::get($picked)) {
 }
 
 // -------------- Include Page
-Controller::includeCurrentPageSubPath(compact('picker', 'argUrl', 'argFields', 'rexFileCategory', 'rexFileCategoryName', 'PERMALL', 'fileId', 'error', 'success'));
+Controller::includeCurrentPageSubPath(compact('picker', 'modal', 'argUrl', 'argFields', 'rexFileCategory', 'rexFileCategoryName', 'PERMALL', 'fileId', 'error', 'success'));

@@ -27,6 +27,10 @@ use function Redaxo\Core\View\escape;
 assert(isset($rexFileCategory) && is_int($rexFileCategory));
 assert(isset($argFields) && is_string($argFields));
 assert(isset($fileId) && is_int($fileId));
+assert(isset($modal) && is_bool($modal));
+$success ??= '';
+$error ??= '';
+assert(is_string($success) && is_string($error));
 
 /** @var array{types?: string, picker?: string, language?: int} $argUrl */
 $argUrl ??= [];
@@ -76,7 +80,9 @@ $fragment = new Fragment();
 $fragment->setVar('elements', $formElements, false);
 
 $toolbar = '
-<form class="rex-mediapool-search" action="' . Url::currentBackendPage() . '" method="post">
+<form class="rex-mediapool-search" action="' . Url::currentBackendPage() . '" method="get">
+    <!-- a GET form replaces the query of its action, which the overlay needs to keep the search inside -->
+    <input type="hidden" name="page" value="mediapool/media" />
     ' . $argFields . '
     <input type="hidden" name="media_kind" value="' . $mediaKindValue . '" />
     <search role="search">' . $fragment->parse('core/form/input_group.php') . '</search>
@@ -98,11 +104,13 @@ $languageSwitch = View::languageSwitch(new Context([
     ...$argUrl,
     'language' => Language::getCurrentId(),
 ]));
-if ('' !== $languageSwitch) {
+// the list shows the switch in its toolbar, next to the search
+if ('' !== $languageSwitch && $fileId && !$modal) {
     echo '<div class="rex-u-clearfix">' . $languageSwitch . '</div>';
 }
 
-$toolbar = Extension::dispatch(new MediaListToolbar($subpage, $rexFileCategory > 0 ? MediaCategory::get($rexFileCategory) : null, $toolbar));
+// a modal shows a single medium: the search belongs to the list below, the language switch moves into the header
+$toolbar = $modal ? $languageSwitch : Extension::dispatch(new MediaListToolbar($subpage, $rexFileCategory > 0 ? MediaCategory::get($rexFileCategory) : null, $toolbar));
 
 // *************************************** Subpage: Media
 
@@ -111,6 +119,19 @@ if ($fileId) {
 }
 
 // *************************************** SUBPAGE: "" -> MEDIEN ANZEIGEN
+
+if (!$fileId && $modal) {
+    // the modal is done (medium added or deleted): the overlay closes and the list below loads this URL
+    $doneUrl = Url::backendPage('mediapool/media', array_filter([
+        ...array_diff_key($argUrl, ['modal' => 1]),
+        'info' => '' !== $success ? $success : Request::request('info', 'string'),
+        'warning' => '' !== $error ? $error : Request::request('warning', 'string'),
+        'picked' => Request::request('picked', 'string'),
+    ], static fn ($value) => '' !== $value));
+    echo '<div hidden ' . new HtmlAttributes(['data-rex-overlay-done' => $doneUrl])->toString() . '></div>';
+
+    return;
+}
 
 if (!$fileId) {
     require __DIR__ . '/media.list.php';
