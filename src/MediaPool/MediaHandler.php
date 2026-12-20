@@ -10,6 +10,8 @@ use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
+use Redaxo\Core\Form\Field\Text;
+use Redaxo\Core\Form\Field\Textarea;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaAdded;
@@ -18,6 +20,7 @@ use Redaxo\Core\MediaPool\ExtensionPoint\MediaDeleted;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaListQuery;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaUpdated;
 use Redaxo\Core\MetaInfo\MetaEntity;
+use Redaxo\Core\MetaInfo\MetaSchema;
 use Redaxo\Core\MetaInfo\MetaValues;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
@@ -28,6 +31,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ValueError;
 
 use function array_key_exists;
+use function array_map;
 use function count;
 use function in_array;
 use function is_array;
@@ -44,7 +48,9 @@ final class MediaHandler
 {
     private const ORDER_BY = [
         'filename',
+        'createdate',
         'updatedate',
+        'filesize',
         'title',
     ];
 
@@ -279,66 +285,35 @@ final class MediaHandler
     }
 
     /**
-     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, term?: string} $filter `category_id` is `null` for the root level
-     * @param list<array{string, 'ASC'|'DESC'}> $orderBy
+     * The columns a search term is looked up in: file names, title and the text meta fields.
+     *
+     * @return non-empty-list<string>
+     */
+    private static function searchColumns(): array
+    {
+        $columns = ['m.filename', 'm.originalname', 'l.title'];
+        foreach (MetaSchema::getFields(MetaEntity::Media) as $field) {
+            if ($field->definition->field instanceof Text || $field->definition->field instanceof Textarea) {
+                $columns[] = ('rex_media' === $field->table() ? 'm.' : 'l.') . $field->column;
+            }
+        }
+
+        return $columns;
+    }
+
+    /**
+     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string} $filter
+     *     `category_id` is `null` for the root level, `term` is searched in the file names, the title and the text meta
+     *     fields
+     * @param list<array{string, 'ASC'|'DESC'}> $orderBy the columns `filename`, `createdate`, `updatedate`, `filesize`
+     *     and `title`
      * @return list<Media>
      */
     public static function getList(array $filter = [], array $orderBy = [], ?Pager $pager = null): array
     {
         $sql = Sql::factory();
-        $where = [];
-        $queryParams = ['language_id' => Language::getCurrentId()];
-        $tables = [];
-        $tables[] = 'rex_media AS m LEFT JOIN rex_media_translation AS l ON l.media_id = m.id AND l.language_id = :language_id';
-
-        $counter = 0;
-        foreach ($filter as $type => $value) {
-            ++$counter;
-
-            switch ($type) {
-                case 'category_id':
-                    if (null === $value || is_int($value)) {
-                        $where[] = '(m.category_id <=> :search_' . $counter . ')';
-                        $queryParams['search_' . $counter] = $value;
-                    }
-                    break;
-                case 'category_id_path':
-                    if (is_int($value)) {
-                        $tables[] = 'rex_media_category AS c';
-                        $where[] = '(m.category_id = c.id AND (c.path LIKE "%|' . $value . '|%" OR c.id=' . $value . ') )';
-                        $queryParams['search_' . $counter] = $value;
-                    }
-                    break;
-                case 'types':
-                    if (is_array($value) && $value) {
-                        $where[] = 'LOWER(RIGHT(m.filename, LOCATE(".", REVERSE(m.filename))-1)) IN (' . $sql->in($value) . ')';
-                    }
-                    break;
-                case 'term':
-                    if (!is_string($value) || '' == $value) {
-                        break;
-                    }
-                    foreach (str_getcsv(trim($value), ' ', '"', '') as $i => $part) {
-                        if (!$part) {
-                            continue;
-                        }
-                        if (str_starts_with($part, 'type:') && strlen($part) > 5) {
-                            $types = explode(',', strtolower(substr($part, 5)));
-                            $where[] = 'LOWER(RIGHT(m.filename, LOCATE(".", REVERSE(m.filename))-1)) IN (' . $sql->in($types) . ')';
-
-                            continue;
-                        }
-
-                        $param = "search_{$counter}_{$i}";
-                        $where[] = '(m.filename LIKE :' . $param . ' || l.title LIKE :' . $param . ')';
-                        $queryParams[$param] = '%' . $sql->escapeLikeWildcards($part) . '%';
-                    }
-                    break;
-            }
-        }
-
-        $where = count($where) ? ' WHERE ' . implode(' AND ', $where) : '';
-        $query = 'SELECT m.filename FROM ' . implode(',', $tables) . ' ' . $where;
+        [$from, $queryParams] = self::listQuery($filter);
+        $query = 'SELECT m.filename FROM ' . $from;
 
         $orderbys = [];
         foreach ($orderBy as $orderByItem) {
@@ -387,6 +362,106 @@ final class MediaHandler
         }
 
         return $items;
+    }
+
+    /**
+     * Counts the media matching the filter per kind, e.g. for the tabs of the media list.
+     *
+     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string} $filter
+     *     see {@see getList()}, the `kind` is ignored
+     * @return array<value-of<MediaKind>, int>
+     */
+    public static function countKinds(array $filter = []): array
+    {
+        unset($filter['kind']);
+        [$from, $queryParams] = self::listQuery($filter);
+
+        $sums = [];
+        foreach (MediaKind::cases() as $kind) {
+            $sums[] = 'COUNT(CASE WHEN ' . $kind->sqlCondition('m.filetype') . ' THEN 1 END) AS ' . $kind->value;
+        }
+
+        $ep = new MediaListQuery('SELECT ' . implode(', ', $sums) . ' FROM ' . $from, $queryParams, count: true);
+        $query = Extension::dispatch($ep);
+
+        $sql = Sql::factory();
+        $sql->setQuery($query, $ep->params);
+
+        $counts = [];
+        foreach (MediaKind::cases() as $kind) {
+            $counts[$kind->value] = $sql->getIntValue($kind->value);
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The tables and conditions of a list query for the given filter.
+     *
+     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string} $filter
+     * @return array{string, array<string, scalar|null>} the part of the query after `FROM` and its parameters
+     */
+    private static function listQuery(array $filter): array
+    {
+        $sql = Sql::factory();
+        $where = [];
+        $queryParams = ['language_id' => Language::getCurrentId()];
+        $tables = [];
+        $tables[] = 'rex_media AS m LEFT JOIN rex_media_translation AS l ON l.media_id = m.id AND l.language_id = :language_id';
+
+        $counter = 0;
+        foreach ($filter as $type => $value) {
+            ++$counter;
+
+            switch ($type) {
+                case 'category_id':
+                    if (null === $value || is_int($value)) {
+                        $where[] = '(m.category_id <=> :search_' . $counter . ')';
+                        $queryParams['search_' . $counter] = $value;
+                    }
+                    break;
+                case 'category_id_path':
+                    if (is_int($value)) {
+                        $tables[] = 'rex_media_category AS c';
+                        $where[] = '(m.category_id = c.id AND (c.path LIKE "%|' . $value . '|%" OR c.id=' . $value . ') )';
+                        $queryParams['search_' . $counter] = $value;
+                    }
+                    break;
+                case 'types':
+                    if (is_array($value) && $value) {
+                        $where[] = 'LOWER(RIGHT(m.filename, LOCATE(".", REVERSE(m.filename))-1)) IN (' . $sql->in($value) . ')';
+                    }
+                    break;
+                case 'kind':
+                    if ($value instanceof MediaKind) {
+                        $where[] = $value->sqlCondition('m.filetype');
+                    }
+                    break;
+                case 'term':
+                    if (!is_string($value) || '' == $value) {
+                        break;
+                    }
+                    $searchColumns = self::searchColumns();
+                    foreach (str_getcsv(trim($value), ' ', '"', '') as $i => $part) {
+                        if (!$part) {
+                            continue;
+                        }
+                        if (str_starts_with($part, 'type:') && strlen($part) > 5) {
+                            $types = explode(',', strtolower(substr($part, 5)));
+                            $where[] = 'LOWER(RIGHT(m.filename, LOCATE(".", REVERSE(m.filename))-1)) IN (' . $sql->in($types) . ')';
+
+                            continue;
+                        }
+
+                        $param = "search_{$counter}_{$i}";
+                        $where[] = '(' . implode(' OR ', array_map(static fn (string $column): string => $column . ' LIKE :' . $param, $searchColumns)) . ')';
+                        $queryParams[$param] = '%' . $sql->escapeLikeWildcards($part) . '%';
+                    }
+                    break;
+            }
+        }
+
+        return [implode(',', $tables) . ' ' . (count($where) ? ' WHERE ' . implode(' AND ', $where) : ''), $queryParams];
     }
 
     /** @throws UserMessageException */
