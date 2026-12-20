@@ -174,9 +174,6 @@
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$success]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getSubpages]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="pages/mediapool/media.detail.php">
     <InvalidOperand>
@@ -199,9 +196,6 @@
     </PossiblyNullOperand>
   </file>
   <file src="pages/mediapool/media.list.php">
-    <InvalidScalarArgument>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </InvalidScalarArgument>
     <MixedArgument>
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$filename]]></code>
@@ -215,12 +209,6 @@
       <code><![CDATA[$fileName]]></code>
       <code><![CDATA[$filename]]></code>
     </MixedAssignment>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </PossiblyInvalidOperand>
-    <PossiblyNullOperand>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </PossiblyNullOperand>
   </file>
   <file src="pages/mediapool/structure.php">
     <MixedArgument>
