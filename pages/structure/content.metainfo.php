@@ -161,7 +161,7 @@ if (1 == $article->getRows()) {
 
 // ------------------
 
-return new Section(
+return (string) new Section(
     Html::raw('<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata')),
     Html::raw(implode('', $content)),
     collapsible: true,
