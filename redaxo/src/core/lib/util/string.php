@@ -33,6 +33,8 @@ class rex_string
      * @param string $string Input string
      *
      * @return string
+     *
+     * @psalm-taint-specialize
      */
     public static function normalizeEncoding($string)
     {
@@ -50,6 +52,8 @@ class rex_string
      * @param string $allowedChars Allowed character list
      *
      * @return string
+     *
+     * @psalm-taint-specialize
      */
     public static function normalize($string, $replaceChar = '_', $allowedChars = '')
     {

@@ -137,6 +137,7 @@ class rex_url
      *
      * @return non-empty-string
      *
+     * @psalm-taint-escape url_scheme
      * @psalm-taint-specialize
      */
     public static function media($file = '')
