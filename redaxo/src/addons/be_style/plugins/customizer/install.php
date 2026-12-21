@@ -20,7 +20,7 @@ try {
     }
 } catch (Exception $e) {
     $message = rex_i18n::msg('customizer_error_unzip') . '<br>' . $path;
-    $message .= '<br>' . $e->getMessage();
+    $message .= '<br>' . rex_escape($e->getMessage());
 }
 
 if (!$plugin->hasConfig('codemirror_darktheme')) {
