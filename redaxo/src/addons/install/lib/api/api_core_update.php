@@ -116,7 +116,7 @@ class rex_api_install_core_update extends rex_api_function
                     } catch (rex_functional_exception $e) {
                         throw new rex_functional_exception($addonkey . ': ' . $e->getMessage(), $e);
                     } catch (rex_sql_exception $e) {
-                        throw new rex_functional_exception($addonkey . ': SQL error: ' . $e->getMessage(), $e);
+                        throw new rex_functional_exception($addonkey . ': SQL error: ' . rex_escape($e->getMessage()), $e);
                     }
                 }
 
@@ -202,7 +202,7 @@ class rex_api_install_core_update extends rex_api_function
         } catch (rex_functional_exception $e) {
             $message = $e->getMessage();
         } catch (rex_sql_exception $e) {
-            $message = 'SQL error: ' . $e->getMessage();
+            $message = 'SQL error: ' . nl2br(rex_escape($e->getMessage()));
         } finally {
             rex_file::delete($archivefile);
         }

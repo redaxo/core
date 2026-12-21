@@ -117,7 +117,7 @@ class rex_scss_compiler
             rex_file::put($this->css_file, $stringCss);
         } catch (Exception $e) {
             // here we could put the exception message, but who cares ...
-            echo $e->getMessage();
+            echo rex_escape($e->getMessage());
             exit(1);
         }
     }

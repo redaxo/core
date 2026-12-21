@@ -144,7 +144,7 @@ if ('add' == $function || 'edit' == $function) {
                     $error = rex_i18n::msg('template_key_exists');
                     $save = 'nein';
                 } else {
-                    $error = $e->getMessage();
+                    $error = rex_escape($e->getMessage());
                 }
             }
         } else {
@@ -181,7 +181,7 @@ if ('add' == $function || 'edit' == $function) {
                         $error = rex_i18n::msg('template_key_exists');
                         $save = 'nein';
                     } else {
-                        $error = $e->getMessage();
+                        $error = rex_escape($e->getMessage());
                     }
                 }
             }

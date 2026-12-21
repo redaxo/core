@@ -124,7 +124,7 @@ class rex_sql_util
             try {
                 $sql->setQuery(self::prepareQuery($query));
             } catch (rex_sql_exception $e) {
-                $error .= $e->getMessage() . "\n<br />";
+                $error .= $e->getMessage() . "\n";
             }
         }
         if ($error) {

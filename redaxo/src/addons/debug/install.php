@@ -29,7 +29,7 @@ try {
     }
 } catch (Exception $e) {
     $message = rex_i18n::msg('debug_error_unzip') . '<br>' . $path;
-    $message .= '<br>' . $e->getMessage();
+    $message .= '<br>' . rex_escape($e->getMessage());
 }
 
 if ('' != $message) {
