@@ -108,12 +108,23 @@ final class Application extends SymfonyApplication
     {
         $io = new SymfonyStyle($input, $output);
 
-        if (!function_exists('posix_getuid')) {
+        // shared hosts often disable single posix functions (e.g. posix_getpwuid) while others stay available
+        if (!function_exists('posix_getuid') || !function_exists('posix_getpwuid')) {
             return;
         }
 
+        $owner = fileowner(Path::backend());
+        if (false === $owner) {
+            return;
+        }
+
+        // false for a uid without passwd entry (e.g. container volumes owned by a host user)
         $currentuser = posix_getpwuid(posix_getuid());
-        $webuser = posix_getpwuid(fileowner(Path::backend()));
+        $webuser = posix_getpwuid($owner);
+        if (false === $currentuser || false === $webuser) {
+            return;
+        }
+
         if ($currentuser['name'] !== $webuser['name']) {
             $io->warning([
                 'Current user: ' . $currentuser['name'] . "\nOwner of redaxo: " . $webuser['name'],

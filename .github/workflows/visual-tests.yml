@@ -2,7 +2,7 @@ name: Visual Regression Testing
 
 on:
     push:
-        branches: [temp]
+        branches: [temp, 5.x, 6.x]
     pull_request:
         types: [opened, synchronize, reopened, ready_for_review]
     repository_dispatch:
@@ -23,7 +23,9 @@ jobs:
     visual-tests:
         runs-on: ubuntu-26.04 # pinned because screenshots depend on the runner image
         timeout-minutes: 30
-        if: github.event_name != 'repository_dispatch' || github.event.client_payload.pull_request.head.repo.full_name == github.repository
+        if: >-
+            (github.event_name != 'push' || github.ref == 'refs/heads/temp')
+            && (github.event_name != 'repository_dispatch' || github.event.client_payload.pull_request.head.repo.full_name == github.repository)
         permissions:
             contents: write  # for Git to git apply
 
@@ -173,3 +175,34 @@ jobs:
                 with:
                     github_token: ${{ secrets.BOT_TOKEN }}
                     labels: automerge
+
+    # Caches are scoped to the ref they were saved on: PRs can only restore the caches of their base branch.
+    warm-cache:
+        runs-on: ubuntu-26.04
+        timeout-minutes: 10
+        if: github.event_name == 'push' && github.ref != 'refs/heads/temp'
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            -   name: Setup nodejs
+                uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+                with:
+                    node-version: 23
+                    cache: npm
+                    cache-dependency-path: package.json
+
+            -   name: Install npm packages
+                run: npm install
+
+            -   name: Cache Playwright browser binaries
+                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+                id: playwright-cache
+                with:
+                    path: ~/.cache/ms-playwright
+                    key: playwright-${{ hashFiles('package.json') }}
+                    lookup-only: true
+            -   name: Install Playwright browsers binaries if cache missed
+                run: npx playwright install chromium
+                if: steps.playwright-cache.outputs.cache-hit != 'true'
