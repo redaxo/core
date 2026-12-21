@@ -1,6 +1,9 @@
 /*
  Drop zones (`data-rex-dropzone`): files are dropped onto the zone around a file input or chosen with it, the chosen
  ones are listed. An input without `multiple` takes a single file, dropping several is refused with a message.
+
+ All files are sent in one request, so beyond the total size (`post_max_size`) PHP drops the whole request and beyond
+ the number of files (`max_file_uploads`) the surplus ones: both keep the form from being sent.
  */
 
 function zoneOf(event) {
@@ -29,11 +32,14 @@ function showError(zone, message) {
 }
 
 /** Lists the chosen files; those above the upload limit of the server are marked, as their upload will fail. */
-function listFiles(zone, files) {
+function listFiles(zone, input) {
+    const files = [...input.files];
     const list = zone.querySelector('.rex-dropzone-files');
     const maxSize = Number(zone.dataset.rexDropzoneMaxSize) || Infinity;
+    const maxTotal = Number(zone.dataset.rexDropzoneMaxTotal) || Infinity;
+    const maxFiles = Number(zone.dataset.rexDropzoneMaxFiles) || Infinity;
     let tooLarge = false;
-    list.replaceChildren(...[...files].map(file => {
+    list.replaceChildren(...files.map(file => {
         const item = document.createElement('li');
         const size = Object.assign(document.createElement('span'), {className: 'rex-u-text-muted', textContent: bytes(file.size)});
         item.append(file.name + ' ', size);
@@ -45,7 +51,15 @@ function listFiles(zone, files) {
         return item;
     }));
     list.hidden = !files.length;
-    showError(zone, tooLarge ? zone.dataset.rexDropzoneTooLarge : '');
+
+    let invalid = '';
+    if (files.length > maxFiles) {
+        invalid = zone.dataset.rexDropzoneTooManyFiles;
+    } else if (files.reduce((total, file) => total + file.size, 0) > maxTotal) {
+        invalid = zone.dataset.rexDropzoneTooLargeTotal;
+    }
+    input.setCustomValidity(invalid);
+    showError(zone, invalid || (tooLarge ? zone.dataset.rexDropzoneTooLarge : ''));
 }
 
 for (const type of ['dragenter', 'dragover']) {
@@ -90,6 +104,6 @@ document.addEventListener('drop', event => {
 document.addEventListener('change', event => {
     const zone = zoneOf(event);
     if (zone && event.target.matches('input[type="file"]')) {
-        listFiles(zone, event.target.files);
+        listFiles(zone, event.target);
     }
 });

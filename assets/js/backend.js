@@ -1705,11 +1705,14 @@ function showError(zone, message) {
   error.textContent = message;
   error.hidden = !message;
 }
-function listFiles(zone, files) {
+function listFiles(zone, input) {
+  const files = [...input.files];
   const list = zone.querySelector(".rex-dropzone-files");
   const maxSize = Number(zone.dataset.rexDropzoneMaxSize) || Infinity;
+  const maxTotal = Number(zone.dataset.rexDropzoneMaxTotal) || Infinity;
+  const maxFiles = Number(zone.dataset.rexDropzoneMaxFiles) || Infinity;
   let tooLarge = false;
-  list.replaceChildren(...[...files].map((file) => {
+  list.replaceChildren(...files.map((file) => {
     const item = document.createElement("li");
     const size = Object.assign(document.createElement("span"), { className: "rex-u-text-muted", textContent: bytes(file.size) });
     item.append(file.name + " ", size);
@@ -1720,7 +1723,14 @@ function listFiles(zone, files) {
     return item;
   }));
   list.hidden = !files.length;
-  showError(zone, tooLarge ? zone.dataset.rexDropzoneTooLarge : "");
+  let invalid = "";
+  if (files.length > maxFiles) {
+    invalid = zone.dataset.rexDropzoneTooManyFiles;
+  } else if (files.reduce((total, file) => total + file.size, 0) > maxTotal) {
+    invalid = zone.dataset.rexDropzoneTooLargeTotal;
+  }
+  input.setCustomValidity(invalid);
+  showError(zone, invalid || (tooLarge ? zone.dataset.rexDropzoneTooLarge : ""));
 }
 for (const type of ["dragenter", "dragover"]) {
   document.addEventListener(type, (event) => {
@@ -1757,7 +1767,7 @@ document.addEventListener("drop", (event) => {
 document.addEventListener("change", (event) => {
   const zone = zoneOf(event);
   if (zone && event.target.matches('input[type="file"]')) {
-    listFiles(zone, event.target.files);
+    listFiles(zone, event.target);
   }
 });
 
