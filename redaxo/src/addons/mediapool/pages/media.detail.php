@@ -69,11 +69,20 @@ if (rex_post('btn_update', 'string')) {
             $data['title'] = rex_request('ftitle', 'string');
 
             if ($_FILES['file_new'] ?? null) {
-                $data['file'] = rex_files('file_new', [
+                /**
+                 * The temporary path is set by PHP, the client filename is only used for its extension.
+                 *
+                 * @psalm-taint-escape file
+                 * @psalm-taint-escape ssrf
+                 * @psalm-taint-escape url_path
+                 * @psalm-taint-escape url_component
+                 */
+                $file = rex_files('file_new', [
                     ['name', 'string'],
                     ['tmp_name', 'string'],
                     ['error', 'int'],
                 ]);
+                $data['file'] = $file;
             }
 
             try {
