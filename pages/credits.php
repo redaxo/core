@@ -8,10 +8,10 @@ use Redaxo\Core\Util\Version;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridLayoutSplit;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\View;
@@ -57,10 +57,10 @@ if (Version::isUnstable($coreVersion)) {
     $coreVersion = '<i class="rex-icon rex-icon-unstable-version" title="' . I18n::msg('unstable_version') . '" role="img"></i> ' . $coreVersion;
 }
 
-$fragment = new Fragment();
-$fragment->setVar('title', 'REDAXO <small>' . $coreVersion . ' &ndash; ' . I18n::msg('credits_license') . ': MIT</small>', false);
-$fragment->setVar('body', $content, false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(
+    Html::raw('REDAXO <small>' . $coreVersion . ' &ndash; ' . I18n::msg('credits_license') . ': MIT</small>'),
+    Html::raw($content),
+)->render();
 
 $content = (string) new Table([
     new TableColumn(new Translatable('credits_name'), static fn (Addon $package): string => $package->name),
@@ -78,7 +78,4 @@ $content = (string) new Table([
     new TableColumn(new Translatable('credits_author'), static fn (Addon $package): string => (string) $package->getAuthor()),
 ], Addon::getAll(), attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('credits_caption'), false);
-$fragment->setVar('content', $content, false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(new Translatable('credits_caption'), content: Html::raw($content))->render();

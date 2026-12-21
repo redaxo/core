@@ -14,8 +14,12 @@ use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
 use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Str;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\Message;
 use Redaxo\Core\View\View;
 use Symfony\Component\HttpFoundation\File\File as SymfonyFile;
@@ -163,10 +167,7 @@ if ($diffCount > 0) {
 
         $title = I18n::msg('pool_sync_affected_files') . ' (' . $count . ')';
 
-        $fragment = new Fragment();
-        $fragment->setVar('title', $title, false);
-        $fragment->setVar('body', $panel, false);
-        $content .= $fragment->parse('core/page/section.php');
+        $content .= (string) new Section(Html::raw($title), Html::raw($panel))->render();
 
         $content .= '
                 </fieldset>
@@ -178,20 +179,20 @@ if ($diffCount > 0) {
     if ($count) {
         $title = $count > 1 ? I18n::msg('pool_files_not_writable') : I18n::msg('pool_file_not_writable');
 
-        $fragment = new Fragment();
-        $fragment->setVar('title', $title, false);
-        $fragment->setVar('body', '<ul><li>' . implode('</li><li>', $notWritable) . '</li></ul>', false);
-        $fragment->setVar('class', 'warning', false);
-        $content .= $fragment->parse('core/page/section.php');
+        $content .= (string) new Section(
+            Html::raw($title),
+            Html::raw('<ul><li>' . implode('</li><li>', $notWritable) . '</li></ul>'),
+            variant: SectionVariant::Warning,
+        )->render();
     }
 } else {
     $panel = '<p>' . I18n::msg('pool_sync_no_diffs') . '</p>';
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('pool_sync_title'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('class', 'info', false);
-    $content = $fragment->parse('core/page/section.php');
+    $content = (string) new Section(
+        new Translatable('pool_sync_title'),
+        Html::raw($panel),
+        variant: SectionVariant::Info,
+    )->render();
 }
 
 echo $content;

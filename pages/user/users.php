@@ -36,10 +36,10 @@ use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\InputGroup;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -362,11 +362,5 @@ $list->column('functions', new Translatable('user_functions'), static function (
 $list->add = new Button(new Translatable('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, ButtonVariant::Insert, accesskey: 'add');
 $content = (string) $list->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('user_caption'));
-$fragment->setVar('options', $toolbar, false);
-$fragment->setVar('content', $content, false);
-$content = $fragment->parse('core/page/section.php');
-
 echo $message;
-echo $content;
+echo new Section(new Translatable('user_caption'), content: Html::raw($content), options: Html::raw($toolbar))->render();

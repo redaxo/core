@@ -28,11 +28,14 @@ use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -283,25 +286,18 @@ if ($TPERM) {
     $fragment->setVar('elements', $formElements, false);
     $panel .= $fragment->parse('core/form/form.php');
 
-    $formElements = [];
-
-    $e = [];
-    $e['field'] = (string) new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
-        'data-rex-submit-shortcut' => true,
-        'name' => 'btn_update',
-        'value' => '1',
-    ]))->render();
-    $formElements[] = $e;
-    $e = [];
-    $e['field'] = (string) new Button(new Translatable('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'btn_delete',
-        'value' => '1',
-    ]))->render();
-    $formElements[] = $e;
-
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
+    // the header holds the search form, so the buttons stay in the body inside the edit form
+    $buttons = '<div class="rex-form-panel-footer">' . (string) new ButtonToolbar([
+        new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
+            'data-rex-submit-shortcut' => true,
+            'name' => 'btn_update',
+            'value' => '1',
+        ])),
+        new Button(new Translatable('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'btn_delete',
+            'value' => '1',
+        ])),
+    ])->render() . '</div>';
 
     if ('' != $sidebar) {
         $panel = (string) new Grid([
@@ -319,14 +315,12 @@ if ($TPERM) {
             ' . $buttons . '
         </form>';
 
-    $fragment = new Fragment();
-    $fragment->setVar('class', 'edit', false);
-    $fragment->setVar('title', I18n::msg('pool_file_edit') . $openerLink, false);
-    $fragment->setVar('options', $toolbar, false);
-    $fragment->setVar('body', $body, false);
-    $content = $fragment->parse('core/page/section.php');
-
-    echo $content;
+    echo new Section(
+        Html::raw(I18n::msg('pool_file_edit') . $openerLink),
+        Html::raw($body),
+        options: Html::raw($toolbar),
+        variant: SectionVariant::Edit,
+    )->render();
 } else {
     $panel = '';
 
@@ -377,11 +371,5 @@ if ($TPERM) {
         ])->render();
     }
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('pool_file_details') . $openerLink, false);
-    $fragment->setVar('options', $toolbar, false);
-    $fragment->setVar('body', $panel, false);
-    $content = $fragment->parse('core/page/section.php');
-
-    echo $content;
+    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel), options: Html::raw($toolbar))->render();
 }

@@ -26,16 +26,17 @@ use Redaxo\Core\Util\Pager;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\Component\Pagination;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\Component\TableRow;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -345,11 +346,9 @@ $panel .= '
     </fieldset>
 </form>';
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('pool_file_caption', $rexFileCategoryName), false);
 $addMedia = new Button(new Translatable('pool_file_insert'), Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)), IconName::AddMedia, accesskey: 'add');
-$fragment->setVar('options', '<div class="rex-button-toolbar">' . (string) $addMedia->render() . $toolbar . '</div>', false);
-$fragment->setVar('content', $panel, false);
-$content = $fragment->parse('core/page/section.php');
-
-echo $content;
+echo new Section(
+    new Translatable('pool_file_caption', $rexFileCategoryName),
+    content: Html::raw($panel),
+    options: new ButtonToolbar([$addMedia, Html::raw($toolbar)]),
+)->render();

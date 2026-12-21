@@ -18,7 +18,9 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Markdown\Markdown;
 use Redaxo\Core\Util\Timer;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 
 use function count;
 use function ini_get;
@@ -396,10 +398,7 @@ final class Controller
         $fragment->setVar('toc', $toc, false);
         $content = $fragment->parse('core/page/docs.php');
 
-        $fragment = new Fragment();
-        $fragment->setVar('title', $page->getTitle(), false);
-        $fragment->setVar('body', $content, false);
-        echo $fragment->parse('core/page/section.php');
+        echo new Section(Html::raw($page->getTitle()), Html::raw($content))->render();
 
         return null;
     }

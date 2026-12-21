@@ -10,16 +10,17 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
+use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -89,21 +90,12 @@ if ($PERMALL) {
         $OOCats = $category->getChildren();
 
         foreach ($category->getParentTree() as $parent) {
-            $n = [];
-            $n['title'] = escape($parent->name);
-            $n['href'] = $link . $parent->id;
-            $breadcrumb[] = $n;
+            $breadcrumb[] = ['title' => $parent->name, 'href' => $link . $parent->id];
         }
-        $n = [];
-        $n['title'] = escape($category->name);
-        $n['href'] = $link . $catId;
-        $breadcrumb[] = $n;
+        $breadcrumb[] = ['title' => $category->name, 'href' => $link . $catId];
     }
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('pool_kat_path'), false);
-    $fragment->setVar('items', $breadcrumb, false);
-    echo $fragment->parse('core/navigations/breadcrumb.php');
+    echo new Breadcrumb($breadcrumb, new Translatable('pool_kat_path'))->render();
 
     if ('' != $error) {
         echo Message::error($error);
@@ -156,10 +148,7 @@ if ($PERMALL) {
         attributes: new HtmlAttributes(['data-hover' => true]),
     )->render();
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('pool_kat_caption'), false);
-    $fragment->setVar('content', $table, false);
-    $content = $fragment->parse('core/page/section.php');
+    $content = (string) new Section(new Translatable('pool_kat_caption'), content: Html::raw($table))->render();
 
     if ('add_cat' == $mediaMethod || 'update_file_cat' == $mediaMethod) {
         $addMode = 'add_cat' == $mediaMethod;
