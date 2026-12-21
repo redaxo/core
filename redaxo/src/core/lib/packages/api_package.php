@@ -35,6 +35,7 @@ class rex_api_package extends rex_api_function
         }
         $reinstall = 'install' === $function && $package->isInstalled();
         $manager = rex_package_manager::factory($package);
+        /** @psalm-suppress TaintedCallable */ // $function is whitelisted above
         $success = rex_type::bool($manager->$function());
         $message = $manager->getMessage();
         $result = new rex_api_result($success, $message);
