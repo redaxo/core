@@ -488,7 +488,7 @@ class rex
      */
     public static function getVersion($format = null)
     {
-        /** @psalm-taint-escape file */
+        /** @psalm-taint-escape input */ // format is checked in setProperty()
         $version = self::getProperty('version');
 
         if ($format) {
