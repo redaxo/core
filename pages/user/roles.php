@@ -47,8 +47,6 @@ if ('delete' == $func) {
 }
 
 if ('' == $func) {
-    $title = I18n::msg('user_role_caption');
-
     $list = new DataList('SELECT id, name FROM rex_user_role ORDER BY name');
     $list->attributes = new HtmlAttributes(['data-hover' => true]);
     $editUrl = static fn (array $row): string => $list->getUrl(['func' => 'edit', 'id' => (int) $row['id']]);
@@ -72,7 +70,7 @@ if ('' == $func) {
     $list->add = new Button(new Translatable('create_user_role'), $list->getUrl(['func' => 'add']), IconName::AddUserrole, ButtonVariant::Insert, accesskey: 'add');
     $content .= (string) $list->render();
 
-    $content = (string) new Section($title, content: Html::raw($content))->render();
+    $content = new Section(new Translatable('user_role_caption'), content: Html::raw($content))->render();
 } else {
     $role = new Role();
     $source = new DatabaseStorage('rex_user_role', $id, globalFields: true);

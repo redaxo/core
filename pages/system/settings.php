@@ -155,7 +155,7 @@ $content = (string) new Table($propertyColumns, [
     [I18n::rawMsg('path'), Html::raw('<div class="rex-u-word-break">' . escape(Path::base()) . '</div>')],
 ])->render();
 
-$sideContent[] = (string) new Section(I18n::rawMsg('installation'), content: Html::raw($content))->render();
+$sideContent[] = (string) new Section(new Translatable('installation'), content: Html::raw($content))->render();
 
 $sql = Sql::factory();
 

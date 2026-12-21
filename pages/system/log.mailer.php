@@ -75,7 +75,7 @@ $content = (string) new Table([
 ]), attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
 $content = (string) new Section(
-    Html::raw(I18n::msg('mailer_log_title', $logFile)),
+    new Translatable('mailer_log_title', $logFile),
     content: Html::raw($content),
     footer: new ButtonToolbar([
         new Button(

@@ -56,6 +56,6 @@ $content = (string) new Table([
     new TableColumn('', static fn (string $line): string => $line),
 ], $rows, attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-$content = (string) new Section(Html::raw(I18n::msg('syslog_title', $logFile)), content: Html::raw($content), footer: $footer)->render();
+$content = (string) new Section(new Translatable('syslog_title', $logFile), content: Html::raw($content), footer: $footer)->render();
 
 echo $content;

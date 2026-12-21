@@ -347,10 +347,8 @@ $panel .= '
 </form>';
 
 $addMedia = new Button(new Translatable('pool_file_insert'), Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)), IconName::AddMedia, accesskey: 'add');
-$content = (string) new Section(
-    Html::raw(I18n::msg('pool_file_caption', $rexFileCategoryName)),
+echo new Section(
+    new Translatable('pool_file_caption', $rexFileCategoryName),
     content: Html::raw($panel),
     options: new ButtonToolbar([$addMedia, Html::raw($toolbar)]),
 )->render();
-
-echo $content;

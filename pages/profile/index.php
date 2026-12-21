@@ -257,7 +257,7 @@ $content .= $fragment->parse('core/form/form.php');
 $content .= '</fieldset>';
 
 $changePassword = (string) new Section(
-    Html::raw(I18n::msg($user->password ? 'profile_changepsw' : 'add_password')),
+    new Translatable($user->password ? 'profile_changepsw' : 'add_password'),
     Html::raw($content),
     footer: new ButtonToolbar([
         new Button(new Translatable('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([

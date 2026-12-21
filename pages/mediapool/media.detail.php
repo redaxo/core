@@ -286,7 +286,7 @@ if ($TPERM) {
     $fragment->setVar('elements', $formElements, false);
     $panel .= $fragment->parse('core/form/form.php');
 
-    // the buttons end the form inside the body
+    // the header holds the search form, so the buttons stay in the body inside the edit form
     $buttons = '<div class="rex-form-panel-footer">' . (string) new ButtonToolbar([
         new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
             'data-rex-submit-shortcut' => true,
@@ -315,14 +315,12 @@ if ($TPERM) {
             ' . $buttons . '
         </form>';
 
-    $content = (string) new Section(
+    echo new Section(
         Html::raw(I18n::msg('pool_file_edit') . $openerLink),
         Html::raw($body),
         options: Html::raw($toolbar),
         variant: SectionVariant::Edit,
     )->render();
-
-    echo $content;
 } else {
     $panel = '';
 
@@ -373,7 +371,5 @@ if ($TPERM) {
         ])->render();
     }
 
-    $content = (string) new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel), options: Html::raw($toolbar))->render();
-
-    echo $content;
+    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel), options: Html::raw($toolbar))->render();
 }

@@ -362,7 +362,5 @@ $list->column('functions', new Translatable('user_functions'), static function (
 $list->add = new Button(new Translatable('create_user'), Url::currentBackendPage(['func' => 'add']), IconName::AddUser, ButtonVariant::Insert, accesskey: 'add');
 $content = (string) $list->render();
 
-$content = (string) new Section(new Translatable('user_caption'), content: Html::raw($content), options: Html::raw($toolbar))->render();
-
 echo $message;
-echo $content;
+echo new Section(new Translatable('user_caption'), content: Html::raw($content), options: Html::raw($toolbar))->render();

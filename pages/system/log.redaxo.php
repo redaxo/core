@@ -135,7 +135,7 @@ if (is_file($logFile)) {
 }
 
 $content = (string) new Section(
-    Html::raw(I18n::msg('syslog_title', $logFile)),
+    new Translatable('syslog_title', $logFile),
     content: Html::raw($content),
     footer: new ButtonToolbar($buttons),
 )->render();
