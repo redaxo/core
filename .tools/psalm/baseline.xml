@@ -682,10 +682,6 @@
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
     </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$data['error']]]></code>
-      <code><![CDATA[$data['error']]]></code>
-    </MixedOperand>
   </file>
   <file src="redaxo/src/addons/install/pages/packages.add.php">
     <MixedArgument>

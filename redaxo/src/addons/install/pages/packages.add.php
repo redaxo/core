@@ -44,7 +44,7 @@ if ($addonkey && isset($addons[$addonkey]) && !rex_addon::exists($addonkey)) {
                 <td data-title="' . $package->i18n('description') . '">' . nl2br(rex_escape($addon['description'])) . '</td>
             </tr>';
 
-    if ($addon['website']) {
+    if (preg_match('{^https?://}i', $addon['website'])) {
         $content .= '
             <tr>
                 <th>' . $package->i18n('website') . '</th>
