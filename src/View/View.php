@@ -275,8 +275,10 @@ final class View
 
         if ($fileChooser) {
             $e = [];
-            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg('pool_file_files') . '</label>';
-            $e['field'] = self::mediaPoolDropzone('<input id="rex-mediapool-choose-file" type="file" name="file_new[]" multiple />', true);
+            // a picker for a single medium takes a single file, as only one can be picked
+            $multiple = 'single' !== $picker;
+            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg($multiple ? 'pool_file_files' : 'pool_file_file') . '</label>';
+            $e['field'] = self::mediaPoolDropzone('<input id="rex-mediapool-choose-file" type="file" name="file_new[]"' . ($multiple ? ' multiple' : '') . ' />', $multiple);
             $e['after'] = '<h3>' . I18n::msg('phpini_settings') . '</h3>
                         <dl class="rex-u-dl-horizontal rex-u-align-start">
                         ' . ((0 == ini_get('file_uploads')) ? '<dt><span class="rex-u-text-warning">' . I18n::msg('pool_upload') . '</span></dt><dd><span class="rex-u-text-warning">' . I18n::msg('pool_upload_disabled') . '</span></dd>' : '') . '

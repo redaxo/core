@@ -123,10 +123,13 @@ if ('' != $error) {
     $error = '';
 }
 
-// a medium just uploaded in picker mode is picked right away by the overlay
-$picked = Request::request('picked', 'string');
-if ('' !== $picker && null !== $pickedMedia = Media::get($picked)) {
-    echo '<div hidden data-rex-pick-auto ' . new HtmlAttributes(['data-rex-pick' => $pickedMedia->fileName, 'data-rex-pick-label' => $pickedMedia->title])->toString() . '></div>';
+// media just uploaded in picker mode are picked right away by the overlay
+if ('' !== $picker) {
+    foreach (Request::request('picked', 'array[string]') as $picked) {
+        if (null !== $pickedMedia = Media::get($picked)) {
+            echo '<div hidden data-rex-pick-auto ' . new HtmlAttributes(['data-rex-pick' => $pickedMedia->fileName, 'data-rex-pick-label' => $pickedMedia->title])->toString() . '></div>';
+        }
+    }
 }
 
 // -------------- Include Page

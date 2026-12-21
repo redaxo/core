@@ -123,9 +123,9 @@ class Overlay {
                 announce(this.title.textContent);
             }
 
-            const auto = this.body.querySelector('[data-rex-pick-auto]');
-            if (auto) {
-                this.pick(auto, [itemOf(auto)]);
+            const auto = [...this.body.querySelectorAll('[data-rex-pick-auto]')];
+            if (auto.length) {
+                this.pick(auto[0], auto.map(itemOf));
             }
         } catch (error) {
             if (loading.signal.aborted) {

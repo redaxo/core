@@ -134,8 +134,8 @@ if (!$fileId && $modal) {
         ...array_diff_key($argUrl, ['modal' => 1]),
         'info' => '' !== $success ? $success : Request::request('info', 'string'),
         'warning' => '' !== $error ? $error : Request::request('warning', 'string'),
-        'picked' => Request::request('picked', 'string'),
-    ], static fn ($value) => '' !== $value));
+        'picked' => Request::request('picked', 'array[string]'),
+    ], static fn ($value) => '' !== $value && [] !== $value));
     echo '<div hidden ' . new HtmlAttributes(['data-rex-overlay-done' => $doneUrl])->toString() . '></div>';
 
     return;

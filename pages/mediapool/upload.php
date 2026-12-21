@@ -5,6 +5,7 @@ use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
+use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\MediaPool\MediaHandler;
 use Redaxo\Core\MetaInfo\MetaContext;
@@ -75,8 +76,10 @@ if ('add_file' == $mediaMethod) {
 
                 // only when every file was added the form is left; otherwise it shows what happened to each file
                 if ([] === $warnings) {
-                    // in picker mode "save and pick" hands the new medium to the overlay, see pages/mediapool/index.php
-                    $picked = '' !== $picker && Request::post('saveandexit', 'boolean') ? ['picked' => $added[0]->fileName] : [];
+                    // in picker mode "save and pick" hands the new media to the overlay, see pages/mediapool/index.php
+                    $picked = '' !== $picker && Request::post('saveandexit', 'boolean')
+                        ? ['picked' => array_map(static fn (Media $media): string => $media->fileName, $added)]
+                        : [];
 
                     Response::sendRedirect(Url::backendPage('mediapool/media', ['info' => $info, ...$argUrl, ...$picked]));
                 }
