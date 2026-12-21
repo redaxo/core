@@ -181,6 +181,8 @@ class rex_string
      * @param string $argSeparator
      *
      * @return string
+     *
+     * @psalm-taint-specialize
      */
     public static function buildQuery(array $params, $argSeparator = '&')
     {

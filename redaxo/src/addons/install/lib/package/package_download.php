@@ -38,6 +38,7 @@ abstract class rex_install_package_download
         $this->archive = $archivefile;
 
         try {
+            /** @psalm-suppress TaintedTimingComparison */ // the checksum is not a secret
             if ($this->file['checksum'] != md5_file($archivefile)) {
                 $message = rex_i18n::msg('install_warning_zip_wrong_checksum');
             } elseif (!$this->isCorrectFormat($archivefile)) {
