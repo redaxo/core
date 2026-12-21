@@ -6,10 +6,12 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
-use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 
 if (!isset($logFile)) {
@@ -18,7 +20,7 @@ if (!isset($logFile)) {
 
 $rows = [];
 
-$buttons = '';
+$footer = '';
 if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
     $rows[] = I18n::msg('syslog_empty');
 } else {
@@ -44,15 +46,9 @@ if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
     }
 
     if ($url = Editor::factory()->getUrl($logFile, $lastLine)) {
-        $formElements = [];
-
-        $n = [];
-        $n['field'] = (string) new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit)->render();
-        $formElements[] = $n;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $buttons = $fragment->parse('core/form/submit.php');
+        $footer = new ButtonToolbar([
+            new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit),
+        ]);
     }
 }
 
@@ -60,10 +56,6 @@ $content = (string) new Table([
     new TableColumn('', static fn (string $line): string => $line),
 ], $rows, attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('syslog_title', $logFile), false);
-$fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
-$content = $fragment->parse('core/page/section.php');
+$content = (string) new Section(new Translatable('syslog_title', $logFile), content: Html::raw($content), footer: $footer)->render();
 
 echo $content;

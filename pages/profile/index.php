@@ -24,11 +24,14 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Str;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -253,49 +256,33 @@ $content .= $fragment->parse('core/form/form.php');
 
 $content .= '</fieldset>';
 
-$formElements = [];
-
-$n = [];
-$n['field'] = (string) new Button(new Translatable('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
-    'name' => 'upd_psw_button',
-    'value' => '1',
-]))->render();
-$formElements[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
-
-$fragment = new Fragment();
-$fragment->setVar('class', 'edit', false);
-$fragment->setVar('title', I18n::msg($user->password ? 'profile_changepsw' : 'add_password'), false);
-$fragment->setVar('body', $content, false);
-$fragment->setVar('buttons', $buttons, false);
-$changePassword = $fragment->parse('core/page/section.php');
+$changePassword = (string) new Section(
+    new Translatable($user->password ? 'profile_changepsw' : 'add_password'),
+    Html::raw($content),
+    footer: new ButtonToolbar([
+        new Button(new Translatable('profile_save_psw'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'upd_psw_button',
+            'value' => '1',
+        ])),
+    ]),
+    variant: SectionVariant::Edit,
+)->render();
 
 $content = '<fieldset>' . $confirmField('rex-id-user-passkey');
 $content .= '<input type="hidden" name="passkey" data-auth-passkey="' . escape($webauthn->getCreateArgs()) . '"/>';
 $content .= '</fieldset>';
 
-$formElements = [];
-
-$n = [];
-$n['field'] = (string) new Button(new Translatable('passkey_add'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
-    'name' => 'add_passkey',
-    'value' => '1',
-]))->render();
-$formElements[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
-
-$fragment = new Fragment();
-$fragment->setVar('class', 'edit', false);
-$fragment->setVar('title', I18n::msg('passkey_add'), false);
-$fragment->setVar('body', $content, false);
-$fragment->setVar('buttons', $buttons, false);
-$addPasskey = $fragment->parse('core/page/section.php');
+$addPasskey = (string) new Section(
+    new Translatable('passkey_add'),
+    Html::raw($content),
+    footer: new ButtonToolbar([
+        new Button(new Translatable('passkey_add'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'add_passkey',
+            'value' => '1',
+        ])),
+    ]),
+    variant: SectionVariant::Edit,
+)->render();
 
 $half = [new GridColumnRule(Breakpoint::Md, width: 6)];
 $columns = [new GridColumn(Html::raw('

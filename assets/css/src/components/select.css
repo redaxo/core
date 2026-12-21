@@ -3,16 +3,31 @@
 @layer components {
     select.rex-input:not([multiple], [size]),
     .rex-select-toggle {
+        --rex-select-icon-color: var(--rex-color-text-muted);
+
         appearance: none;
         margin-block: 0;
-        padding-right: 28px;
+        padding-right: 34px;
         border-color: var(--rex-color-border-input);
         border-radius: var(--rex-radius);
         background-color: var(--rex-color-surface);
         box-shadow: none;
-        background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
-        background-position: right 15px center, right 10px center;
-        background-size: 5px 5px;
+        /* an open chevron of two strokes, each the diagonal of a square */
+        background-image:
+            linear-gradient(
+                to top right,
+                transparent calc(50% - 1px),
+                var(--rex-select-icon-color) calc(50% - 1px) calc(50% + 1px),
+                transparent calc(50% + 1px)
+            ),
+            linear-gradient(
+                to top left,
+                transparent calc(50% - 1px),
+                var(--rex-select-icon-color) calc(50% - 1px) calc(50% + 1px),
+                transparent calc(50% + 1px)
+            );
+        background-position: right 17px center, right 11px center;
+        background-size: 6px 6px;
         background-repeat: no-repeat;
         cursor: pointer;
     }
@@ -43,8 +58,9 @@
         }
     }
 
-    /* in input groups both behave like an add-on: as wide as their content */
-    .rex-input-group > select.rex-input,
+    /* in input groups both behave like an add-on: as wide as their content; lists (like the one of the link and media
+       list widgets) fill the group */
+    .rex-input-group > select.rex-input:not([multiple], [size]),
     .rex-input-group > .rex-select {
         flex: none;
         width: auto;
@@ -148,11 +164,12 @@
             cursor: not-allowed;
         }
 
+        /* the options of a multiple select show a box like the checkboxes of the forms */
         [aria-multiselectable="true"] & {
-            padding-left: 30px;
+            padding-left: 34px;
 
             [role="group"] > & {
-                padding-left: 38px;
+                padding-left: 42px;
             }
 
             &::before {
@@ -160,12 +177,13 @@
                 position: absolute;
                 top: 50%;
                 left: 10px;
-                width: 12px;
-                height: 12px;
-                margin-top: -6px;
-                border: 1px solid var(--rex-color-border-strong);
-                border-radius: 2px;
-                background: var(--rex-color-surface);
+                box-sizing: border-box;
+                width: 16px;
+                height: 16px;
+                margin-top: -8px;
+                border: 1px solid var(--rex-color-border-input);
+                border-radius: 3px;
+                background: var(--rex-color-surface) center / 12px 12px no-repeat;
             }
 
             [role="group"] > &::before {
@@ -176,8 +194,9 @@
                 font-weight: inherit;
 
                 &::before {
-                    border-color: var(--rex-color-link);
-                    background: var(--rex-color-link) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E") center / 10px no-repeat;
+                    border-color: var(--rex-color-accent);
+                    background-color: var(--rex-color-accent);
+                    background-image: var(--rex-check-mark);
                 }
             }
         }

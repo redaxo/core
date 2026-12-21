@@ -28,9 +28,9 @@ use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -138,10 +138,7 @@ $content = '
     <p>' . I18n::msg('delete_cache_description') . '</p>
     <p>' . (string) new Button(new Translatable('delete_cache'), Url::currentBackendPage(['func' => 'generate'] + $csrfToken->getUrlParams()), IconName::Delete, ButtonVariant::Danger)->render() . '</p>';
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('system_features'));
-$fragment->setVar('body', $content, false);
-$sideContent[] = $fragment->parse('core/page/section.php');
+$sideContent[] = (string) new Section(new Translatable('system_features'), Html::raw($content))->render();
 
 // table of properties: the label as header of each row
 $propertyColumns = [
@@ -158,10 +155,7 @@ $content = (string) new Table($propertyColumns, [
     [I18n::rawMsg('path'), Html::raw('<div class="rex-u-word-break">' . escape(Path::base()) . '</div>')],
 ])->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::rawMsg('installation'));
-$fragment->setVar('content', $content, false);
-$sideContent[] = $fragment->parse('core/page/section.php');
+$sideContent[] = (string) new Section(new Translatable('installation'), content: Html::raw($content))->render();
 
 $sql = Sql::factory();
 
@@ -171,10 +165,7 @@ $content = (string) new Table($propertyColumns, [
     [I18n::rawMsg('host'), $dbconfig->host],
 ])->render();
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('database'));
-$fragment->setVar('content', $content, false);
-$sideContent[] = $fragment->parse('core/page/section.php');
+$sideContent[] = (string) new Section(new Translatable('database'), content: Html::raw($content))->render();
 
 $addresses = static fn (array $addresses): string => escape(implode(', ', array_map(static fn (Address $address) => $address->toString(), $addresses)));
 
@@ -187,15 +178,10 @@ if ($mailer instanceof Mailer) {
         [I18n::rawMsg('mailer_archive'), Html::raw(I18n::msg($mailer->archive ? 'activated' : 'deactivated'))],
     ])->render();
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('mailer'));
-    $fragment->setVar('content', $content, false);
+    $sideContent[] = (string) new Section(new Translatable('mailer'), content: Html::raw($content))->render();
 } else {
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('mailer'));
-    $fragment->setVar('body', Message::error(escape((string) $mailerError)), false);
+    $sideContent[] = (string) new Section(new Translatable('mailer'), Html::raw(Message::error(escape((string) $mailerError))))->render();
 }
-$sideContent[] = $fragment->parse('core/page/section.php');
 
 $mainContent[] = $systemForm->render();
 

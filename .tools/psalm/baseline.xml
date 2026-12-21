@@ -67,49 +67,6 @@
       <code><![CDATA[$label]]></code>
     </MixedOperand>
   </file>
-  <file src="fragments/core/form/input_group.php">
-    <MixedArgument>
-      <code><![CDATA[$leftSide]]></code>
-      <code><![CDATA[$rightSide]]></code>
-    </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[$element['after']]]></code>
-      <code><![CDATA[$element['before']]]></code>
-      <code><![CDATA[$element['left']]]></code>
-      <code><![CDATA[$element['right']]]></code>
-    </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$after]]></code>
-      <code><![CDATA[$before]]></code>
-      <code><![CDATA[$element]]></code>
-      <code><![CDATA[$field]]></code>
-      <code><![CDATA[$leftSide]]></code>
-      <code><![CDATA[$rightSide]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$after]]></code>
-      <code><![CDATA[$before]]></code>
-      <code><![CDATA[$element['class']]]></code>
-      <code><![CDATA[$element['id']]]></code>
-      <code><![CDATA[$field]]></code>
-      <code><![CDATA[$field]]></code>
-      <code><![CDATA[$field]]></code>
-      <code><![CDATA[$leftSide]]></code>
-      <code><![CDATA[$rightSide]]></code>
-    </MixedOperand>
-  </file>
-  <file src="fragments/core/form/submit.php">
-    <MixedArrayAccess>
-      <code><![CDATA[$element['field']]]></code>
-    </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$element]]></code>
-      <code><![CDATA[$field]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$field]]></code>
-    </MixedOperand>
-  </file>
   <file src="fragments/core/page/docs.php">
     <MixedArgument>
       <code><![CDATA[$this->getVar('content')]]></code>

@@ -23,13 +23,13 @@ use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\Component\TableRow;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -243,10 +243,7 @@ $content .= (string) new Table(
 
 echo $message;
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('language_caption'), false);
-$fragment->setVar('content', $content, false);
-$content = $fragment->parse('core/page/section.php');
+$content = (string) new Section(new Translatable('language_caption'), content: Html::raw($content))->render();
 
 if ('add' == $func || 'edit' == $func) {
     $content = '

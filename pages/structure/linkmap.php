@@ -9,10 +9,12 @@ use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridLayoutSplit;
-use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\View;
 
@@ -43,10 +45,10 @@ $category = Category::get($categoryId);
 $navigation = [];
 if ($category) {
     foreach ($category->getParentTree() as $parent) {
-        $n = [];
-        $n['title'] = str_replace(' ', '&nbsp;', escape($parent->name));
-        $n['href'] = $context->getUrl(['category_id' => $parent->id]);
-        $navigation[] = $n;
+        $navigation[] = [
+            'title' => Html::raw(str_replace(' ', '&nbsp;', escape($parent->name))),
+            'href' => $context->getUrl(['category_id' => $parent->id]),
+        ];
     }
 }
 
@@ -54,27 +56,18 @@ echo View::title('<i class="rex-icon rex-icon-linkmap" aria-hidden="true"></i> L
 
 $title = '<a href="' . $context->getUrl(['category_id' => 0]) . '"><i class="rex-icon rex-icon-structure-root-level" aria-hidden="true"></i> ' . I18n::msg('root_level') . '</a>';
 
-$fragment = new Fragment();
-$fragment->setVar('title', $title, false);
-$fragment->setVar('items', $navigation, false);
-echo $fragment->parse('core/navigations/breadcrumb.php');
+echo new Breadcrumb($navigation, Html::raw($title))->render();
 
 $content = [];
 
 $categoryTree = new CategoryTree($context);
 $panel = $categoryTree->getTree($categoryId);
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('linkmap_categories'), false);
-$fragment->setVar('content', $panel, false);
-$content[] = $fragment->parse('core/page/section.php');
+$content[] = new Section(new Translatable('linkmap_categories'), content: Html::raw($panel));
 
 $articleList = new ArticleList();
 $panel = $articleList->getList($categoryId);
 
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('linkmap_articles'), false);
-$fragment->setVar('content', $panel, false);
-$content[] = $fragment->parse('core/page/section.php');
+$content[] = new Section(new Translatable('linkmap_articles'), content: Html::raw($panel));
 
-echo new Grid(array_map(Html::raw(...), $content), layout: new GridLayoutSplit(Breakpoint::Sm))->render();
+echo new Grid($content, layout: new GridLayoutSplit(Breakpoint::Sm))->render();

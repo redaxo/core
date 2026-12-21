@@ -31,6 +31,7 @@ use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
@@ -40,6 +41,7 @@ use Redaxo\Core\View\Component\GridLayoutTiles;
 use Redaxo\Core\View\Component\GridTileSize;
 use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\Component\Pagination;
 use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\SegmentedControl;
@@ -49,7 +51,6 @@ use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\Component\TableRow;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -299,17 +300,14 @@ if ($hasCategoryPerm) {
 
     $field = '';
     if ($filecat->getRows() > 0) {
-        $e = [];
-        $e['field'] = $catsSel->render();
-        $e['left'] = I18n::msg('pool_changecat_selectedmedia_prefix');
-        $e['right'] = (string) new Button(new Translatable('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, variant: ButtonVariant::Field, type: 'submit', attributes: new HtmlAttributes([
-            'name' => 'media_method',
-            'value' => 'updatecat_selectedmedia',
-        ]))->render();
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', [$e], false);
-        $field .= '<div class="rex-truncate-dropdown">' . $fragment->parse('core/form/input_group.php') . '</div>';
+        $field .= '<div class="rex-truncate-dropdown">' . (string) new InputGroup([
+            new Translatable('pool_changecat_selectedmedia_prefix'),
+            $catsSel,
+            new Button(new Translatable('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, type: 'submit', attributes: new HtmlAttributes([
+                'name' => 'media_method',
+                'value' => 'updatecat_selectedmedia',
+            ])),
+        ])->render() . '</div>';
     }
 
     $buttons = [
@@ -462,12 +460,12 @@ $panel .= '
 </form>';
 
 $title = $mediaAll ? I18n::msg('pool_all_media') : escape($rexFileCategoryName);
-$toolbarButtons = (string) new Button(new Translatable('pool_file_insert'), Url::backendPage('mediapool/upload', $argUrl), IconName::AddMedia, accesskey: 'add', attributes: $modalLink)->render();
+$addMedia = new Button(new Translatable('pool_file_insert'), Url::backendPage('mediapool/upload', $argUrl), IconName::AddMedia, accesskey: 'add', attributes: $modalLink);
 
 $main = new Section(
     title: Html::raw($title . ' <small class="rex-u-text-muted">' . (1 === $pager->getRowCount() ? I18n::msg('pool_result_count_one') : I18n::msg('pool_result_count', (string) $pager->getRowCount())) . '</small>'),
     content: Html::raw($panel),
-    options: Html::raw('<div class="rex-button-toolbar">' . $toolbarButtons . '</div>'),
+    options: new ButtonToolbar([$addMedia]),
     header: Html::raw($filterBar),
 );
 

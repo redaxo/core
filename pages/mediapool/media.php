@@ -3,6 +3,7 @@
 use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\Input;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
@@ -16,13 +17,10 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
-use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
-use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\View;
-
-use function Redaxo\Core\View\escape;
 
 assert(isset($rexFileCategory) && is_int($rexFileCategory));
 assert(isset($argFields) && is_string($argFields));
@@ -71,13 +69,13 @@ $selSort = new SelectInput(
     attributes: new HtmlAttributes(['data-rex-autosubmit' => true, 'aria-label' => I18n::rawMsg('pool_sort')]),
 );
 
-$formElements = [];
-$n = [];
-$n['field'] = '<input class="rex-input" type="text" name="media_name" id="be_search-media-name" value="' . escape($mediaName) . '" placeholder="' . I18n::msg('pool_search_placeholder') . '" aria-label="' . I18n::msg('pool_search') . '" />';
-$n['right'] = (string) new Button(new Translatable('pool_search'), icon: IconName::Search, variant: ButtonVariant::Field, hiddenLabel: true, type: 'submit')->render();
-$formElements[] = $n;
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
+$searchGroup = new InputGroup([
+    new Input('media_name', $mediaName, 'be_search-media-name', attributes: new HtmlAttributes([
+        'placeholder' => I18n::rawMsg('pool_search_placeholder'),
+        'aria-label' => I18n::rawMsg('pool_search'),
+    ])),
+    new Button(new Translatable('pool_search'), icon: IconName::Search, hiddenLabel: true, type: 'submit'),
+], search: true);
 
 $toolbar = '
 <form class="rex-mediapool-search" action="' . Url::currentBackendPage() . '" method="get">
@@ -85,7 +83,7 @@ $toolbar = '
     <input type="hidden" name="page" value="mediapool/media" />
     ' . $argFields . '
     <input type="hidden" name="media_kind" value="' . $mediaKindValue . '" />
-    <search role="search">' . $fragment->parse('core/form/input_group.php') . '</search>
+    ' . (string) $searchGroup->render() . '
     ' . (string) $selSort->render() . '
 </form>';
 

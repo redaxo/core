@@ -23,8 +23,12 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
@@ -111,11 +115,11 @@ final class ArticleContentEditor extends ArticleContentBase
 
             $panel .= Extension::dispatch(new SlicePreview(ArticleSlice::fromSql($artDataSql), $content));
 
-            $fragment = new Fragment();
-            $fragment->setVar('title', $this->getSliceHeading($moduleKey), false);
-            $fragment->setVar('options', $this->getSliceMenu($artDataSql), false);
-            $fragment->setVar('body', $panel, false);
-            $section = $fragment->parse('core/page/section.php');
+            $section = (string) new Section(
+                Html::raw($this->getSliceHeading($moduleKey)),
+                Html::raw($panel),
+                options: Html::raw($this->getSliceMenu($artDataSql)),
+            )->render();
 
             $statusName = $sliceStatus ? 'online' : 'offline';
 
@@ -263,25 +267,14 @@ final class ArticleContentEditor extends ArticleContentBase
         $items = [];
         if (isset($this->moduleSelect[$this->contentSectionId])) {
             foreach ($this->moduleSelect[$this->contentSectionId] as $module) {
-                $item = [];
-                $item['key'] = $module['key'];
-                $item['title'] = escape($module['name']);
-                $item['href'] = $context->getUrl(['module' => $module['key']]) . '#slice-add-pos-' . $position;
-                /**
-                 * It is intended to pass raw values to fragment here.
-                 * @psalm-taint-escape html
-                 * @psalm-taint-escape has_quotes
-                 */
-                $item = $item;
-                $items[] = $item;
+                $items[] = [
+                    'title' => $module['name'],
+                    'href' => $context->getUrl(['module' => $module['key']]) . '#slice-add-pos-' . $position,
+                ];
             }
         }
 
-        $fragment = new Fragment();
-        $fragment->setVar('block', true);
-        $fragment->setVar('button_label', I18n::msg('add_block'));
-        $fragment->setVar('items', $items, false);
-        $select = $fragment->parse('core/structure/content/module_select.php');
+        $select = (string) new Dropdown($items, label: new Translatable('add_block'), block: true, variant: ButtonVariant::Insert)->render();
         $select = Extension::dispatch(new ContentPageModuleSelect($this->article, $this->contentSectionId, $sliceId, $select));
         $fragment = new Fragment();
         $fragment->setVar('attributes', ['class' => ['rex-slice', 'rex-slice-select'], 'id' => 'slice-add-pos-' . $position], false);
@@ -367,24 +360,15 @@ final class ArticleContentEditor extends ArticleContentBase
             $msg .= Message::success($this->success);
         }
 
-        $formElements = [];
-
-        $n = [];
-        $n['field'] = (string) new Button(new Translatable('add_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => 'btn_save', 'value' => '1']))->render();
-        $formElements[] = $n;
-
-        $n = [];
-        $n['field'] = (string) new Button(
-            new Translatable('form_abort'),
-            Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'language' => $this->languageId, 'content_section_id' => $this->contentSectionId]) . '#slice-add-pos-' . $this->sliceAddPosition,
-            variant: ButtonVariant::Quiet,
-            attributes: new HtmlAttributes(['data-align' => 'end']),
-        )->render();
-        $formElements[] = $n;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $sliceFooter = $fragment->parse('core/form/submit.php');
+        $sliceFooter = new ButtonToolbar([
+            new Button(new Translatable('add_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes(['name' => 'btn_save', 'value' => '1'])),
+            new Button(
+                new Translatable('form_abort'),
+                Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'language' => $this->languageId, 'content_section_id' => $this->contentSectionId]) . '#slice-add-pos-' . $this->sliceAddPosition,
+                variant: ButtonVariant::Quiet,
+                attributes: new HtmlAttributes(['data-align' => 'end']),
+            ),
+        ]);
 
         $panel = '
                 <fieldset>
@@ -400,13 +384,12 @@ final class ArticleContentEditor extends ArticleContentBase
                 </fieldset>
                         ';
 
-        $fragment = new Fragment();
-        $fragment->setVar('before', $msg, false);
-        $fragment->setVar('class', 'add', false);
-        $fragment->setVar('title', I18n::msg('module') . ': ' . escape($module::name()), false);
-        $fragment->setVar('body', $panel, false);
-        $fragment->setVar('footer', $sliceFooter, false);
-        $sliceContent = $fragment->parse('core/page/section.php');
+        $sliceContent = $msg . (string) new Section(
+            Html::raw(I18n::msg('module') . ': ' . escape($module::name())),
+            Html::raw($panel),
+            footer: $sliceFooter,
+            variant: SectionVariant::Add,
+        )->render();
 
         $fragment = new Fragment();
         $fragment->setVar('attributes', ['class' => ['rex-slice']], false);
@@ -427,35 +410,23 @@ final class ArticleContentEditor extends ArticleContentBase
             }
         }
 
-        $formElements = [];
-
-        $n = [];
-        $n['field'] = (string) new Button(new Translatable('save_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', tooltip: I18n::rawMsg('save_and_close_tooltip'), attributes: new HtmlAttributes([
-            'name' => 'btn_save',
-            'value' => '1',
-        ]))->render();
-        $formElements[] = $n;
-
-        $n = [];
-        $n['field'] = (string) new Button(new Translatable('update_block'), accesskey: 'apply', type: 'submit', tooltip: I18n::rawMsg('save_and_goon_tooltip'), attributes: new HtmlAttributes([
-            'name' => 'btn_update',
-            'value' => '1',
-            'data-rex-submit-shortcut' => true,
-        ]))->render();
-        $formElements[] = $n;
-
-        $n = [];
-        $n['field'] = (string) new Button(
-            new Translatable('form_abort'),
-            Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'content_section_id' => $contentSectionId, 'language' => $this->languageId]) . '#slice' . $sliceId,
-            variant: ButtonVariant::Quiet,
-            attributes: new HtmlAttributes(['data-align' => 'end']),
-        )->render();
-        $formElements[] = $n;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $sliceFooter = $fragment->parse('core/form/submit.php');
+        $sliceFooter = new ButtonToolbar([
+            new Button(new Translatable('save_block'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', tooltip: I18n::rawMsg('save_and_close_tooltip'), attributes: new HtmlAttributes([
+                'name' => 'btn_save',
+                'value' => '1',
+            ])),
+            new Button(new Translatable('update_block'), accesskey: 'apply', type: 'submit', tooltip: I18n::rawMsg('save_and_goon_tooltip'), attributes: new HtmlAttributes([
+                'name' => 'btn_update',
+                'value' => '1',
+                'data-rex-submit-shortcut' => true,
+            ])),
+            new Button(
+                new Translatable('form_abort'),
+                Url::currentBackendPage(['article_id' => $this->articleId, 'slice_id' => $sliceId, 'content_section_id' => $contentSectionId, 'language' => $this->languageId]) . '#slice' . $sliceId,
+                variant: ButtonVariant::Quiet,
+                attributes: new HtmlAttributes(['data-align' => 'end']),
+            ),
+        ]);
 
         $moduleInput = Module::exists($moduleKey) ? $this->renderModuleInput($slice) : '';
 
@@ -472,13 +443,13 @@ final class ArticleContentEditor extends ArticleContentBase
                     </div>
                 </fieldset>';
 
-        $fragment = new Fragment();
-        $fragment->setVar('class', 'edit', false);
-        $fragment->setVar('title', $this->getSliceHeading($moduleKey), false);
-        $fragment->setVar('options', $this->getSliceMenu($artDataSql), false);
-        $fragment->setVar('body', $panel, false);
-        $fragment->setVar('footer', $sliceFooter, false);
-        $sliceContent = $fragment->parse('core/page/section.php');
+        $sliceContent = (string) new Section(
+            Html::raw($this->getSliceHeading($moduleKey)),
+            Html::raw($panel),
+            footer: $sliceFooter,
+            options: Html::raw($this->getSliceMenu($artDataSql)),
+            variant: SectionVariant::Edit,
+        )->render();
 
         $fragment = new Fragment();
         $fragment->setVar('attributes', ['class' => ['rex-slice'], 'id' => 'slice' . $sliceId], false);
