@@ -54,7 +54,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../redaxo/src/addons/mediapool/lib/media_category.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $data of static method rex_media_service::addMedia() expects array{category_id: int, title: string, file: array{name: string, path?: string, tmp_name?: string, error?: int}}, array{title: mixed, category_id: int, filename: mixed, file: array{name: mixed, path: non-empty-string}} given.',
+    'rawMessage' => 'Parameter #1 $data of static method rex_media_service::addMedia() expects array{category_id: int, title: string, file: array{name: string, path?: string, tmp_name?: string, error?: int}}, array{title: mixed, category_id: int, filename: string, file: array{name: string, path: non-empty-string}} given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/addons/mediapool/pages/sync.php',
 ];
