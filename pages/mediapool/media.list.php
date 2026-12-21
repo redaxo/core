@@ -238,7 +238,7 @@ $context = new Context([
 // a search within a category can be widened to all categories
 if ('' !== $mediaName && !$mediaAll) {
     echo Message::info(
-        I18n::msg(0 === $rexFileCategory ? 'pool_search_scope_root' : 'pool_search_scope', escape($rexFileCategoryName))
+        I18n::msg(0 === $rexFileCategory ? 'pool_search_scope_root' : 'pool_search_scope', $rexFileCategoryName)
         . ' <a href="' . $context->getUrl(['rex_file_category' => 0, 'media_all' => 1]) . '">' . I18n::msg('pool_search_all_categories') . '</a>',
     );
 }
