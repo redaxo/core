@@ -465,8 +465,7 @@ class rex_i18n
      *
      * @return non-empty-string the validated locale
      *
-     * @psalm-taint-escape file
-     * @psalm-taint-escape include
+     * @psalm-taint-escape input
      * @psalm-taint-specialize
      */
     private static function validateLocale(string $locale): string

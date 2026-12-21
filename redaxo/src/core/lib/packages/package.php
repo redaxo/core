@@ -122,6 +122,11 @@ abstract class rex_package implements rex_package_interface
     /** @return string */
     abstract public function getPackageId();
 
+    /**
+     * The name is the name of the package folder.
+     *
+     * @psalm-taint-escape input
+     */
     public function getName()
     {
         return $this->name;
@@ -147,17 +152,25 @@ abstract class rex_package implements rex_package_interface
         return rex_config::remove($this->getPackageId(), $key);
     }
 
+    /** @psalm-flow ($value) -> $this->properties[$key] */
     public function setProperty($key, $value)
     {
         if (!is_string($key)) {
             throw new InvalidArgumentException('Expecting $key to be string, but ' . gettype($key) . ' given!');
         }
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         $this->properties[$key] = $value;
     }
 
+    /**
+     * @psalm-flow $this->properties[$key] -> return
+     * @psalm-flow ($default) -> return
+     * @psalm-taint-specialize
+     */
     public function getProperty($key, $default = null)
     {
         if ($this->hasProperty($key)) {
+            /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
             return $this->properties[$key];
         }
         return $default;
@@ -300,6 +313,7 @@ abstract class rex_package implements rex_package_interface
                     continue;
                 }
                 if ('supportpage' !== $key) {
+                    /** @psalm-taint-escape input */ // package.yml and lang files are part of the code
                     $value = rex_i18n::translateArray($value, false, $this->i18n(...));
                 } elseif (null !== $value && !preg_match('@^https?://@i', $value)) {
                     $value = 'https://' . $value;
