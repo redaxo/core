@@ -40,7 +40,6 @@ use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\DataList;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
