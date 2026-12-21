@@ -89,26 +89,31 @@ class rex_addon extends rex_package implements rex_addon_interface
         return 'addon';
     }
 
+    /** @psalm-taint-specialize */
     public function getPath($file = '')
     {
         return rex_path::addon($this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getAssetsPath($file = '')
     {
         return rex_path::addonAssets($this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getAssetsUrl($file = '')
     {
         return rex_url::addonAssets($this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getDataPath($file = '')
     {
         return rex_path::addonData($this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getCachePath($file = '')
     {
         return rex_path::addonCache($this->getName(), $file);
