@@ -51,10 +51,14 @@ final class User
     #[Checkbox(
         new Translatable('user_admin'),
         note: new Translatable('user_admin_note'),
+        switch: true,
     )]
     public bool $admin = false;
 
-    #[Checkbox(new Translatable('user_status_active'))]
+    #[Checkbox(
+        new Translatable('user_status_active'),
+        switch: true,
+    )]
     public bool $status = true;
 
     /** Resets the failed login attempts; rendered by the page, as the label shows the current count. */
