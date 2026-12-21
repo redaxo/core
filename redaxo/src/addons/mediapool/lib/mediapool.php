@@ -10,6 +10,9 @@ final class rex_mediapool
      *
      * @param string $mediaName Dateiname
      * @param bool $doSubindexing
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-specialize
      */
     public static function filename(string $mediaName, $doSubindexing = true): string
     {

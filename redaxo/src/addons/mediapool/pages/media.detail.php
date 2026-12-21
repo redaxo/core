@@ -63,6 +63,7 @@ if (rex_post('btn_update', 'string')) {
         } elseif (!$perm->hasCategoryPerm($gf->getValue('category_id')) || !$perm->hasCategoryPerm($rexFileCategory)) {
             $error = rex_i18n::msg('no_rights_to_this_function');
         } else {
+            /** @psalm-taint-escape file */ // normalized by rex_mediapool::filename()
             $filename = (string) $gf->getValue('filename');
             $data = [];
             $data['category_id'] = $rexFileCategory;
