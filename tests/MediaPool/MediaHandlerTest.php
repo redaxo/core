@@ -410,6 +410,46 @@ final class MediaHandlerTest extends TestCase
         }
     }
 
+    #[DataProvider('provideEditReplacingFileResetsFocusPoint')]
+    public function testEditReplacingFileResetsFocusPoint(?string $expected, int $width, int $height): void
+    {
+        $srcFile = self::getPath('focus.gif');
+        File::put($srcFile, self::gif(40, 30));
+
+        $filename = MediaHandler::add([
+            'file' => new SymfonyFile($srcFile),
+            'category_id' => null,
+            'title' => 'title',
+        ], subindexing: false)->fileName;
+
+        try {
+            MediaHandler::edit($filename, 1, ['focus_point' => new FocusPoint(20, 80)]);
+
+            $newFile = self::getPath('replacement.gif');
+            File::put($newFile, self::gif($width, $height));
+
+            // the picker sends the point it shows, which is the one of the previous image
+            $media = MediaHandler::edit($filename, 1, ['file' => new SymfonyFile($newFile), 'focus_point' => new FocusPoint(20, 80)]);
+
+            self::assertSame($expected, $media->focusPoint?->__toString());
+        } finally {
+            MediaHandler::delete($filename);
+        }
+    }
+
+    /** @return iterable<string, array{?string, int, int}> */
+    public static function provideEditReplacingFileResetsFocusPoint(): iterable
+    {
+        yield 'same size' => ['20.0,80.0', 40, 30];
+        yield 'other size' => [null, 30, 40];
+    }
+
+    /** A GIF of the given size, reduced to what `getimagesize()` reads. */
+    private static function gif(int $width, int $height): string
+    {
+        return 'GIF89a' . pack('vv', $width, $height) . "\x80\x00\x00\x00\x00\x00\xff\xff\xff" . ',' . pack('vvvv', 0, 0, $width, $height) . "\x00\x02\x02\x44\x01\x00;";
+    }
+
     public function testEditReplacesFile(): void
     {
         $srcFile = self::getPath('media_handler_test.txt');

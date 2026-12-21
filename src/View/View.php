@@ -203,11 +203,6 @@ final class View
     }
 
     /**
-     * Ausgabe des Medienpool Formulars.
-     *
-     * @internal
-     */
-    /**
      * Wraps a file input of the media pool into a drop zone (`assets/js/src/dropzone.js`): files are chosen or dropped
      * onto it, the chosen ones are listed.
      *
@@ -224,6 +219,11 @@ final class View
             </div>';
     }
 
+    /**
+     * Ausgabe des Medienpool Formulars.
+     *
+     * @internal
+     */
     public static function mediaPoolMediaForm(string $formTitle, string $buttonTitle, int $rexFileCategory, bool $fileChooser, bool $closeForm, MetaForm $meta): string
     {
         $s = '';

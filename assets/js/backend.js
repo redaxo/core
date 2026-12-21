@@ -286,6 +286,8 @@ var pickers = {
     picker: multiple ? "multiple" : "single",
     types: types?.join(","),
     rex_file_category: category,
+    // a given category is shown on its own, not the list of all media kept in the session
+    media_all: category == null ? void 0 : 0,
     file_name: file
   }),
   article: ({ multiple, category, language }) => backendUrl("linkmap", {
