@@ -71,6 +71,9 @@ class rex_install_webservice
      */
     public static function getArchive($url)
     {
+        /** @psalm-taint-escape ssrf */ // the url is given by the redaxo.org webservice
+        $url = (string) $url;
+
         try {
             $socket = rex_socket::factoryUrl($url);
             // Only apply secure SSL config for redaxo.org URLs
