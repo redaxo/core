@@ -278,7 +278,7 @@ final class FormFields
         $data->language = 1;
         $data->date = new DateTimeImmutable('2030-06-15');
         $data->dateTime = new DateTimeImmutable('2030-06-15 14:30');
-        $data->time = '09:30';
+        $data->time = '09:30:00';
         $data->article = Article::get(2);
         $data->articles = array_values(array_filter([Article::get(1), Article::get(2)]));
         $data->medium = Media::get('redaxo_2018_berlin_sticker.jpg');

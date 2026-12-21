@@ -28,7 +28,7 @@
         }
 
         &[readonly] {
-            background-color: var(--rex-color-bg);
+            background-color: var(--rex-color-surface-readonly);
         }
 
         &[disabled],
