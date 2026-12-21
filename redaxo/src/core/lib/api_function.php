@@ -339,7 +339,14 @@ class rex_api_result
         return $this->requiresReboot;
     }
 
-    /** @return string|null */
+    /**
+     * The message is checked by the html sink of the constructor.
+     *
+     * @return string|null
+     *
+     * @psalm-taint-escape html
+     * @psalm-taint-escape has_quotes
+     */
     public function getFormattedMessage()
     {
         if (null === $this->message) {
@@ -355,7 +362,12 @@ class rex_api_result
     /**
      * Returns end-user friendly statusmessage.
      *
+     * The message is checked by the html sink of the constructor.
+     *
      * @return string|null a statusmessage
+     *
+     * @psalm-taint-escape html
+     * @psalm-taint-escape has_quotes
      */
     public function getMessage()
     {
