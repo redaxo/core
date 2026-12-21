@@ -32,7 +32,7 @@ const pairs = [
     ['inverse-text-strong', ['inverse-bg', 'inverse-bg-strong'], TEXT],
     ['inverse-link', ['inverse-bg', 'inverse-bg-strong'], TEXT],
     ['inverse-bg-strong', ['inverse-text', 'inverse-text-strong'], TEXT],
-    ['border-input', ['bg', 'surface', 'surface-subtle', 'edit-subtle'], UI],
+    ['border-input', ['bg', 'surface', 'surface-subtle', 'surface-readonly', 'edit-subtle'], UI],
     ['focus', ['bg', 'surface', 'surface-subtle', 'edit-subtle'], UI],
     ['info-edge', ['info-subtle', 'bg', 'surface'], UI],
     ['success-edge', ['success-subtle', 'bg', 'surface'], UI],

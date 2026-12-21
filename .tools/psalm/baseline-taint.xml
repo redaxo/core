@@ -1,25 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="6.16.1@f1f5de594dc76faf8784e02d3dc4716c91c6f6ac">
-  <file src="fragments/core/fe_ooops.php">
-    <TaintedHtml>
-      <code><![CDATA[$this->getVar('content', '')]]></code>
-    </TaintedHtml>
-    <TaintedTextWithQuotes>
-      <code><![CDATA[$this->getVar('content', '')]]></code>
-    </TaintedTextWithQuotes>
-  </file>
-  <file src="fragments/core/page/docs.php">
-    <TaintedHtml>
-      <code><![CDATA[$this->getVar('content')]]></code>
-      <code><![CDATA[$this->getVar('sidebar')]]></code>
-      <code><![CDATA[$this->getVar('toc')]]></code>
-    </TaintedHtml>
-    <TaintedTextWithQuotes>
-      <code><![CDATA[$this->getVar('content')]]></code>
-      <code><![CDATA[$this->getVar('sidebar')]]></code>
-      <code><![CDATA[$this->getVar('toc')]]></code>
-    </TaintedTextWithQuotes>
-  </file>
   <file src="src/Backend/Controller.php">
     <TaintedExtract>
       <code><![CDATA[$__context]]></code>

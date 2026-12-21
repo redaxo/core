@@ -31,7 +31,8 @@
    outer grid and its breakpoints; elsewhere, e.g. in a split or tiles layout, it is an ordinary grid
 
  The values are literal rules, as style attributes are not allowed by the Content-Security-Policy. They set custom
- properties that the layouts read; `--rex-grid-gap` on a column is the gap of its grid.
+ properties that the layouts read; `--rex-grid-gap` on a column is the gap of its grid, `--rex-grid-in-row` is 1
+ on the columns of a split layout while they share one row (e.g. to align a checkbox with the fields beside it).
  */
 
 @layer components {
@@ -167,6 +168,8 @@
 
     /* at every width: split layouts in one row */
     .rex-grid[data-layout="split"]:not([data-from]) > * {
+        --rex-grid-in-row: 1;
+
         flex: var(--rex-grid-flex);
         min-inline-size: var(--rex-grid-min);
         max-inline-size: var(--rex-grid-max);
@@ -335,6 +338,8 @@
     @container rex-grid (min-width: 576px) {
         /* from sm: split layouts in one row */
         .rex-grid[data-layout="split"]:is(:not([data-from]), [data-from="sm"]) > * {
+            --rex-grid-in-row: 1;
+
             flex: var(--rex-grid-flex);
             min-inline-size: var(--rex-grid-min);
             max-inline-size: var(--rex-grid-max);
@@ -504,6 +509,8 @@
     @container rex-grid (min-width: 712px) {
         /* from md: split layouts in one row */
         .rex-grid[data-layout="split"]:is(:not([data-from]), [data-from="sm"], [data-from="md"]) > * {
+            --rex-grid-in-row: 1;
+
             flex: var(--rex-grid-flex);
             min-inline-size: var(--rex-grid-min);
             max-inline-size: var(--rex-grid-max);
@@ -673,6 +680,8 @@
     @container rex-grid (min-width: 890px) {
         /* from lg: split layouts in one row */
         .rex-grid[data-layout="split"]:is(:not([data-from]), [data-from="sm"], [data-from="md"], [data-from="lg"]) > * {
+            --rex-grid-in-row: 1;
+
             flex: var(--rex-grid-flex);
             min-inline-size: var(--rex-grid-min);
             max-inline-size: var(--rex-grid-max);
@@ -842,6 +851,8 @@
     @container rex-grid (min-width: 1090px) {
         /* from xl: split layouts in one row */
         .rex-grid[data-layout="split"]:is(:not([data-from]), [data-from="sm"], [data-from="md"], [data-from="lg"], [data-from="xl"]) > * {
+            --rex-grid-in-row: 1;
+
             flex: var(--rex-grid-flex);
             min-inline-size: var(--rex-grid-min);
             max-inline-size: var(--rex-grid-max);

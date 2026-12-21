@@ -42,6 +42,17 @@ final class WidgetTest extends TestCase
         self::assertMatchesRegularExpression('/<label>\s*<input type="checkbox" name="active" value="1" checked aria-describedby="([\w-]+-error)" aria-invalid="true">\s*Active\s*<\/label>.*<p class="rex-field-error" id="\1">Wrong<\/p>/s', $html, 'the error describes the checkbox');
     }
 
+    public function testCheckboxInputAsSwitch(): void
+    {
+        $checkbox = (string) new CheckboxInput('active', 'Active')->render();
+        $switch = (string) new CheckboxInput('active', 'Active', switch: true)->render();
+
+        self::assertStringContainsString('<div class="rex-check">', $checkbox);
+        self::assertStringNotContainsString('role="switch"', $checkbox);
+        self::assertStringContainsString('<div class="rex-check" data-variant="switch">', $switch);
+        self::assertStringContainsString('<input type="checkbox" name="active" value="1" role="switch">', $switch);
+    }
+
     public function testFieldRowTexts(): void
     {
         I18n::addMsg('widget_test_note', 'Use <code>{0}</code>');

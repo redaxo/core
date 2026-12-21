@@ -28,6 +28,7 @@ use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\Component\Pagination;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
@@ -222,17 +223,14 @@ if ($hasCategoryPerm) {
 
     $field = '';
     if ($filecat->getRows() > 0) {
-        $e = [];
-        $e['field'] = $catsSel->render();
-        $e['left'] = I18n::msg('pool_changecat_selectedmedia_prefix');
-        $e['right'] = (string) new Button(new Translatable('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, variant: ButtonVariant::Field, type: 'submit', attributes: new HtmlAttributes([
-            'name' => 'media_method',
-            'value' => 'updatecat_selectedmedia',
-        ]))->render();
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', [$e], false);
-        $field .= '<div class="rex-truncate-dropdown">' . $fragment->parse('core/form/input_group.php') . '</div>';
+        $field .= '<div class="rex-truncate-dropdown">' . (string) new InputGroup([
+            new Translatable('pool_changecat_selectedmedia_prefix'),
+            $catsSel,
+            new Button(new Translatable('pool_changecat_selectedmedia_suffix'), icon: IconName::Move, type: 'submit', attributes: new HtmlAttributes([
+                'name' => 'media_method',
+                'value' => 'updatecat_selectedmedia',
+            ])),
+        ])->render() . '</div>';
     }
 
     $buttons = [
