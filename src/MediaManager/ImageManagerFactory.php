@@ -211,7 +211,7 @@ final class ImageManagerFactory
         }
 
         try {
-            $manager->decode($sample);
+            $manager->decodeBinary($sample);
 
             return true;
         } catch (Throwable) {

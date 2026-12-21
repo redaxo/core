@@ -58,7 +58,12 @@ final class UserRemoveAuthMethod extends ApiFunction
         }
 
         User::clearInstance($userId);
-        BackendLogin::requireCurrent()->changedPassword(null);
+
+        // the session holds the password hash of the logged-in user (of the impersonator while impersonating)
+        $login = BackendLogin::requireCurrent();
+        if ($userId === Core::requireUser()->id && !$login->getImpersonator()) {
+            $login->changedPassword(null);
+        }
 
         Extension::dispatch(new UserUpdated(User::require($userId), $previous));
 

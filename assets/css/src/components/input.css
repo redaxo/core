@@ -1,8 +1,10 @@
 /*
  Input fields (`.rex-input` on `<input>`, `<select>` and `<textarea>`), `data-size` `sm` or `xs`; invalid fields have
- `aria-invalid="true"`. Input groups (`.rex-input-group`) attach text (`.rex-input-group-text`) and buttons
+ `aria-invalid="true"`. Editable fields share one background, read-only fields (like the value of a media or link
+ widget) recede into the page background, disabled fields are muted and lose the strong border. Input groups (`.rex-input-group`) attach text (`.rex-input-group-text`) and buttons
  (`.rex-input-group-actions`) to a field. Checkboxes and radio buttons sit in their label (`.rex-check`,
- `data-layout="inline"` side by side). `.rex-field-value` shows a value in place of a field.
+ `data-layout="inline"` side by side, `data-variant="switch"` shows the checkbox as a switch). `.rex-field-value`
+ shows a value in place of a field.
  */
 
 @layer components {
@@ -12,9 +14,8 @@
         margin: 0;
         padding: 6px 12px;
         border: 1px solid var(--rex-color-border-input);
-        border-radius: 0;
-        background: var(--rex-color-surface-subtle);
-        box-shadow: var(--rex-shadow-inset);
+        border-radius: var(--rex-radius);
+        background-color: var(--rex-color-surface);
         color: var(--rex-color-text);
         font: inherit;
         font-size: var(--rex-font-size);
@@ -25,22 +26,20 @@
             border-color: var(--rex-color-focus);
         }
 
-        &:focus:not([readonly]) {
-            background: var(--rex-color-surface);
-        }
-
         &::placeholder {
             color: var(--rex-color-text-muted);
             opacity: 1;
         }
 
-        /* read-only fields (like the value of a media or link widget) keep the border of the other fields */
-        &:is(:disabled, [readonly]) {
-            background: var(--rex-color-surface-muted);
+        &[readonly] {
+            background-color: var(--rex-color-surface-readonly);
         }
 
+        /* the muted text tells disabled fields from read-only ones also in dark mode, where both backgrounds are close */
         &:disabled {
             border-color: var(--rex-color-border-strong);
+            background-color: var(--rex-color-surface-muted);
+            color: var(--rex-color-text-muted);
             cursor: not-allowed;
         }
 
@@ -54,6 +53,71 @@
             height: 36px;
             padding-left: 10px;
             line-height: inherit;
+        }
+
+        /* the swatch fills the field */
+        &[type="color"] {
+            width: 64px;
+            height: 36px;
+            padding: 3px;
+            cursor: pointer;
+
+            &::-webkit-color-swatch-wrapper {
+                padding: 0;
+            }
+
+            /* separate rules, a browser drops a selector list with a pseudo-element it does not know */
+            &::-webkit-color-swatch {
+                border: 0;
+                border-radius: 2px;
+            }
+
+            &::-moz-color-swatch {
+                border: 0;
+                border-radius: 2px;
+            }
+        }
+
+        /* a range slider draws its own track (see forms.css) */
+        &[type="range"] {
+            height: 36px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        /* the button choosing the files looks like a REDAXO button */
+        &[type="file"] {
+            padding: 3px;
+            cursor: pointer;
+
+            &::file-selector-button {
+                margin: 0 10px 0 0;
+                padding: 2px 10px;
+                border: 1px solid var(--rex-color-border-strong);
+                border-radius: 2px;
+                background: var(--rex-color-control);
+                color: var(--rex-color-text);
+                font: inherit;
+                cursor: inherit;
+                transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+            }
+
+            &:hover::file-selector-button {
+                border-color: var(--rex-color-border-input);
+                background: var(--rex-color-control-hover);
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                &::file-selector-button {
+                    transition: none;
+                }
+            }
         }
 
         &[data-size="sm"] {
@@ -108,6 +172,13 @@
         & > .rex-input-group-actions:not(:first-child) > :first-child {
             border-start-start-radius: 0;
             border-end-start-radius: 0;
+        }
+
+        &[data-size="sm"] > :is(.rex-input, .rex-input-group-text, .rex-input-group-actions > .rex-button) {
+            height: 30px;
+            padding: 5px 10px;
+            font-size: var(--rex-font-size-small);
+            line-height: 1.5;
         }
 
         &[data-size="xs"] > :is(.rex-input, .rex-input-group-text, .rex-input-group-actions > .rex-button) {
@@ -171,11 +242,6 @@
         width: auto;
     }
 
-    /* a search field right after a select shares the select's border, e.g. in the toolbar of the media pool */
-    search .rex-input-group > .rex-input:first-child {
-        border-left: 0;
-    }
-
     /* checkboxes and radio buttons ---------------------------------------------------------------------------- */
 
     .rex-check {
@@ -190,14 +256,14 @@
         & label {
             min-height: 22px;
             margin-bottom: 0;
-            padding-left: 20px;
+            padding-left: 24px;
             font-weight: 400;
             cursor: pointer;
         }
 
         & input:is([type="checkbox"], [type="radio"]) {
             position: absolute;
-            margin: 4px 0 0 -20px;
+            margin: 3px 0 0 -24px;
         }
 
         &:has(:disabled) label {
@@ -209,10 +275,87 @@
             margin: 0 15px 0 0;
         }
 
-        .rex-field-control & {
-            @media (min-width: 992px) {
-                margin-block: 7px;
+        /* off an outlined track with a knob in the border color, on a filled track; the knob is a background layer,
+           input elements have no reliable pseudo-elements; forced colors show a native checkbox */
+        &[data-variant="switch"] {
+            --rex-switch-knob: var(--rex-color-border-input);
+
+            & label {
+                padding-left: 46px;
             }
+
+            & input[type="checkbox"] {
+                box-sizing: border-box;
+                width: 36px;
+                height: 20px;
+                margin: 1px 0 0 -46px;
+                border: 1px solid var(--rex-color-border-input);
+                border-radius: 10px;
+                background:
+                    radial-gradient(circle closest-side, var(--rex-switch-knob) 96%, transparent) 2px center / 14px 14px
+                    no-repeat,
+                    var(--rex-color-surface);
+                cursor: inherit;
+                transition:
+                    background-position 0.15s ease-in-out,
+                    background-color 0.15s ease-in-out,
+                    border-color 0.15s ease-in-out;
+                appearance: none;
+
+                &:checked {
+                    --rex-switch-knob: var(--rex-color-on-accent);
+
+                    border-color: var(--rex-color-accent);
+                    background-color: var(--rex-color-accent);
+                    background-position: 18px center;
+                }
+
+                &:disabled {
+                    opacity: 0.5;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    transition: none;
+                }
+
+                @media (forced-colors: active) {
+                    width: 16px;
+                    height: 16px;
+                    margin-left: -24px;
+                }
+            }
+
+            @media (forced-colors: active) {
+                & label {
+                    padding-left: 24px;
+                }
+            }
+        }
+
+        .rex-field-control &:not([data-layout="inline"]) {
+            margin: 0;
+
+            & + & {
+                margin-top: 6px;
+            }
+        }
+    }
+
+    /* a group of a choice list: its heading is a subordinate label, smaller and quieter than the label of the field */
+    .rex-check-group {
+        min-width: 0;
+        margin: 12px 0 0;
+        padding: 0;
+        border: 0;
+
+        & > legend {
+            margin: 0 0 6px;
+            padding: 0;
+            border: 0;
+            color: var(--rex-color-text-muted);
+            font-size: var(--rex-font-size-small);
+            font-weight: 600;
+            letter-spacing: 0.01em;
         }
     }
 

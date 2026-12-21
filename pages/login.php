@@ -1,6 +1,7 @@
 <?php
 
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\Input;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\BackendLogin;
@@ -11,7 +12,9 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
@@ -68,34 +71,30 @@ $content .= '
 
 $formElements = [];
 
-$inputGroups = [];
-$n = [];
-$n['field'] = '<input class="rex-input" type="text" value="' . escape($rexUserLogin) . '" id="rex-id-login-user" name="rex_user_login" autocomplete="username webauthn" inputmode="email" autocorrect="off" autocapitalize="off" autofocus />';
-$n['left'] = '<i class="rex-icon rex-icon-user" aria-hidden="true"></i>';
-$inputGroups[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $inputGroups, false);
-$inputGroup = $fragment->parse('core/form/input_group.php');
-
 $n = [];
 $n['label'] = '<label for="rex-id-login-user">' . I18n::msg('login_name') . ':</label>';
-$n['field'] = $inputGroup;
+$n['field'] = (string) new InputGroup([
+    new Icon(IconName::User),
+    new Input('rex_user_login', $rexUserLogin, 'rex-id-login-user', attributes: new HtmlAttributes([
+        'autocomplete' => 'username webauthn',
+        'inputmode' => 'email',
+        'autocorrect' => 'off',
+        'autocapitalize' => 'off',
+        'autofocus' => true,
+    ])),
+])->render();
 $formElements[] = $n;
-
-$inputGroups = [];
-$n = [];
-$n['field'] = '<input class="rex-input" type="password" name="rex_user_psw" id="rex-id-login-password" autocomplete="current-password" autocorrect="off" autocapitalize="off" />';
-$n['left'] = '<i class="rex-icon rex-icon-password" aria-hidden="true"></i>';
-$inputGroups[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $inputGroups, false);
-$inputGroup = $fragment->parse('core/form/input_group.php');
 
 $n = [];
 $n['label'] = '<label for="rex-id-login-password">' . I18n::msg('password') . ':</label>';
-$n['field'] = $inputGroup;
+$n['field'] = (string) new InputGroup([
+    new Icon(IconName::Password),
+    new Input('rex_user_psw', id: 'rex-id-login-password', type: 'password', attributes: new HtmlAttributes([
+        'autocomplete' => 'current-password',
+        'autocorrect' => 'off',
+        'autocapitalize' => 'off',
+    ])),
+])->render();
 $formElements[] = $n;
 
 $fragment = new Fragment();

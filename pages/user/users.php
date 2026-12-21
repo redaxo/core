@@ -11,6 +11,7 @@ use Redaxo\Core\Form\FieldRow;
 use Redaxo\Core\Form\Form;
 use Redaxo\Core\Form\SubmitButton;
 use Redaxo\Core\Form\Widget\CheckboxInput;
+use Redaxo\Core\Form\Widget\Input;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\ApiFunction\UserImpersonate;
@@ -30,8 +31,11 @@ use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
 use Redaxo\Core\View\Component\BadgeVariant;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Icon;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\InputGroup;
 use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\StatusToggle;
 use Redaxo\Core\View\Component\TableColumnType;
@@ -266,13 +270,15 @@ if ('add' === $func || $user) {
 // ---------------------------------- Userliste
 
 $query = trim(Request::request('user_search', 'string', ''));
-$fragment = new Fragment();
-$fragment->setVar('id', 'rex-users-addon-search');
-$fragment->setVar('name', 'user_search');
-$fragment->setVar('autofocus', true);
-$fragment->setVar('value', $query);
-$searchForm = $fragment->parse('core/form/search.php');
-$toolbar = '<form method="POST" action="">' . $searchForm . '</form>';
+$searchForm = new InputGroup([
+    new Icon(IconName::Search),
+    new Input('user_search', $query, type: 'search', attributes: new HtmlAttributes([
+        'placeholder' => I18n::rawMsg('search_placeholder'),
+        'aria-label' => I18n::rawMsg('search_placeholder'),
+        'autofocus' => true,
+    ])),
+], search: true, size: ButtonSize::ExtraSmall);
+$toolbar = '<form method="POST" action="">' . (string) $searchForm->render() . '</form>';
 
 $where = '';
 if ($query) {

@@ -40,13 +40,69 @@
         }
     }
 
+    /* checkboxes and radio buttons drawn like the fields: an outlined box, filled with the accent color when checked;
+       forced colors keep the native controls, as they drop the backgrounds that show the state */
     input:is([type="radio"], [type="checkbox"]) {
+        flex: none;
+        box-sizing: border-box;
+        width: 16px;
+        height: 16px;
         margin: 4px 0 0;
+        border: 1px solid var(--rex-color-border-input);
+        border-radius: 3px;
+        background: var(--rex-color-surface) center / 12px 12px no-repeat;
         line-height: normal;
+        vertical-align: top;
+        cursor: pointer;
+        transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+        appearance: none;
+
+        &:checked {
+            border-color: var(--rex-color-accent);
+            background-color: var(--rex-color-accent);
+        }
+
+        /* unchecked keeps the outline of the enabled box on a muted background, checked fades the filled box */
+        &:disabled:not(:checked, [type="checkbox"]:indeterminate) {
+            background-color: var(--rex-color-surface-muted);
+        }
+
+        &:disabled:is(:checked, [type="checkbox"]:indeterminate) {
+            opacity: 0.5;
+        }
 
         &:is([disabled], .disabled),
         fieldset[disabled] & {
             cursor: not-allowed;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        @media (forced-colors: active) {
+            appearance: auto;
+        }
+    }
+
+    input[type="checkbox"] {
+        &:checked {
+            background-image: var(--rex-check-mark);
+        }
+
+        /* only checkboxes, a radio button is indeterminate as long as no button of its group is checked */
+        &:indeterminate {
+            border-color: var(--rex-color-accent);
+            background-color: var(--rex-color-accent);
+            background-image: var(--rex-check-mark-indeterminate);
+        }
+    }
+
+    input[type="radio"] {
+        border-radius: 50%;
+
+        &:checked {
+            background-image: var(--rex-radio-mark);
         }
     }
 
