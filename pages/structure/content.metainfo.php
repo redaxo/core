@@ -127,11 +127,16 @@ if (1 == $article->getRows()) {
 
     $csrfToken = CsrfToken::factory('metainfo');
 
+    $newTemplateKey = $templateKey;
+
     $message = '';
     if (Request::post('savemeta', 'boolean')) {
         $articleName = Request::post('meta_article_name', 'string');
-        $newTemplateKey = $canEditTemplate ? Request::post('meta_article_template', 'string', $templateKey) : $templateKey;
-        $templateChanged = $newTemplateKey !== $templateKey && isset($templateChoices[$newTemplateKey]);
+        $submittedTemplateKey = Request::post('meta_article_template', 'string', $templateKey);
+        if ($canEditTemplate && isset($templateChoices[$submittedTemplateKey])) {
+            $newTemplateKey = $submittedTemplateKey;
+        }
+        $templateChanged = $newTemplateKey !== $templateKey;
 
         if (!$csrfToken->isValid()) {
             $message = Message::error(I18n::msg('csrf_token_invalid'));
@@ -162,7 +167,7 @@ if (1 == $article->getRows()) {
     )->render();
     $form .= $meta->render();
     $form .= (string) new FieldRow(
-        new SelectInput('meta_article_template', $templateChoices, $templateKey, 'rex-id-meta-article-template', disabled: !$canEditTemplate),
+        new SelectInput('meta_article_template', $templateChoices, $newTemplateKey, 'rex-id-meta-article-template', disabled: !$canEditTemplate),
         new Translatable('header_template'),
     )->render();
 
