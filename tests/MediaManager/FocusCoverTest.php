@@ -4,7 +4,6 @@ namespace Redaxo\Core\Tests\MediaManager;
 
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\MediaManager\Modifier\FocusCover;
 use Redaxo\Core\MediaPool\FocusPoint;
@@ -46,22 +45,21 @@ final class FocusCoverTest extends TestCase
         self::assertSame('0000ff', $right->colorAt(50, 50)->toHex());
     }
 
-    /** @return iterable<string, array{FocusPoint, FocusPoint, string}> */
-    public static function focusInResultProvider(): iterable
+    public function testPlacesTheFocusInTheCutout(): void
     {
-        // source 2000x1000, target ratio 1:1, so the cutout is 1000 wide
-        yield 'centered focus stays centered' => [new FocusPoint(50, 50), new FocusPoint(), '50.0,50.0'];
-        yield 'focus the cutout can center' => [new FocusPoint(40, 30), new FocusPoint(), '50.0,30.0'];
-        yield 'focus near the left edge' => [new FocusPoint(10, 50), new FocusPoint(), '20.0,50.0'];
-        yield 'focus near the right edge' => [new FocusPoint(95, 50), new FocusPoint(), '90.0,50.0'];
-        yield 'placement in the left fifth' => [new FocusPoint(50, 50), new FocusPoint(20, 50), '20.0,50.0'];
-    }
+        // red, green and blue thirds, the focus in the middle of the green one
+        $manager = new ImageManager(new Driver());
+        $image = $manager->createImage(300, 100)->fill('0000ff');
+        $image->insert($manager->createImage(200, 100)->fill('00ff00'));
+        $image->insert($manager->createImage(100, 100)->fill('ff0000'));
+        $focus = new FocusPoint(50, 50);
 
-    #[DataProvider('focusInResultProvider')]
-    public function testFocusInResult(FocusPoint $focus, FocusPoint $placement, string $expected): void
-    {
-        $cover = new FocusCover(500, 500, $focus, $placement);
+        $centered = (clone $image)->modify(new FocusCover(100, 100, $focus));
+        $right = (clone $image)->modify(new FocusCover(100, 100, $focus, new FocusPoint(100, 50)));
 
-        self::assertSame($expected, (string) $cover->focusInResult(2000, 1000));
+        self::assertSame('00ff00', $centered->colorAt(10, 50)->toHex());
+        self::assertSame('00ff00', $centered->colorAt(90, 50)->toHex());
+        self::assertSame('ff0000', $right->colorAt(10, 50)->toHex());
+        self::assertSame('00ff00', $right->colorAt(90, 50)->toHex());
     }
 }

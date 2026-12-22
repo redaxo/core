@@ -14,12 +14,21 @@ use Redaxo\Core\MediaPool\Media;
  * is at the spot `placement` of the cutout (the center by default), as far as the image reaches. With the placement
  * 50,20 the point ends up in the upper fifth, e.g. when text covers the lower part. The image is never scaled up.
  *
- *     #[AsMediaType('teaser')]
- *     final class Teaser implements MediaType
+ *     #[AsMediaType('teaser', width: 800, height: 450)]
+ *     #[AsMediaType('hero_mobile', width: 800, height: 1000, placement: new FocusPoint(50, 20))]
+ *     final readonly class CroppedImage implements MediaType, NegotiatesFormat
  *     {
+ *         use NegotiatesImageFormats;
+ *
+ *         public function __construct(
+ *             private int $width,
+ *             private int $height,
+ *             private FocusPoint $placement = new FocusPoint(),
+ *         ) {}
+ *
  *         public function process(MediaContext $context): void
  *         {
- *             $context->image->modify(FocusCover::forMedia($context->filename, 800, 450));
+ *             $context->image->modify(FocusCover::forMedia($context->filename, $this->width, $this->height, $this->placement));
  *         }
  *     }
  */
@@ -51,24 +60,6 @@ final readonly class FocusCover implements ModifierInterface
         }
 
         return $image->crop(...$cutout)->scaleDown($this->width, $this->height);
-    }
-
-    /**
-     * Position of the focus point in the resulting image, for cropping it once more in the browser
-     * (`object-position`): the cutout moves the point wherever it cannot lie at the placement.
-     */
-    public function focusInResult(int $sourceWidth, int $sourceHeight): FocusPoint
-    {
-        $cutout = $this->cutout($sourceWidth, $sourceHeight);
-        if (null === $cutout) {
-            return $this->focus;
-        }
-        [$width, $height, $x, $y] = $cutout;
-
-        return new FocusPoint(
-            ($this->focus->x / 100.0 * (float) $sourceWidth - (float) $x) / (float) $width * 100.0,
-            ($this->focus->y / 100.0 * (float) $sourceHeight - (float) $y) / (float) $height * 100.0,
-        );
     }
 
     /** @return array{int, int, int, int}|null width, height, left and top edge of the cutout */
