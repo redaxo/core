@@ -55,6 +55,7 @@ class rex_media
         }
 
         return static::getInstance($name, static function ($name) {
+            /** @psalm-taint-escape file */ // limited to `.media` files, which are only generated for existing media
             $mediaPath = rex_path::addonCache('mediapool', $name . '.media');
 
             $cache = rex_file::getCache($mediaPath, []);

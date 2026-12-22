@@ -154,7 +154,7 @@ class rex_content_service
                     throw new rex_api_exception(rex_i18n::msg('slice_moved_error'));
                 }
 
-                rex_article_cache::deleteContent($articleId, $clang);
+                rex_article_cache::deleteContent((int) $articleId, $clang);
 
                 $info = rex_i18n::msg('slice_moved');
                 $article = rex_article::get($articleId, $clang);
