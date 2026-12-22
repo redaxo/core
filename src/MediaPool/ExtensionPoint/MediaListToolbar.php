@@ -6,7 +6,7 @@ use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\MediaPool\MediaCategory;
 
 /**
- * Toolbar above the media list and the media detail page, initially containing the category selection and search.
+ * Toolbar above the media list, initially containing the search and the sort order.
  *
  * @extends ExtensionPoint<string>
  */
