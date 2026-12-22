@@ -89,6 +89,17 @@ The measure for a code comment is whether it helps someone looking at this code 
 ### Baselines
 The static analysis baselines exist to grandfather pre-existing issues. **New code must not add to the baselines** — fix the issue instead. Only regenerate baselines (`composer baseline`) when intentionally accepting new findings, and call that out in the PR.
 
+## Merging Pull Requests
+
+Unless told otherwise, "merge the PR" means a squash merge with a message you write yourself (following the commit message rules above):
+
+- Write subject and body from the final diff, not from the commit list or an outdated PR description. Pass both explicitly (`gh pr merge --squash --subject … --body-file …`), otherwise GitHub fills the body with all commit messages and lists every committer as co-author.
+- Subject: the PR title including its conventional commit prefix, improved if necessary, with ` (#<number>)` appended (GitHub doesn't add it to a custom subject).
+- Body: briefly what was wrong or missing and why it is solved this way. Leave it empty if the subject says it all.
+- Decide on co-authors by looking at the individual commits: add a `Co-authored-by: Name <email>` trailer for everyone besides the PR author who contributed substantially (functional additions, restructuring, relevant tests). Merging the base branch, code style fixes, typos, baseline or screenshot updates and similar don't count. No trailers for bots or AI tools.
+- People may have committed under several accounts or email addresses: add only one trailer per person, and none for the PR author.
+- Mention the final message and the co-author decision in your reply.
+
 ## Backwards Compatibility
 
 REDAXO has a large addon ecosystem; public APIs are part of the contract:
