@@ -431,12 +431,6 @@ pool_file_list = Files
 pool_file_insert = Add file
 pool_cat_list = Manage categories
 pool_select_cat = Select category
-pool_sync_files = Synchronise files
-pool_sync_button = Synchronise
-pool_sync_title = Synchronise files
-pool_sync_affected_files = Affected Files
-pool_sync_no_diffs = no differences!
-pool_sync_files_synced = Files have been synchronised.
 pool_file_not_found = File not found
 pool_file_upload_error = Error uploading file
 pool_file_upload_error_size = The file exceeds the maximum upload size {0}!
@@ -519,7 +513,6 @@ pool_upload = Fileupload
 all_mediafolder = All media categories
 mediafolder = Media categories
 
-perm_general_media[sync] = Mediapool: Synchronise files
 
 # metainfo
 minfo_metadata_saved = Metainfos have been saved.
