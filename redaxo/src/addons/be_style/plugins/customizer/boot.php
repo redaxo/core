@@ -47,6 +47,7 @@ if (rex::isBackend() && 'css' == rex_request('codemirror_output', 'string', ''))
     header('Pragma: cache');
     header('Cache-Control: public');
     header('Expires: ' . date('D, j M Y', strtotime('+1 week')) . ' 00:00:00 GMT');
+    /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // sent as text/css
     echo $content;
 
     exit;
