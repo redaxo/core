@@ -425,7 +425,7 @@ abstract class rex_formatter
             }
         }
         // Protokoll
-        if (!preg_match('@((ht|f)tps?|telnet|redaxo)://@', $value)) {
+        if (!preg_match('@^\s*((ht|f)tps?|telnet|redaxo)://@', $value)) {
             $value = 'http://' . $value;
         }
 
