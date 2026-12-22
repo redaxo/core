@@ -193,12 +193,15 @@ function rex_mediapool_Mediaform($formTitle, $buttonTitle, $rexFileCategory, $fi
     }
 
     if (isset($warning)) {
-        if (is_array($warning)) {
-            if (count($warning) > 0) {
-                $s .= rex_view::error(implode('<br />', $warning));
-            }
-        } elseif ('' != $warning) {
-            $s .= rex_view::error($warning);
+        /**
+         * The global variable is set by the upload page and already contains html.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $message = is_array($warning) ? implode('<br />', $warning) : (string) $warning;
+        if ('' !== $message) {
+            $s .= rex_view::error($message);
         }
         $warning = '';
     }
