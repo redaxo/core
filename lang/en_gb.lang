@@ -301,8 +301,10 @@ footer_scripttime = {0} sec.
 footer_credits = Credits
 footer_top = Back to top
 
+created = Created
 created_by = Created by
 created_on = Created
+updated = Updated
 updated_by = Updated by
 updated_on = Updated
 status = Status

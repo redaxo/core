@@ -46,10 +46,10 @@ $status = (int) $article->getValue('status');
 // ------------------
 
 $panels = [];
-$panels[] = '<dt>' . I18n::msg('created_by') . '</dt><dd>' . escape($article->getValue('createuser')) . '</dd>';
-$panels[] = '<dt>' . I18n::msg('created_on') . '</dt><dd>' . Formatter::intlDate($article->getValue('createdate')) . '</dd>';
-$panels[] = '<dt>' . I18n::msg('updated_by') . '</dt><dd>' . escape($article->getValue('updateuser')) . '</dd>';
-$panels[] = '<dt>' . I18n::msg('updated_on') . '</dt><dd>' . Formatter::intlDate($article->getValue('updatedate')) . '</dd>';
+// date and user of a change in one line, the sidebar is narrow
+$change = static fn (string $date, string $user): string => implode(' · ', array_filter([$date, $user], static fn (string $part) => '' !== $part));
+$panels[] = '<dt>' . I18n::msg('created') . '</dt><dd>' . $change(Formatter::intlDate($article->getValue('createdate')), escape((string) $article->getValue('createuser'))) . '</dd>';
+$panels[] = '<dt>' . I18n::msg('updated') . '</dt><dd>' . $change(Formatter::intlDate($article->getValue('updatedate')), escape((string) $article->getValue('updateuser'))) . '</dd>';
 
 $structureContext = new StructureContext(
     categoryId: $article->categoryId ?? 0,
@@ -79,7 +79,7 @@ $articleStatus = new StatusToggle(
 
 $panels[] = '<dt>' . I18n::msg('status') . '</dt><dd>' . (string) $articleStatus->render() . '</dd>';
 
-$content[] = '<dl class="rex-u-dl-horizontal rex-u-align-start">' . implode('', $panels) . '</dl>';
+$content[] = '<dl class="rex-u-dl-compact">' . implode('', $panels) . '</dl>';
 
 // ------------------
 
