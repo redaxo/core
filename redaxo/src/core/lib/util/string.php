@@ -53,6 +53,10 @@ class rex_string
      *
      * @return string
      *
+     * @psalm-taint-escape ($allowedChars is '' ? 'file' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'ssrf' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'url_path' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'url_component' : null)
      * @psalm-taint-specialize
      */
     public static function normalize($string, $replaceChar = '_', $allowedChars = '')
