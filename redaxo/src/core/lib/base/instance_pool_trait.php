@@ -21,7 +21,7 @@ trait rex_instance_pool_trait
      * Adds an instance.
      *
      * @param mixed $key Key
-     * @param self $instance Instance
+     * @param static $instance Instance
      * @return void
      */
     protected static function addInstance($key, self $instance)
