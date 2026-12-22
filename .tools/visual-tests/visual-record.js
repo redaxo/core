@@ -65,7 +65,6 @@ const allPages = {
     'mediapool_media.png': START_URL + '?page=mediapool/media',
     'mediapool_media_file.png': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
     'mediapool_structure.png': START_URL + '?page=mediapool/structure',
-    'mediapool_sync.png': START_URL + '?page=mediapool/sync',
 
     'users_users.png': START_URL + '?page=users/users',
     'users_roles.png': START_URL + '?page=users/roles',

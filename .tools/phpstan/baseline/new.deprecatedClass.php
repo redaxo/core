@@ -36,12 +36,6 @@ The fragment system will be removed before the 6.0 release',
 $ignoreErrors[] = [
     'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
 The fragment system will be removed before the 6.0 release',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../pages/mediapool/sync.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Instantiation of deprecated class Redaxo\\Core\\View\\Fragment:
-The fragment system will be removed before the 6.0 release',
     'count' => 2,
     'path' => __DIR__ . '/../../../pages/profile/index.php',
 ];

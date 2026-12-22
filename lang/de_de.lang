@@ -484,12 +484,6 @@ pool_file_list = Medien
 pool_file_insert = Medium hinzufügen
 pool_cat_list = Medienkategorien verwalten
 pool_select_cat = Medienkategorie auswählen
-pool_sync_files = Dateien Synchronisieren
-pool_sync_button = Synchronisieren
-pool_sync_title = Dateien synchronisieren
-pool_sync_affected_files = Betroffene Dateien
-pool_sync_no_diffs = Keine Unterschiede festgestellt!
-pool_sync_files_synced = Dateien wurden synchronisiert.
 pool_file_not_found = Datei wurde nicht gefunden
 pool_file_upload_error = Fehler beim Upload der Datei
 pool_file_upload_error_size = Die Datei überschreitet die maximale Uploadgröße {0}!
@@ -572,7 +566,6 @@ pool_upload = Dateiupload
 all_mediafolder = Alle Medienordner
 mediafolder = Medienordner
 
-perm_general_media[sync] = Medienpool: Dateien synchronisieren
 
 # metainfo
 minfo_metadata_saved = Die Metadaten wurden gespeichert.
