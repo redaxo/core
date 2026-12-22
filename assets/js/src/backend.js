@@ -20,6 +20,7 @@ import './session-timeout.js';
 import './theme.js';
 import './webauthn.js';
 import './history.js';
+import './dropzone.js';
 import '@github/clipboard-copy-element';
 
 document.addEventListener('clipboard-copy', () => announce(window.rex.i18n?.clipboard_copied ?? 'Copied'));

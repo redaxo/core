@@ -8,6 +8,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
@@ -47,6 +48,7 @@ use function Redaxo\Core\View\escape;
 assert(isset($rexFileCategory) && is_int($rexFileCategory));
 assert(isset($picker) && is_string($picker));
 assert(isset($argFields) && is_string($argFields));
+assert(isset($toolbar) && is_string($toolbar));
 /** @psalm-suppress RedundantCondition */
 assert(isset($csrf) && $csrf instanceof CsrfToken);
 
@@ -225,6 +227,9 @@ if ('' !== $picker) {
 }
 
 $sidebar = Extension::dispatch(new MediaDetailSidebar($media, $sidebar));
+if ('' !== $sidebar) {
+    $sidebar = '<div class="rex-mediapool-preview">' . $sidebar . '</div>';
+}
 
 if ($TPERM) {
     $panel = '';
@@ -257,8 +262,7 @@ if ($TPERM) {
     $panel .= $meta->render();
     $panel .= Extension::dispatch(new MediaFormEdit($media));
 
-    $panel .= $addExtInfo;
-
+    // the facts about the file that cannot be edited are shown next to the form, below the preview
     $formElements = [];
 
     $e = [];
@@ -268,17 +272,32 @@ if ($TPERM) {
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_last_update') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('updateuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . '</p>';
+    $formElements[] = $e;
+
+    $e = [];
+    $e['label'] = '<label>' . I18n::msg('updated_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('updateuser')) . '</p>';
     $formElements[] = $e;
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_created') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('createuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . '</p>';
     $formElements[] = $e;
 
     $e = [];
+    $e['label'] = '<label>' . I18n::msg('created_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('createuser')) . '</p>';
+    $formElements[] = $e;
+
+    $fragment->setVar('elements', $formElements, false);
+    $sidebar .= $addExtInfo . $fragment->parse('core/form/form.php');
+
+    $formElements = [];
+
+    $e = [];
     $e['label'] = '<label for="rex-mediapool-file-new">' . I18n::msg('pool_file_exchange') . '</label>';
-    $e['field'] = '<input type="file" id="rex-mediapool-file-new" name="file_new" />';
+    $e['field'] = new FileInput('file_new', 'rex-mediapool-file-new')->render();
     $formElements[] = $e;
 
     $fragment = new Fragment();
@@ -298,12 +317,11 @@ if ($TPERM) {
         ])),
     ])->render() . '</div>';
 
-    if ('' != $sidebar) {
-        $panel = (string) new Grid([
-            new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 8)]),
-            new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 4)]),
-        ])->render();
-    }
+    // the fields on the left, the preview and the facts about the file on the right
+    $panel = (string) new Grid([
+        new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 7)]),
+        new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 5)]),
+    ])->render();
 
     $body = '
         <form action="' . Url::currentBackendPage() . '" method="post" enctype="multipart/form-data">
@@ -317,6 +335,7 @@ if ($TPERM) {
     echo new Section(
         Html::raw(I18n::msg('pool_file_edit') . $openerLink),
         Html::raw($body),
+        options: Html::raw($toolbar),
         variant: SectionVariant::Edit,
     )->render();
 } else {
@@ -343,6 +362,12 @@ if ($TPERM) {
     $e['field'] = '<p class="rex-field-value">' . escape($catname) . '</p>';
     $formElements[] = $e;
 
+    $fragment = new Fragment();
+    $fragment->setVar('elements', $formElements, false);
+    $panel .= $fragment->parse('core/form/form.php');
+
+    $formElements = [];
+
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_filename') . '</label>';
     $e['field'] = '<p class="rex-field-value"><a href="' . Url::media($encodedFname) . '">' . escape($fname) . '</a>  <span class="rex-u-text-muted">' . $ffileSize . '</span></p>';
@@ -350,24 +375,32 @@ if ($TPERM) {
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_last_update') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('updateuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . '</p>';
+    $formElements[] = $e;
+
+    $e = [];
+    $e['label'] = '<label>' . I18n::msg('updated_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('updateuser')) . '</p>';
     $formElements[] = $e;
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_created') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('createuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . '</p>';
     $formElements[] = $e;
 
-    $fragment = new Fragment();
+    $e = [];
+    $e['label'] = '<label>' . I18n::msg('created_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('createuser')) . '</p>';
+    $formElements[] = $e;
+
     $fragment->setVar('elements', $formElements, false);
-    $panel .= $fragment->parse('core/form/form.php');
+    $sidebar .= $fragment->parse('core/form/form.php');
 
-    if ('' != $sidebar) {
-        $panel = (string) new Grid([
-            new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 8)]),
-            new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 4)]),
-        ])->render();
-    }
+    // the fields on the left, the preview and the facts about the file on the right
+    $panel = (string) new Grid([
+        new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 7)]),
+        new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 5)]),
+    ])->render();
 
-    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel))->render();
+    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel), options: Html::raw($toolbar))->render();
 }

@@ -61,6 +61,8 @@ assert(isset($rexFileCategory) && is_int($rexFileCategory));
 assert(isset($picker) && is_string($picker));
 assert(isset($argFields) && is_string($argFields));
 assert(isset($toolbar) && is_string($toolbar));
+/** @var string $languageSwitch */
+$languageSwitch ??= '';
 /** @psalm-suppress RedundantCondition */
 assert(isset($mediaSort) && $mediaSort instanceof MediaListSort);
 assert(isset($rexFileCategoryName) && is_string($rexFileCategoryName));
@@ -201,6 +203,9 @@ if (!empty($argUrl['types'])) {
     echo Message::info(I18n::msg('pool_file_filter') . ' <code>' . escape($argUrl['types']) . '</code>');
 }
 
+// adding and editing media and the categories open in a modal above the list
+$modalLink = new HtmlAttributes(['data-rex-overlay' => 'modal']);
+
 // ----- filter
 $filter = [];
 
@@ -269,7 +274,13 @@ $views = new SegmentedControl(I18n::rawMsg('pool_view'), [
 $filterBar = '
 <div class="rex-mediapool-filter">
     ' . (string) new SegmentedControl(I18n::rawMsg('pool_kind'), $kindItems)->render() . '
-    <div class="rex-mediapool-filter-tools">' . $toolbar . (string) $views->render() . '</div>
+</div>';
+
+// search, sort order and view above the whole list, the language switch on the right
+$listToolbar = '
+<div class="rex-mediapool-toolbar">
+    <div class="rex-mediapool-toolbar-tools">' . $toolbar . (string) $views->render() . '</div>
+    ' . $languageSwitch . '
 </div>';
 
 $panel = (string) new Pagination($pager, $context)->render();
@@ -369,22 +380,23 @@ foreach ($items as $media) {
     $ilink = Url::currentBackendPage(array_merge(['file_id' => $media->id, 'rex_file_category' => $rexFileCategory], $argUrl));
 
     // the search may list media from categories the user has no permission for
-    $checkbox = $hasCategoryPerm && $perm->hasCategoryPerm($media->categoryId)
+    $editable = $perm->hasCategoryPerm($media->categoryId);
+    $checkbox = $hasCategoryPerm && $editable
         ? '<input type="checkbox" name="selectedmedia[]" value="' . $media->fileName . '" aria-label="' . escape($media->fileName) . '" />'
         : null;
 
     // the "pick" button of the picker comes first, the EP may add further buttons
     $functions = '<div class="rex-actions">'
         . Extension::dispatch(new MediaListFunctions($media, $openerLink))
-        . (string) new Action(new Translatable('edit'), $ilink, IconName::Edit)->render()
+        . (string) new Action(new Translatable($editable ? 'edit' : 'view'), $ilink, $editable ? IconName::Edit : IconName::View, attributes: $modalLink)->render()
         . '</div>';
 
     if ('tiles' === $mediaView) {
         $tiles[] = Html::raw('
             <article class="rex-media-tile">
-                <a class="rex-media-tile-preview" href="' . $ilink . '" tabindex="-1" aria-hidden="true">' . ($tilePreview ?? $thumbnail) . '</a>
+                <a class="rex-media-tile-preview" href="' . $ilink . '" data-rex-overlay="modal" tabindex="-1" aria-hidden="true">' . ($tilePreview ?? $thumbnail) . '</a>
                 <div class="rex-media-tile-body">
-                    <h3 class="rex-media-tile-title">' . ($checkbox ?? '') . '<a href="' . $ilink . '">' . escape('' === $media->title ? $media->fileName : $media->title) . '</a></h3>
+                    <h3 class="rex-media-tile-title">' . ($checkbox ?? '') . '<a href="' . $ilink . '" data-rex-overlay="modal">' . escape('' === $media->title ? $media->fileName : $media->title) . '</a></h3>
                     <p class="rex-u-text-muted rex-u-word-break">' . escape($media->fileName) . ' · ' . Formatter::bytes($media->size) . '</p>
                     ' . $category . '
                     ' . $functions . '
@@ -396,9 +408,9 @@ foreach ($items as $media) {
 
     $rows[] = [
         'select' => null === $checkbox ? null : Html::raw($checkbox),
-        'thumbnail' => Html::raw('<a href="' . $ilink . '">' . $thumbnail . '</a>'),
+        'thumbnail' => Html::raw('<a href="' . $ilink . '" data-rex-overlay="modal">' . $thumbnail . '</a>'),
         'info' => Html::raw('
-                        <h3><a class="rex-u-link-expanded" href="' . $ilink . '">' . escape($media->title) . '</a></h3>
+                        <h3><a class="rex-u-link-expanded" href="' . $ilink . '" data-rex-overlay="modal">' . escape($media->title) . '</a></h3>
                         ' . $desc . '
                         <p>' . escape($media->fileName) . ' <span class="rex-u-text-muted">' . Formatter::bytes($media->size) . '</span></p>
                         ' . $category . '
@@ -448,7 +460,7 @@ $panel .= '
 </form>';
 
 $title = $mediaAll ? I18n::msg('pool_all_media') : escape($rexFileCategoryName);
-$addMedia = new Button(new Translatable('pool_file_insert'), Url::backendController(array_merge(['page' => 'mediapool/upload'], $argUrl)), IconName::AddMedia, accesskey: 'add');
+$addMedia = new Button(new Translatable('pool_file_insert'), Url::backendPage('mediapool/upload', $argUrl), IconName::AddMedia, accesskey: 'add', attributes: $modalLink);
 
 $main = new Section(
     title: Html::raw($title . ' <small class="rex-u-text-muted">' . (1 === $pager->getRowCount() ? I18n::msg('pool_result_count_one') : I18n::msg('pool_result_count', (string) $pager->getRowCount())) . '</small>'),
@@ -460,7 +472,12 @@ $main = new Section(
 $categories = new Section(
     title: new Translatable('pool_kats'),
     content: Html::raw(new MediaCategoryTree($context, $mediaAll ? null : $rexFileCategory)->render()),
+    options: Controller::getPageObject('mediapool/structure')?->checkPermission(Core::requireUser())
+        ? new Button(new Translatable('pool_cat_list'), Url::backendPage('mediapool/structure', $argUrl), IconName::Edit, size: ButtonSize::Small, hiddenLabel: true, attributes: $modalLink)->render()
+        : '',
 );
+
+echo $listToolbar;
 
 echo new Grid([
     new GridColumn($categories, [new GridColumnRule(Breakpoint::Lg, width: 3)]),

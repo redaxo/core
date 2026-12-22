@@ -28,6 +28,14 @@
             background: var(--rex-color-backdrop);
         }
 
+        /* a modal holds a form above its page: narrower and only as tall as its content */
+        &[data-variant="modal"] {
+            width: min(960px, 100vw - 32px);
+            /* `auto` would stretch between the top and bottom edge, as for any positioned box */
+            height: fit-content;
+            max-height: calc(100dvh - 32px);
+        }
+
         &[aria-busy="true"] .rex-overlay-body {
             opacity: 0.5;
             pointer-events: none;
@@ -100,6 +108,11 @@
                 height: 15px;
             }
         }
+    }
+
+    /* the page heading moved into the overlay header, what is left of the page header takes no room */
+    .rex-overlay-body > .rex-pageheader:not(:has(*)) {
+        display: none;
     }
 
     [data-rex-picked]::after {

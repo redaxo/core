@@ -1,0 +1,41 @@
+/* Drop zone around a file input (assets/js/src/dropzone.js): files are dropped onto it or chosen with the input */
+
+@layer components {
+    .rex-dropzone {
+        padding: 20px;
+        border: 2px dashed var(--rex-color-border-strong);
+        border-radius: var(--rex-radius);
+        background-color: var(--rex-color-surface);
+        text-align: center;
+        transition: border-color 0.15s, background-color 0.15s;
+
+        &[data-dragover] {
+            border-color: var(--rex-color-accent);
+            background-color: var(--rex-color-surface-muted);
+        }
+    }
+
+    .rex-dropzone-hint {
+        margin: 0 0 10px;
+        color: var(--rex-color-text-muted);
+    }
+
+    .rex-dropzone-error {
+        margin: 10px 0 0;
+        color: var(--rex-color-danger-text);
+    }
+
+    .rex-dropzone-files {
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+        text-align: left;
+        overflow-wrap: anywhere;
+
+        /* a file the server will refuse, e.g. above the upload limit */
+        & > [data-invalid],
+        & > [data-invalid] > span {
+            color: var(--rex-color-danger-text);
+        }
+    }
+}

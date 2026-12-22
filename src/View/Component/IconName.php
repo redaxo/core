@@ -57,6 +57,7 @@ enum IconName: string
     case License = 'license';
     case Linkmap = 'linkmap';
     case Loading = 'loading';
+    case Locked = 'locked';
     case Media = 'media';
     case MediaCategory = 'media-category';
     case Mediatype = 'mediatype';

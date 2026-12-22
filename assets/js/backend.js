@@ -40,10 +40,16 @@ function scopeOf(url) {
 var Overlay = class {
   /**
    * @param {string|URL} url
-   * @param {{multiple?: boolean, onPick?: (items: Array<{value: string, label: string}>) => void}} options
+   * @param {{multiple?: boolean, modal?: boolean, onPick?: (items: Array<{value: string, label: string}>) => void}} options
    */
-  constructor(url, { multiple = false, onPick = null } = {}) {
-    this.url = new URL(url, location.href).toString();
+  constructor(url, { multiple = false, modal = false, onPick = null } = {}) {
+    url = new URL(url, location.href);
+    this.modal = modal;
+    if (modal) {
+      url.searchParams.set("modal", "1");
+    }
+    this.changed = false;
+    this.url = url.toString();
     this.scope = scopeOf(this.url);
     this.multiple = multiple;
     this.onPick = onPick;
@@ -51,6 +57,9 @@ var Overlay = class {
     this.closed = new Promise((resolve) => this.resolveClosed = resolve);
     this.dialog = document.createElement("dialog");
     this.dialog.className = "rex-overlay";
+    if (modal) {
+      this.dialog.dataset.variant = "modal";
+    }
     this.dialog.setAttribute("aria-labelledby", `rex-overlay-title-${++overlayCount}`);
     this.dialog.innerHTML = `
             <header class="rex-overlay-header">
@@ -98,6 +107,12 @@ var Overlay = class {
       const heading = main.querySelector(".rex-pageheader-title");
       this.title.textContent = heading?.textContent.trim() || (doc.querySelector("title")?.textContent ?? "").split(" \xB7 ")[0];
       heading?.remove();
+      const done = main.querySelector("[data-rex-overlay-done]");
+      if (done) {
+        this.close(false, done.dataset.rexOverlayDone);
+        return;
+      }
+      this.changed ||= !initial;
       this.url = response.url;
       this.body.replaceChildren(...main.childNodes);
       this.body.scrollTop = 0;
@@ -106,9 +121,9 @@ var Overlay = class {
         this.title.focus();
         announce(this.title.textContent);
       }
-      const auto = this.body.querySelector("[data-rex-pick-auto]");
-      if (auto) {
-        this.pick(auto, [itemOf(auto)]);
+      const auto = [...this.body.querySelectorAll("[data-rex-pick-auto]")];
+      if (auto.length) {
+        this.pick(auto[0], auto.map(itemOf));
       }
     } catch (error) {
       if (loading.signal.aborted) {
@@ -199,7 +214,11 @@ var Overlay = class {
       this.close();
     }
   }
-  close(fromHistory = false) {
+  /**
+   * @param {boolean} fromHistory
+   * @param {string|null} doneUrl URL the page below loads, handed over by a modal that is done
+   */
+  close(fromHistory = false, doneUrl = null) {
     const index = stack.indexOf(this);
     if (index < 0) {
       return;
@@ -209,12 +228,27 @@ var Overlay = class {
     this.dialog.close();
     this.dialog.remove();
     this.resolveClosed(this.picked);
+    const reload = this.modal && (null !== doneUrl || this.changed);
+    const below = stack.at(-1);
+    if (reload && !below) {
+      location.replace(doneUrl ?? withoutMessages(location.href));
+      return;
+    }
     if (!fromHistory) {
       ++skipPopstate;
       history.back();
     }
+    if (reload) {
+      below.load(doneUrl ?? withoutMessages(below.url));
+    }
   }
 };
+function withoutMessages(url) {
+  url = new URL(url);
+  url.searchParams.delete("info");
+  url.searchParams.delete("warning");
+  return url.toString();
+}
 function itemOf(element) {
   return { value: element.dataset.rexPick, label: element.dataset.rexPickLabel || element.dataset.rexPick };
 }
@@ -752,7 +786,7 @@ document.addEventListener("click", (event) => {
   if (link && 0 === event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
     event.preventDefault();
     event.stopPropagation();
-    overlay(link.href);
+    overlay(link.href, { modal: "modal" === link.dataset.rexOverlay });
   }
 });
 
@@ -1400,11 +1434,11 @@ var recursiveBase64StrToArrayBuffer = function(obj) {
           str = str.substring(prefix.length, str.length - suffix.length);
           let binary_string = window.atob(str);
           let len = binary_string.length;
-          let bytes = new Uint8Array(len);
+          let bytes2 = new Uint8Array(len);
           for (let i = 0; i < len; i++) {
-            bytes[i] = binary_string.charCodeAt(i);
+            bytes2[i] = binary_string.charCodeAt(i);
           }
-          obj[key2] = bytes.buffer;
+          obj[key2] = bytes2.buffer;
         }
       } else {
         recursiveBase64StrToArrayBuffer(obj[key2]);
@@ -1414,10 +1448,10 @@ var recursiveBase64StrToArrayBuffer = function(obj) {
 };
 var arrayBufferToBase64 = function(buffer) {
   let binary = "";
-  let bytes = new Uint8Array(buffer);
-  let len = bytes.byteLength;
+  let bytes2 = new Uint8Array(buffer);
+  let len = bytes2.byteLength;
   for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
+    binary += String.fromCharCode(bytes2[i]);
   }
   return window.btoa(binary);
 };
@@ -1586,6 +1620,93 @@ function createTimeline(element, options, select) {
     }
   };
 }
+
+// assets/js/src/dropzone.js
+function zoneOf(event) {
+  return event.target.closest?.("[data-rex-dropzone]");
+}
+function hasFiles(event) {
+  return [...event.dataTransfer?.types ?? []].includes("Files");
+}
+function bytes(size) {
+  const units = ["B", "KB", "MB", "GB"];
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    ++unit;
+  }
+  return `${size.toLocaleString(document.documentElement.lang || void 0, { maximumFractionDigits: unit ? 1 : 0 })} ${units[unit]}`;
+}
+function showError(zone, message) {
+  const error = zone.querySelector(".rex-dropzone-error");
+  error.textContent = message;
+  error.hidden = !message;
+}
+function listFiles(zone, input) {
+  const files = [...input.files];
+  const list = zone.querySelector(".rex-dropzone-files");
+  const maxSize = Number(zone.dataset.rexDropzoneMaxSize) || Infinity;
+  const maxTotal = Number(zone.dataset.rexDropzoneMaxTotal) || Infinity;
+  const maxFiles = Number(zone.dataset.rexDropzoneMaxFiles) || Infinity;
+  let tooLarge = false;
+  list.replaceChildren(...files.map((file) => {
+    const item = document.createElement("li");
+    const size = Object.assign(document.createElement("span"), { className: "rex-u-text-muted", textContent: bytes(file.size) });
+    item.append(file.name + " ", size);
+    if (file.size > maxSize) {
+      item.dataset.invalid = "";
+      tooLarge = true;
+    }
+    return item;
+  }));
+  list.hidden = !files.length;
+  let invalid = "";
+  if (files.length > maxFiles) {
+    invalid = zone.dataset.rexDropzoneTooManyFiles;
+  } else if (files.reduce((total, file) => total + file.size, 0) > maxTotal) {
+    invalid = zone.dataset.rexDropzoneTooLargeTotal;
+  }
+  input.setCustomValidity(invalid);
+  showError(zone, invalid || (tooLarge ? zone.dataset.rexDropzoneTooLarge : ""));
+}
+for (const type of ["dragenter", "dragover"]) {
+  document.addEventListener(type, (event) => {
+    const zone = zoneOf(event);
+    if (zone && hasFiles(event)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      zone.dataset.dragover = "";
+    }
+  });
+}
+document.addEventListener("dragleave", (event) => {
+  const zone = zoneOf(event);
+  if (zone && !zone.contains(event.relatedTarget)) {
+    delete zone.dataset.dragover;
+  }
+});
+document.addEventListener("drop", (event) => {
+  const zone = zoneOf(event);
+  if (!zone || !hasFiles(event)) {
+    return;
+  }
+  event.preventDefault();
+  delete zone.dataset.dragover;
+  const input = zone.querySelector('input[type="file"]');
+  const files = event.dataTransfer.files;
+  if (!input.multiple && files.length > 1) {
+    showError(zone, zone.dataset.rexDropzoneTooMany);
+    return;
+  }
+  input.files = files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.addEventListener("change", (event) => {
+  const zone = zoneOf(event);
+  if (zone && event.target.matches('input[type="file"]')) {
+    listFiles(zone, event.target);
+  }
+});
 
 // node_modules/@github/clipboard-copy-element/dist/clipboard.js
 function createNode(text) {

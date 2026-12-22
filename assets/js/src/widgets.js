@@ -139,12 +139,13 @@ document.addEventListener('change', event => {
     }
 });
 
-// links of popup pages (e.g. the media pool in the main navigation) open in an overlay
+// links of popup pages (e.g. the media pool in the main navigation) open in an overlay, those with
+// `data-rex-overlay="modal"` in a modal (e.g. adding a medium above the media list)
 document.addEventListener('click', event => {
     const link = event.target.closest('a[data-rex-overlay]');
     if (link && 0 === event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
         event.preventDefault();
         event.stopPropagation();
-        overlay(link.href);
+        overlay(link.href, {modal: 'modal' === link.dataset.rexOverlay});
     }
 });

@@ -12,6 +12,7 @@ use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
@@ -231,6 +232,10 @@ final class View
             $argFields .= '<input type="hidden" name="picker" value="' . escape($picker) . '" />' . "\n";
         }
 
+        if (Request::request('modal', 'boolean')) {
+            $argFields .= '<input type="hidden" name="modal" value="1" />' . "\n";
+        }
+
         $panel = '';
         $panel .= '<fieldset>';
         $formElements = [];
@@ -254,8 +259,10 @@ final class View
 
         if ($fileChooser) {
             $e = [];
-            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg('pool_file_file') . '</label>';
-            $e['field'] = '<input id="rex-mediapool-choose-file" type="file" name="file_new" />';
+            // a picker for a single medium takes a single file, as only one can be picked
+            $multiple = 'single' !== $picker;
+            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg($multiple ? 'pool_file_files' : 'pool_file_file') . '</label>';
+            $e['field'] = new FileInput('file_new[]', 'rex-mediapool-choose-file', $multiple)->render();
             $e['after'] = '<h3>' . I18n::msg('phpini_settings') . '</h3>
                         <dl class="rex-u-dl-horizontal rex-u-align-start">
                         ' . ((0 == ini_get('file_uploads')) ? '<dt><span class="rex-u-text-warning">' . I18n::msg('pool_upload') . '</span></dt><dd><span class="rex-u-text-warning">' . I18n::msg('pool_upload_disabled') . '</span></dd>' : '') . '
