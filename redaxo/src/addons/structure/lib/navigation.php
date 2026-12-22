@@ -386,6 +386,10 @@ class rex_navigation
             $a['href'] = [$nav->getUrl()];
             $aContent = rex_escape($nav->getName());
             if ($this->checkFilter($nav, $depth) && $this->checkCallbacks($nav, $depth, $li, $a, $aContent)) {
+                // callbacks can set the class as string, or remove it
+                $li['class'] = (array) ($li['class'] ?? []);
+                $a['class'] = (array) ($a['class'] ?? []);
+
                 $li['class'][] = 'rex-article-' . $nav->getId();
                 // classes abhaengig vom pfad
                 if ($nav->getId() == $this->currentCategoryId) {
