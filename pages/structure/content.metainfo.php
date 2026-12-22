@@ -12,8 +12,10 @@ use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\Form\FieldRow;
 use Redaxo\Core\Form\Widget\Input;
+use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
+use Redaxo\Core\Http\Response;
 use Redaxo\Core\MetaInfo\MetaContext;
 use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
@@ -112,11 +114,24 @@ if (1 == $article->getRows()) {
     $meta = new MetaForm(new MetaContext(MetaEntity::Article, $editedArticle, $categoryId > 0 ? Category::get($categoryId, $languageId) : null));
     $articleName = $editedArticle->name;
 
+    // The template is changed with the same permission as in the structure table; other users only see it.
+    $canEditTemplate = Core::requireUser()->hasPerm('editArticle[]');
+    $templateKey = $editedArticle->templateKey ?? '';
+    $templateChoices = array_map(static fn (Template $template) => $template->name, Template::getTemplatesForCategory($categoryId));
+    new Collator(Locale::getDefault())->asort($templateChoices);
+    /** @var array<string, string> $templateChoices */
+    if (!isset($templateChoices[$templateKey])) {
+        // keep a template that is unknown or not allowed in this category selectable, saving must not switch it
+        $templateChoices = [$templateKey => '' === $templateKey ? I18n::rawMsg('option_no_template') : (Template::get($templateKey)->name ?? $templateKey)] + $templateChoices;
+    }
+
     $csrfToken = CsrfToken::factory('metainfo');
 
     $message = '';
     if (Request::post('savemeta', 'boolean')) {
         $articleName = Request::post('meta_article_name', 'string');
+        $newTemplateKey = $canEditTemplate ? Request::post('meta_article_template', 'string', $templateKey) : $templateKey;
+        $templateChanged = $newTemplateKey !== $templateKey && isset($templateChoices[$newTemplateKey]);
 
         if (!$csrfToken->isValid()) {
             $message = Message::error(I18n::msg('csrf_token_invalid'));
@@ -124,7 +139,15 @@ if (1 == $article->getRows()) {
             $message = Message::error(I18n::msg('minfo_metadata_invalid'));
         } else {
             try {
-                ArticleHandler::edit($articleId, $languageId, ['name' => $articleName], $meta->values());
+                $data = ['name' => $articleName];
+                if ($templateChanged) {
+                    $data['template'] = $newTemplateKey;
+                }
+                ArticleHandler::edit($articleId, $languageId, $data, $meta->values());
+                if ($templateChanged) {
+                    // the page above was already rendered with the content sections of the previous template
+                    Response::sendRedirect($context->getUrl(['info' => I18n::rawMsg('minfo_metadata_saved')]));
+                }
                 $message = Message::success(I18n::msg('minfo_metadata_saved'));
             } catch (UserMessageException $e) {
                 $message = Message::error($e->getMessage());
@@ -138,6 +161,10 @@ if (1 == $article->getRows()) {
         new Translatable('header_article_name'),
     )->render();
     $form .= $meta->render();
+    $form .= (string) new FieldRow(
+        new SelectInput('meta_article_template', $templateChoices, $templateKey, 'rex-id-meta-article-template', disabled: !$canEditTemplate),
+        new Translatable('header_template'),
+    )->render();
 
     $content[] = '
               <div id="rex-page-sidebar-metainfo">
@@ -162,7 +189,7 @@ if (1 == $article->getRows()) {
 // ------------------
 
 return (string) new Section(
-    Html::raw('<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata')),
+    Html::raw('<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata') . ' (' . I18n::msg('id') . ' ' . $articleId . ')'),
     Html::raw(implode('', $content)),
     collapsible: true,
 )->render();
