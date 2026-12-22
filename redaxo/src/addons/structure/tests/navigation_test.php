@@ -52,7 +52,6 @@ final class rex_navigation_test extends TestCase
         new class extends rex_navigation {};
     }
 
-    /** @param callable(array<string, mixed>&, array<string, mixed>&): void $modify */
     #[DataProvider('provideCallbackClass')]
     public function testCallbackClass(string $liClass, string $aClass, callable $modify): void
     {
@@ -75,8 +74,8 @@ final class rex_navigation_test extends TestCase
     public static function provideCallbackClass(): iterable
     {
         yield 'array' => ['foo ', 'bar ', static function (array &$li, array &$a): void {
-            $li['class'][] = 'foo';
-            $a['class'][] = 'bar';
+            $li['class'] = ['foo'];
+            $a['class'] = ['bar'];
         }];
         yield 'string' => ['foo ', 'bar ', static function (array &$li, array &$a): void {
             $li['class'] = 'foo';

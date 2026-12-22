@@ -387,7 +387,9 @@ class rex_navigation
             $aContent = rex_escape($nav->getName());
             if ($this->checkFilter($nav, $depth) && $this->checkCallbacks($nav, $depth, $li, $a, $aContent)) {
                 // callbacks can set the class as string, or remove it
+                /** @psalm-suppress RedundantCast */
                 $li['class'] = (array) ($li['class'] ?? []);
+                /** @psalm-suppress RedundantCast */
                 $a['class'] = (array) ($a['class'] ?? []);
 
                 $li['class'][] = 'rex-article-' . $nav->getId();
