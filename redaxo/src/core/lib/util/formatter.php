@@ -26,6 +26,7 @@ abstract class rex_formatter
         if (!is_callable([self::class, $formatType])) {
             throw new InvalidArgumentException('Unknown $formatType: "' . $formatType . '"!');
         }
+        /** @psalm-suppress TaintedCallable */ // limited to the methods of this class
         return self::$formatType($value, $format);
     }
 
