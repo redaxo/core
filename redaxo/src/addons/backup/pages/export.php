@@ -53,6 +53,9 @@ if ($export && !$csrfToken->isValid()) {
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
      * @psalm-taint-escape shell
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
      */
     $filename = preg_replace('@[^\.a-z0-9_\-]@', '', $exportfilename);
 
