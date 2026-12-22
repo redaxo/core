@@ -168,10 +168,9 @@ final class MediaHandler
     /**
      * Edits a media: category and file for all languages, the title in the given language.
      *
-     * @param array{category_id?: int|null, title?: string, file?: SymfonyFile, focus_point?: FocusPoint|null} $data Media
-     *     data, missing keys keep their value, `category_id` is `null` for the root level, `file` replaces the file (it
-     *     is moved into the media folder and must have the same extension, and removes the focus point unless the new
-     *     image has the same size), `focus_point` is `null` to remove it
+     * @param array{category_id?: int|null, title?: string, file?: SymfonyFile} $data Media data, missing keys keep
+     *     their value, `category_id` is `null` for the root level, `file` replaces the file (it is moved into the media
+     *     folder and must have the same extension)
      * @param array<string, mixed> $meta meta values, keyed by the storage key of the field (see {@see MetaValues}),
      *     the translated ones are saved for the given language
      *
@@ -195,9 +194,6 @@ final class MediaHandler
         $saveObject->setWhere(['filename' => $filename]);
         if (array_key_exists('category_id', $data)) {
             $saveObject->setValue('category_id', $data['category_id']);
-        }
-        if (array_key_exists('focus_point', $data)) {
-            $saveObject->setValue('focuspoint', null === $data['focus_point'] ? null : (string) $data['focus_point']);
         }
         $saveObject->setValues($metaValues->forTable('rex_media'));
 
@@ -237,15 +233,9 @@ final class MediaHandler
             $saveObject->setValue('filesize', filesize($dstFile));
             $saveObject->setValue('originalname', $originalName);
 
-            $size = @getimagesize($dstFile);
-            if ($size) {
+            if ($size = @getimagesize($dstFile)) {
                 $saveObject->setValue('width', $size[0]);
                 $saveObject->setValue('height', $size[1]);
-            }
-
-            // the point was set on the previous image: it only stays for one of the same size, e.g. a retouched one
-            if (!$size || $size[0] !== $previous->width || $size[1] !== $previous->height) {
-                $saveObject->setValue('focuspoint', null);
             }
         }
 
