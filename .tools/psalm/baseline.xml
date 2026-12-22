@@ -131,9 +131,6 @@
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$success]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getSubpages]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="pages/mediapool/media.detail.php">
     <InvalidOperand>

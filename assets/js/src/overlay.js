@@ -22,10 +22,19 @@ function scopeOf(url) {
 class Overlay {
     /**
      * @param {string|URL} url
-     * @param {{multiple?: boolean, onPick?: (items: Array<{value: string, label: string}>) => void}} options
+     * @param {{multiple?: boolean, modal?: boolean, onPick?: (items: Array<{value: string, label: string}>) => void}} options
      */
-    constructor(url, {multiple = false, onPick = null} = {}) {
-        this.url = new URL(url, location.href).toString();
+    constructor(url, {multiple = false, modal = false, onPick = null} = {}) {
+        url = new URL(url, location.href);
+        // a modal is a compact overlay for a form above its page; the page knows by the parameter, so it can tell
+        // when it is done (`data-rex-overlay-done`)
+        this.modal = modal;
+        if (modal) {
+            url.searchParams.set('modal', '1');
+        }
+        // whether another page was loaded into the overlay, e.g. by saving a form
+        this.changed = false;
+        this.url = url.toString();
         this.scope = scopeOf(this.url);
         this.multiple = multiple;
         this.onPick = onPick;
@@ -34,6 +43,9 @@ class Overlay {
 
         this.dialog = document.createElement('dialog');
         this.dialog.className = 'rex-overlay';
+        if (modal) {
+            this.dialog.dataset.variant = 'modal';
+        }
         this.dialog.setAttribute('aria-labelledby', `rex-overlay-title-${++overlayCount}`);
         this.dialog.innerHTML = `
             <header class="rex-overlay-header">
@@ -92,6 +104,14 @@ class Overlay {
             this.title.textContent = heading?.textContent.trim() || (doc.querySelector('title')?.textContent ?? '').split(' · ')[0];
             heading?.remove();
 
+            // a modal that is done closes, and the page below loads the URL it hands over
+            const done = main.querySelector('[data-rex-overlay-done]');
+            if (done) {
+                this.close(false, done.dataset.rexOverlayDone);
+                return;
+            }
+
+            this.changed ||= !initial;
             this.url = response.url;
             this.body.replaceChildren(...main.childNodes);
             this.body.scrollTop = 0;
@@ -103,9 +123,9 @@ class Overlay {
                 announce(this.title.textContent);
             }
 
-            const auto = this.body.querySelector('[data-rex-pick-auto]');
-            if (auto) {
-                this.pick(auto, [itemOf(auto)]);
+            const auto = [...this.body.querySelectorAll('[data-rex-pick-auto]')];
+            if (auto.length) {
+                this.pick(auto[0], auto.map(itemOf));
             }
         } catch (error) {
             if (loading.signal.aborted) {
@@ -216,7 +236,11 @@ class Overlay {
         }
     }
 
-    close(fromHistory = false) {
+    /**
+     * @param {boolean} fromHistory
+     * @param {string|null} doneUrl URL the page below loads, handed over by a modal that is done
+     */
+    close(fromHistory = false, doneUrl = null) {
         const index = stack.indexOf(this);
         if (index < 0) {
             return;
@@ -226,11 +250,32 @@ class Overlay {
         this.dialog.close();
         this.dialog.remove();
         this.resolveClosed(this.picked);
+
+        // a modal changed what the page below shows, so that page is loaded again
+        const reload = this.modal && (null !== doneUrl || this.changed);
+        const below = stack.at(-1);
+        if (reload && !below) {
+            // replaces the history entry of the overlay, unless the back button already removed it
+            location.replace(doneUrl ?? withoutMessages(location.href));
+            return;
+        }
         if (!fromHistory) {
             ++skipPopstate;
             history.back();
         }
+        if (reload) {
+            below.load(doneUrl ?? withoutMessages(below.url));
+        }
     }
+}
+
+/** URL without the one-time messages of the last action, so loading it again doesn't repeat them. */
+function withoutMessages(url) {
+    url = new URL(url);
+    url.searchParams.delete('info');
+    url.searchParams.delete('warning');
+
+    return url.toString();
 }
 
 function itemOf(element) {
