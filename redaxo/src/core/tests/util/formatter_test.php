@@ -277,6 +277,24 @@ final class rex_formatter_test extends TestCase
         );
     }
 
+    #[DataProvider('provideUrlProtocol')]
+    public function testUrlProtocol(string $expected, string $value): void
+    {
+        self::assertSame('<a href="' . $expected . '">' . $expected . '</a>', rex_formatter::url($value));
+    }
+
+    /** @return list<array{string, string}> */
+    public static function provideUrlProtocol(): array
+    {
+        return [
+            ['http://example.org', 'example.org'],
+            ['https://example.org', 'https://example.org'],
+            [' https://example.org', ' https://example.org'],
+            ['redaxo://1', 'redaxo://1'],
+            ['http://javascript:alert(1)//http://', 'javascript:alert(1)//http://'],
+        ];
+    }
+
     public function testEmail(): void
     {
         $value = 'dude@example.org';
