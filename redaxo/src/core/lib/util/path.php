@@ -291,6 +291,9 @@ class rex_path
      *
      * @return non-empty-string
      *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
      * @psalm-taint-specialize
      */
     public static function addonCache($addon, $file = '')

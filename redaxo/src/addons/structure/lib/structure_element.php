@@ -174,12 +174,10 @@ abstract class rex_structure_element
             return null;
         }
 
-        if (!$clang) {
-            $clang = rex_clang::getCurrentId();
-        }
+        $clang = (int) $clang ?: rex_clang::getCurrentId();
 
         $class = static::class;
-        return static::getInstance([$id, $clang], static function ($id, $clang) use ($class) {
+        return static::getInstance([$id, $clang], static function () use ($id, $clang, $class) {
             $articlePath = rex_path::addonCache('structure', $id . '.' . $clang . '.article');
 
             // load metadata from cache

@@ -34,11 +34,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../redaxo/src/addons/mediapool/lib/media.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $createCallback of static method rex_media_category::getInstance() expects (callable(mixed ...): (static|null))|null, Closure(mixed): (static|null) given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/mediapool/lib/media_category.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $getInstanceCallback of static method rex_media_category::getInstanceList() expects callable(mixed ...): (rex_media|null), Closure(string): (rex_media|null) given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/addons/mediapool/lib/media_category.php',
@@ -57,11 +52,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $data of static method rex_media_service::addMedia() expects array{category_id: int, title: string, file: array{name: string, path?: string, tmp_name?: string, error?: int}}, array{title: mixed, category_id: int, filename: string, file: array{name: string, path: non-empty-string}} given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/addons/mediapool/pages/sync.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $createCallback of static method rex_structure_element::getInstance() expects (callable(mixed ...): (static|null))|null, Closure(mixed, mixed): (static|null) given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/structure/lib/structure_element.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $getInstanceCallback of static method rex_structure_element::getInstanceList() expects callable(mixed ...): (static|null), Closure(mixed): (static|null) given.',
