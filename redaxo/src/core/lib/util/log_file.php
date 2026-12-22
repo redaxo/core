@@ -264,7 +264,11 @@ class rex_log_entry
         return $this->data;
     }
 
-    /** @return string */
+    /**
+     * @return string
+     *
+     * @psalm-taint-escape url_scheme
+     */
     public function __toString()
     {
         $data = array_map(static function ($part) {
