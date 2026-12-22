@@ -36,6 +36,8 @@ final class Media
         public readonly int $size,
         public readonly ?int $width,
         public readonly ?int $height,
+        /** The most important spot of an image, null without one (e.g. to crop around the center) */
+        public readonly ?FocusPoint $focusPoint,
         public readonly string $title,
         public readonly int $createDate,
         public readonly int $updateDate,
@@ -83,6 +85,10 @@ final class Media
                 return $value;
             };
 
+            // the key is missing in a cache written before the column existed
+            $focusPoint = FocusPoint::fromString(isset($shared['focuspoint']) ? (string) $shared['focuspoint'] : null);
+            unset($shared['focuspoint']);
+
             /** @psalm-suppress InvalidScalarArgument */
             return new self(
                 $getAndUnset('id'),
@@ -94,6 +100,7 @@ final class Media
                 $getAndUnset('filesize'),
                 $getAndUnset('width'),
                 $getAndUnset('height'),
+                $focusPoint,
                 (string) $title,
                 $getAndUnset('createdate'),
                 $getAndUnset('updatedate'),

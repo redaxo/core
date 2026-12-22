@@ -20,6 +20,7 @@ import './session-timeout.js';
 import './theme.js';
 import './webauthn.js';
 import './history.js';
+import './focuspoint.js';
 import './dropzone.js';
 import '@github/clipboard-copy-element';
 

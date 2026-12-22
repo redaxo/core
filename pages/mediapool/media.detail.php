@@ -14,6 +14,7 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaManager\MediaManager;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDetailSidebar;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaFormEdit;
+use Redaxo\Core\MediaPool\FocusPoint;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\MediaPool\MediaCategoryChoices;
@@ -28,6 +29,7 @@ use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
@@ -122,6 +124,11 @@ if (Request::post('btn_update', 'string')) {
                 $data['file'] = $file;
             }
 
+            // only sent for images with the focus point picker; empty removes the point
+            if (Core::getRequest()->request->has('focus_point')) {
+                $data['focus_point'] = FocusPoint::fromString(Request::post('focus_point', 'string'));
+            }
+
             $meta = new MetaForm(new MetaContext(MetaEntity::Media, Media::get($filename), mediaCategory: $rexFileCategory > 0 ? MediaCategory::get($rexFileCategory) : null));
 
             try {
@@ -203,6 +210,28 @@ if ($isSvg || MediaManager::canPreview($fileExt)) {
                 <a href="' . $imgMax . '">
                     <img class="rex-u-img-fluid" src="' . $imgn . '"' . $width . ' alt="' . escape($ftitle) . '" title="' . escape($ftitle) . '" />
                 </a>';
+
+        // images that media types can crop get the focus point picker in place of the plain preview
+        if (!$isSvg && $TPERM && $fwidth > 0 && $fheight > 0 && str_starts_with((string) $ffiletype, 'image/')) {
+            $sidebar = '
+                <div data-rex-focuspoint>
+                    <input type="hidden" name="focus_point" value="' . escape((string) $media->focusPoint) . '" />
+                    <div class="rex-focuspoint-image" tabindex="0" role="application" aria-label="' . I18n::msg('pool_focuspoint_image') . '">
+                        <img class="rex-u-img-fluid" src="' . $imgn . '" alt="' . escape($ftitle) . '" />
+                        <span class="rex-focuspoint-marker" aria-hidden="true"></span>
+                    </div>
+                    <p class="rex-focuspoint-info">
+                        <span class="rex-u-text-muted">' . I18n::msg('pool_focuspoint') . '</span>
+                        <output aria-live="polite" data-rex-focuspoint-none="' . I18n::msg('pool_focuspoint_none') . '"></output>
+                    </p>
+                    <p class="rex-focuspoint-hint rex-u-text-muted">' . I18n::msg('pool_focuspoint_hint') . '</p>
+                    <div class="rex-button-toolbar">
+                        ' . (string) new Button(new Translatable('pool_focuspoint_reset'), size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-focuspoint-action' => 'reset']))->render() . '
+                        ' . (string) new Button(new Translatable('pool_focuspoint_remove'), size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-focuspoint-action' => 'remove']))->render() . '
+                        ' . (string) new Button(new Translatable('pool_focuspoint_open'), $imgMax, IconName::View, size: ButtonSize::Small, hiddenLabel: true, attributes: new HtmlAttributes(['target' => '_blank', 'rel' => 'noopener']))->render() . '
+                    </div>
+                </div>';
+        }
     }
 }
 
@@ -317,7 +346,7 @@ if ($TPERM) {
         ])),
     ])->render() . '</div>';
 
-    // the fields on the left, the preview and the facts about the file on the right
+    // the fields on the left, the preview (with the focus point picker) and the facts about the file on the right
     $panel = (string) new Grid([
         new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 7)]),
         new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 5)]),
@@ -396,7 +425,7 @@ if ($TPERM) {
     $fragment->setVar('elements', $formElements, false);
     $sidebar .= $fragment->parse('core/form/form.php');
 
-    // the fields on the left, the preview and the facts about the file on the right
+    // the fields on the left, the preview (with the focus point picker) and the facts about the file on the right
     $panel = (string) new Grid([
         new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 7)]),
         new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 5)]),
