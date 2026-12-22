@@ -8,6 +8,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
@@ -42,7 +43,6 @@ use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
-use Redaxo\Core\View\View;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function Redaxo\Core\View\escape;
@@ -326,7 +326,7 @@ if ($TPERM) {
 
     $e = [];
     $e['label'] = '<label for="rex-mediapool-file-new">' . I18n::msg('pool_file_exchange') . '</label>';
-    $e['field'] = View::mediaPoolDropzone('<input type="file" id="rex-mediapool-file-new" name="file_new" />', false);
+    $e['field'] = new FileInput('file_new', 'rex-mediapool-file-new')->render();
     $formElements[] = $e;
 
     $fragment = new Fragment();

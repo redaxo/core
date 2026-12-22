@@ -12,6 +12,7 @@ use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
@@ -203,40 +204,6 @@ final class View
     }
 
     /**
-     * Wraps a file input of the media pool into a drop zone (`assets/js/src/dropzone.js`): files are chosen or dropped
-     * onto it, the chosen ones are listed.
-     *
-     * @internal
-     */
-    public static function mediaPoolDropzone(string $input, bool $multiple): string
-    {
-        $maxSize = Request::getMaxUploadSize();
-        // all files are sent in one request: beyond these limits PHP drops the whole request or the surplus files
-        $maxTotal = ini_parse_quantity(ini_get('post_max_size') ?: '0');
-        $maxFiles = (int) ini_get('max_file_uploads');
-
-        $limits = $multiple && $maxTotal > 0 && $maxFiles > 0
-            ? I18n::msg('pool_dropzone_max_size_total', Formatter::bytes($maxSize), Formatter::bytes($maxTotal), $maxFiles)
-            : I18n::msg('pool_dropzone_max_size', Formatter::bytes($maxSize));
-
-        return '
-            <div class="rex-dropzone" data-rex-dropzone ' . new HtmlAttributes([
-            'data-rex-dropzone-max-size' => $maxSize,
-            'data-rex-dropzone-max-total' => $maxTotal,
-            'data-rex-dropzone-max-files' => $maxFiles,
-            'data-rex-dropzone-too-large' => I18n::rawMsg('pool_dropzone_too_large', Formatter::bytes($maxSize)),
-            'data-rex-dropzone-too-large-total' => I18n::rawMsg('pool_dropzone_too_large_total', Formatter::bytes($maxTotal)),
-            'data-rex-dropzone-too-many' => I18n::rawMsg('pool_dropzone_too_many'),
-            'data-rex-dropzone-too-many-files' => I18n::rawMsg('pool_dropzone_too_many_files', $maxFiles),
-        ])->toString() . '>
-                <p class="rex-dropzone-hint">' . (string) new Icon(IconName::AddMedia)->render() . ' ' . I18n::msg($multiple ? 'pool_dropzone_multiple' : 'pool_dropzone_single') . '<br><small>' . $limits . '</small></p>
-                ' . $input . '
-                <p class="rex-dropzone-error" role="alert" hidden></p>
-                <ul class="rex-dropzone-files" hidden></ul>
-            </div>';
-    }
-
-    /**
      * Ausgabe des Medienpool Formulars.
      *
      * @internal
@@ -295,7 +262,7 @@ final class View
             // a picker for a single medium takes a single file, as only one can be picked
             $multiple = 'single' !== $picker;
             $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg($multiple ? 'pool_file_files' : 'pool_file_file') . '</label>';
-            $e['field'] = self::mediaPoolDropzone('<input id="rex-mediapool-choose-file" type="file" name="file_new[]"' . ($multiple ? ' multiple' : '') . ' />', $multiple);
+            $e['field'] = new FileInput('file_new[]', 'rex-mediapool-choose-file', $multiple)->render();
             $e['after'] = '<h3>' . I18n::msg('phpini_settings') . '</h3>
                         <dl class="rex-u-dl-horizontal rex-u-align-start">
                         ' . ((0 == ini_get('file_uploads')) ? '<dt><span class="rex-u-text-warning">' . I18n::msg('pool_upload') . '</span></dt><dd><span class="rex-u-text-warning">' . I18n::msg('pool_upload_disabled') . '</span></dd>' : '') . '
