@@ -383,7 +383,7 @@ class rex_path
      *
      * @return string Absolute path
      *
-     * @psalm-taint-specialize
+     * @psalm-pure
      */
     public static function absolute($relPath)
     {

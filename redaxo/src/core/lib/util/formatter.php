@@ -391,7 +391,7 @@ abstract class rex_formatter
      *
      * @return string
      *
-     * @psalm-taint-specialize
+     * @psalm-pure
      */
     public static function version($value, $format)
     {
