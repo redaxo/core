@@ -12,8 +12,10 @@ use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\Form\FieldRow;
 use Redaxo\Core\Form\Widget\Input;
+use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
+use Redaxo\Core\Http\Response;
 use Redaxo\Core\MetaInfo\MetaContext;
 use Redaxo\Core\MetaInfo\MetaEntity;
 use Redaxo\Core\MetaInfo\MetaForm;
@@ -44,10 +46,10 @@ $status = (int) $article->getValue('status');
 // ------------------
 
 $panels = [];
-$panels[] = '<dt>' . I18n::msg('created_by') . '</dt><dd>' . escape($article->getValue('createuser')) . '</dd>';
-$panels[] = '<dt>' . I18n::msg('created_on') . '</dt><dd>' . Formatter::intlDate($article->getValue('createdate')) . '</dd>';
-$panels[] = '<dt>' . I18n::msg('updated_by') . '</dt><dd>' . escape($article->getValue('updateuser')) . '</dd>';
-$panels[] = '<dt>' . I18n::msg('updated_on') . '</dt><dd>' . Formatter::intlDate($article->getValue('updatedate')) . '</dd>';
+// date and user of a change in one line, the sidebar is narrow
+$change = static fn (string $date, string $user): string => implode(' · ', array_filter([$date, $user], static fn (string $part) => '' !== $part));
+$panels[] = '<dt>' . I18n::msg('created') . '</dt><dd>' . $change(Formatter::intlDate($article->getValue('createdate')), escape((string) $article->getValue('createuser'))) . '</dd>';
+$panels[] = '<dt>' . I18n::msg('updated') . '</dt><dd>' . $change(Formatter::intlDate($article->getValue('updatedate')), escape((string) $article->getValue('updateuser'))) . '</dd>';
 
 $structureContext = new StructureContext(
     categoryId: $article->categoryId ?? 0,
@@ -77,7 +79,7 @@ $articleStatus = new StatusToggle(
 
 $panels[] = '<dt>' . I18n::msg('status') . '</dt><dd>' . (string) $articleStatus->render() . '</dd>';
 
-$content[] = '<dl class="rex-u-dl-horizontal rex-u-align-start">' . implode('', $panels) . '</dl>';
+$content[] = '<dl class="rex-u-dl-compact">' . implode('', $panels) . '</dl>';
 
 // ------------------
 
@@ -112,11 +114,29 @@ if (1 == $article->getRows()) {
     $meta = new MetaForm(new MetaContext(MetaEntity::Article, $editedArticle, $categoryId > 0 ? Category::get($categoryId, $languageId) : null));
     $articleName = $editedArticle->name;
 
+    // The template is changed with the same permission as in the structure table; other users only see it.
+    $canEditTemplate = Core::requireUser()->hasPerm('editArticle[]');
+    $templateKey = $editedArticle->templateKey ?? '';
+    $templateChoices = array_map(static fn (Template $template) => $template->name, Template::getTemplatesForCategory($categoryId));
+    new Collator(Locale::getDefault())->asort($templateChoices);
+    /** @var array<string, string> $templateChoices */
+    if (!isset($templateChoices[$templateKey])) {
+        // keep a template that is unknown or not allowed in this category selectable, saving must not switch it
+        $templateChoices = [$templateKey => '' === $templateKey ? I18n::rawMsg('option_no_template') : (Template::get($templateKey)->name ?? $templateKey)] + $templateChoices;
+    }
+
     $csrfToken = CsrfToken::factory('metainfo');
+
+    $newTemplateKey = $templateKey;
 
     $message = '';
     if (Request::post('savemeta', 'boolean')) {
         $articleName = Request::post('meta_article_name', 'string');
+        $submittedTemplateKey = Request::post('meta_article_template', 'string', $templateKey);
+        if ($canEditTemplate && isset($templateChoices[$submittedTemplateKey])) {
+            $newTemplateKey = $submittedTemplateKey;
+        }
+        $templateChanged = $newTemplateKey !== $templateKey;
 
         if (!$csrfToken->isValid()) {
             $message = Message::error(I18n::msg('csrf_token_invalid'));
@@ -124,7 +144,15 @@ if (1 == $article->getRows()) {
             $message = Message::error(I18n::msg('minfo_metadata_invalid'));
         } else {
             try {
-                ArticleHandler::edit($articleId, $languageId, ['name' => $articleName], $meta->values());
+                $data = ['name' => $articleName];
+                if ($templateChanged) {
+                    $data['template'] = $newTemplateKey;
+                }
+                ArticleHandler::edit($articleId, $languageId, $data, $meta->values());
+                if ($templateChanged) {
+                    // the page above was already rendered with the content sections of the previous template
+                    Response::sendRedirect($context->getUrl(['info' => I18n::rawMsg('minfo_metadata_saved')]));
+                }
                 $message = Message::success(I18n::msg('minfo_metadata_saved'));
             } catch (UserMessageException $e) {
                 $message = Message::error($e->getMessage());
@@ -138,6 +166,10 @@ if (1 == $article->getRows()) {
         new Translatable('header_article_name'),
     )->render();
     $form .= $meta->render();
+    $form .= (string) new FieldRow(
+        new SelectInput('meta_article_template', $templateChoices, $newTemplateKey, 'rex-id-meta-article-template', disabled: !$canEditTemplate),
+        new Translatable('header_template'),
+    )->render();
 
     $content[] = '
               <div id="rex-page-sidebar-metainfo">
@@ -162,7 +194,7 @@ if (1 == $article->getRows()) {
 // ------------------
 
 return (string) new Section(
-    Html::raw('<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata')),
+    Html::raw('<i class="rex-icon rex-icon-info" aria-hidden="true"></i> ' . I18n::msg('metadata') . ' (' . I18n::msg('id') . ' ' . $articleId . ')'),
     Html::raw(implode('', $content)),
     collapsible: true,
 )->render();
