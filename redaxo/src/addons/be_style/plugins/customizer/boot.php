@@ -24,7 +24,7 @@ if (rex::isBackend() && 'css' == rex_request('codemirror_output', 'string', ''))
     if ('' != rex_request('themes', 'string', '')) {
         $themes = explode(',', rex_request('themes', 'string', ''));
         foreach ($themes as $theme) {
-            if (preg_match('/[a-z0-9\._-]+/i', $theme)) {
+            if (preg_match('/^[a-z0-9._-]+$/iD', $theme)) {
                 $filenames[] = $plugin->getAssetsUrl('vendor/codemirror/theme/' . $theme . '.css');
             }
         }
