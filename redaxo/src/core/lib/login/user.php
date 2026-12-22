@@ -85,9 +85,9 @@ class rex_user
 
     public static function fromSql(rex_sql $sql): self
     {
-        $user = new self($sql);
-        self::addInstance($user->getId(), $user);
-        self::addInstance('login_' . $user->getLogin(), $user);
+        $user = new static($sql);
+        static::addInstance($user->getId(), $user);
+        static::addInstance('login_' . $user->getLogin(), $user);
 
         return $user;
     }
