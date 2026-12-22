@@ -50,6 +50,8 @@ class rex_editor
      * @param int|numeric-string $line
      *
      * @return string|null
+     *
+     * @psalm-taint-escape url_scheme
      */
     public function getUrl($filePath, $line)
     {
