@@ -86,7 +86,7 @@ class rex_version
      *
      * @return list<string>
      *
-     * @psalm-taint-specialize
+     * @psalm-pure
      */
     public static function split(string $version): array
     {
