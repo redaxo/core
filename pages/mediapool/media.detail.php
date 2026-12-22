@@ -47,7 +47,6 @@ use function Redaxo\Core\View\escape;
 assert(isset($rexFileCategory) && is_int($rexFileCategory));
 assert(isset($picker) && is_string($picker));
 assert(isset($argFields) && is_string($argFields));
-assert(isset($toolbar) && is_string($toolbar));
 /** @psalm-suppress RedundantCondition */
 assert(isset($csrf) && $csrf instanceof CsrfToken);
 
@@ -318,7 +317,6 @@ if ($TPERM) {
     echo new Section(
         Html::raw(I18n::msg('pool_file_edit') . $openerLink),
         Html::raw($body),
-        options: Html::raw($toolbar),
         variant: SectionVariant::Edit,
     )->render();
 } else {
@@ -371,5 +369,5 @@ if ($TPERM) {
         ])->render();
     }
 
-    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel), options: Html::raw($toolbar))->render();
+    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel))->render();
 }

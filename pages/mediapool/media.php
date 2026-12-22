@@ -51,7 +51,34 @@ $mediaView = Request::request('media_view', 'string', (string) $session->get('me
 $mediaView = 'tiles' === $mediaView ? 'tiles' : 'list';
 $session->set('media[view]', $mediaView);
 
-// *************************************** SEARCH AND SORT ORDER
+$context = new Context([
+    'page' => Controller::getCurrentPage(),
+]);
+
+// title and translatable meta fields are edited per language; the wrapper keeps the floated switch out of the
+// section header that follows
+$languageSwitch = View::languageSwitch(new Context([
+    'page' => Controller::getCurrentPage(),
+    'rex_file_category' => $rexFileCategory,
+    ...($fileId ? ['file_id' => $fileId] : []),
+    ...('' !== $mediaName ? ['media_name' => $mediaName] : []),
+    ...('' !== $mediaKindValue ? ['media_kind' => $mediaKindValue] : []),
+    ...$argUrl,
+    'language' => Language::getCurrentId(),
+]));
+if ('' !== $languageSwitch) {
+    echo '<div class="rex-u-clearfix">' . $languageSwitch . '</div>';
+}
+
+// *************************************** Subpage: Media
+
+if ($fileId) {
+    require __DIR__ . '/media.detail.php';
+
+    return;
+}
+
+// *************************************** LIST: SEARCH AND SORT ORDER
 
 $sortChoices = [];
 foreach (MediaListSort::cases() as $sort) {
@@ -81,35 +108,6 @@ $toolbar = '
     ' . (string) $selSort->render() . '
 </form>';
 
-$context = new Context([
-    'page' => Controller::getCurrentPage(),
-]);
-
-// title and translatable meta fields are edited per language; the wrapper keeps the floated switch out of the
-// section header that follows
-$languageSwitch = View::languageSwitch(new Context([
-    'page' => Controller::getCurrentPage(),
-    'rex_file_category' => $rexFileCategory,
-    ...($fileId ? ['file_id' => $fileId] : []),
-    ...('' !== $mediaName ? ['media_name' => $mediaName] : []),
-    ...('' !== $mediaKindValue ? ['media_kind' => $mediaKindValue] : []),
-    ...$argUrl,
-    'language' => Language::getCurrentId(),
-]));
-if ('' !== $languageSwitch) {
-    echo '<div class="rex-u-clearfix">' . $languageSwitch . '</div>';
-}
-
 $toolbar = Extension::dispatch(new MediaListToolbar($subpage, $rexFileCategory > 0 ? MediaCategory::get($rexFileCategory) : null, $toolbar));
 
-// *************************************** Subpage: Media
-
-if ($fileId) {
-    require __DIR__ . '/media.detail.php';
-}
-
-// *************************************** SUBPAGE: "" -> MEDIEN ANZEIGEN
-
-if (!$fileId) {
-    require __DIR__ . '/media.list.php';
-}
+require __DIR__ . '/media.list.php';
