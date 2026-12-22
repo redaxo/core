@@ -3829,9 +3829,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$propertyKey]]></code>
     </ArgumentTypeCoercion>
-    <MixedArgument>
-      <code><![CDATA[$config]]></code>
-    </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$config]]></code>
       <code><![CDATA[$config]]></code>
