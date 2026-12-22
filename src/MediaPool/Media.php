@@ -85,10 +85,6 @@ final class Media
                 return $value;
             };
 
-            // the key is missing in a cache written before the column existed
-            $focusPoint = FocusPoint::fromString(isset($shared['focuspoint']) ? (string) $shared['focuspoint'] : null);
-            unset($shared['focuspoint']);
-
             /** @psalm-suppress InvalidScalarArgument */
             return new self(
                 $getAndUnset('id'),
@@ -100,7 +96,7 @@ final class Media
                 $getAndUnset('filesize'),
                 $getAndUnset('width'),
                 $getAndUnset('height'),
-                $focusPoint,
+                FocusPoint::fromString($getAndUnset('focuspoint')),
                 (string) $title,
                 $getAndUnset('createdate'),
                 $getAndUnset('updatedate'),
