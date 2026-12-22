@@ -177,14 +177,6 @@
     </MixedArgumentTypeCoercion>
   </file>
   <file src="pages/structure/content.metainfo.php">
-    <InvalidOperand>
-      <code><![CDATA[escape($article->getValue('createuser'))]]></code>
-      <code><![CDATA[escape($article->getValue('updateuser'))]]></code>
-    </InvalidOperand>
-    <PossiblyNullOperand>
-      <code><![CDATA[escape($article->getValue('createuser'))]]></code>
-      <code><![CDATA[escape($article->getValue('updateuser'))]]></code>
-    </PossiblyNullOperand>
     <PossiblyNullReference>
       <code><![CDATA[getValue]]></code>
     </PossiblyNullReference>
