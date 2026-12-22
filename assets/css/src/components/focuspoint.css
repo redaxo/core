@@ -1,0 +1,54 @@
+/* Focus point picker of the media pool (assets/js/src/focuspoint.js): preview image with the marker of the point */
+
+@layer components {
+    /* as large as the image, so the marker's percentages refer to it */
+    .rex-focuspoint-image {
+        position: relative;
+        display: inline-block;
+        overflow: hidden;
+        max-width: 100%;
+        border-radius: var(--rex-radius);
+        line-height: 0;
+        vertical-align: top;
+        cursor: crosshair;
+    }
+
+    /* a ring with a dot, light with a dark edge so it shows on any image; the script positions it */
+    .rex-focuspoint-marker {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 44px;
+        height: 44px;
+        border: 2px solid var(--rex-color-on-accent);
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--rex-color-accent) 0 4px, var(--rex-color-on-accent) 4px 6px, transparent 6px);
+        box-shadow: 0 0 0 1px var(--rex-color-backdrop), inset 0 0 0 1px var(--rex-color-backdrop);
+        pointer-events: none;
+        translate: -50% -50%;
+        transition: top 0.2s, left 0.2s;
+
+        /* no point set: the center of the image is used, shown as a dashed ring */
+        &[data-unset] {
+            border-style: dashed;
+            opacity: 0.7;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    .rex-focuspoint-info {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 8px 0 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rex-focuspoint-hint {
+        margin: 4px 0 8px;
+        font-size: var(--rex-font-size-small);
+    }
+}
