@@ -11,10 +11,10 @@ use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridLayoutSplit;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 
@@ -53,16 +53,11 @@ foreach ($report as $title => $group) {
         TableColumn::forKey('', 1),
     ], $rows, attributes: new HtmlAttributes(['data-hover' => true, 'data-bordered' => true]))->render();
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', $title);
+    $options = SystemReport::TITLE_PHP === $title
+        ? new Button('phpinfo', Url::backendPage('system/phpinfo'), IconName::Phpinfo, size: ButtonSize::Small, attributes: new HtmlAttributes(['target' => '_blank', 'rel' => 'noopener']))
+        : '';
 
-    if (SystemReport::TITLE_PHP === $title) {
-        $phpinfo = new Button('phpinfo', Url::backendPage('system/phpinfo'), IconName::Phpinfo, size: ButtonSize::Small, attributes: new HtmlAttributes(['target' => '_blank', 'rel' => 'noopener']));
-        $fragment->setVar('options', (string) $phpinfo->render(), false);
-    }
-
-    $fragment->setVar('content', $content, false);
-    $columns[$column] .= $fragment->parse('core/page/section.php');
+    $columns[$column] .= (string) new Section($title, content: Html::raw($content), options: $options)->render();
 }
 
 echo new Grid(array_map(Html::raw(...), $columns), layout: new GridLayoutSplit(Breakpoint::Sm))->render();

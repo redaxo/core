@@ -65,7 +65,6 @@ const allPages = {
     'mediapool_media.png': START_URL + '?page=mediapool/media',
     'mediapool_media_file.png': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
     'mediapool_structure.png': START_URL + '?page=mediapool/structure',
-    'mediapool_sync.png': START_URL + '?page=mediapool/sync',
 
     'users_users.png': START_URL + '?page=users/users',
     'users_roles.png': START_URL + '?page=users/roles',
@@ -374,13 +373,15 @@ async function main() {
     await goToUrlOrThrow(page, START_URL + '?page=users/users&user_id=1', { waitUntil: 'load' });
     await createScreenshots(page, 'users_edit.png');
 
-    // upload exceeding post_max_size (8M by default), so PHP discards the whole request body
+    // upload exceeding post_max_size (8M by default), so PHP discards the whole request body; the drop zone would keep
+    // the form from being sent, so its validation is bypassed to reach the message of the server
     await goToUrlOrThrow(page, START_URL + '?page=mediapool/upload', { waitUntil: 'load' });
     await page.setInputFiles('#rex-mediapool-choose-file', {
         name: 'too-large.jpg',
         mimeType: 'image/jpeg',
         buffer: Buffer.alloc(10 * 1024 * 1024),
     });
+    await page.$eval('#rex-mediapool-choose-file', input => input.form.noValidate = true);
     await Promise.all([
         page.waitForNavigation({ waitUntil: 'load' }),
         page.click('button[name="save"]'),

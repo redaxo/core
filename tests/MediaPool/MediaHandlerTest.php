@@ -12,11 +12,14 @@ use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Fixtures\TestMediaMetaSchema;
 use Redaxo\Core\Http\Request;
+use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaAdding;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaListQuery;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaUpdated;
+use Redaxo\Core\MediaPool\FocusPoint;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaHandler;
+use Redaxo\Core\MediaPool\MediaKind;
 use Redaxo\Core\MediaPool\MediaPool;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
@@ -378,6 +381,75 @@ final class MediaHandlerTest extends TestCase
         MediaHandler::add(['file' => new UploadedFile($srcFile, 'media_handler_test.txt'), 'category_id' => null]);
     }
 
+    public function testEditFocusPoint(): void
+    {
+        $srcFile = self::getPath('media_handler_test.txt');
+        File::put($srcFile, 'content');
+
+        $media = MediaHandler::add([
+            'file' => new SymfonyFile($srcFile),
+            'category_id' => null,
+            'title' => 'title',
+        ], subindexing: false);
+        $filename = $media->fileName;
+
+        try {
+            self::assertNull($media->focusPoint);
+
+            $media = MediaHandler::edit($filename, Language::getCurrentId(), ['focus_point' => new FocusPoint(20, 80.5)]);
+            self::assertSame('20.0,80.5', (string) $media->focusPoint);
+
+            // other edits keep the point
+            $media = MediaHandler::edit($filename, Language::getCurrentId(), ['title' => 'other title']);
+            self::assertSame('20.0,80.5', (string) $media->focusPoint);
+
+            $media = MediaHandler::edit($filename, Language::getCurrentId(), ['focus_point' => null]);
+            self::assertNull($media->focusPoint);
+        } finally {
+            MediaHandler::delete($filename);
+        }
+    }
+
+    #[DataProvider('provideEditReplacingFileResetsFocusPoint')]
+    public function testEditReplacingFileResetsFocusPoint(?string $expected, int $width, int $height): void
+    {
+        $srcFile = self::getPath('focus.gif');
+        File::put($srcFile, self::gif(40, 30));
+
+        $filename = MediaHandler::add([
+            'file' => new SymfonyFile($srcFile),
+            'category_id' => null,
+            'title' => 'title',
+        ], subindexing: false)->fileName;
+
+        try {
+            MediaHandler::edit($filename, 1, ['focus_point' => new FocusPoint(20, 80)]);
+
+            $newFile = self::getPath('replacement.gif');
+            File::put($newFile, self::gif($width, $height));
+
+            // the picker sends the point it shows, which is the one of the previous image
+            $media = MediaHandler::edit($filename, 1, ['file' => new SymfonyFile($newFile), 'focus_point' => new FocusPoint(20, 80)]);
+
+            self::assertSame($expected, $media->focusPoint?->__toString());
+        } finally {
+            MediaHandler::delete($filename);
+        }
+    }
+
+    /** @return iterable<string, array{?string, int, int}> */
+    public static function provideEditReplacingFileResetsFocusPoint(): iterable
+    {
+        yield 'same size' => ['20.0,80.0', 40, 30];
+        yield 'other size' => [null, 30, 40];
+    }
+
+    /** A GIF of the given size, reduced to what `getimagesize()` reads. */
+    private static function gif(int $width, int $height): string
+    {
+        return 'GIF89a' . pack('vv', $width, $height) . "\x80\x00\x00\x00\x00\x00\xff\xff\xff" . ',' . pack('vvvv', 0, 0, $width, $height) . "\x00\x02\x02\x44\x01\x00;";
+    }
+
     public function testEditReplacesFile(): void
     {
         $srcFile = self::getPath('media_handler_test.txt');
@@ -418,14 +490,14 @@ final class MediaHandlerTest extends TestCase
     {
         // inserted in an order that matches none of the expected orders
         $media = [
-            ['getlistorder-b.txt', 'Alpha', '2026-01-02 00:00:00'],
-            ['getlistorder-c.txt', 'Charlie', '2026-01-01 00:00:00'],
-            ['getlistorder-a.txt', 'Bravo', '2026-01-03 00:00:00'],
+            ['getlistorder-b.txt', 'Alpha', '2026-01-02 00:00:00', '2025-01-03 00:00:00', 300],
+            ['getlistorder-c.txt', 'Charlie', '2026-01-01 00:00:00', '2025-01-01 00:00:00', 200],
+            ['getlistorder-a.txt', 'Bravo', '2026-01-03 00:00:00', '2025-01-02 00:00:00', 100],
         ];
         $filenames = [];
 
         try {
-            foreach ($media as [$filename, $title, $updatedate]) {
+            foreach ($media as [$filename, $title, $updatedate, $createdate, $filesize]) {
                 $srcFile = self::getPath($filename);
                 File::put($srcFile, 'test');
                 $filenames[] = $filename = MediaHandler::add([
@@ -434,7 +506,7 @@ final class MediaHandlerTest extends TestCase
                     'file' => new SymfonyFile($srcFile),
                 ], subindexing: false)->fileName;
 
-                Sql::factory()->setQuery('UPDATE rex_media SET updatedate = ? WHERE filename = ?', [$updatedate, $filename]);
+                Sql::factory()->setQuery('UPDATE rex_media SET updatedate = ?, createdate = ?, filesize = ? WHERE filename = ?', [$updatedate, $createdate, $filesize, $filename]);
             }
 
             $getFilenames = static fn (array $list) => array_map(static fn (Media $media) => $media->fileName, $list);
@@ -465,6 +537,109 @@ final class MediaHandlerTest extends TestCase
         yield 'filename desc' => [[['filename', 'DESC']], [$c, $b, $a]];
         yield 'title asc' => [[['title', 'ASC']], [$b, $a, $c]];
         yield 'updatedate asc' => [[['updatedate', 'ASC']], [$c, $b, $a]];
+        yield 'createdate desc' => [[['createdate', 'DESC']], [$b, $a, $c]];
+        yield 'filesize desc' => [[['filesize', 'DESC']], [$b, $c, $a]];
         yield 'default: updatedate desc' => [[], [$a, $b, $c]];
+    }
+
+    /** @param list<string> $expected */
+    #[DataProvider('provideGetListSearch')]
+    public function testGetListSearch(string $term, array $expected): void
+    {
+        $media = [
+            ['getlistsearch-a.txt', 'Sunrise', 'IMG_4711.txt', 'ridge at dawn'],
+            ['getlistsearch-b.txt', 'Harbour', 'IMG_4712.txt', ''],
+        ];
+        $filenames = [];
+
+        try {
+            foreach ($media as [$filename, $title, $originalName, $alt]) {
+                $srcFile = self::getPath($filename);
+                File::put($srcFile, 'test');
+                $filenames[] = $filename = MediaHandler::add([
+                    'category_id' => null,
+                    'title' => $title,
+                    'file' => new SymfonyFile($srcFile),
+                ], ['alt' => $alt], subindexing: false)->fileName;
+
+                Sql::factory()->setQuery('UPDATE rex_media SET originalname = ? WHERE filename = ?', [$originalName, $filename]);
+            }
+
+            $list = MediaHandler::getList(['term' => $term], [['filename', 'ASC']]);
+
+            self::assertSame($expected, array_map(static fn (Media $media) => $media->fileName, $list));
+        } finally {
+            foreach ($filenames as $filename) {
+                MediaHandler::delete($filename);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function provideGetListSearch(): iterable
+    {
+        $a = 'getlistsearch-a.txt';
+        $b = 'getlistsearch-b.txt';
+
+        yield 'file name' => ['getlistsearch-', [$a, $b]];
+        yield 'title' => ['getlistsearch harbour', [$b]];
+        yield 'original name' => ['IMG_4711', [$a]];
+        yield 'text meta field' => ['getlistsearch "at dawn"', [$a]];
+        yield 'all parts have to match' => ['getlistsearch-a harbour', []];
+    }
+
+    /** @param list<string> $expected */
+    #[DataProvider('provideGetListKind')]
+    public function testGetListKind(MediaKind $kind, array $expected): void
+    {
+        $media = [
+            ['getlistkind-a.txt', 'image/png'],
+            ['getlistkind-b.txt', 'video/mp4'],
+            ['getlistkind-c.txt', 'audio/mpeg'],
+            ['getlistkind-d.txt', 'application/pdf'],
+            ['getlistkind-e.txt', null],
+        ];
+        $filenames = [];
+
+        try {
+            foreach ($media as [$filename, $mimeType]) {
+                $srcFile = self::getPath($filename);
+                File::put($srcFile, 'test');
+                $filenames[] = $filename = MediaHandler::add([
+                    'category_id' => null,
+                    'title' => 'test',
+                    'file' => new SymfonyFile($srcFile),
+                ], subindexing: false)->fileName;
+
+                Sql::factory()->setQuery('UPDATE rex_media SET filetype = ? WHERE filename = ?', [$mimeType, $filename]);
+            }
+
+            $list = MediaHandler::getList(['term' => 'getlistkind', 'kind' => $kind], [['filename', 'ASC']]);
+
+            self::assertSame($expected, array_map(static fn (Media $media) => $media->fileName, $list));
+
+            // the counts ignore the kind of the filter
+            self::assertSame(
+                ['image' => 1, 'video' => 1, 'audio' => 1, 'document' => 2],
+                MediaHandler::countKinds(['term' => 'getlistkind', 'kind' => $kind]),
+            );
+            self::assertSame(
+                ['image' => 0, 'video' => 0, 'audio' => 0, 'document' => 0],
+                MediaHandler::countKinds(['term' => 'getlistkind-no-such-file']),
+            );
+        } finally {
+            foreach ($filenames as $filename) {
+                MediaHandler::delete($filename);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{MediaKind, list<string>}> */
+    public static function provideGetListKind(): iterable
+    {
+        yield 'image' => [MediaKind::Image, ['getlistkind-a.txt']];
+        yield 'video' => [MediaKind::Video, ['getlistkind-b.txt']];
+        yield 'audio' => [MediaKind::Audio, ['getlistkind-c.txt']];
+        yield 'document' => [MediaKind::Document, ['getlistkind-d.txt', 'getlistkind-e.txt']];
     }
 }

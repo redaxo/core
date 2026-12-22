@@ -15,6 +15,8 @@ use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridLayoutSplit;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
@@ -80,11 +82,11 @@ $fragment->setVar('elements', $formElements, false);
 $fragment->setVar('grouped', true);
 $content .= $fragment->parse('core/form/form.php');
 
-$fragment = new Fragment();
-$fragment->setVar('class', 'info', false);
-$fragment->setVar('title', I18n::msg('mailer_archive_info'), false);
-$fragment->setVar('body', $content, false);
-$infoSection = $fragment->parse('core/page/section.php');
+$infoSection = new Section(
+    new Translatable('mailer_archive_info'),
+    Html::raw($content),
+    variant: SectionVariant::Info,
+);
 
 // Archive Maintenance Panel (right column)
 $content = '';
@@ -112,13 +114,14 @@ if ($archiveExists) {
     $content .= '</form>';
 }
 
-$fragment = new Fragment();
-$fragment->setVar('class', 'edit', false);
-$fragment->setVar('title', I18n::msg('mailer_archive_maintenance'), false);
-$fragment->setVar('body', $content, false);
+$maintenanceSection = new Section(
+    new Translatable('mailer_archive_maintenance'),
+    Html::raw($content),
+    variant: SectionVariant::Edit,
+);
 
 // Two-column layout for Archive Information and Archive Maintenance
-echo new Grid([Html::raw($infoSection), Html::raw($fragment->parse('core/page/section.php'))], layout: new GridLayoutSplit(Breakpoint::Md))->render();
+echo new Grid([$infoSection, $maintenanceSection], layout: new GridLayoutSplit(Breakpoint::Md))->render();
 
 // Recent Archived Emails Panel
 if ($archiveExists) {
@@ -143,10 +146,7 @@ if ($archiveExists) {
     ], $rows ?: [new TableRow([new TableCell(new Translatable('mailer_archive_no_files'), 4, new HtmlAttributes(['class' => ['rex-u-text-muted', 'rex-u-align-center']]))])],
         attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('mailer_archive_recent_mails'), false);
-    $fragment->setVar('content', $content, false);
-    echo $fragment->parse('core/page/section.php');
+    echo new Section(new Translatable('mailer_archive_recent_mails'), content: Html::raw($content))->render();
 }
 
 echo $message;

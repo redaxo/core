@@ -173,6 +173,7 @@ Table::get('rex_media')
     ->ensureColumn(Column::bigint('filesize', unsigned: true))
     ->ensureColumn(Column::mediumint('width', unsigned: true, nullable: true))
     ->ensureColumn(Column::mediumint('height', unsigned: true, nullable: true))
+    ->ensureColumn(Column::varchar('focuspoint', 11, nullable: true))
     ->ensureGlobalColumns()
     ->ensureIndex(new Index('filename', ['filename'], Index::UNIQUE))
     ->ensure();

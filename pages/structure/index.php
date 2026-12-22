@@ -52,7 +52,6 @@ use Redaxo\Core\View\Component\TableCell;
 use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Component\TableColumnType;
 use Redaxo\Core\View\Component\TableRow;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -350,10 +349,7 @@ $heading = I18n::msg('structure_categories_caption', $catName);
 if (0 === $structureContext->categoryId) {
     $heading = I18n::msg('structure_root_level_categories_caption');
 }
-$fragment = new Fragment();
-$fragment->setVar('heading', $heading, false);
-$fragment->setVar('content', $echo, false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(header: Html::raw($heading), content: Html::raw($echo))->render();
 
 // --------------------------------------------- ARTIKEL LISTE
 
@@ -541,10 +537,7 @@ $heading = I18n::msg('structure_articles_caption', $catName);
 if (0 === $structureContext->categoryId) {
     $heading = I18n::msg('structure_root_level_articles_caption');
 }
-$fragment = new Fragment();
-$fragment->setVar('heading', $heading, false);
-$fragment->setVar('content', $echo, false);
-echo $fragment->parse('core/page/section.php');
+echo new Section(header: Html::raw($heading), content: Html::raw($echo))->render();
 
 // --------------------------------------------- UNPUBLISHED CHANGES
 

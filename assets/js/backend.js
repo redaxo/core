@@ -40,10 +40,16 @@ function scopeOf(url) {
 var Overlay = class {
   /**
    * @param {string|URL} url
-   * @param {{multiple?: boolean, onPick?: (items: Array<{value: string, label: string}>) => void}} options
+   * @param {{multiple?: boolean, modal?: boolean, onPick?: (items: Array<{value: string, label: string}>) => void}} options
    */
-  constructor(url, { multiple = false, onPick = null } = {}) {
-    this.url = new URL(url, location.href).toString();
+  constructor(url, { multiple = false, modal = false, onPick = null } = {}) {
+    url = new URL(url, location.href);
+    this.modal = modal;
+    if (modal) {
+      url.searchParams.set("modal", "1");
+    }
+    this.changed = false;
+    this.url = url.toString();
     this.scope = scopeOf(this.url);
     this.multiple = multiple;
     this.onPick = onPick;
@@ -51,6 +57,9 @@ var Overlay = class {
     this.closed = new Promise((resolve) => this.resolveClosed = resolve);
     this.dialog = document.createElement("dialog");
     this.dialog.className = "rex-overlay";
+    if (modal) {
+      this.dialog.dataset.variant = "modal";
+    }
     this.dialog.setAttribute("aria-labelledby", `rex-overlay-title-${++overlayCount}`);
     this.dialog.innerHTML = `
             <header class="rex-overlay-header">
@@ -77,13 +86,13 @@ var Overlay = class {
     history.pushState({ rexOverlay: stack.length }, "");
     this.load(this.url);
   }
-  async load(url, init2 = {}) {
+  async load(url, init3 = {}) {
     this.loading?.abort();
     const loading = this.loading = new AbortController();
     const initial = !this.body.hasChildNodes();
     this.dialog.setAttribute("aria-busy", "true");
     try {
-      const response = await fetch(url, { credentials: "same-origin", ...init2, signal: loading.signal });
+      const response = await fetch(url, { credentials: "same-origin", ...init3, signal: loading.signal });
       if (401 === response.status || "login" === pageOf(response.url)) {
         location.href = response.url;
         return;
@@ -98,6 +107,12 @@ var Overlay = class {
       const heading = main.querySelector(".rex-pageheader-title");
       this.title.textContent = heading?.textContent.trim() || (doc.querySelector("title")?.textContent ?? "").split(" \xB7 ")[0];
       heading?.remove();
+      const done = main.querySelector("[data-rex-overlay-done]");
+      if (done) {
+        this.close(false, done.dataset.rexOverlayDone);
+        return;
+      }
+      this.changed ||= !initial;
       this.url = response.url;
       this.body.replaceChildren(...main.childNodes);
       this.body.scrollTop = 0;
@@ -106,9 +121,9 @@ var Overlay = class {
         this.title.focus();
         announce(this.title.textContent);
       }
-      const auto = this.body.querySelector("[data-rex-pick-auto]");
-      if (auto) {
-        this.pick(auto, [itemOf(auto)]);
+      const auto = [...this.body.querySelectorAll("[data-rex-pick-auto]")];
+      if (auto.length) {
+        this.pick(auto[0], auto.map(itemOf));
       }
     } catch (error) {
       if (loading.signal.aborted) {
@@ -199,7 +214,11 @@ var Overlay = class {
       this.close();
     }
   }
-  close(fromHistory = false) {
+  /**
+   * @param {boolean} fromHistory
+   * @param {string|null} doneUrl URL the page below loads, handed over by a modal that is done
+   */
+  close(fromHistory = false, doneUrl = null) {
     const index = stack.indexOf(this);
     if (index < 0) {
       return;
@@ -209,12 +228,27 @@ var Overlay = class {
     this.dialog.close();
     this.dialog.remove();
     this.resolveClosed(this.picked);
+    const reload = this.modal && (null !== doneUrl || this.changed);
+    const below = stack.at(-1);
+    if (reload && !below) {
+      location.replace(doneUrl ?? withoutMessages(location.href));
+      return;
+    }
     if (!fromHistory) {
       ++skipPopstate;
       history.back();
     }
+    if (reload) {
+      below.load(doneUrl ?? withoutMessages(below.url));
+    }
   }
 };
+function withoutMessages(url) {
+  url = new URL(url);
+  url.searchParams.delete("info");
+  url.searchParams.delete("warning");
+  return url.toString();
+}
 function itemOf(element) {
   return { value: element.dataset.rexPick, label: element.dataset.rexPickLabel || element.dataset.rexPick };
 }
@@ -252,6 +286,8 @@ var pickers = {
     picker: multiple ? "multiple" : "single",
     types: types?.join(","),
     rex_file_category: category,
+    // a given category is shown on its own, not the list of all media kept in the session
+    media_all: category == null ? void 0 : 0,
     file_name: file
   }),
   article: ({ multiple, category, language }) => backendUrl("linkmap", {
@@ -750,7 +786,7 @@ document.addEventListener("click", (event) => {
   if (link && 0 === event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
     event.preventDefault();
     event.stopPropagation();
-    overlay(link.href);
+    overlay(link.href, { modal: "modal" === link.dataset.rexOverlay });
   }
 });
 
@@ -1398,11 +1434,11 @@ var recursiveBase64StrToArrayBuffer = function(obj) {
           str = str.substring(prefix.length, str.length - suffix.length);
           let binary_string = window.atob(str);
           let len = binary_string.length;
-          let bytes = new Uint8Array(len);
+          let bytes2 = new Uint8Array(len);
           for (let i = 0; i < len; i++) {
-            bytes[i] = binary_string.charCodeAt(i);
+            bytes2[i] = binary_string.charCodeAt(i);
           }
-          obj[key2] = bytes.buffer;
+          obj[key2] = bytes2.buffer;
         }
       } else {
         recursiveBase64StrToArrayBuffer(obj[key2]);
@@ -1412,10 +1448,10 @@ var recursiveBase64StrToArrayBuffer = function(obj) {
 };
 var arrayBufferToBase64 = function(buffer) {
   let binary = "";
-  let bytes = new Uint8Array(buffer);
-  let len = bytes.byteLength;
+  let bytes2 = new Uint8Array(buffer);
+  let len = bytes2.byteLength;
   for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
+    binary += String.fromCharCode(bytes2[i]);
   }
   return window.btoa(binary);
 };
@@ -1441,7 +1477,7 @@ if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAut
     if (!results.every((r) => r === true)) {
       return;
     }
-    const init2 = function(container) {
+    const init3 = function(container) {
       let form = container.querySelector("form[data-auth-add-passkey]");
       if (once(form)) {
         authAddPasskey(form);
@@ -1453,10 +1489,10 @@ if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAut
       }
     };
     if (ready2) {
-      init2(document.body);
+      init3(document.body);
     }
     document.addEventListener("rex:ready", function(event) {
-      init2(event.target);
+      init3(event.target);
     });
   });
 }
@@ -1584,6 +1620,156 @@ function createTimeline(element, options, select) {
     }
   };
 }
+
+// assets/js/src/focuspoint.js
+var CENTER = { x: 50, y: 50 };
+function parse(value) {
+  const match = /^\s*(\d{1,3}(?:\.\d+)?)\s*,\s*(\d{1,3}(?:\.\d+)?)\s*$/.exec(value ?? "");
+  if (!match || parseFloat(match[1]) > 100 || parseFloat(match[2]) > 100) {
+    return null;
+  }
+  return { x: parseFloat(match[1]), y: parseFloat(match[2]) };
+}
+function clamp(value) {
+  return Math.min(100, Math.max(0, value));
+}
+function init2(picker) {
+  const input = picker.querySelector('input[type="hidden"]');
+  const image = picker.querySelector(".rex-focuspoint-image");
+  const marker = picker.querySelector(".rex-focuspoint-marker");
+  const output = picker.querySelector("output");
+  const initial = input.value;
+  function show2() {
+    const point = parse(input.value);
+    const { x, y } = point ?? CENTER;
+    marker.style.left = x + "%";
+    marker.style.top = y + "%";
+    marker.toggleAttribute("data-unset", !point);
+    output.textContent = point ? `${x.toFixed(1)} % / ${y.toFixed(1)} %` : output.dataset.rexFocuspointNone;
+  }
+  function set(value) {
+    input.value = "string" === typeof value ? value : `${value.x.toFixed(1)},${value.y.toFixed(1)}`;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    show2();
+  }
+  image.addEventListener("click", (event) => {
+    const rect = image.getBoundingClientRect();
+    set({
+      x: clamp((event.clientX - rect.left) / rect.width * 100),
+      y: clamp((event.clientY - rect.top) / rect.height * 100)
+    });
+  });
+  image.addEventListener("keydown", (event) => {
+    const step = event.shiftKey ? 10 : 1;
+    const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+    if (!move) {
+      return;
+    }
+    event.preventDefault();
+    const { x, y } = parse(input.value) ?? CENTER;
+    set({ x: clamp(x + move[0]), y: clamp(y + move[1]) });
+  });
+  picker.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-rex-focuspoint-action]")?.dataset.rexFocuspointAction;
+    if (action) {
+      set("reset" === action ? initial : "");
+    }
+  });
+  show2();
+}
+document.addEventListener("rex:ready", (event) => {
+  for (const picker of event.target.querySelectorAll("[data-rex-focuspoint]:not([data-rex-focuspoint-ready])")) {
+    picker.dataset.rexFocuspointReady = "";
+    init2(picker);
+  }
+});
+
+// assets/js/src/dropzone.js
+function zoneOf(event) {
+  return event.target.closest?.("[data-rex-dropzone]");
+}
+function hasFiles(event) {
+  return [...event.dataTransfer?.types ?? []].includes("Files");
+}
+function bytes(size) {
+  const units = ["B", "KB", "MB", "GB"];
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    ++unit;
+  }
+  return `${size.toLocaleString(document.documentElement.lang || void 0, { maximumFractionDigits: unit ? 1 : 0 })} ${units[unit]}`;
+}
+function showError(zone, message) {
+  const error = zone.querySelector(".rex-dropzone-error");
+  error.textContent = message;
+  error.hidden = !message;
+}
+function listFiles(zone, input) {
+  const files = [...input.files];
+  const list = zone.querySelector(".rex-dropzone-files");
+  const maxSize = Number(zone.dataset.rexDropzoneMaxSize) || Infinity;
+  const maxTotal = Number(zone.dataset.rexDropzoneMaxTotal) || Infinity;
+  const maxFiles = Number(zone.dataset.rexDropzoneMaxFiles) || Infinity;
+  let tooLarge = false;
+  list.replaceChildren(...files.map((file) => {
+    const item = document.createElement("li");
+    const size = Object.assign(document.createElement("span"), { className: "rex-u-text-muted", textContent: bytes(file.size) });
+    item.append(file.name + " ", size);
+    if (file.size > maxSize) {
+      item.dataset.invalid = "";
+      tooLarge = true;
+    }
+    return item;
+  }));
+  list.hidden = !files.length;
+  let invalid = "";
+  if (files.length > maxFiles) {
+    invalid = zone.dataset.rexDropzoneTooManyFiles;
+  } else if (files.reduce((total, file) => total + file.size, 0) > maxTotal) {
+    invalid = zone.dataset.rexDropzoneTooLargeTotal;
+  }
+  input.setCustomValidity(invalid);
+  showError(zone, invalid || (tooLarge ? zone.dataset.rexDropzoneTooLarge : ""));
+}
+for (const type of ["dragenter", "dragover"]) {
+  document.addEventListener(type, (event) => {
+    const zone = zoneOf(event);
+    if (zone && hasFiles(event)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      zone.dataset.dragover = "";
+    }
+  });
+}
+document.addEventListener("dragleave", (event) => {
+  const zone = zoneOf(event);
+  if (zone && !zone.contains(event.relatedTarget)) {
+    delete zone.dataset.dragover;
+  }
+});
+document.addEventListener("drop", (event) => {
+  const zone = zoneOf(event);
+  if (!zone || !hasFiles(event)) {
+    return;
+  }
+  event.preventDefault();
+  delete zone.dataset.dragover;
+  const input = zone.querySelector('input[type="file"]');
+  const files = event.dataTransfer.files;
+  if (!input.multiple && files.length > 1) {
+    showError(zone, zone.dataset.rexDropzoneTooMany);
+    return;
+  }
+  input.files = files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.addEventListener("change", (event) => {
+  const zone = zoneOf(event);
+  if (zone && event.target.matches('input[type="file"]')) {
+    listFiles(zone, event.target);
+  }
+});
 
 // node_modules/@github/clipboard-copy-element/dist/clipboard.js
 function createNode(text) {

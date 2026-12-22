@@ -8,12 +8,14 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaManager\MediaManager;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDetailSidebar;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaFormEdit;
+use Redaxo\Core\MediaPool\FocusPoint;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\MediaPool\MediaCategoryChoices;
@@ -28,11 +30,15 @@ use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Breakpoint;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Grid;
 use Redaxo\Core\View\Component\GridColumn;
 use Redaxo\Core\View\Component\GridColumnRule;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -118,6 +124,11 @@ if (Request::post('btn_update', 'string')) {
                 $data['file'] = $file;
             }
 
+            // only sent for images with the focus point picker; empty removes the point
+            if (Core::getRequest()->request->has('focus_point')) {
+                $data['focus_point'] = FocusPoint::fromString(Request::post('focus_point', 'string'));
+            }
+
             $meta = new MetaForm(new MetaContext(MetaEntity::Media, Media::get($filename), mediaCategory: $rexFileCategory > 0 ? MediaCategory::get($rexFileCategory) : null));
 
             try {
@@ -199,6 +210,28 @@ if ($isSvg || MediaManager::canPreview($fileExt)) {
                 <a href="' . $imgMax . '">
                     <img class="rex-u-img-fluid" src="' . $imgn . '"' . $width . ' alt="' . escape($ftitle) . '" title="' . escape($ftitle) . '" />
                 </a>';
+
+        // images that media types can crop get the focus point picker in place of the plain preview
+        if (!$isSvg && $TPERM && $fwidth > 0 && $fheight > 0 && str_starts_with((string) $ffiletype, 'image/')) {
+            $sidebar = '
+                <div data-rex-focuspoint>
+                    <input type="hidden" name="focus_point" value="' . escape((string) $media->focusPoint) . '" />
+                    <div class="rex-focuspoint-image" tabindex="0" role="application" aria-label="' . I18n::msg('pool_focuspoint_image') . '">
+                        <img class="rex-u-img-fluid" src="' . $imgn . '" alt="' . escape($ftitle) . '" />
+                        <span class="rex-focuspoint-marker" aria-hidden="true"></span>
+                    </div>
+                    <p class="rex-focuspoint-info">
+                        <span class="rex-u-text-muted">' . I18n::msg('pool_focuspoint') . '</span>
+                        <output aria-live="polite" data-rex-focuspoint-none="' . I18n::msg('pool_focuspoint_none') . '"></output>
+                    </p>
+                    <p class="rex-focuspoint-hint rex-u-text-muted">' . I18n::msg('pool_focuspoint_hint') . '</p>
+                    <div class="rex-button-toolbar">
+                        ' . (string) new Button(new Translatable('pool_focuspoint_reset'), size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-focuspoint-action' => 'reset']))->render() . '
+                        ' . (string) new Button(new Translatable('pool_focuspoint_remove'), size: ButtonSize::Small, attributes: new HtmlAttributes(['data-rex-focuspoint-action' => 'remove']))->render() . '
+                        ' . (string) new Button(new Translatable('pool_focuspoint_open'), $imgMax, IconName::View, size: ButtonSize::Small, hiddenLabel: true, attributes: new HtmlAttributes(['target' => '_blank', 'rel' => 'noopener']))->render() . '
+                    </div>
+                </div>';
+        }
     }
 }
 
@@ -223,6 +256,9 @@ if ('' !== $picker) {
 }
 
 $sidebar = Extension::dispatch(new MediaDetailSidebar($media, $sidebar));
+if ('' !== $sidebar) {
+    $sidebar = '<div class="rex-mediapool-preview">' . $sidebar . '</div>';
+}
 
 if ($TPERM) {
     $panel = '';
@@ -255,8 +291,7 @@ if ($TPERM) {
     $panel .= $meta->render();
     $panel .= Extension::dispatch(new MediaFormEdit($media));
 
-    $panel .= $addExtInfo;
-
+    // the facts about the file that cannot be edited are shown next to the form, below the preview
     $formElements = [];
 
     $e = [];
@@ -266,49 +301,56 @@ if ($TPERM) {
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_last_update') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('updateuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . '</p>';
+    $formElements[] = $e;
+
+    $e = [];
+    $e['label'] = '<label>' . I18n::msg('updated_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('updateuser')) . '</p>';
     $formElements[] = $e;
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_created') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('createuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . '</p>';
     $formElements[] = $e;
 
     $e = [];
+    $e['label'] = '<label>' . I18n::msg('created_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('createuser')) . '</p>';
+    $formElements[] = $e;
+
+    $fragment->setVar('elements', $formElements, false);
+    $sidebar .= $addExtInfo . $fragment->parse('core/form/form.php');
+
+    $formElements = [];
+
+    $e = [];
     $e['label'] = '<label for="rex-mediapool-file-new">' . I18n::msg('pool_file_exchange') . '</label>';
-    $e['field'] = '<input type="file" id="rex-mediapool-file-new" name="file_new" />';
+    $e['field'] = new FileInput('file_new', 'rex-mediapool-file-new')->render();
     $formElements[] = $e;
 
     $fragment = new Fragment();
     $fragment->setVar('elements', $formElements, false);
     $panel .= $fragment->parse('core/form/form.php');
 
-    $formElements = [];
+    // the header holds the search form, so the buttons stay in the body inside the edit form
+    $buttons = '<div class="rex-form-panel-footer">' . (string) new ButtonToolbar([
+        new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
+            'data-rex-submit-shortcut' => true,
+            'name' => 'btn_update',
+            'value' => '1',
+        ])),
+        new Button(new Translatable('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'btn_delete',
+            'value' => '1',
+        ])),
+    ])->render() . '</div>';
 
-    $e = [];
-    $e['field'] = (string) new Button(new Translatable('pool_file_update'), variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes([
-        'data-rex-submit-shortcut' => true,
-        'name' => 'btn_update',
-        'value' => '1',
-    ]))->render();
-    $formElements[] = $e;
-    $e = [];
-    $e['field'] = (string) new Button(new Translatable('delete'), icon: IconName::Delete, variant: ButtonVariant::Danger, confirm: I18n::rawMsg('delete') . ' ?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'btn_delete',
-        'value' => '1',
-    ]))->render();
-    $formElements[] = $e;
-
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
-
-    if ('' != $sidebar) {
-        $panel = (string) new Grid([
-            new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 8)]),
-            new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 4)]),
-        ])->render();
-    }
+    // the fields on the left, the preview (with the focus point picker) and the facts about the file on the right
+    $panel = (string) new Grid([
+        new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 7)]),
+        new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 5)]),
+    ])->render();
 
     $body = '
         <form action="' . Url::currentBackendPage() . '" method="post" enctype="multipart/form-data">
@@ -319,14 +361,12 @@ if ($TPERM) {
             ' . $buttons . '
         </form>';
 
-    $fragment = new Fragment();
-    $fragment->setVar('class', 'edit', false);
-    $fragment->setVar('title', I18n::msg('pool_file_edit') . $openerLink, false);
-    $fragment->setVar('options', $toolbar, false);
-    $fragment->setVar('body', $body, false);
-    $content = $fragment->parse('core/page/section.php');
-
-    echo $content;
+    echo new Section(
+        Html::raw(I18n::msg('pool_file_edit') . $openerLink),
+        Html::raw($body),
+        options: Html::raw($toolbar),
+        variant: SectionVariant::Edit,
+    )->render();
 } else {
     $panel = '';
 
@@ -351,6 +391,12 @@ if ($TPERM) {
     $e['field'] = '<p class="rex-field-value">' . escape($catname) . '</p>';
     $formElements[] = $e;
 
+    $fragment = new Fragment();
+    $fragment->setVar('elements', $formElements, false);
+    $panel .= $fragment->parse('core/form/form.php');
+
+    $formElements = [];
+
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_filename') . '</label>';
     $e['field'] = '<p class="rex-field-value"><a href="' . Url::media($encodedFname) . '">' . escape($fname) . '</a>  <span class="rex-u-text-muted">' . $ffileSize . '</span></p>';
@@ -358,30 +404,32 @@ if ($TPERM) {
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_last_update') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('updateuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('updatedate')) . '</p>';
+    $formElements[] = $e;
+
+    $e = [];
+    $e['label'] = '<label>' . I18n::msg('updated_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('updateuser')) . '</p>';
     $formElements[] = $e;
 
     $e = [];
     $e['label'] = '<label>' . I18n::msg('pool_created') . '</label>';
-    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . ' <span class="rex-u-text-muted">' . escape($gf->getStringValue('createuser')) . '</span></p>';
+    $e['field'] = '<p class="rex-field-value">' . Formatter::intlDateTime($gf->getDateTimeValue('createdate')) . '</p>';
     $formElements[] = $e;
 
-    $fragment = new Fragment();
+    $e = [];
+    $e['label'] = '<label>' . I18n::msg('created_by') . '</label>';
+    $e['field'] = '<p class="rex-field-value">' . escape($gf->getStringValue('createuser')) . '</p>';
+    $formElements[] = $e;
+
     $fragment->setVar('elements', $formElements, false);
-    $panel .= $fragment->parse('core/form/form.php');
+    $sidebar .= $fragment->parse('core/form/form.php');
 
-    if ('' != $sidebar) {
-        $panel = (string) new Grid([
-            new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 8)]),
-            new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 4)]),
-        ])->render();
-    }
+    // the fields on the left, the preview (with the focus point picker) and the facts about the file on the right
+    $panel = (string) new Grid([
+        new GridColumn(Html::raw($panel), [new GridColumnRule(Breakpoint::Sm, width: 7)]),
+        new GridColumn(Html::raw($sidebar), [new GridColumnRule(Breakpoint::Sm, width: 5)]),
+    ])->render();
 
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('pool_file_details') . $openerLink, false);
-    $fragment->setVar('options', $toolbar, false);
-    $fragment->setVar('body', $panel, false);
-    $content = $fragment->parse('core/page/section.php');
-
-    echo $content;
+    echo new Section(Html::raw(I18n::msg('pool_file_details') . $openerLink), Html::raw($panel), options: Html::raw($toolbar))->render();
 }

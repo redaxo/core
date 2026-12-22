@@ -36,6 +36,8 @@ final class Media
         public readonly int $size,
         public readonly ?int $width,
         public readonly ?int $height,
+        /** The most important spot of an image, null without one (e.g. to crop around the center) */
+        public readonly ?FocusPoint $focusPoint,
         public readonly string $title,
         public readonly int $createDate,
         public readonly int $updateDate,
@@ -94,6 +96,7 @@ final class Media
                 $getAndUnset('filesize'),
                 $getAndUnset('width'),
                 $getAndUnset('height'),
+                FocusPoint::fromString($getAndUnset('focuspoint')),
                 (string) $title,
                 $getAndUnset('createdate'),
                 $getAndUnset('updatedate'),

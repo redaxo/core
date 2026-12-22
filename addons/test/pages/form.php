@@ -5,6 +5,7 @@ use Redaxo\Core\Form\Form;
 use Redaxo\Core\Form\Storage\ConfigStorage;
 use Redaxo\Core\Form\Widget\CheckboxInput;
 use Redaxo\Core\Form\Widget\ChoiceList;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\Input;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Form\Widget\Textarea;
@@ -74,11 +75,13 @@ echo $form->capture(static function (Form $form) use ($disabled): void {
 // controls without a field type of their own, shown standalone and not saved
 
 $choices = ['red' => 'Red', 'green' => 'Green', 'blue' => 'Blue'];
-$row = static fn (string $label, Input|SelectInput|Textarea|ChoiceList|CheckboxInput|InputGroup $widget, ?string $note = null, ?string $error = null, ?string $labelFor = null): string => (string) new FieldRow($widget, $label, labelFor: $labelFor, note: $note, error: $error)->render();
+$row = static fn (string $label, Input|FileInput|SelectInput|Textarea|ChoiceList|CheckboxInput|InputGroup $widget, ?string $note = null, ?string $error = null, ?string $labelFor = null): string => (string) new FieldRow($widget, $label, labelFor: $labelFor, note: $note, error: $error)->render();
 
 $controls = Html::raw(implode('', [
     $row('File', new Input('file', id: 'test-file', type: 'file')),
     $row('Files', new Input('files[]', id: 'test-files', type: 'file', attributes: new HtmlAttributes(['multiple' => true, 'accept' => 'image/*'])), 'Several images'),
+    $row('File drop zone', new FileInput('dropzone', 'test-dropzone')),
+    $row('Files drop zone', new FileInput('dropzones[]', 'test-dropzones', multiple: true, attributes: new HtmlAttributes(['accept' => 'image/*'])), 'Several images'),
     $row('Password', new Input('password', id: 'test-password', type: 'password', attributes: new HtmlAttributes(['autocomplete' => 'new-password']))),
     $row('Search', new Input('search', id: 'test-search', type: 'search', attributes: new HtmlAttributes(['placeholder' => 'Search …']))),
     $row('Phone', new Input('phone', id: 'test-phone', type: 'tel', attributes: new HtmlAttributes(['placeholder' => '+49 …']))),

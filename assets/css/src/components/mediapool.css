@@ -1,0 +1,163 @@
+/*
+ Media pool: the category tree (`.rex-mediapool-categories`, a `.rex-list`), the toolbar above the list
+ (`.rex-mediapool-toolbar`: search, sort order and view on the left, the language switch on the right), the kinds of
+ files (`.rex-mediapool-filter`) and the media as tiles
+ (`.rex-media-tile` in a tiles grid) with the bar of actions for the selected ones (`.rex-mediapool-selection`).
+ */
+
+@layer components {
+    .rex-mediapool-categories .rex-list-item > a {
+        position: relative;
+        display: block;
+        padding-left: 22px;
+        color: var(--rex-color-link);
+
+        & > .rex-icon {
+            position: absolute;
+            top: 2px;
+            left: 0;
+        }
+
+        /* the lock on the icon of a category whose media the user may only view */
+        & > .rex-icon-locked {
+            top: 8px;
+            left: 8px;
+            font-size: 0.65em;
+            color: var(--rex-color-text);
+            text-shadow: 0 0 2px var(--rex-color-bg), 0 0 2px var(--rex-color-bg);
+        }
+
+        &[aria-current]:not([aria-current="false"]) {
+            color: var(--rex-color-text);
+        }
+    }
+
+    .rex-mediapool-filter {
+        margin-top: 10px;
+    }
+
+    .rex-mediapool-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--rex-gutter);
+
+        /* the language switch, floated to the right on other pages */
+        & > :not(.rex-mediapool-toolbar-tools) {
+            float: none;
+            margin: 0 0 0 auto;
+        }
+    }
+
+    .rex-mediapool-toolbar-tools,
+    .rex-mediapool-search {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .rex-mediapool-search {
+        flex-wrap: nowrap;
+
+        & > search {
+            flex: none;
+            width: 16rem;
+        }
+
+        & > select {
+            flex: none;
+            width: auto;
+        }
+    }
+
+    /* preview of a medium (with the focus point picker) above the facts about its file */
+    .rex-mediapool-preview {
+        margin-bottom: 15px;
+    }
+
+    /* the language switch in the header of the form for editing a medium in a modal */
+    .rex-section-options > .rex-language {
+        float: none;
+        margin: 0;
+    }
+
+    .rex-mediapool-tiles {
+        padding: 15px;
+    }
+
+    .rex-mediapool-empty {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .rex-media-tile {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border: 1px solid var(--rex-color-border);
+        background-color: var(--rex-color-surface);
+
+        &:has(input:checked) {
+            border-color: var(--rex-color-accent);
+            box-shadow: 0 0 0 1px var(--rex-color-accent);
+        }
+    }
+
+    .rex-media-tile-preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background-color: var(--rex-color-surface-subtle);
+
+        & > img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    .rex-media-tile-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px;
+
+        & > p {
+            margin: 0;
+            font-size: var(--rex-font-size-small);
+        }
+
+        & > .rex-actions {
+            flex-wrap: wrap;
+            margin-top: auto;
+            padding-top: 6px;
+        }
+    }
+
+    .rex-media-tile-title {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        margin: 0;
+        font-size: var(--rex-font-size);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .rex-mediapool-selection {
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding: 10px 15px;
+        border-top: 1px solid var(--rex-color-border);
+        background-color: var(--rex-color-surface-muted);
+    }
+}

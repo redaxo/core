@@ -13,6 +13,7 @@ use Redaxo\Core\Core;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
@@ -26,6 +27,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Component\Icon;
@@ -231,9 +233,8 @@ final class View
             $argFields .= '<input type="hidden" name="picker" value="' . escape($picker) . '" />' . "\n";
         }
 
-        $addSubmit = '';
-        if ($closeForm && '' !== $picker) {
-            $addSubmit = (string) new Button(new Translatable('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']))->render();
+        if (Request::request('modal', 'boolean')) {
+            $argFields .= '<input type="hidden" name="modal" value="1" />' . "\n";
         }
 
         $panel = '';
@@ -259,8 +260,10 @@ final class View
 
         if ($fileChooser) {
             $e = [];
-            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg('pool_file_file') . '</label>';
-            $e['field'] = '<input id="rex-mediapool-choose-file" type="file" name="file_new" />';
+            // a picker for a single medium takes a single file, as only one can be picked
+            $multiple = 'single' !== $picker;
+            $e['label'] = '<label for="rex-mediapool-choose-file">' . I18n::msg($multiple ? 'pool_file_files' : 'pool_file_file') . '</label>';
+            $e['field'] = new FileInput('file_new[]', 'rex-mediapool-choose-file', $multiple)->render();
             $e['after'] = '<h3>' . I18n::msg('phpini_settings') . '</h3>
                         <dl class="rex-u-dl-horizontal rex-u-align-start">
                         ' . ((0 == ini_get('file_uploads')) ? '<dt><span class="rex-u-text-warning">' . I18n::msg('pool_upload') . '</span></dt><dd><span class="rex-u-text-warning">' . I18n::msg('pool_upload_disabled') . '</span></dd>' : '') . '
@@ -274,24 +277,15 @@ final class View
         }
         $panel .= '</fieldset>';
 
-        $formElements = [];
-
-        $e = [];
-        $e['field'] = (string) new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+        $buttons = [new Button(Html::raw($buttonTitle), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
             'name' => 'save',
             'value' => '1',
-        ]))->render();
-        $formElements[] = $e;
+        ]))];
+        if ($closeForm && '' !== $picker) {
+            $buttons[] = new Button(new Translatable('pool_file_upload_get'), type: 'submit', attributes: new HtmlAttributes(['name' => 'saveandexit', 'value' => '1']));
+        }
 
-        $e = [];
-        $e['field'] = $addSubmit;
-        $formElements[] = $e;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $buttons = $fragment->parse('core/form/submit.php');
-
-        $content = (string) new Section(Html::raw($formTitle), Html::raw($panel), footer: Html::raw($buttons), variant: SectionVariant::Edit)->render();
+        $content = (string) new Section(Html::raw($formTitle), Html::raw($panel), footer: new ButtonToolbar($buttons), variant: SectionVariant::Edit)->render();
 
         $s .= ' <form action="' . Url::currentBackendPage() . '" method="post" enctype="multipart/form-data">
                 ' . CsrfToken::factory('mediapool')->getHiddenField() . '

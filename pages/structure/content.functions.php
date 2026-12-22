@@ -17,8 +17,12 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
+use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SectionVariant;
 use Redaxo\Core\View\Fragment;
+use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 
 assert(isset($context) && $context instanceof Context);
@@ -43,10 +47,10 @@ $isStartpage = $article->getBoolValue('startarticle');
 if ($user->hasPerm('article2startarticle[]')) {
     $panel = '<fieldset>';
 
-    $panelVariant = 'default';
+    $panelVariant = SectionVariant::Default;
     $buttons = '';
     if (!$isStartpage && null === $article->getNullableIntValue('parent_id')) {
-        $panelVariant = 'info';
+        $panelVariant = SectionVariant::Info;
 
         $formElements = [];
         $n = [];
@@ -57,7 +61,7 @@ if ($user->hasPerm('article2startarticle[]')) {
         $fragment->setVar('elements', $formElements, false);
         $panel .= $fragment->parse('core/form/form.php');
     } elseif ($isStartpage) {
-        $panelVariant = 'info';
+        $panelVariant = SectionVariant::Info;
 
         $formElements = [];
         $n = [];
@@ -77,28 +81,23 @@ if ($user->hasPerm('article2startarticle[]')) {
         $fragment->setVar('elements', $formElements, false);
         $panel .= $fragment->parse('core/form/form.php');
 
-        $formElements = [];
-        $n = [];
-        $n['field'] = (string) new Button(new Translatable('content_tostartarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tostartarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-            'name' => 'article2startarticle',
-            'value' => '1',
-            'data-rex-submit-params' => $apiParams(ArticleToStartArticle::getUrlParams()),
-        ]))->render();
-        $formElements[] = $n;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $buttons = $fragment->parse('core/form/submit.php');
+        $buttons = new ButtonToolbar([
+            new Button(new Translatable('content_tostartarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tostartarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+                'name' => 'article2startarticle',
+                'value' => '1',
+                'data-rex-submit-params' => $apiParams(ArticleToStartArticle::getUrlParams()),
+            ])),
+        ]);
     }
 
     $panel .= '</fieldset>';
 
-    $fragment = new Fragment();
-    $fragment->setVar('class', $panelVariant);
-    $fragment->setVar('title', I18n::msg('content_startarticle'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_startarticle'),
+        Html::raw($panel),
+        footer: $buttons,
+        variant: $panelVariant,
+    )->render();
 }
 
 // --------------------------------------------------- ZUM STARTARTICLE MACHEN END
@@ -118,24 +117,19 @@ if (!$isStartpage && $user->hasPerm('article2category[]')) {
 
     $panel .= '</fieldset>';
 
-    $formElements = [];
-    $n = [];
-    $n['field'] = (string) new Button(new Translatable('content_tocategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tocategory') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'article2category',
-        'value' => '1',
-        'data-rex-submit-params' => $apiParams(ArticleToCategory::getUrlParams()),
-    ]))->render();
-    $formElements[] = $n;
+    $buttons = new ButtonToolbar([
+        new Button(new Translatable('content_tocategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_tocategory') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'article2category',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(ArticleToCategory::getUrlParams()),
+        ])),
+    ]);
 
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
-
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('content_category'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_category'),
+        Html::raw($panel),
+        footer: $buttons,
+    )->render();
 }
 // --------------------------------------------------- IN KATEGORIE UMWANDELN END
 
@@ -147,10 +141,10 @@ if ($isStartpage && $user->hasPerm('article2category[]') && $user->getComplexPer
 
     $panel = '<fieldset>';
 
-    $panelVariant = 'default';
+    $panelVariant = SectionVariant::Default;
     $buttons = '';
     if (!$emptyCategory) {
-        $panelVariant = 'info';
+        $panelVariant = SectionVariant::Info;
 
         $formElements = [];
         $n = [];
@@ -170,28 +164,23 @@ if ($isStartpage && $user->hasPerm('article2category[]') && $user->getComplexPer
         $fragment->setVar('elements', $formElements, false);
         $panel .= $fragment->parse('core/form/form.php');
 
-        $formElements = [];
-        $n = [];
-        $n['field'] = (string) new Button(new Translatable('content_toarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_toarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-            'name' => 'category2article',
-            'value' => '1',
-            'data-rex-submit-params' => $apiParams(CategoryToArticle::getUrlParams()),
-        ]))->render();
-        $formElements[] = $n;
-
-        $fragment = new Fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $buttons = $fragment->parse('core/form/submit.php');
+        $buttons = new ButtonToolbar([
+            new Button(new Translatable('content_toarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_toarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+                'name' => 'category2article',
+                'value' => '1',
+                'data-rex-submit-params' => $apiParams(CategoryToArticle::getUrlParams()),
+            ])),
+        ]);
     }
 
     $panel .= '</fieldset>';
 
-    $fragment = new Fragment();
-    $fragment->setVar('class', $panelVariant);
-    $fragment->setVar('title', I18n::msg('content_article'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_article'),
+        Html::raw($panel),
+        footer: $buttons,
+        variant: $panelVariant,
+    )->render();
 }
 // --------------------------------------------------- IN ARTIKEL UMWANDELN END
 
@@ -244,24 +233,19 @@ if ($user->hasPerm('copyContent[]') && $user->getComplexPerm('language')->count(
     $fragment->setVar('elements', $formElements, false);
     $panel .= $fragment->parse('core/form/form.php');
 
-    $formElements = [];
-    $n = [];
-    $n['field'] = (string) new Button(new Translatable('content_submitcopycontent'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopycontent') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'content_copy',
-        'value' => '1',
-        'data-rex-submit-params' => $apiParams(ContentCopy::getUrlParams()),
-    ]))->render();
-    $formElements[] = $n;
+    $buttons = new ButtonToolbar([
+        new Button(new Translatable('content_submitcopycontent'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopycontent') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'content_copy',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(ContentCopy::getUrlParams()),
+        ])),
+    ]);
 
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
-
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('content_submitcopycontent'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_submitcopycontent'),
+        Html::raw($panel),
+        footer: $buttons,
+    )->render();
 }
 // --------------------------------------------------- INHALTE KOPIEREN ENDE
 
@@ -292,24 +276,19 @@ if (!$isStartpage && $user->hasPerm('moveArticle[]')) {
 
     $panel .= '</fieldset>';
 
-    $formElements = [];
-    $n = [];
-    $n['field'] = (string) new Button(new Translatable('content_submitmovearticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovearticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'article_move',
-        'value' => '1',
-        'data-rex-submit-params' => $apiParams(ArticleMove::getUrlParams()),
-    ]))->render();
-    $formElements[] = $n;
+    $buttons = new ButtonToolbar([
+        new Button(new Translatable('content_submitmovearticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovearticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'article_move',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(ArticleMove::getUrlParams()),
+        ])),
+    ]);
 
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
-
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('content_submitmovearticle'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_submitmovearticle'),
+        Html::raw($panel),
+        footer: $buttons,
+    )->render();
 }
 // ------------------------------------------------ ARTIKEL VERSCHIEBEN ENDE
 
@@ -331,24 +310,19 @@ if ($user->hasPerm('copyArticle[]')) {
 
     $panel .= '</fieldset>';
 
-    $formElements = [];
-    $n = [];
-    $n['field'] = (string) new Button(new Translatable('content_submitcopyarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopyarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'article_copy',
-        'value' => '1',
-        'data-rex-submit-params' => $apiParams(ArticleCopy::getUrlParams()),
-    ]))->render();
-    $formElements[] = $n;
+    $buttons = new ButtonToolbar([
+        new Button(new Translatable('content_submitcopyarticle'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitcopyarticle') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'article_copy',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(ArticleCopy::getUrlParams()),
+        ])),
+    ]);
 
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
-
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('content_submitcopyarticle'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_submitcopyarticle'),
+        Html::raw($panel),
+        footer: $buttons,
+    )->render();
 }
 // --------------------------------------------------- ARTIKEL KOPIEREN ENDE
 
@@ -370,24 +344,19 @@ if ($isStartpage && $user->hasPerm('moveCategory[]') && $user->getComplexPerm('s
 
     $panel .= '</fieldset>';
 
-    $formElements = [];
-    $n = [];
-    $n['field'] = (string) new Button(new Translatable('content_submitmovecategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovecategory') . '?', type: 'submit', attributes: new HtmlAttributes([
-        'name' => 'category_move',
-        'value' => '1',
-        'data-rex-submit-params' => $apiParams(CategoryMove::getUrlParams()),
-    ]))->render();
-    $formElements[] = $n;
+    $buttons = new ButtonToolbar([
+        new Button(new Translatable('content_submitmovecategory'), variant: ButtonVariant::Primary, confirm: I18n::rawMsg('content_submitmovecategory') . '?', type: 'submit', attributes: new HtmlAttributes([
+            'name' => 'category_move',
+            'value' => '1',
+            'data-rex-submit-params' => $apiParams(CategoryMove::getUrlParams()),
+        ])),
+    ]);
 
-    $fragment = new Fragment();
-    $fragment->setVar('elements', $formElements, false);
-    $buttons = $fragment->parse('core/form/submit.php');
-
-    $fragment = new Fragment();
-    $fragment->setVar('title', I18n::msg('content_submitmovecategory'), false);
-    $fragment->setVar('body', $panel, false);
-    $fragment->setVar('buttons', $buttons, false);
-    $content .= $fragment->parse('core/page/section.php');
+    $content .= (string) new Section(
+        new Translatable('content_submitmovecategory'),
+        Html::raw($panel),
+        footer: $buttons,
+    )->render();
 }
 
 // ------------------------------------------------ KATEGROIE/STARTARTIKEL VERSCHIEBEN ENDE

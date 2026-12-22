@@ -67,18 +67,6 @@
       <code><![CDATA[$label]]></code>
     </MixedOperand>
   </file>
-  <file src="fragments/core/form/submit.php">
-    <MixedArrayAccess>
-      <code><![CDATA[$element['field']]]></code>
-    </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$element]]></code>
-      <code><![CDATA[$field]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$field]]></code>
-    </MixedOperand>
-  </file>
   <file src="fragments/core/page/docs.php">
     <MixedArgument>
       <code><![CDATA[$this->getVar('content')]]></code>
@@ -143,9 +131,6 @@
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$success]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getSubpages]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="pages/mediapool/media.detail.php">
     <InvalidOperand>
@@ -168,9 +153,6 @@
     </PossiblyNullOperand>
   </file>
   <file src="pages/mediapool/media.list.php">
-    <InvalidScalarArgument>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </InvalidScalarArgument>
     <MixedArgument>
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$filename]]></code>
@@ -184,12 +166,6 @@
       <code><![CDATA[$fileName]]></code>
       <code><![CDATA[$filename]]></code>
     </MixedAssignment>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </PossiblyInvalidOperand>
-    <PossiblyNullOperand>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </PossiblyNullOperand>
   </file>
   <file src="pages/mediapool/structure.php">
     <MixedArgument>
@@ -201,14 +177,6 @@
     </MixedArgumentTypeCoercion>
   </file>
   <file src="pages/structure/content.metainfo.php">
-    <InvalidOperand>
-      <code><![CDATA[escape($article->getValue('createuser'))]]></code>
-      <code><![CDATA[escape($article->getValue('updateuser'))]]></code>
-    </InvalidOperand>
-    <PossiblyNullOperand>
-      <code><![CDATA[escape($article->getValue('createuser'))]]></code>
-      <code><![CDATA[escape($article->getValue('updateuser'))]]></code>
-    </PossiblyNullOperand>
     <PossiblyNullReference>
       <code><![CDATA[getValue]]></code>
     </PossiblyNullReference>

@@ -185,6 +185,15 @@
         }
     }
 
+    /* terms beside their values in columns as wide as the longest term, for narrow places like a sidebar */
+    .rex-u-dl-compact {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        align-items: baseline;
+        margin-bottom: 15px;
+    }
+
     .rex-u-dl-horizontal dd::after {
         content: "";
         display: table;
@@ -280,6 +289,11 @@
             margin: -15px;
             padding: 15px;
         }
+    }
+
+    /* last rule of the last layer: the hidden attribute wins over the display of every component and utility */
+    [hidden] {
+        display: none;
     }
 }
 

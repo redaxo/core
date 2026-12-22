@@ -11,11 +11,12 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
+use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Component\Table;
 use Redaxo\Core\View\Component\TableColumn;
-use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
@@ -73,27 +74,20 @@ $content = (string) new Table([
     'class' => $row['error'] ? 'rex-state-error' : 'rex-mailer-log-ok',
 ]), attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-$formElements = [];
-$n = [];
-$n['field'] = (string) new Button(
-    new Translatable('syslog_delete'),
-    icon: IconName::Delete,
-    variant: ButtonVariant::Danger,
-    confirm: I18n::rawMsg('mailer_delete_log_msg'),
-    type: 'submit',
-    attributes: new HtmlAttributes(['name' => 'del_btn']),
+$content = (string) new Section(
+    new Translatable('mailer_log_title', $logFile),
+    content: Html::raw($content),
+    footer: new ButtonToolbar([
+        new Button(
+            new Translatable('syslog_delete'),
+            icon: IconName::Delete,
+            variant: ButtonVariant::Danger,
+            confirm: I18n::rawMsg('mailer_delete_log_msg'),
+            type: 'submit',
+            attributes: new HtmlAttributes(['name' => 'del_btn']),
+        ),
+    ]),
 )->render();
-$formElements[] = $n;
-
-$fragment = new Fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
-
-$fragment = new Fragment();
-$fragment->setVar('title', I18n::msg('mailer_log_title', $logFile), false);
-$fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
-$content = $fragment->parse('core/page/section.php');
 $content = '
     <form action="' . Url::currentBackendPage() . '" method="post">
         ' . $csrfToken->getHiddenField() . '
