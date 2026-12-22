@@ -307,7 +307,7 @@ class rex_content_service
 
                 // collect all affected ctypes
                 if ('ctype_id' == $colname) {
-                    $ctypes[$value][(int) $slice->getValue('revision')] = true;
+                    $ctypes[(int) $value][(int) $slice->getValue('revision')] = true;
                 }
 
                 if ('id' != $colname) {
@@ -327,7 +327,7 @@ class rex_content_service
                 rex_sql_util::organizePriorities(
                     rex::getTable('article_slice'),
                     'priority',
-                    'article_id=' . (int) $toId . ' AND clang_id=' . (int) $toClang . ' AND ctype_id=' . (int) $ctype . ' AND revision=' . $revision,
+                    'article_id=' . (int) $toId . ' AND clang_id=' . (int) $toClang . ' AND ctype_id=' . $ctype . ' AND revision=' . $revision,
                     'priority, id',
                 );
             }
