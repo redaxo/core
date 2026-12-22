@@ -16,7 +16,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function get($varname, $vartype = '', $default = '')
     {
@@ -32,7 +32,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function post($varname, $vartype = '', $default = '')
     {
@@ -48,7 +48,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function request($varname, $vartype = '', $default = '')
     {
@@ -155,7 +155,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function cookie($varname, $vartype = '', $default = '')
     {

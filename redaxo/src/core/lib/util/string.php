@@ -190,6 +190,9 @@ class rex_string
      *
      * @return string
      *
+     * @psalm-taint-escape redirect
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
      * @psalm-taint-specialize
      */
     public static function buildQuery(array $params, $argSeparator = '&')

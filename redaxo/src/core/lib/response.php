@@ -167,6 +167,7 @@ class rex_response
         session_write_close();
 
         if (!$filename) {
+            /** @psalm-taint-escape header */ // name of an existing file
             $filename = rex_path::basename($file);
         }
 
@@ -344,6 +345,7 @@ class rex_response
             header('Connection: close');
         }
 
+        /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // complete response body
         echo $content;
 
         if ($finish) {

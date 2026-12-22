@@ -71,5 +71,7 @@ function rex_redirect($articleId, $clang = null, array $params = [])
         throw new InvalidArgumentException(sprintf('"%s" is not a valid article_id!', $articleId));
     }
 
-    rex_response::sendRedirect(rex_getUrl($articleId, $clang, $params, '&'));
+    /** @psalm-taint-escape input */ // url of an article
+    $url = rex_getUrl($articleId, $clang, $params, '&');
+    rex_response::sendRedirect($url);
 }
