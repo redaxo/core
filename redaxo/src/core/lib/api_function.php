@@ -405,10 +405,15 @@ class rex_api_result
             throw new rex_exception('Unable to decode json into an array.');
         }
 
-        return new self(
-            rex_type::bool($json['succeeded'] ?? null),
-            rex_type::nullOrString($json['message'] ?? null),
-        );
+        /**
+         * The message has already been checked by the html sink of the constructor.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $message = rex_type::nullOrString($json['message'] ?? null);
+
+        return new self(rex_type::bool($json['succeeded'] ?? null), $message);
     }
 }
 

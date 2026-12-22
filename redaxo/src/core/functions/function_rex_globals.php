@@ -11,7 +11,7 @@
  *
  * @return mixed
  *
- * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+ * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
  *
  * @see rex_request::get()
  *
@@ -31,7 +31,7 @@ function rex_get($varname, $vartype = '', $default = '')
  *
  * @return mixed
  *
- * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+ * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
  *
  * @see rex_request::post()
  *
@@ -51,7 +51,7 @@ function rex_post($varname, $vartype = '', $default = '')
  *
  * @return mixed
  *
- * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+ * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
  *
  * @see rex_request::request()
  *
@@ -144,7 +144,7 @@ function rex_unset_session($varname)
  *
  * @return mixed
  *
- * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+ * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
  *
  * @see rex_request::cookie()
  *

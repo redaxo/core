@@ -378,6 +378,7 @@ class rex_i18n
                 return self::rawMsg(substr($text, $transKeyLen));
             }
             // cuf() required for php5 compat to support 'class::method' like callables
+            /** @psalm-suppress TaintedCallable */ // the function is set by the calling code
             return call_user_func($i18nFunction, substr($text, $transKeyLen));
         }
         if ($escape) {

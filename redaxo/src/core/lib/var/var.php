@@ -156,6 +156,7 @@ abstract class rex_var
             self::$vars[$var] = $class;
         }
         $class = self::$vars[$var];
+        /** @psalm-suppress TaintedCallable */ // limited to subclasses of rex_var
         return new $class();
     }
 
