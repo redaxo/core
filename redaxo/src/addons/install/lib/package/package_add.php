@@ -17,7 +17,7 @@ class rex_install_package_add extends rex_install_package_download
     protected function checkPreConditions()
     {
         if (rex_addon::exists($this->addonkey)) {
-            throw new rex_functional_exception(sprintf('AddOn "%s" already exist!', $this->addonkey));
+            throw new rex_functional_exception(sprintf('AddOn "%s" already exist!', rex_escape($this->addonkey)));
         }
     }
 

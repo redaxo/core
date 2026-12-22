@@ -117,7 +117,7 @@ class rex_install_package_update extends rex_install_package_download
         if (!@rename($path, $pathOld)) {
             $message = $path . ' could not be moved to ' . $pathOld;
             $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-            throw new rex_functional_exception($message);
+            throw new rex_functional_exception(rex_escape($message));
         }
         // move new addon to main addon path
         if (@rename($temppath, $path)) {
@@ -129,7 +129,7 @@ class rex_install_package_update extends rex_install_package_download
 
             $message = $temppath . ' could not be moved to ' . $path;
             $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-            throw new rex_functional_exception($message);
+            throw new rex_functional_exception(rex_escape($message));
         }
 
         // ---- update assets
