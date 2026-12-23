@@ -42,6 +42,19 @@ if (Language::count() > 1) {
     $argFields .= '<input type="hidden" name="language" value="' . Language::getCurrentId() . '" />' . "\n";
 }
 
+// ----- further filters of the media list (see MediaListFilter), kept in its links and forms like the arguments above
+$mediaFilter = [];
+foreach (Request::request('media_filter', 'array[string]') as $key => $value) {
+    // the filters of the core have their own parameters
+    if (is_string($key) && '' !== $value && !in_array($key, ['category_id', 'category_id_path', 'types', 'kind', 'term'], true)) {
+        $mediaFilter[$key] = $value;
+        $argFields .= '<input type="hidden" name="media_filter[' . escape($key) . ']" value="' . escape($value) . '" />' . "\n";
+    }
+}
+if ($mediaFilter) {
+    $argUrl['media_filter'] = $mediaFilter;
+}
+
 // ----- picker mode: the media pool runs in an overlay and hands the chosen media to its opener
 $picker = Request::request('picker', 'string');
 if (!in_array($picker, ['', 'single', 'multiple'], true)) {
@@ -133,4 +146,4 @@ if ('' !== $picker) {
 }
 
 // -------------- Include Page
-Controller::includeCurrentPageSubPath(compact('picker', 'modal', 'argUrl', 'argFields', 'rexFileCategory', 'rexFileCategoryName', 'PERMALL', 'fileId', 'error', 'success'));
+Controller::includeCurrentPageSubPath(compact('picker', 'modal', 'mediaFilter', 'argUrl', 'argFields', 'rexFileCategory', 'rexFileCategoryName', 'PERMALL', 'fileId', 'error', 'success'));

@@ -83,8 +83,10 @@ if (!isset($error)) {
     $error = '';
 }
 
-/** @var array{types?: string, picker?: string, language?: int} $argUrl */
+/** @var array{types?: string, picker?: string, language?: int, media_filter?: array<string, string>} $argUrl */
 $argUrl ??= [];
+/** @var array<string, string> $mediaFilter */
+$mediaFilter ??= [];
 
 $mediaMethod = Request::request('media_method', 'string');
 
@@ -207,7 +209,8 @@ if (!empty($argUrl['types'])) {
 $modalLink = new HtmlAttributes(['data-rex-overlay' => 'modal']);
 
 // ----- filter
-$filter = [];
+// starting with the filters of extensions (see MediaListFilter), their keys differ from those of the core
+$filter = $mediaFilter;
 
 $mediaName = Request::request('media_name', 'string');
 if ($mediaAll) {

@@ -23,7 +23,7 @@ assert(isset($PERMALL) && is_bool($PERMALL));
 assert(isset($picker) && is_string($picker));
 assert(isset($rexFileCategory) && is_int($rexFileCategory));
 
-/** @var array{types?: string, picker?: string, language?: int} $argUrl */
+/** @var array{types?: string, picker?: string, language?: int, media_filter?: array<string, string>} $argUrl */
 $argUrl ??= [];
 
 if (!$PERMALL && !Core::requireUser()->getComplexPerm('media')->hasCategoryPerm($rexFileCategory)) {

@@ -17,6 +17,7 @@ use Redaxo\Core\Language\Language;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaAdded;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaAdding;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDeleted;
+use Redaxo\Core\MediaPool\ExtensionPoint\MediaListFilter;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaListQuery;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaUpdated;
 use Redaxo\Core\MetaInfo\MetaEntity;
@@ -38,6 +39,7 @@ use function is_array;
 use function is_int;
 use function is_string;
 use function Redaxo\Core\View\escape;
+use function sprintf;
 use function strlen;
 
 use const PATHINFO_EXTENSION;
@@ -312,9 +314,9 @@ final class MediaHandler
     }
 
     /**
-     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string} $filter
+     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string, ...<string, int|string|list<int|string>|null>} $filter
      *     `category_id` is `null` for the root level, `term` is searched in the file names, the title and the text meta
-     *     fields
+     *     fields; further keys are filters of extensions, see {@see MediaListFilter}
      * @param list<array{string, 'ASC'|'DESC'}> $orderBy the columns `filename`, `createdate`, `updatedate`, `filesize`
      *     and `title`
      * @return list<Media>
@@ -377,13 +379,14 @@ final class MediaHandler
     /**
      * Counts the media matching the filter per kind, e.g. for the tabs of the media list.
      *
-     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string} $filter
+     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string, ...<string, int|string|list<int|string>|null>} $filter
      *     see {@see getList()}, the `kind` is ignored
      * @return array<value-of<MediaKind>, int>
      */
     public static function countKinds(array $filter = []): array
     {
-        unset($filter['kind']);
+        // all kinds are counted
+        $filter['kind'] = null;
         [$from, $queryParams] = self::listQuery($filter);
 
         $sums = [];
@@ -408,7 +411,7 @@ final class MediaHandler
     /**
      * The tables and conditions of a list query for the given filter.
      *
-     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind, term?: string} $filter
+     * @param array{category_id?: int|null, category_id_path?: int, types?: list<string>, kind?: MediaKind|null, term?: string, ...<string, int|string|list<int|string>|null>} $filter
      * @return array{string, array<string, scalar|null>} the part of the query after `FROM` and its parameters
      */
     private static function listQuery(array $filter): array
@@ -470,6 +473,17 @@ final class MediaHandler
                     break;
             }
         }
+
+        // further filters of extensions, e.g. by tags
+        $ep = new MediaListFilter($filter);
+        Extension::dispatch($ep);
+        foreach ($ep->getQueryParams() as $name => $value) {
+            if (array_key_exists($name, $queryParams)) {
+                throw new LogicException(sprintf('The parameter "%s" of the media list is used by the core.', $name));
+            }
+            $queryParams[$name] = $value;
+        }
+        array_push($where, ...$ep->getConditions());
 
         return [implode(',', $tables) . ' ' . (count($where) ? ' WHERE ' . implode(' AND ', $where) : ''), $queryParams];
     }
