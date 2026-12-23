@@ -8,10 +8,10 @@ use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\AsExtension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Http\Session;
+use Redaxo\Core\Security\ExtensionPoint\SessionRegenerated;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Type;
 use SensitiveParameter;
@@ -432,17 +432,14 @@ class BackendLogin extends Login
         return self::$sessionPolicy ??= new SessionPolicy();
     }
 
-    /**
-     * @internal
-     * @param ExtensionPoint<null> $ep
-     */
-    #[AsExtension('SESSION_REGENERATED')]
-    public static function sessionRegenerated(ExtensionPoint $ep): void
+    /** @internal */
+    #[AsExtension]
+    public static function sessionRegenerated(SessionRegenerated $ep): void
     {
-        if (self::class === $ep->getParam('class')) {
+        if (self::class === $ep->loginClass) {
             return;
         }
 
-        UserSession::updateSessionId(Type::string($ep->getParam('previous_id')), Type::string($ep->getParam('new_id')));
+        UserSession::updateSessionId($ep->previousId, $ep->newId);
     }
 }

@@ -3,6 +3,7 @@
 namespace Redaxo\Core\MediaManager;
 
 use Intervention\Image\Format;
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -55,7 +56,7 @@ final class MediaManager
     }
 
     /** @internal */
-    #[AsExtension('PACKAGES_INCLUDED', ExtensionLevel::Early)]
+    #[AsExtension(AddonsBooted::class, ExtensionLevel::Early)]
     public static function init(): void
     {
         $file = self::getMediaFile();

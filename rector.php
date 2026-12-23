@@ -437,7 +437,7 @@ return RectorConfig::configure()
 
         new FuncCallToStaticCall('rex_getUrl', Filesystem\Url::class, 'article'),
 
-        new FuncCallToStaticCall('rex_delete_cache', Cache::class, 'delete'),
+        new FuncCallToStaticCall('rex_delete_cache', Cache\Cache::class, 'delete'),
     ])
     ->withConfiguredRule(RedaxoRule\MethodCallToPropertyFetchRector::class, [
         new MethodCallToPropertyFetch(Addon\Addon::class, 'getName', 'name'),
@@ -741,6 +741,14 @@ return RectorConfig::configure()
         'PAGE_HEADER' => Backend\ExtensionPoint\BackendPageHead::class,
         'PAGE_TITLE' => Backend\ExtensionPoint\BackendPageTitle::class,
         'PAGE_TITLE_SHOWN' => Backend\ExtensionPoint\BackendPageAfterTitle::class,
+        'PACKAGES_INCLUDED' => Addon\ExtensionPoint\AddonsBooted::class,
+        'FE_OUTPUT' => Content\ExtensionPoint\FrontendOutput::class,
+        'OUTPUT_FILTER' => Http\ExtensionPoint\ResponseOutputFilter::class,
+        'RESPONSE_SHUTDOWN' => Http\ExtensionPoint\ResponseShutdown::class,
+        'CACHE_DELETED' => Cache\ExtensionPoint\CacheDeleted::class,
+        'I18N_MISSING_TRANSLATION' => Translation\ExtensionPoint\TranslationMissing::class,
+        'EDITOR_URL' => Util\ExtensionPoint\EditorUrl::class,
+        'SESSION_REGENERATED' => Security\ExtensionPoint\SessionRegenerated::class,
     ])
     ->withConfiguredRule(RenameClassConstFetchRector::class, [
         new RenameClassAndConstFetch(ExtensionPoint\Extension::class, 'EARLY', ExtensionPoint\ExtensionLevel::class, 'Early'),

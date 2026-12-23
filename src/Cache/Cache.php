@@ -1,11 +1,11 @@
 <?php
 
-namespace Redaxo\Core;
+namespace Redaxo\Core\Cache;
 
 use Redaxo\Core\Base\InstanceListPoolTrait;
 use Redaxo\Core\Base\InstancePoolTrait;
+use Redaxo\Core\Cache\ExtensionPoint\CacheDeleted;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\Finder;
 use Redaxo\Core\Filesystem\Path;
@@ -39,8 +39,7 @@ final class Cache
             opcache_reset();
         }
 
-        // ----- EXTENSION POINT
-        return Extension::dispatch(new ExtensionPoint('CACHE_DELETED', I18n::msg('delete_cache_message')));
+        return Extension::dispatch(new CacheDeleted(I18n::msg('delete_cache_message')));
     }
 
     /**

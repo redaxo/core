@@ -98,6 +98,16 @@ final class I18nTest extends TestCase
         self::assertSame('EN', I18n::msgInLocale('my', 'en_gb'));
     }
 
+    public function testReplacements(): void
+    {
+        I18n::addMsg('i18n_test_replace', '{1} & {0} {2}');
+
+        self::assertSame('2 &amp; a<b> {2}', I18n::msg('i18n_test_replace', 'a<b>', 2));
+        self::assertSame('2 & a<b> {2}', I18n::rawMsg('i18n_test_replace', 'a<b>', 2));
+        self::assertSame('2 &amp; a {2}', I18n::msgInLocale('i18n_test_replace', 'de_de', 'a', 2));
+        self::assertSame('2 & a {2}', I18n::rawMsgInLocale('i18n_test_replace', 'de_de', 'a', 2));
+    }
+
     public function testTranslateCallable(): void
     {
         self::assertSame('translated', I18n::translate('translate:my_cb', false, I18nTransCb::mytranslate(...)));

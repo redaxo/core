@@ -7,8 +7,9 @@ use Ramsey\Http\Range\Exception\HttpRangeException;
 use Ramsey\Http\Range\UnitFactory;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Path;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
+use Redaxo\Core\Http\ExtensionPoint\ResponseShutdown;
 use Redaxo\Core\Util\Str;
 use Redaxo\Core\Util\Type;
 
@@ -249,26 +250,24 @@ final class Response
     /**
      * Sends a page to client.
      *
-     * The page content can be modified by the Extension Point OUTPUT_FILTER
+     * The page content can be modified via {@see ResponseOutputFilter}.
      */
     public static function sendPage(string $content): void
     {
-        // ----- EXTENSION POINT
-        $content = Extension::dispatch(new ExtensionPoint('OUTPUT_FILTER', $content));
+        $content = Extension::dispatch(new ResponseOutputFilter($content));
 
-        $hasShutdownExtension = Extension::hasExtensions('RESPONSE_SHUTDOWN');
+        $hasShutdownExtension = Extension::hasExtensions(ResponseShutdown::class);
         if ($hasShutdownExtension) {
             self::$closeConnection = true;
         }
 
         self::sendContent($content);
 
-        // ----- EXTENSION POINT - (read only)
         if ($hasShutdownExtension) {
             // unlock session
             Session::close();
 
-            Extension::dispatch(new ExtensionPoint('RESPONSE_SHUTDOWN', $content, [], true));
+            Extension::dispatch(new ResponseShutdown($content));
         }
     }
 

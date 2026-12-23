@@ -2,7 +2,7 @@
 
 namespace Redaxo\Core\Language;
 
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Database\DatabaseUtil;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Database\Table;

@@ -4,7 +4,7 @@ namespace Redaxo\Core\Migration\Command;
 
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\AddonManager;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Redaxo\Core\Console\StandaloneInterface;
 use Redaxo\Core\Core;

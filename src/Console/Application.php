@@ -8,10 +8,10 @@ use Override;
 use ParseError;
 use Redaxo\Core\AbstractProject;
 use Redaxo\Core\Addon\Addon;
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Console\ExtensionPoint\ConsoleShutdown;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Path;
 use Symfony\Component\Console\Application as SymfonyApplication;
 use Symfony\Component\Console\Command\Command;
@@ -99,7 +99,7 @@ final class Application extends SymfonyApplication
 
         Extension::registerByAttribute($this->project);
 
-        Extension::dispatch(new ExtensionPoint('PACKAGES_INCLUDED'));
+        Extension::dispatch(new AddonsBooted());
 
         $this->project->boot();
     }

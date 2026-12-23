@@ -16,13 +16,6 @@
       <code><![CDATA[$_SERVER['PHP_SELF']]]></code>
     </PossiblyUndefinedArrayOffset>
   </file>
-  <file src="boot/frontend.php">
-    <PossiblyFalseOperand>
-      <code><![CDATA[$content]]></code>
-      <code><![CDATA[$content]]></code>
-      <code><![CDATA[$content]]></code>
-    </PossiblyFalseOperand>
-  </file>
   <file src="fragments/core/fe_ooops.php">
     <MixedArgument>
       <code><![CDATA[$this->getVar('content', '')]]></code>
@@ -728,10 +721,6 @@
     </PossiblyUndefinedArrayOffset>
   </file>
   <file src="src/Translation/I18n.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$args]]></code>
-      <code><![CDATA[$args]]></code>
-    </ArgumentTypeCoercion>
     <LessSpecificReturnStatement>
       <code><![CDATA[$lang]]></code>
       <code><![CDATA[$msg]]></code>
@@ -742,8 +731,6 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$i18nFunction]]></code>
       <code><![CDATA[$i18nFunction]]></code>
-      <code><![CDATA[func_get_args()]]></code>
-      <code><![CDATA[func_get_args()]]></code>
     </MixedArgumentTypeCoercion>
     <MoreSpecificReturnType>
       <code><![CDATA[non-empty-string]]></code>
