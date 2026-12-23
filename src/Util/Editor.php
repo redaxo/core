@@ -5,8 +5,8 @@ namespace Redaxo\Core\Util;
 use Redaxo\Core\Base\FactoryTrait;
 use Redaxo\Core\Env;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Path;
+use Redaxo\Core\Util\ExtensionPoint\EditorUrl;
 
 use function array_key_exists;
 use function ini_get;
@@ -79,10 +79,7 @@ class Editor
             $editorUrl = str_replace('%f', $filePath, $editorUrl);
         }
 
-        return Extension::dispatch(new ExtensionPoint('EDITOR_URL', $editorUrl, [
-            'file' => $filePath,
-            'line' => (int) $line,
-        ]));
+        return Extension::dispatch(new EditorUrl($editorUrl, $filePath, (int) $line));
     }
 
     /** @return array<self::EDITOR_*, string> */

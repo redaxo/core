@@ -12,7 +12,6 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
-use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\Rector\AbstractRector;
@@ -22,9 +21,6 @@ use Webmozart\Assert\Assert;
 
 /**
  * Replaces the names of extension points in `Extension::register()` with their classes.
- *
- * Classes that keep a `NAME` constant are registered by that name, so they are referenced as `Foo::NAME`, all others
- * as `Foo::class`.
  */
 final class ExtensionPointNameToClassRector extends AbstractRector implements ConfigurableRectorInterface
 {
@@ -32,10 +28,6 @@ final class ExtensionPointNameToClassRector extends AbstractRector implements Co
 
     /** @var array<string, string> extension point name => class */
     private array $classesByName = [];
-
-    public function __construct(
-        private readonly ReflectionProvider $reflectionProvider,
-    ) {}
 
     public function getRuleDefinition(): RuleDefinition
     {
@@ -47,7 +39,7 @@ final class ExtensionPointNameToClassRector extends AbstractRector implements Co
                     CODE_SAMPLE,
                 <<<'CODE_SAMPLE'
                     Extension::register(ArticleAdded::class, $callback);
-                    Extension::register([ArticleContentUpdated::NAME, ArticleContentUpdated::NAME], $callback);
+                    Extension::register([ArticleContentUpdated::class, ArticleContentUpdated::class], $callback);
                     CODE_SAMPLE,
                 [
                     'ART_ADDED' => 'Redaxo\Core\Content\ExtensionPoint\ArticleAdded',
@@ -122,8 +114,6 @@ final class ExtensionPointNameToClassRector extends AbstractRector implements Co
             return null;
         }
 
-        $hasName = $this->reflectionProvider->hasClass($class) && $this->reflectionProvider->getClass($class)->hasConstant('NAME');
-
-        return new ClassConstFetch(new FullyQualified($class), $hasName ? 'NAME' : 'class');
+        return new ClassConstFetch(new FullyQualified($class), 'class');
     }
 }

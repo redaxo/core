@@ -15,6 +15,7 @@ use function defined;
 use function is_array;
 use function is_string;
 use function sprintf;
+use function str_contains;
 
 /**
  * Klasse die Einsprungpunkte zur Erweiterung der Kernfunktionalitaet bietet.
@@ -77,7 +78,7 @@ class Extension
      * Registers an extension for an extension point.
      *
      * @template T as ExtensionPoint
-     * @param string|list<string> $extensionPoint Name(s) of extension point(s)
+     * @param string|list<string> $extensionPoint Name(s) or class name(s) of extension point(s)
      * @param callable(T):mixed $extension Callback extension
      * @param ExtensionLevel $level Run level (`ExtensionLevel::Early`, `ExtensionLevel::Normal` or `ExtensionLevel::Late`)
      */
@@ -89,7 +90,7 @@ class Extension
         }
 
         foreach ((array) $extensionPoint as $ep) {
-            self::$extensions[$ep][$level->name][] = $extension;
+            self::$extensions[self::resolveName($ep)][$level->name][] = $extension;
         }
     }
 
@@ -201,15 +202,7 @@ class Extension
                 continue;
             }
 
-            // The name is the EP class' `NAME` constant if defined, otherwise its FQCN — matching the
-            // name an instance of that class reports when dispatched.
-            if (defined($type . '::NAME')) {
-                /** @var mixed $name */
-                $name = constant($type . '::NAME');
-                $names[] = is_string($name) ? $name : $type;
-            } else {
-                $names[] = $type;
-            }
+            $names[] = $type;
         }
 
         if ([] === $names) {
@@ -234,7 +227,23 @@ class Extension
         if ($factoryClass = static::getExplicitFactoryClass()) {
             return $factoryClass::hasExtensions($extensionPoint);
         }
-        return !empty(self::$extensions[$extensionPoint]);
+        return !empty(self::$extensions[self::resolveName($extensionPoint)]);
+    }
+
+    /**
+     * Maps the class name of an extension point with a `NAME` constant to that name, which its instances report on
+     * dispatch, so listeners can always be registered by class name.
+     */
+    private static function resolveName(string $extensionPoint): string
+    {
+        if (!str_contains($extensionPoint, '\\') || !defined($extensionPoint . '::NAME')) {
+            return $extensionPoint;
+        }
+
+        /** @var mixed $name */
+        $name = constant($extensionPoint . '::NAME');
+
+        return is_string($name) && is_subclass_of($extensionPoint, ExtensionPoint::class) ? $name : $extensionPoint;
     }
 
     /**

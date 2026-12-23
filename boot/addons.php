@@ -1,9 +1,9 @@
 <?php
 
 use Redaxo\Core\Addon\Addon;
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Util\Timer;
 
 $project = Core::getProject();
@@ -32,6 +32,6 @@ Timer::measure('packages_boot', static function () use ($packageOrder) {
 Extension::registerByAttribute($project);
 
 // ----- all addons configs included
-Extension::dispatch(new ExtensionPoint('PACKAGES_INCLUDED'));
+Extension::dispatch(new AddonsBooted());
 
 $project->boot();

@@ -7,6 +7,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Tests\ExtensionPoint\Fixtures\InstanceExtensionFixture;
+use Redaxo\Core\Tests\ExtensionPoint\Fixtures\NamedExtensionPointFixture;
 use ReflectionProperty;
 
 /** @internal */
@@ -115,6 +116,18 @@ final class ExtensionTest extends TestCase
         $actual = Extension::dispatch(new ExtensionPoint($EP, ''));
 
         self::assertSame($expected, $actual);
+    }
+
+    public function testRegisterByClassOfNamedExtensionPoint(): void
+    {
+        self::assertFalse(Extension::hasExtensions(NamedExtensionPointFixture::class));
+
+        Extension::register(NamedExtensionPointFixture::class, static fn (NamedExtensionPointFixture $ep) => $ep->subject . ' class');
+        Extension::register(NamedExtensionPointFixture::NAME, static fn (NamedExtensionPointFixture $ep) => $ep->subject . ' name');
+
+        self::assertTrue(Extension::hasExtensions(NamedExtensionPointFixture::class));
+        self::assertTrue(Extension::hasExtensions(NamedExtensionPointFixture::NAME));
+        self::assertSame('test class name', Extension::dispatch(new NamedExtensionPointFixture('test')));
     }
 
     public function testRegisterMultiple(): void

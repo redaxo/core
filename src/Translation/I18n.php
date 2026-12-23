@@ -6,13 +6,12 @@ use Locale;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Finder;
+use Redaxo\Core\Translation\ExtensionPoint\TranslationMissing;
 
+use function array_values;
 use function call_user_func;
-use function count;
-use function func_get_args;
 use function in_array;
 use function is_array;
 use function is_string;
@@ -139,7 +138,7 @@ final class I18n
      */
     public static function msg(string $key, string|int ...$replacements): string
     {
-        return self::getMsg($key, true, func_get_args());
+        return self::getMsg($key, true, array_values($replacements));
     }
 
     /**
@@ -152,7 +151,7 @@ final class I18n
      */
     public static function rawMsg(string $key, string|int ...$replacements): string
     {
-        return self::getMsg($key, false, func_get_args());
+        return self::getMsg($key, false, array_values($replacements));
     }
 
     /**
@@ -166,11 +165,7 @@ final class I18n
      */
     public static function msgInLocale(string $key, string $locale, string|int ...$replacements): string
     {
-        $args = func_get_args();
-        $args[1] = $key;
-        // for BC we need to strip the 1st arg
-        array_shift($args);
-        return self::getMsg($key, true, $args, $locale);
+        return self::getMsg($key, true, array_values($replacements), $locale);
     }
 
     /**
@@ -181,11 +176,7 @@ final class I18n
      */
     public static function rawMsgInLocale(string $key, string $locale, string|int ...$replacements): string
     {
-        $args = func_get_args();
-        $args[1] = $key;
-        // for BC we need to strip the 1st arg
-        array_shift($args);
-        return self::getMsg($key, false, $args, $locale);
+        return self::getMsg($key, false, array_values($replacements), $locale);
     }
 
     /**
@@ -198,10 +189,7 @@ final class I18n
     {
         $fallback = "[translate:$key]";
 
-        $msg = Extension::dispatch(new ExtensionPoint('I18N_MISSING_TRANSLATION', $fallback, [
-            'key' => $key,
-            'args' => $replacements,
-        ]));
+        $msg = Extension::dispatch(new TranslationMissing($fallback, $key, $locale, $replacements));
 
         if ($msg !== $fallback) {
             return $msg;
@@ -257,13 +245,9 @@ final class I18n
 
         $patterns = [];
         $replaceWith = [];
-        $argNum = count($replacements);
-        if ($argNum > 1) {
-            for ($i = 1; $i < $argNum; ++$i) {
-                // zero indexed
-                $patterns[] = '/\{' . ($i - 1) . '\}/';
-                $replaceWith[] = (string) $replacements[$i];
-            }
+        foreach ($replacements as $i => $replacement) {
+            $patterns[] = '/\{' . $i . '\}/';
+            $replaceWith[] = (string) $replacement;
         }
 
         $msg = preg_replace($patterns, $replaceWith, $msg);

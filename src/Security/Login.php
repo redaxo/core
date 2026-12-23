@@ -2,13 +2,14 @@
 
 namespace Redaxo\Core\Security;
 
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Http\Session;
+use Redaxo\Core\Security\ExtensionPoint\SessionRegenerated;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Type;
 use SensitiveParameter;
@@ -327,16 +328,11 @@ class Login
 
             CsrfToken::removeAll();
 
-            $extensionPoint = new ExtensionPoint('SESSION_REGENERATED', null, [
-                'previous_id' => $previous,
-                'new_id' => session_id(),
-                'class' => static::class,
-            ], true);
+            $extensionPoint = new SessionRegenerated((string) $previous, (string) session_id(), static::class);
 
-            // We don't know here if packages have already been loaded
-            // Therefore we call the extension point twice, directly and after PACKAGES_INCLUDED
+            // The addons may not have been booted yet, so the extensions of those are reached by the second dispatch
             Extension::dispatch($extensionPoint);
-            Extension::register('PACKAGES_INCLUDED', static function () use ($extensionPoint) {
+            Extension::register(AddonsBooted::class, static function () use ($extensionPoint) {
                 Extension::dispatch($extensionPoint);
             }, ExtensionLevel::Early);
         }

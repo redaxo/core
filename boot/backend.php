@@ -13,13 +13,13 @@ use Redaxo\Core\Content\ExtensionPoint\ContentPageHeader;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Exception\HttpException;
 use Redaxo\Core\Http\Exception\NotFoundHttpException;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Http\Session;
@@ -448,8 +448,8 @@ Controller::includeCurrentPage();
 $CONTENT = ob_get_clean();
 
 // ----- inhalt ausgeben
-// the policy is read after the other OUTPUT_FILTER extensions, so they can still extend it
-Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep): void {
+// the policy is read after the other ResponseOutputFilter extensions, so they can still extend it
+Extension::register(ResponseOutputFilter::class, static function (): void {
     Response::setHeader('Content-Security-Policy', ContentSecurityPolicy::backend()->toString());
 }, ExtensionLevel::Late);
 Response::sendPage($CONTENT);

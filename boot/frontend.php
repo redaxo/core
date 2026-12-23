@@ -8,15 +8,16 @@ use Redaxo\Core\Content\ArticleSliceHistory;
 use Redaxo\Core\Content\Exception\ArticleNotFoundException;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentRendering;
 use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesQuery;
+use Redaxo\Core\Content\ExtensionPoint\FrontendOutput;
 use Redaxo\Core\Content\HistoryLogin;
 use Redaxo\Core\Core;
 use Redaxo\Core\Env;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Exception\HttpException;
 use Redaxo\Core\Http\Exception\NotFoundHttpException;
+use Redaxo\Core\Http\ExtensionPoint\ResponseShutdown;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Language\Language;
@@ -30,7 +31,7 @@ if (Core::isDevMode()) {
 }
 
 if (Env::get('REX_ERROR_EMAIL')) {
-    Extension::register('RESPONSE_SHUTDOWN', static function () {
+    Extension::register(ResponseShutdown::class, static function () {
         ErrorReport::send();
     });
 }
@@ -39,14 +40,13 @@ if (Env::get('REX_ERROR_EMAIL')) {
 include_once Path::core('boot/addons.php');
 
 // ----- caching end für output filter
-$content = ob_get_clean();
+$content = (string) ob_get_clean();
 
 // trigger api functions. the api function is responsible for checking permissions.
 ApiFunction::handleCall();
 
-if (Extension::hasExtensions('FE_OUTPUT')) {
-    // ----- EXTENSION POINT
-    Extension::dispatch(new ExtensionPoint('FE_OUTPUT', $content));
+if (Extension::hasExtensions(FrontendOutput::class)) {
+    Extension::dispatch(new FrontendOutput($content));
 
     return;
 }
@@ -70,7 +70,7 @@ if (Core::getConfig('article_history', false)) {
                     $user = $login->getUser();
                     Core::setUser($user);
 
-                    // A shutdown function (not an OUTPUT_FILTER) so cleanup runs even when the request aborts
+                    // A shutdown function (not a ResponseOutputFilter extension) so cleanup runs even when the request aborts
                     // before output — e.g. a bogus rex-api-call — which would otherwise leave a usable session.
                     register_shutdown_function(static function () use ($login) {
                         $login->deleteSession();
