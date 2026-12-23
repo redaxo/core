@@ -22,7 +22,7 @@
         "psalm/plugin-symfony": "5.18.0",
         "rector/rector": "2.9.7",
         "redaxo/php-cs-fixer-config": "3.1.5",
-        "redaxo/psalm-plugin": "dev-extension-point-subject-taint",
+        "redaxo/psalm-plugin": "dev-main",
         "shipmonk/phpstan-baseline-per-identifier": "2.4.0",
         "vimeo/psalm": "7.44.0"
     },
