@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="6.16.1@f1f5de594dc76faf8784e02d3dc4716c91c6f6ac">
+<files psalm-version="7.44.0@810b702c46c6ea83f85d37235b687ac99ddddbec">
   <file src="redaxo/src/addons/backup/lib/backup.php">
     <MixedArgument>
       <code><![CDATA[$column]]></code>
@@ -134,22 +134,12 @@
       <code><![CDATA[$_SESSION['codemirror_reload']]]></code>
       <code><![CDATA[$_SESSION['codemirror_reload']]]></code>
     </MixedOperand>
-    <PossiblyFalseArgument>
-      <code><![CDATA[strtotime('+1 week')]]></code>
-      <code><![CDATA[strtotime('+1 week')]]></code>
-    </PossiblyFalseArgument>
     <PossiblyNullOperand>
       <code><![CDATA[rex_file::get($filename)]]></code>
       <code><![CDATA[rex_file::get($filename)]]></code>
     </PossiblyNullOperand>
   </file>
   <file src="redaxo/src/addons/be_style/plugins/customizer/pages/system.customizer.php">
-    <MixedArgument>
-      <code><![CDATA[$filename]]></code>
-    </MixedArgument>
-    <MixedAssignment>
-      <code><![CDATA[$filename]]></code>
-    </MixedAssignment>
     <PossiblyFalseIterator>
       <code><![CDATA[glob($curDir . '/codemirror/theme/*.css')]]></code>
     </PossiblyFalseIterator>
@@ -229,17 +219,10 @@
     </MixedAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[strtotime('last sunday +' . $i . ' days')]]></code>
-      <code><![CDATA[strtotime('last sunday')]]></code>
     </PossiblyFalseArgument>
     <PossiblyFalsePropertyAssignmentValue>
       <code><![CDATA[json_encode($value)]]></code>
     </PossiblyFalsePropertyAssignmentValue>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$this->getAttribute('id')]]></code>
-      <code><![CDATA[$this->getAttribute('id')]]></code>
-      <code><![CDATA[$this->getAttribute('name')]]></code>
-      <code><![CDATA[$this->getAttribute('name')]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullOperand>
       <code><![CDATA[$this->getAttribute('id')]]></code>
       <code><![CDATA[$this->getAttribute('id')]]></code>
@@ -261,9 +244,6 @@
     <MixedOperand>
       <code><![CDATA[$cronjob::class]]></code>
     </MixedOperand>
-    <PossiblyInvalidArgument>
-      <code><![CDATA[str_replace($type . '_', '', $key)]]></code>
-    </PossiblyInvalidArgument>
   </file>
   <file src="redaxo/src/addons/cronjob/lib/manager_sql.php">
     <ArgumentTypeCoercion>
@@ -344,12 +324,6 @@
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </ArgumentTypeCoercion>
-    <InvalidOperand>
-      <code><![CDATA[$envFieldId]]></code>
-      <code><![CDATA[$envFieldId]]></code>
-      <code><![CDATA[$typeFieldId]]></code>
-      <code><![CDATA[rex_escape($field->getAttribute('id'), 'js')]]></code>
-    </InvalidOperand>
     <MixedArgument>
       <code><![CDATA[$attributes]]></code>
       <code><![CDATA[$attributes]]></code>
@@ -496,11 +470,6 @@
       <code><![CDATA[$index]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="redaxo/src/addons/debug/lib/debug.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$trace[$i + 1]['class']]]></code>
-    </PossiblyUndefinedArrayOffset>
-  </file>
   <file src="redaxo/src/addons/debug/lib/debug_clockwork.php">
     <MixedAssignment>
       <code><![CDATA[$clockwork]]></code>
@@ -636,10 +605,10 @@
       <code><![CDATA[reset($package['files'])['version']]]></code>
     </PossiblyInvalidArrayAccess>
   </file>
-  <file src="redaxo/src/addons/install/lib/command/update.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$addonKey]]></code>
-    </ArgumentTypeCoercion>
+  <file src="redaxo/src/addons/install/lib/package/package_add.php">
+    <UnusedPsalmSuppress>
+      <code><![CDATA[MissingConstructor]]></code>
+    </UnusedPsalmSuppress>
   </file>
   <file src="redaxo/src/addons/install/lib/package/package_download.php">
     <PropertyTypeCoercion>
@@ -686,6 +655,9 @@
       <code><![CDATA[array<string, array{name: string, author: string, shortdescription: string, description: string, website: string, counter: int, created: string, updated: string, files: array<int, array{version: string, description: string, path: string, checksum: string, counter: int, created: string, updated: string}>}>]]></code>
       <code><![CDATA[array<string, array{name: string, author: string, shortdescription: string, description: string, website: string, counter: int, created: string, updated: string, files: array<int, array{version: string, description: string, path: string, checksum: string, counter: int, created: string, updated: string}>}>]]></code>
     </MoreSpecificReturnType>
+    <NullableReturnStatement>
+      <code><![CDATA[self::$updatePackages]]></code>
+    </NullableReturnStatement>
     <PropertyTypeCoercion>
       <code><![CDATA[self::getPackages()]]></code>
       <code><![CDATA[self::getPackages()]]></code>
@@ -695,7 +667,12 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$data]]></code>
     </MixedArgumentTypeCoercion>
+    <MixedArrayAccess>
+      <code><![CDATA[$data['error']]]></code>
+      <code><![CDATA[$data['error']]]></code>
+    </MixedArrayAccess>
     <MixedAssignment>
+      <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
     </MixedAssignment>
@@ -704,26 +681,6 @@
     </WeakHash>
   </file>
   <file src="redaxo/src/addons/install/pages/packages.add.php">
-    <MixedArgument>
-      <code><![CDATA[$addon1['files']]]></code>
-      <code><![CDATA[$addon1['files']]]></code>
-      <code><![CDATA[$addon2['files']]]></code>
-      <code><![CDATA[$addon2['files']]]></code>
-    </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[$addon1['counter']]]></code>
-      <code><![CDATA[$addon1['counter']]]></code>
-      <code><![CDATA[$addon1['files']]]></code>
-      <code><![CDATA[$addon1['files']]]></code>
-      <code><![CDATA[$addon2['counter']]]></code>
-      <code><![CDATA[$addon2['counter']]]></code>
-      <code><![CDATA[$addon2['files']]]></code>
-      <code><![CDATA[$addon2['files']]]></code>
-      <code><![CDATA[reset($addon1['files'])['created']]]></code>
-      <code><![CDATA[reset($addon1['files'])['created']]]></code>
-      <code><![CDATA[reset($addon2['files'])['created']]]></code>
-      <code><![CDATA[reset($addon2['files'])['created']]]></code>
-    </MixedArrayAccess>
     <MixedAssignment>
       <code><![CDATA[$description]]></code>
     </MixedAssignment>
@@ -812,16 +769,9 @@
     </MixedOperand>
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_filter_blur.php">
-    <MixedArgument>
-      <code><![CDATA[$options[$this->params['type']]]]></code>
-    </MixedArgument>
     <MixedArrayOffset>
       <code><![CDATA[$options[$this->params['type']]]]></code>
     </MixedArrayOffset>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$this->params['smoothit']]]></code>
-      <code><![CDATA[$this->params['type']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_filter_colorize.php">
     <MixedArgument>
@@ -847,15 +797,12 @@
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_filter_sharpen.php">
     <InvalidOperand>
-      <code><![CDATA[$gNew << 8]]></code>
-      <code><![CDATA[$rNew << 16]]></code>
       <code><![CDATA[$this->params['amount'] * ($bOrig - $bBlur)]]></code>
       <code><![CDATA[$this->params['amount'] * ($bOrig - $bBlur)]]></code>
       <code><![CDATA[$this->params['amount'] * ($gOrig - $gBlur)]]></code>
       <code><![CDATA[$this->params['amount'] * ($gOrig - $gBlur)]]></code>
       <code><![CDATA[$this->params['amount'] * ($rOrig - $rBlur)]]></code>
       <code><![CDATA[$this->params['amount'] * ($rOrig - $rBlur)]]></code>
-      <code><![CDATA[($rNew << 16) + ($gNew << 8)]]></code>
       <code><![CDATA[($this->params['amount'] * ($bOrig - $bBlur)) + $bOrig]]></code>
       <code><![CDATA[($this->params['amount'] * ($bOrig - $bBlur)) + $bOrig]]></code>
       <code><![CDATA[($this->params['amount'] * ($gOrig - $gBlur)) + $gOrig]]></code>
@@ -894,10 +841,6 @@
       <code><![CDATA[$rgbOrig]]></code>
       <code><![CDATA[$rgbOrig]]></code>
     </PossiblyFalseOperand>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$this->params['radius']]]></code>
-      <code><![CDATA[$this->params['threshold']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_header.php">
     <MixedArgument>
@@ -996,12 +939,6 @@
       <code><![CDATA[$h * ((int) rtrim($this->params['height'], '%') / 100)]]></code>
       <code><![CDATA[$w * ((int) rtrim($this->params['width'], '%') / 100)]]></code>
     </InvalidOperand>
-    <InvalidScalarArgument>
-      <code><![CDATA[$this->params['height']]]></code>
-      <code><![CDATA[$this->params['height']]]></code>
-      <code><![CDATA[$this->params['width']]]></code>
-      <code><![CDATA[$this->params['width']]]></code>
-    </InvalidScalarArgument>
     <MixedArgument>
       <code><![CDATA[$height / $imgFactor]]></code>
       <code><![CDATA[$height / $imgFactor]]></code>
@@ -1044,12 +981,6 @@
       <code><![CDATA[$this->params['width']]]></code>
       <code><![CDATA[$this->params['width']]]></code>
     </MixedOperand>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$this->params['height']]]></code>
-      <code><![CDATA[$this->params['height']]]></code>
-      <code><![CDATA[$this->params['width']]]></code>
-      <code><![CDATA[$this->params['width']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_rotate.php">
     <MixedArgument>
@@ -1104,6 +1035,9 @@
       <code><![CDATA[$this->image]]></code>
       <code><![CDATA[$this->image]]></code>
     </InvalidPropertyAssignmentValue>
+    <MixedPropertyTypeCoercion>
+      <code><![CDATA[$this->image]]></code>
+    </MixedPropertyTypeCoercion>
     <RedundantCast>
       <code><![CDATA[(int) $size[0]]]></code>
       <code><![CDATA[(int) $size[1]]]></code>
@@ -1130,12 +1064,6 @@
     <MixedAssignment>
       <code><![CDATA[$shortName]]></code>
     </MixedAssignment>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$field->getAttribute('id')]]></code>
-    </PossiblyInvalidOperand>
-    <PossiblyNullArgument>
-      <code><![CDATA[$warning]]></code>
-    </PossiblyNullArgument>
     <PossiblyNullOperand>
       <code><![CDATA[$field->getAttribute('id')]]></code>
     </PossiblyNullOperand>
@@ -1174,9 +1102,6 @@
       <code><![CDATA[getSql]]></code>
       <code><![CDATA[getValue]]></code>
     </MixedMethodCall>
-    <PossiblyNullArgument>
-      <code><![CDATA[$error]]></code>
-    </PossiblyNullArgument>
     <PossiblyNullOperand>
       <code><![CDATA[rex_escape($list->getValue('description'))]]></code>
       <code><![CDATA[rex_escape($list->getValue('name'))]]></code>
@@ -1189,7 +1114,6 @@
       <code><![CDATA[$buttonTitle]]></code>
       <code><![CDATA[$info]]></code>
       <code><![CDATA[$rexFileCategory]]></code>
-      <code><![CDATA[$warning]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$data]]></code>
@@ -1236,29 +1160,11 @@
     </PossiblyNullArgument>
   </file>
   <file src="redaxo/src/addons/mediapool/lib/media_category.php">
-    <InvalidReturnStatement>
-      <code><![CDATA[self::getInstanceList([$this->getId(), 'media'], rex_media::get(...), static function ($id) {
-            $listPath = rex_path::addonCache('mediapool', $id . '.mlist');
-
-            $list = rex_file::getCache($listPath, null);
-            if (null === $list) {
-                rex_media_cache::generateList($id);
-                $list = rex_file::getCache($listPath);
-            }
-
-            return $list;
-        })]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[list<rex_media>]]></code>
-    </InvalidReturnType>
     <MixedArgument>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$parentId]]></code>
     </MixedArgument>
     <MixedOperand>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$parentId]]></code>
     </MixedOperand>
@@ -1348,10 +1254,6 @@
     <MixedOperand>
       <code><![CDATA[rex_escape($argValue)]]></code>
     </MixedOperand>
-    <PossiblyNullArgument>
-      <code><![CDATA[$error]]></code>
-      <code><![CDATA[$success]]></code>
-    </PossiblyNullArgument>
     <PossiblyNullReference>
       <code><![CDATA[getSubpages]]></code>
     </PossiblyNullReference>
@@ -1406,51 +1308,15 @@
       <code><![CDATA[$fileName]]></code>
       <code><![CDATA[$filename]]></code>
     </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$mediaManagerUrl('rex_media_small', urlencode($media->getFileName()), $media->getValue('updatedate'))]]></code>
-    </MixedOperand>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$media->getValue('updatedate')]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullOperand>
       <code><![CDATA[$media->getValue('updatedate')]]></code>
     </PossiblyNullOperand>
   </file>
   <file src="redaxo/src/addons/mediapool/pages/structure.php">
     <MixedArgument>
-      <code><![CDATA[$OOCat->getPath()]]></code>
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$success]]></code>
     </MixedArgument>
-    <MixedAssignment>
-      <code><![CDATA[$OOCat]]></code>
-      <code><![CDATA[$OOCats]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[$iname]]></code>
-      <code><![CDATA[$n['title']]]></code>
-    </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[getChildren]]></code>
-      <code><![CDATA[getId]]></code>
-      <code><![CDATA[getName]]></code>
-      <code><![CDATA[getName]]></code>
-      <code><![CDATA[getName]]></code>
-      <code><![CDATA[getName]]></code>
-      <code><![CDATA[getPath]]></code>
-      <code><![CDATA[getPath]]></code>
-    </MixedMethodCall>
-    <MixedOperand>
-      <code><![CDATA[$OOCat->getPath()]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[$iid]]></code>
-      <code><![CDATA[rex_escape($OOCat->getName())]]></code>
-      <code><![CDATA[rex_escape($OOCat->getName())]]></code>
-      <code><![CDATA[rex_escape($iname)]]></code>
-    </MixedOperand>
     <PossiblyNullReference>
       <code><![CDATA[getName]]></code>
     </PossiblyNullReference>
@@ -1462,7 +1328,6 @@
   </file>
   <file src="redaxo/src/addons/mediapool/pages/upload.php">
     <MixedArgument>
-      <code><![CDATA[$js]]></code>
       <code><![CDATA[$rexFileCategory]]></code>
     </MixedArgument>
     <MixedOperand>
@@ -1515,17 +1380,11 @@
       <code><![CDATA[$metaTables[$prefix] ?? false]]></code>
     </MixedReturnStatement>
   </file>
-  <file src="redaxo/src/addons/metainfo/lib/handler/api_default_fields.php">
-    <MixedAssignment>
-      <code><![CDATA[$return]]></code>
-    </MixedAssignment>
-  </file>
   <file src="redaxo/src/addons/metainfo/lib/handler/article_handler.php">
     <MixedArgument>
       <code><![CDATA[$params['clang']]]></code>
       <code><![CDATA[$params['clang']]]></code>
       <code><![CDATA[$params['clang']]]></code>
-      <code><![CDATA[$params['id']]]></code>
       <code><![CDATA[$params['id']]]></code>
       <code><![CDATA[$params['id']]]></code>
     </MixedArgument>
@@ -1539,12 +1398,6 @@
     <MixedMethodCall>
       <code><![CDATA[setValue]]></code>
     </MixedMethodCall>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$OOArt->getValue('template_id')]]></code>
-    </PossiblyInvalidOperand>
-    <PossiblyNullOperand>
-      <code><![CDATA[$OOArt->getValue('template_id')]]></code>
-    </PossiblyNullOperand>
     <PossiblyNullReference>
       <code><![CDATA[getCategoryId]]></code>
       <code><![CDATA[getPathAsArray]]></code>
@@ -1558,10 +1411,6 @@
       <code><![CDATA[$params['id']]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[$catHandler->extendForm(...)]]></code>
-      <code><![CDATA[$catHandler->extendForm(...)]]></code>
-      <code><![CDATA[$catHandler->extendForm(...)]]></code>
-      <code><![CDATA[$catHandler->extendForm(...)]]></code>
       <code><![CDATA[['id' => $params['id'], 'clang' => $params['clang']]]]></code>
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
@@ -1573,7 +1422,6 @@
     <MixedOperand>
       <code><![CDATA[$ep->getSubject()]]></code>
       <code><![CDATA[$ep->getSubject()]]></code>
-      <code><![CDATA[$params['id']]]></code>
     </MixedOperand>
     <MixedReturnStatement>
       <code><![CDATA[$ep->getSubject()]]></code>
@@ -1588,10 +1436,6 @@
       <code><![CDATA[void]]></code>
     </ImplementedReturnTypeMismatch>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[$clangHandler->extendForm(...)]]></code>
-      <code><![CDATA[$clangHandler->extendForm(...)]]></code>
-      <code><![CDATA[$clangHandler->extendForm(...)]]></code>
-      <code><![CDATA[$clangHandler->extendForm(...)]]></code>
       <code><![CDATA[['id' => $params['id']]]]></code>
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
@@ -1620,6 +1464,7 @@
       <code><![CDATA[$fieldAttributes]]></code>
       <code><![CDATA[$fieldName]]></code>
       <code><![CDATA[$fieldType]]></code>
+      <code><![CDATA[$itemValue]]></code>
       <code><![CDATA[$itemValue]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
@@ -1672,8 +1517,6 @@
       <code><![CDATA[$dbvalues[0]]]></code>
       <code><![CDATA[$dbvalues[0]]]></code>
       <code><![CDATA[$dbvalues[0]]]></code>
-      <code><![CDATA[$temp[1]]]></code>
-      <code><![CDATA[$temp[1]]]></code>
     </PossiblyUndefinedArrayOffset>
     <RedundantCondition>
       <code><![CDATA['datetime' == $typeLabel]]></code>
@@ -1688,10 +1531,6 @@
       <code><![CDATA[$params['filename']]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[$mediaHandler->extendForm(...)]]></code>
-      <code><![CDATA[$mediaHandler->extendForm(...)]]></code>
-      <code><![CDATA[$mediaHandler->extendForm(...)]]></code>
-      <code><![CDATA[$mediaHandler->extendForm(...)]]></code>
       <code><![CDATA[['filename' => $params['filename']]]]></code>
       <code><![CDATA[['mediaid' => $params['id']]]]></code>
     </MixedArgumentTypeCoercion>
@@ -1710,11 +1549,9 @@
       <code><![CDATA[getValue]]></code>
     </MixedMethodCall>
     <MixedOperand>
-      <code><![CDATA[$catId]]></code>
       <code><![CDATA[$ep->getSubject()]]></code>
     </MixedOperand>
     <MixedReturnStatement>
-      <code><![CDATA[$warning]]></code>
       <code><![CDATA[$warning]]></code>
       <code><![CDATA[$warning]]></code>
     </MixedReturnStatement>
@@ -1736,11 +1573,11 @@
     <MixedReturnTypeCoercion>
       <code><![CDATA[$this->getValue()]]></code>
     </MixedReturnTypeCoercion>
+    <PossiblyInvalidPropertyAssignmentValue>
+      <code><![CDATA[$value]]></code>
+    </PossiblyInvalidPropertyAssignmentValue>
   </file>
   <file src="redaxo/src/addons/metainfo/lib/input/date.php">
-    <InvalidArgument>
-      <code><![CDATA[$value]]></code>
-    </InvalidArgument>
     <MixedArgument>
       <code><![CDATA[$end]]></code>
       <code><![CDATA[$start]]></code>
@@ -1748,16 +1585,6 @@
     <PossiblyInvalidArgument>
       <code><![CDATA[$value]]></code>
     </PossiblyInvalidArgument>
-    <PossiblyNullArgument>
-      <code><![CDATA[$value['day']]]></code>
-      <code><![CDATA[$value['month']]]></code>
-      <code><![CDATA[$value['year']]]></code>
-    </PossiblyNullArgument>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$value['day']]]></code>
-      <code><![CDATA[$value['month']]]></code>
-      <code><![CDATA[$value['year']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/metainfo/lib/input/select.php">
     <ArgumentTypeCoercion>
@@ -1769,27 +1596,12 @@
     </PossiblyInvalidArgument>
   </file>
   <file src="redaxo/src/addons/metainfo/lib/input/time.php">
-    <InvalidArgument>
-      <code><![CDATA[$value]]></code>
-    </InvalidArgument>
     <MixedArgument>
       <code><![CDATA[$end]]></code>
       <code><![CDATA[$start]]></code>
     </MixedArgument>
-    <PossiblyNullArgument>
-      <code><![CDATA[$value['hour']]]></code>
-      <code><![CDATA[$value['minute']]]></code>
-    </PossiblyNullArgument>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$value['hour']]]></code>
-      <code><![CDATA[$value['minute']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/metainfo/lib/restrictions_element.php">
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$id]]></code>
-      <code><![CDATA[$id]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullOperand>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
@@ -1805,9 +1617,6 @@
     <MixedAssignment>
       <code><![CDATA[$params['id']]]></code>
     </MixedAssignment>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$field->getAttribute('id')]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullArgument>
       <code><![CDATA[$fieldAttributes]]></code>
       <code><![CDATA[$fieldDefault]]></code>
@@ -1818,10 +1627,6 @@
     </PossiblyNullOperand>
   </file>
   <file src="redaxo/src/addons/metainfo/pages/content.metainfo.php">
-    <InvalidOperand>
-      <code><![CDATA[rex_escape($article->getValue('createuser'))]]></code>
-      <code><![CDATA[rex_escape($article->getValue('updateuser'))]]></code>
-    </InvalidOperand>
     <MixedArgument>
       <code><![CDATA[$ctypes]]></code>
     </MixedArgument>
@@ -1866,7 +1671,6 @@
       <code><![CDATA[$address]]></code>
       <code><![CDATA[$bcc]]></code>
       <code><![CDATA[$exceptions]]></code>
-      <code><![CDATA[$kind]]></code>
       <code><![CDATA[$this->xHeader[$kind]]]></code>
       <code><![CDATA[$this->xHeader['to']]]></code>
     </MixedArgument>
@@ -1874,9 +1678,6 @@
       <code><![CDATA[array_column($this->getReplyToAddresses(), 0)]]></code>
       <code><![CDATA[array_column($this->getToAddresses(), 0)]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayOffset>
-      <code><![CDATA[$this->xHeader[$kind]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$address]]></code>
       <code><![CDATA[$bcc]]></code>
@@ -1991,11 +1792,6 @@
       <code><![CDATA[$addon->getConfig('smtpauth')]]></code>
       <code><![CDATA[$addon->getConfig('smtpsecure')]]></code>
     </PossiblyNullArgument>
-  </file>
-  <file src="redaxo/src/addons/phpmailer/pages/log.php">
-    <PossiblyNullReference>
-      <code><![CDATA[getData]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="redaxo/src/addons/structure/boot.php">
     <MixedArgument>
@@ -2162,8 +1958,6 @@
       <code><![CDATA[$data['priority']]]></code>
       <code><![CDATA[$data['template_id']]]></code>
       <code><![CDATA[$data['template_id']]]></code>
-      <code><![CDATA[$id]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </MixedArgument>
@@ -2199,10 +1993,6 @@
     <PossiblyNullReference>
       <code><![CDATA[getCategoryId]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$data['template_id']]]></code>
-      <code><![CDATA[$data['template_id']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/structure/lib/service_category.php">
     <InvalidArgument>
@@ -2226,11 +2016,9 @@
       <code><![CDATA[$data['catpriority']]]></code>
       <code><![CDATA[$data['name']]]></code>
       <code><![CDATA[$data['status']]]></code>
-      <code><![CDATA[$id]]></code>
     </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$data['name']]]></code>
-      <code><![CDATA[$templateId]]></code>
     </MixedAssignment>
     <MixedOperand>
       <code><![CDATA[$currentStatus]]></code>
@@ -2258,8 +2046,6 @@
   </file>
   <file src="redaxo/src/addons/structure/lib/structure_element.php">
     <MixedArgument>
-      <code><![CDATA[$clang]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$parentId]]></code>
     </MixedArgument>
@@ -2269,8 +2055,6 @@
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
     <MixedOperand>
-      <code><![CDATA[$clang]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$listType]]></code>
       <code><![CDATA[$parentId]]></code>
       <code><![CDATA[$prefix]]></code>
@@ -2508,20 +2292,6 @@
       <code><![CDATA[$this->$index ?? null]]></code>
       <code><![CDATA[$this->$index ?? null]]></code>
     </MixedReturnStatement>
-    <PossiblyNullArgument>
-      <code><![CDATA[$data['link']]]></code>
-      <code><![CDATA[$data['linklist']]]></code>
-      <code><![CDATA[$data['media']]]></code>
-      <code><![CDATA[$data['medialist']]]></code>
-      <code><![CDATA[$data['value']]]></code>
-    </PossiblyNullArgument>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$data['link']]]></code>
-      <code><![CDATA[$data['linklist']]]></code>
-      <code><![CDATA[$data['media']]]></code>
-      <code><![CDATA[$data['medialist']]]></code>
-      <code><![CDATA[$data['value']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/structure/plugins/content/lib/cache_template.php">
     <ArgumentTypeCoercion>
@@ -2533,7 +2303,6 @@
   </file>
   <file src="redaxo/src/addons/structure/plugins/content/lib/content_service.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$articleId]]></code>
       <code><![CDATA[$articleId]]></code>
       <code><![CDATA[$colname]]></code>
       <code><![CDATA[$colname]]></code>
@@ -2562,14 +2331,12 @@
       <code><![CDATA[$article]]></code>
       <code><![CDATA[$article]]></code>
       <code><![CDATA[$articleId]]></code>
-      <code><![CDATA[$articleId]]></code>
       <code><![CDATA[$colname]]></code>
       <code><![CDATA[$colname]]></code>
       <code><![CDATA[$colname]]></code>
       <code><![CDATA[$sql->getValue('article_id')]]></code>
     </PossiblyNullArgument>
     <PossiblyNullArrayOffset>
-      <code><![CDATA[$ctypes]]></code>
       <code><![CDATA[$maxPriority]]></code>
     </PossiblyNullArrayOffset>
     <PossiblyNullOperand>
@@ -2799,8 +2566,6 @@
     <PossiblyNullArgument>
       <code><![CDATA[$aid]]></code>
       <code><![CDATA[$clangId]]></code>
-      <code><![CDATA[$error]]></code>
-      <code><![CDATA[$error]]></code>
       <code><![CDATA[$gaa->getValue('id')]]></code>
       <code><![CDATA[$gaa->getValue('name')]]></code>
       <code><![CDATA[$gc->getValue(rex::getTablePrefix() . 'article.id')]]></code>
@@ -2842,12 +2607,10 @@
       <code><![CDATA[$modules[$k]['all']]]></code>
     </MixedArrayAssignment>
     <MixedAssignment>
-      <code><![CDATA[$categories]]></code>
       <code><![CDATA[$cc]]></code>
       <code><![CDATA[$ctypes]]></code>
       <code><![CDATA[$j]]></code>
       <code><![CDATA[$jj]]></code>
-      <code><![CDATA[$modules]]></code>
       <code><![CDATA[$name]]></code>
     </MixedAssignment>
     <MixedOperand>
@@ -2873,9 +2636,6 @@
     </PossiblyNullReference>
   </file>
   <file src="redaxo/src/addons/structure/plugins/history/boot.php">
-    <InvalidOperand>
-      <code><![CDATA[strtotime($version['history_date'])]]></code>
-    </InvalidOperand>
     <MixedArgument>
       <code><![CDATA[$articleId]]></code>
       <code><![CDATA[$clangId]]></code>
@@ -2960,6 +2720,7 @@
   <file src="redaxo/src/addons/users/lib/role.php">
     <MixedArgument>
       <code><![CDATA[$perms[$key]]]></code>
+      <code><![CDATA[$perms[$key]]]></code>
       <code><![CDATA[$role[$key]]]></code>
       <code><![CDATA[$role[$key]]]></code>
     </MixedArgument>
@@ -2987,9 +2748,6 @@
     <ParamNameMismatch>
       <code><![CDATA[$ids]]></code>
     </ParamNameMismatch>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$role[$key]]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/addons/users/lib/select_element.php">
     <InvalidScalarArgument>
@@ -3042,12 +2800,8 @@
       <code><![CDATA[$role->getValue('name')]]></code>
       <code><![CDATA[$userpermBeSprache]]></code>
       <code><![CDATA[$userpermStartpage]]></code>
-      <code><![CDATA[$userrole]]></code>
       <code><![CDATA[rex_escape($roles)]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullArrayOffset>
-      <code><![CDATA[$roles]]></code>
-    </PossiblyNullArrayOffset>
     <PossiblyNullOperand>
       <code><![CDATA[$login]]></code>
       <code><![CDATA[rex_escape($userdesc)]]></code>
@@ -3080,19 +2834,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[rex::getProperty('timezone', 'Europe/Berlin')]]></code>
     </ArgumentTypeCoercion>
-    <PossiblyInvalidArgument>
-      <code><![CDATA[$REX['BACKEND_FOLDER']]]></code>
-      <code><![CDATA[$REX['BACKEND_FOLDER']]]></code>
-      <code><![CDATA[$REX['HTDOCS_PATH']]]></code>
-      <code><![CDATA[$REX['HTDOCS_PATH']]]></code>
-    </PossiblyInvalidArgument>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$REX['BACKEND_FOLDER']]]></code>
-      <code><![CDATA[$REX['BACKEND_FOLDER']]]></code>
-      <code><![CDATA[$REX['HTDOCS_PATH']]]></code>
-      <code><![CDATA[$REX['HTDOCS_PATH']]]></code>
-      <code><![CDATA[$REX['REDAXO']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/core/console.php">
     <PossiblyNullArgument>
@@ -3434,10 +3175,8 @@
   <file src="redaxo/src/core/fragments/core/navigations/content.php">
     <MixedArgument>
       <code><![CDATA[$navi['children']]]></code>
-      <code><![CDATA[$navi['itemAttr']]]></code>
       <code><![CDATA[$navi['itemClasses']]]></code>
       <code><![CDATA[$navi['itemClasses']]]></code>
-      <code><![CDATA[$navi['linkAttr']]]></code>
       <code><![CDATA[$this->right]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
@@ -3448,23 +3187,15 @@
     </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
       <code><![CDATA[$navi['itemAttr']['class']]]></code>
-      <code><![CDATA[$navi['itemClasses'][0]]]></code>
-      <code><![CDATA[$navi['linkClasses'][0]]]></code>
       <code><![CDATA[$navi['title']]]></code>
     </MixedArrayAccess>
     <MixedArrayAssignment>
       <code><![CDATA[$navi['itemClasses']]]></code>
     </MixedArrayAssignment>
-    <MixedArrayOffset>
-      <code><![CDATA[$attributes[$key]]]></code>
-      <code><![CDATA[$attributes[$key]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$attributes[$key]]]></code>
       <code><![CDATA[$attributes[$key]]]></code>
       <code><![CDATA[$attributes['href']]]></code>
-      <code><![CDATA[$key]]></code>
-      <code><![CDATA[$key]]></code>
       <code><![CDATA[$navi]]></code>
       <code><![CDATA[$navi]]></code>
       <code><![CDATA[$navigation]]></code>
@@ -3622,24 +3353,11 @@
   </file>
   <file src="redaxo/src/core/functions/function_rex_escape.php">
     <InvalidReturnStatement>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
       <code><![CDATA[$value]]></code>
     </InvalidReturnStatement>
     <InvalidReturnType>
       <code><![CDATA[(T is Stringable ? string : T)]]></code>
     </InvalidReturnType>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$v]]></code>
       <code><![CDATA[$v]]></code>
@@ -3665,9 +3383,6 @@
     </PossiblyNullArgument>
   </file>
   <file src="redaxo/src/core/lib/api_function.php">
-    <MixedAssignment>
-      <code><![CDATA[$json]]></code>
-    </MixedAssignment>
     <MixedMethodCall>
       <code><![CDATA[new $apiClass()]]></code>
     </MixedMethodCall>
@@ -3734,11 +3449,6 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[(array) $key]]></code>
     </MixedArgumentTypeCoercion>
-  </file>
-  <file src="redaxo/src/core/lib/base/singleton_trait.php">
-    <PropertyTypeCoercion>
-      <code><![CDATA[self::$instances]]></code>
-    </PropertyTypeCoercion>
   </file>
   <file src="redaxo/src/core/lib/be/controller.php">
     <ArgumentTypeCoercion>
@@ -3826,8 +3536,8 @@
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[self::$changedData[$namespace][$key]]]></code>
-      <code><![CDATA[self::$data[$cfg->getValue('namespace')][$cfg->getValue('key')]]]></code>
       <code><![CDATA[self::$data[$namespace][$key]]]></code>
+      <code><![CDATA[self::$data[(string) $cfg->getValue('namespace')][(string) $cfg->getValue('key')]]]></code>
     </MixedAssignment>
     <MixedPropertyTypeCoercion>
       <code><![CDATA[rex_file::getCache(self::$cacheFile)]]></code>
@@ -3838,13 +3548,6 @@
     <PossiblyNullArgument>
       <code><![CDATA[$cfg->getValue('value')]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullArrayOffset>
-      <code><![CDATA[self::$data]]></code>
-      <code><![CDATA[self::$data[$cfg->getValue('namespace')]]]></code>
-    </PossiblyNullArrayOffset>
-    <PropertyTypeCoercion>
-      <code><![CDATA[self::$data]]></code>
-    </PropertyTypeCoercion>
   </file>
   <file src="redaxo/src/core/lib/config_db.php">
     <MixedAssignment>
@@ -3894,6 +3597,7 @@
     <MixedAssignment>
       <code><![CDATA[$config]]></code>
       <code><![CDATA[$config]]></code>
+      <code><![CDATA[$config]]></code>
     </MixedAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[json_encode($config)]]></code>
@@ -3904,14 +3608,6 @@
       <code><![CDATA[$config[$pathPart]]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
-    <PossiblyNullOperand>
-      <code><![CDATA[$value]]></code>
-    </PossiblyNullOperand>
-  </file>
-  <file src="redaxo/src/core/lib/console/db/connection_options.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$port]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/core/lib/console/db/dump_schema.php">
     <ArgumentTypeCoercion>
@@ -4003,9 +3699,11 @@
       <code><![CDATA[$config['timezone']]]></code>
       <code><![CDATA[$createdb]]></code>
       <code><![CDATA[$dbCreate]]></code>
+      <code><![CDATA[$importName]]></code>
       <code><![CDATA[$login]]></code>
       <code><![CDATA[$message]]></code>
       <code><![CDATA[$messages]]></code>
+      <code><![CDATA[$optionValue]]></code>
       <code><![CDATA[$password]]></code>
     </MixedAssignment>
     <MixedOperand>
@@ -4104,11 +3802,6 @@
     </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/form/elements/checkbox.php">
-    <InvalidOperand>
-      <code><![CDATA[rex_escape($name)]]></code>
-      <code><![CDATA[rex_escape($optId)]]></code>
-      <code><![CDATA[rex_escape($optId)]]></code>
-    </InvalidOperand>
     <InvalidScalarArgument>
       <code><![CDATA[$this->getValue() ?? '']]></code>
     </InvalidScalarArgument>
@@ -4122,9 +3815,6 @@
       <code><![CDATA[rex_escape($optValue)]]></code>
       <code><![CDATA[rex_escape($optValue)]]></code>
     </MixedOperand>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$optId]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullOperand>
       <code><![CDATA[$optId]]></code>
       <code><![CDATA[rex_escape($name)]]></code>
@@ -4149,10 +3839,6 @@
     <MixedAssignment>
       <code><![CDATA[$values]]></code>
     </MixedAssignment>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$this->getAttribute('id')]]></code>
-      <code><![CDATA[$this->getAttribute('name')]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyInvalidPropertyAssignmentValue>
       <code><![CDATA[$value]]></code>
     </PossiblyInvalidPropertyAssignmentValue>
@@ -4173,10 +3859,6 @@
     </MixedMethodCall>
   </file>
   <file src="redaxo/src/core/lib/form/elements/element.php">
-    <InvalidOperand>
-      <code><![CDATA[rex_escape($value)]]></code>
-      <code><![CDATA[rex_escape($value)]]></code>
-    </InvalidOperand>
     <InvalidReturnStatement>
       <code><![CDATA[$this->getAttribute('class')]]></code>
     </InvalidReturnStatement>
@@ -4186,9 +3868,6 @@
     <NullableReturnStatement>
       <code><![CDATA[$this->getAttribute('class')]]></code>
     </NullableReturnStatement>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$this->getAttribute('id')]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullOperand>
       <code><![CDATA[$this->getAttribute('id')]]></code>
       <code><![CDATA[rex_escape($value)]]></code>
@@ -4241,9 +3920,6 @@
     <MixedOperand>
       <code><![CDATA[rex_escape($optValue)]]></code>
     </MixedOperand>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$id]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullOperand>
       <code><![CDATA[$id]]></code>
     </PossiblyNullOperand>
@@ -4258,9 +3934,6 @@
     <PossiblyInvalidArgument>
       <code><![CDATA[$this->getAttribute('name')]]></code>
     </PossiblyInvalidArgument>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$this->getAttribute('name')]]></code>
-    </PossiblyInvalidOperand>
     <PossiblyNullArgument>
       <code><![CDATA[$this->getValue()]]></code>
     </PossiblyNullArgument>
@@ -4270,7 +3943,6 @@
   </file>
   <file src="redaxo/src/core/lib/form/form.php">
     <MixedArgument>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$this->languageSupport['clang']]]></code>
       <code><![CDATA[$this->languageSupport['id']]]></code>
       <code><![CDATA[$this->languageSupport['id']]]></code>
@@ -4280,10 +3952,6 @@
     </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/form/form_base.php">
-    <InvalidArrayOffset>
-      <code><![CDATA[$this->errorMessages[$result]]]></code>
-      <code><![CDATA[$this->errorMessages[$result]]]></code>
-    </InvalidArrayOffset>
     <MixedArgument>
       <code><![CDATA[$this->preView($fieldsetName, $element->getFieldName(), $element->getValue())]]></code>
       <code><![CDATA[$this->preView($fieldsetName, $element->getFieldName(), $element->getValue())]]></code>
@@ -4312,8 +3980,6 @@
     <PossiblyNullOperand>
       <code><![CDATA[$this->applyUrl]]></code>
       <code><![CDATA[$this->applyUrl]]></code>
-      <code><![CDATA[$this->message]]></code>
-      <code><![CDATA[$this->warning]]></code>
     </PossiblyNullOperand>
   </file>
   <file src="redaxo/src/core/lib/fragment.php">
@@ -4378,13 +4044,15 @@
     <PossiblyNullArgument>
       <code><![CDATA[$columnLayout]]></code>
       <code><![CDATA[$column['width'] ?? null]]></code>
-      <code><![CDATA[$sortColumn]]></code>
       <code><![CDATA[$this->getValue($column)]]></code>
       <code><![CDATA[$this->getValue($columnName)]]></code>
     </PossiblyNullArgument>
     <PossiblyNullOperand>
       <code><![CDATA[$sortType]]></code>
     </PossiblyNullOperand>
+    <PropertyTypeCoercion>
+      <code><![CDATA[$attr]]></code>
+    </PropertyTypeCoercion>
     <WeakHash>
       <code><![CDATA[md5($query)]]></code>
     </WeakHash>
@@ -4425,16 +4093,10 @@
     </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
       <code><![CDATA[$_SESSION[static::getSessionNamespace()][self::SYSTEM_ID]]]></code>
-      <code><![CDATA[$_SESSION[static::getSessionNamespace()][self::SYSTEM_ID]]]></code>
-      <code><![CDATA[$sessionConfig['samesite']]]></code>
-      <code><![CDATA[$sessionConfig['secure']]]></code>
     </MixedArrayAccess>
     <MixedAssignment>
       <code><![CDATA[$sessionConfig]]></code>
     </MixedAssignment>
-    <PossiblyInvalidArrayOffset>
-      <code><![CDATA[$_SESSION[static::getSessionNamespace()]]]></code>
-    </PossiblyInvalidArrayOffset>
     <PossiblyNullArgument>
       <code><![CDATA[rex::getProperty('session_duration')]]></code>
     </PossiblyNullArgument>
@@ -4466,7 +4128,6 @@
   </file>
   <file src="redaxo/src/core/lib/login/login.php">
     <MixedArrayAccess>
-      <code><![CDATA[$_SESSION[static::getSessionNamespace()][$this->systemId]]]></code>
       <code><![CDATA[$sessionConfig[$key]]]></code>
       <code><![CDATA[$sessionConfig[$key]['cookie']]]></code>
     </MixedArrayAccess>
@@ -4493,9 +4154,6 @@
       <code><![CDATA[$cookieParams]]></code>
       <code><![CDATA[array{lifetime: ?int, path: ?string, domain: ?string, secure: ?bool, httponly: ?bool, samesite: ?string}]]></code>
     </MixedReturnTypeCoercion>
-    <PossiblyInvalidArrayOffset>
-      <code><![CDATA[$_SESSION[static::getSessionNamespace()]]]></code>
-    </PossiblyInvalidArrayOffset>
     <PossiblyNullArgument>
       <code><![CDATA[$this->userPassword]]></code>
     </PossiblyNullArgument>
@@ -4549,9 +4207,6 @@
       <code><![CDATA[getComplexPerm]]></code>
       <code><![CDATA[hasPerm]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$method]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="redaxo/src/core/lib/login/user_session.php">
     <InvalidArgument>
@@ -4572,9 +4227,6 @@
     </MixedArgumentTypeCoercion>
   </file>
   <file src="redaxo/src/core/lib/packages/addons/addon.php">
-    <InvalidScalarArgument>
-      <code><![CDATA[$args]]></code>
-    </InvalidScalarArgument>
     <MixedArgument>
       <code><![CDATA[$args]]></code>
       <code><![CDATA[$args]]></code>
@@ -4672,9 +4324,6 @@
     <MoreSpecificReturnType>
       <code><![CDATA[list<non-empty-string>]]></code>
     </MoreSpecificReturnType>
-    <PossiblyNullArrayAccess>
-      <code><![CDATA[$config[$addonName]['plugins'][$pluginName]]]></code>
-    </PossiblyNullArrayAccess>
   </file>
   <file src="redaxo/src/core/lib/packages/null.php">
     <MixedArgument>
@@ -4695,7 +4344,6 @@
     </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$dir]]></code>
-      <code><![CDATA[$plugin]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
@@ -4755,9 +4403,6 @@
     <InvalidFalsableReturnType>
       <code><![CDATA[string]]></code>
     </InvalidFalsableReturnType>
-    <InvalidOperand>
-      <code><![CDATA[filesize($file)]]></code>
-    </InvalidOperand>
     <MixedArrayAccess>
       <code><![CDATA[$preloadFile['file']]]></code>
       <code><![CDATA[$preloadFile['mimeType']]]></code>
@@ -4862,7 +4507,6 @@
     <MixedArgument>
       <code><![CDATA[$config['db'][1]]]></code>
       <code><![CDATA[$dir]]></code>
-      <code><![CDATA[$dir]]></code>
       <code><![CDATA[$func($path)]]></code>
       <code><![CDATA[$path]]></code>
     </MixedArgument>
@@ -4875,12 +4519,6 @@
     <PossiblyNullArrayOffset>
       <code><![CDATA[$setup]]></code>
     </PossiblyNullArrayOffset>
-  </file>
-  <file src="redaxo/src/core/lib/sql/schema_dumper.php">
-    <RedundantCondition>
-      <code><![CDATA[$nonDefault]]></code>
-      <code><![CDATA[$nonDefault]]></code>
-    </RedundantCondition>
   </file>
   <file src="redaxo/src/core/lib/sql/sql.php">
     <ArgumentTypeCoercion>
@@ -4900,19 +4538,14 @@
     <MixedArgument>
       <code><![CDATA[$metadata['name']]]></code>
       <code><![CDATA[$metadata['name']]]></code>
-      <code><![CDATA[$version]]></code>
-      <code><![CDATA[$version]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$fldName]]></code>
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
-      <code><![CDATA[$buffered]]></code>
       <code><![CDATA[$decoded]]></code>
       <code><![CDATA[$lastRow]]></code>
       <code><![CDATA[$this->lastRow]]></code>
-      <code><![CDATA[$version]]></code>
-      <code><![CDATA[$version]]></code>
     </MixedAssignment>
     <MixedOperand>
       <code><![CDATA[$metadata['table']]]></code>
@@ -4925,7 +4558,6 @@
     </MixedPropertyTypeCoercion>
     <MixedReturnStatement>
       <code><![CDATA[$this->lastRow[$column]]]></code>
-      <code><![CDATA[$version]]></code>
     </MixedReturnStatement>
     <MixedReturnTypeCoercion>
       <code><![CDATA[$this->stmt->fetchAll($fetchType)]]></code>
@@ -4962,9 +4594,6 @@
       <code><![CDATA[fetchAll]]></code>
       <code><![CDATA[getColumnMeta]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$port]]></code>
-    </PossiblyUndefinedArrayOffset>
     <PropertyTypeCoercion>
       <code><![CDATA[$this->getConnection()->lastInsertId()]]></code>
     </PropertyTypeCoercion>
@@ -5057,8 +4686,11 @@
       <code><![CDATA[$format['attr']]]></code>
       <code><![CDATA[$format['params']]]></code>
       <code><![CDATA[$format['params']]]></code>
+      <code><![CDATA[$format['params']]]></code>
+      <code><![CDATA[$format['params']]]></code>
     </MixedOperand>
     <MixedReturnStatement>
+      <code><![CDATA[call_user_func($format, $value)]]></code>
       <code><![CDATA[self::$formatType($value, $format)]]></code>
     </MixedReturnStatement>
     <PossiblyInvalidArrayOffset>
@@ -5106,12 +4738,6 @@
     <ImplicitToStringCast>
       <code><![CDATA[new rex_log_entry(time(), $data)]]></code>
     </ImplicitToStringCast>
-    <MixedAssignment>
-      <code><![CDATA[$char]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$char]]></code>
-    </MixedOperand>
     <PossiblyFalseArgument>
       <code><![CDATA[$file]]></code>
       <code><![CDATA[$file]]></code>
@@ -5187,14 +4813,6 @@
       <code><![CDATA[ceil($this->rowCount / $this->rowsPerPage) - 1]]></code>
     </InvalidOperand>
   </file>
-  <file src="redaxo/src/core/lib/util/path.php">
-    <LessSpecificReturnStatement>
-      <code><![CDATA[(string) $out[0]]]></code>
-    </LessSpecificReturnStatement>
-    <MoreSpecificReturnType>
-      <code><![CDATA[non-empty-string|null]]></code>
-    </MoreSpecificReturnType>
-  </file>
   <file src="redaxo/src/core/lib/util/path_default_provider.php">
     <LessSpecificReturnStatement>
       <code><![CDATA[$this->backend . $file]]></code>
@@ -5209,13 +4827,9 @@
     </PossiblyFalseOperand>
   </file>
   <file src="redaxo/src/core/lib/util/socket/socket.php">
-    <InvalidArgument>
-      <code><![CDATA[static function ($errno, $errstr) use (&$prevError) {
-            if (null === $prevError) {
-                $prevError = $errstr;
-            }
-        }]]></code>
-    </InvalidArgument>
+    <LessSpecificReturnStatement>
+      <code><![CDATA[rex_socket_proxy::factoryUrl($proxy)->setDestination($host, $port, $ssl)]]></code>
+    </LessSpecificReturnStatement>
     <MixedArgument>
       <code><![CDATA[$stream]]></code>
       <code><![CDATA[$stream]]></code>
@@ -5240,6 +4854,11 @@
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$value]]></code>
     </PossiblyUndefinedArrayOffset>
+    <TaintedCallable>
+      <code><![CDATA[$data]]></code>
+      <code><![CDATA[$data]]></code>
+      <code><![CDATA[$data]]></code>
+    </TaintedCallable>
   </file>
   <file src="redaxo/src/core/lib/util/socket/socket_response.php">
     <MixedReturnStatement>
@@ -5266,15 +4885,11 @@
     </WeakHash>
   </file>
   <file src="redaxo/src/core/lib/util/string.php">
-    <MixedArgument>
-      <code><![CDATA[$part]]></code>
-    </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$key]]></code>
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
-      <code><![CDATA[$part]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
     <PossiblyFalseIterator>
@@ -5305,49 +4920,22 @@
     </MixedOperand>
   </file>
   <file src="redaxo/src/core/lib/util/type.php">
-    <MixedArgument>
-      <code><![CDATA[$key]]></code>
-    </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$innerVartype]]></code>
       <code><![CDATA[$innerVartype]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayAccess>
-      <code><![CDATA[$vartype[array_key_first($vartype)]]]></code>
-    </MixedArrayAccess>
-    <MixedArrayOffset>
-      <code><![CDATA[$newVar[$key]]]></code>
-      <code><![CDATA[$newVar[$key]]]></code>
-      <code><![CDATA[$newVar[$key]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$cast]]></code>
-      <code><![CDATA[$cast]]></code>
-      <code><![CDATA[$castValue]]></code>
       <code><![CDATA[$castedVar]]></code>
       <code><![CDATA[$default]]></code>
-      <code><![CDATA[$key]]></code>
       <code><![CDATA[$newVar[$key]]]></code>
       <code><![CDATA[$newVar[$key]]]></code>
       <code><![CDATA[$newVar[$key]]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$var[$key]]]></code>
     </MixedAssignment>
-    <NoValue>
-      <code><![CDATA[$vartype]]></code>
-    </NoValue>
-    <NullArrayOffset>
-      <code><![CDATA[$vartype[array_key_first($vartype)]]]></code>
-    </NullArrayOffset>
-    <PossiblyNullArrayOffset>
-      <code><![CDATA[$vartype]]></code>
-    </PossiblyNullArrayOffset>
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$cast[2]]]></code>
     </PossiblyUndefinedArrayOffset>
-    <RedundantCondition>
-      <code><![CDATA[!is_array($vartype)]]></code>
-    </RedundantCondition>
   </file>
   <file src="redaxo/src/core/lib/util/validator.php">
     <ArgumentTypeCoercion>
@@ -5363,9 +4951,6 @@
       <code><![CDATA[?string]]></code>
       <code><![CDATA[list<string>]]></code>
     </InvalidFalsableReturnType>
-    <MixedArgument>
-      <code><![CDATA[$pos]]></code>
-    </MixedArgument>
     <NoValue>
       <code><![CDATA[$comparator]]></code>
     </NoValue>
@@ -5383,26 +4968,10 @@
     </MixedAssignment>
     <PossiblyNullArgument>
       <code><![CDATA[$arg]]></code>
-      <code><![CDATA[$match[0]]]></code>
-      <code><![CDATA[$match[1]]]></code>
-      <code><![CDATA[$match[2]]]></code>
-      <code><![CDATA[$match[2]]]></code>
       <code><![CDATA[$string]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullArrayAccess>
-      <code><![CDATA[$match[0]]]></code>
-      <code><![CDATA[$match[1]]]></code>
-      <code><![CDATA[$match[2]]]></code>
-      <code><![CDATA[$match[2]]]></code>
-    </PossiblyNullArrayAccess>
-    <PossiblyNullArrayOffset>
-      <code><![CDATA[$replacements]]></code>
-      <code><![CDATA[$replacements]]></code>
-    </PossiblyNullArrayOffset>
     <PossiblyNullOperand>
       <code><![CDATA[$add]]></code>
-      <code><![CDATA[$match[0]]]></code>
-      <code><![CDATA[$match[0]]]></code>
       <code><![CDATA[$then]]></code>
       <code><![CDATA[$then]]></code>
       <code><![CDATA[$this->getParsedArg($key)]]></code>
@@ -5647,9 +5216,6 @@
       <code><![CDATA[$rule]]></code>
       <code><![CDATA[$rule]]></code>
     </MixedArgument>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$options]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$rule]]></code>
       <code><![CDATA[$rule]]></code>
@@ -5662,9 +5228,6 @@
     <MixedArrayAccess>
       <code><![CDATA[$property->getValue()[1]]]></code>
     </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$row]]></code>
-    </MixedAssignment>
   </file>
   <file src="redaxo/src/core/tests/sql/sql_table_test.php">
     <PossiblyNullReference>
@@ -5672,12 +5235,6 @@
       <code><![CDATA[setExtra]]></code>
       <code><![CDATA[setType]]></code>
     </PossiblyNullReference>
-  </file>
-  <file src="redaxo/src/core/tests/sql/sql_test.php">
-    <PossiblyFalseArgument>
-      <code><![CDATA[strtotime('yesterday')]]></code>
-      <code><![CDATA[strtotime('yesterday')]]></code>
-    </PossiblyFalseArgument>
   </file>
   <file src="redaxo/src/core/tests/util/formatter_test.php">
     <MixedArrayAccess>
