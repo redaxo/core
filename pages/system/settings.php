@@ -2,7 +2,7 @@
 
 use Redaxo\Core\Backend\Form\EditorSettings;
 use Redaxo\Core\Backend\Form\SystemSettings;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\ConnectionConfig;
 use Redaxo\Core\Database\Sql;

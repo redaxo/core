@@ -437,7 +437,7 @@ return RectorConfig::configure()
 
         new FuncCallToStaticCall('rex_getUrl', Filesystem\Url::class, 'article'),
 
-        new FuncCallToStaticCall('rex_delete_cache', Cache::class, 'delete'),
+        new FuncCallToStaticCall('rex_delete_cache', Cache\Cache::class, 'delete'),
     ])
     ->withConfiguredRule(RedaxoRule\MethodCallToPropertyFetchRector::class, [
         new MethodCallToPropertyFetch(Addon\Addon::class, 'getName', 'name'),
@@ -745,7 +745,7 @@ return RectorConfig::configure()
         'FE_OUTPUT' => Content\ExtensionPoint\FrontendOutput::class,
         'OUTPUT_FILTER' => Http\ExtensionPoint\ResponseOutputFilter::class,
         'RESPONSE_SHUTDOWN' => Http\ExtensionPoint\ResponseShutdown::class,
-        'CACHE_DELETED' => ExtensionPoint\CacheDeleted::class,
+        'CACHE_DELETED' => Cache\ExtensionPoint\CacheDeleted::class,
         'I18N_MISSING_TRANSLATION' => Translation\ExtensionPoint\TranslationMissing::class,
         'EDITOR_URL' => Util\ExtensionPoint\EditorUrl::class,
         'SESSION_REGENERATED' => Security\ExtensionPoint\SessionRegenerated::class,

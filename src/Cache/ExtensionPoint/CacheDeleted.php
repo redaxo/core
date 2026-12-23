@@ -1,8 +1,9 @@
 <?php
 
-namespace Redaxo\Core\ExtensionPoint;
+namespace Redaxo\Core\Cache\ExtensionPoint;
 
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 
 /**
  * Dispatched after the cache has been deleted via {@see Cache::delete()}.

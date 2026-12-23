@@ -2,7 +2,7 @@
 
 namespace Redaxo\Core\Console\Command;
 
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 use Redaxo\Core\Console\AbstractCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;

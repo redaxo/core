@@ -1,12 +1,12 @@
 <?php
 
-namespace Redaxo\Core\Tests;
+namespace Redaxo\Core\Tests\Cache;
 
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Base\InstanceListPoolTrait;
 use Redaxo\Core\Base\InstancePoolTrait;
-use Redaxo\Core\Cache;
+use Redaxo\Core\Cache\Cache;
 
 /** @internal */
 class CacheTestPoolBase

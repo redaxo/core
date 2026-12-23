@@ -1,10 +1,10 @@
 <?php
 
-namespace Redaxo\Core;
+namespace Redaxo\Core\Cache;
 
 use Redaxo\Core\Base\InstanceListPoolTrait;
 use Redaxo\Core\Base\InstancePoolTrait;
-use Redaxo\Core\ExtensionPoint\CacheDeleted;
+use Redaxo\Core\Cache\ExtensionPoint\CacheDeleted;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\Finder;
