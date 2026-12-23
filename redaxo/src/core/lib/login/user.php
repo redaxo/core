@@ -85,9 +85,9 @@ class rex_user
 
     public static function fromSql(rex_sql $sql): self
     {
-        $user = new self($sql);
-        self::addInstance($user->getId(), $user);
-        self::addInstance('login_' . $user->getLogin(), $user);
+        $user = new static($sql);
+        static::addInstance($user->getId(), $user);
+        static::addInstance('login_' . $user->getLogin(), $user);
 
         return $user;
     }
@@ -208,6 +208,7 @@ class rex_user
         if (str_contains($perm, '/')) {
             [$complexPerm, $method] = explode('/', $perm, 2);
             $complexPerm = $this->getComplexPerm($complexPerm);
+            /** @psalm-suppress TaintedCallable */ // complex perms deliberately expose their public methods as perm checks
             return $complexPerm ? $complexPerm->$method() : false;
         }
         if ($this->hasRole()) {

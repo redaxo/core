@@ -36,7 +36,7 @@ class rex_metainfo_article_handler extends rex_metainfo_handler
             $article->update();
         }
 
-        rex_article_cache::deleteMeta($params['id'], $params['clang']);
+        rex_article_cache::deleteMeta((int) $params['id'], $params['clang']);
 
         rex_extension::registerPoint(new rex_extension_point('ART_META_UPDATED', '', $params));
 
@@ -59,7 +59,7 @@ class rex_metainfo_article_handler extends rex_metainfo_handler
                 }
             }
 
-            $t = ' OR `p`.`templates` LIKE "%|' . $OOArt->getValue('template_id') . '|%"';
+            $t = ' OR `p`.`templates` LIKE "%|' . (int) $OOArt->getValue('template_id') . '|%"';
 
             $restrictionsCondition = 'AND (`p`.`restrictions` = "" OR `p`.`restrictions` IS NULL ' . $s . ') AND (`p`.`templates` = "" OR `p`.`templates` IS NULL ' . $t . ')';
         }

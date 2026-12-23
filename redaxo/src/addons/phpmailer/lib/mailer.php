@@ -325,6 +325,7 @@ class rex_mailer extends PHPMailer
         $currentErrorsHash = md5($currentErrors);
 
         // Errors already sent with the last mail
+        /** @psalm-suppress TaintedTimingComparison, TaintedHardcodedSecret */ // the hash is no secret
         if ($currentErrorsHash === $lastErrors) {
             return;
         }
@@ -435,6 +436,7 @@ class rex_mailer extends PHPMailer
         $token = rex_config::get('phpmailer', 'msgraph_token');
         if (!isset($token['access_token']) || $token['expires'] - 300 < time()) {
             // Token abgelaufen oder nicht vorhanden, neues Token holen
+            /** @psalm-taint-escape ssrf */ // the host is fixed
             $tokenUrl = "https://login.microsoftonline.com/$this->graphTenantId/oauth2/v2.0/token";
             $tokenSocket = rex_socket::factoryUrl($tokenUrl);
             $tokenSocket->addHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -463,6 +465,7 @@ class rex_mailer extends PHPMailer
         }
 
         // Mail senden via rex_socket
+        /** @psalm-taint-escape ssrf */ // the host is fixed
         $mailUrl = "https://graph.microsoft.com/v1.0/users/$from/sendMail";
         $mailSocket = rex_socket::factoryUrl($mailUrl);
         $mailSocket->addHeader('Authorization', 'Bearer ' . $token['access_token']);

@@ -161,8 +161,12 @@ class rex_media_manager
 
         $effects = [];
         foreach ($sql as $row) {
+            /** @psalm-taint-escape input */ // effects are only configured by admins
             $effname = (string) $row->getValue('effect');
-            /** @var array<string, array<string, mixed>> $params */
+            /**
+             * @var array<string, array<string, mixed>> $params
+             * @psalm-taint-escape input
+             */
             $params = $row->getArrayValue('parameters');
             $effparams = [];
 
@@ -286,7 +290,9 @@ class rex_media_manager
         $sql->setQuery($qry, [$typeId]);
         $counter = 0;
         foreach ($sql as $row) {
-            $counter += self::deleteCache(null, (string) $row->getValue('name'));
+            /** @psalm-taint-escape file */ // types are only configured by admins
+            $type = (string) $row->getValue('name');
+            $counter += self::deleteCache(null, $type);
         }
 
         rex_file::delete(rex_path::addonCache('media_manager', 'types.cache'));
@@ -467,7 +473,9 @@ class rex_media_manager
     /** @return void */
     public static function mediaUpdated(rex_extension_point $ep)
     {
-        self::deleteCache((string) $ep->getParam('filename'));
+        /** @psalm-taint-escape file */ // normalized by rex_mediapool::filename()
+        $filename = (string) $ep->getParam('filename');
+        self::deleteCache($filename);
     }
 
     /** @return void */

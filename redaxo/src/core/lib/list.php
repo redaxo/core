@@ -519,12 +519,20 @@ class rex_list implements rex_url_provider_interface
      */
     protected function getColumnValue($columnName, $columnFormat)
     {
-        return $this->formatValue(
+        /**
+         * Values are escaped, except for custom columns and formatters which return html.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $value = $this->formatValue(
             $this->getValue($columnName),
             $columnFormat,
             !isset($this->customColumns[$columnName]),
             $columnName,
         );
+
+        return $value;
     }
 
     /**
@@ -1204,7 +1212,11 @@ class rex_list implements rex_url_provider_interface
         return $s;
     }
 
-    /** @return string */
+    /**
+     * @return string
+     *
+     * @psalm-taint-specialize
+     */
     public function getColumnLink($columnName, $columnValue, $params = [])
     {
         $attributes = $this->getLinkAttributes($columnName, []);

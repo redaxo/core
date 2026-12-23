@@ -256,6 +256,8 @@ class rex_file
      * @param string $filename Filename
      *
      * @return string Extension of $filename
+     *
+     * @psalm-taint-specialize
      */
     public static function extension($filename)
     {
@@ -271,6 +273,8 @@ class rex_file
      *     the original file extension)
      *
      * @return string|null Mime type or `null` if the type could not be detected
+     *
+     * @psalm-taint-specialize
      */
     public static function mimeType($file, ?string $filename = null): ?string
     {

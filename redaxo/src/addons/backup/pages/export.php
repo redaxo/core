@@ -27,7 +27,7 @@ if (rex::requireUser()->isAdmin()) {
     // tables of other applications and tables containing credentials or session keys are reserved for admins
     $tables = array_values(array_diff(rex_backup::getTables(), $authTables));
 }
-$EXPTABLES = array_intersect($EXPTABLES, $tables);
+$EXPTABLES = array_intersect($tables, $EXPTABLES);
 
 $dir = rex_path::frontend();
 $folders = rex_finder::factory($dir)
@@ -37,7 +37,7 @@ $folders = rex_finder::factory($dir)
 ;
 $folders = array_keys(iterator_to_array($folders));
 $folders = array_map(rex_path::basename(...), $folders);
-$EXPDIR = array_intersect($EXPDIR, $folders);
+$EXPDIR = array_intersect($folders, $EXPDIR);
 
 $csrfToken = rex_csrf_token::factory('backup');
 $export = rex_post('export', 'bool');
@@ -53,6 +53,9 @@ if ($export && !$csrfToken->isValid()) {
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
      * @psalm-taint-escape shell
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
      */
     $filename = preg_replace('@[^\.a-z0-9_\-]@', '', $exportfilename);
 

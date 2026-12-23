@@ -18,13 +18,13 @@
         "phpstan/phpstan-phpunit": "2.1.11",
         "phpstan/phpstan-symfony": "2.1.3",
         "phpunit/phpunit": "^12.5.38 || ^13.1.14",
-        "psalm/plugin-phpunit": "0.22.2",
-        "psalm/plugin-symfony": "v5.3.0",
+        "psalm/plugin-phpunit": "1.3.9",
+        "psalm/plugin-symfony": "5.18.0",
         "rector/rector": "2.9.7",
         "redaxo/php-cs-fixer-config": "3.1.5",
-        "redaxo/psalm-plugin": "2.2.1",
+        "redaxo/psalm-plugin": "dev-main",
         "shipmonk/phpstan-baseline-per-identifier": "2.4.0",
-        "vimeo/psalm": "6.16.1"
+        "vimeo/psalm": "7.44.0"
     },
     "replace": {
         "composer/ca-bundle": "1.6.2",
@@ -150,11 +150,6 @@
             "Composer\\Config::disableProcessTimeout",
             "rector process --clear-cache --ansi"
         ],
-        "taint": "psalm --use-baseline=.tools/psalm/baseline-taint.xml --taint-analysis --no-cache --threads=1",
-        "taint:baseline": [
-            "psalm --set-baseline=.tools/psalm/baseline-taint.xml --taint-analysis --no-cache --threads=1 || true",
-            "git checkout -- psalm.xml"
-        ],
         "cs": [
             "@rector",
             "@cs-fixer"
@@ -165,14 +160,12 @@
         ],
         "baseline": [
             "@phpstan:baseline",
-            "@psalm:baseline",
-            "@taint:baseline"
+            "@psalm:baseline"
         ],
         "check": [
             "@cs",
             "@sa",
-            "@phpunit",
-            "@taint"
+            "@phpunit"
         ]
     },
     "scripts-descriptions": {
@@ -193,8 +186,6 @@
         "psalm:no-cache": "Run static analysis via psalm (without cache)",
         "rector": "Fix code style via rector",
         "rector:no-cache": "Fix code style via rector (without cache)",
-        "taint": "Run taint analysis via psalm",
-        "taint:baseline": "Regenerate the psalm taint  analysis baseline",
         "cs": "Run all code style fixers (rector and php-cs-fixer)",
         "sa": "Run all static analyses (psalm and phpstan)",
         "check": "Check all (code style, static analysis, unit tests)"

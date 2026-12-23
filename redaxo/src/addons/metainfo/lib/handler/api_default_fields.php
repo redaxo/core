@@ -19,16 +19,16 @@ class rex_api_metainfo_default_fields_create extends rex_api_function
             case 'articles':
                 $prefix = 'art\_%';
                 $defaultFields = [
-                    ['translate:online_from', 'art_online_from', '1', '', '10', ''],
-                    ['translate:online_to', 'art_online_to', '2', '', '10', ''],
-                    ['translate:description', 'art_description', '3', '', '2', ''],
+                    ['translate:online_from', 'art_online_from', 1, '', 10, ''],
+                    ['translate:online_to', 'art_online_to', 2, '', 10, ''],
+                    ['translate:description', 'art_description', 3, '', 2, ''],
                 ];
                 break;
             case 'media':
                 $prefix = 'med\_%';
                 $defaultFields = [
-                    ['translate:pool_file_description', 'med_description', '1', '', '2', ''],
-                    ['translate:pool_file_copyright', 'med_copyright', '2', '', '1', ''],
+                    ['translate:pool_file_description', 'med_description', 1, '', 2, ''],
+                    ['translate:pool_file_copyright', 'med_copyright', 2, '', 1, ''],
                 ];
                 break;
             default:

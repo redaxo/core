@@ -75,6 +75,7 @@ class rex_form_prio_element extends rex_form_select_element
 
     public function formatElement()
     {
+        /** @psalm-taint-escape sql */ // column name set by the calling code
         $name = $this->getFieldName();
 
         $qry = 'SELECT ' . $this->labelField . ',' . $name . ' FROM ' . $this->table->getTableName() . ' WHERE 1=1';
@@ -117,6 +118,7 @@ class rex_form_prio_element extends rex_form_select_element
     public function organizePriorities(rex_extension_point $ep)
     {
         if ($this->table->equals($ep->getParam('form'))) {
+            /** @psalm-taint-escape sql */ // column name set by the calling code
             $name = $this->getFieldName();
 
             rex_sql_util::organizePriorities(

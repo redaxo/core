@@ -12,7 +12,7 @@ The default development branch is `5.x` — PRs target this branch unless stated
 
 ### Quality Checks
 ```bash
-composer check          # Run all checks (cs + sa + phpunit + taint)
+composer check          # Run all checks (cs + sa + phpunit)
 composer cs              # Code style: rector + php-cs-fixer (fixes in place — no dry-run script)
 composer sa              # Static analysis: phpstan + psalm
 composer phpunit         # Run all test suites
@@ -22,9 +22,8 @@ composer baseline        # Regenerate all analysis baselines
 ### Individual Tools
 ```bash
 composer phpstan        # PHPStan
-composer psalm          # Psalm
+composer psalm          # Psalm (including taint analysis)
 composer psalm:no-cache # Psalm with a cleared cache (see note below)
-composer taint          # Psalm taint analysis
 composer rector         # Rector
 ```
 

@@ -23,7 +23,7 @@ $success = '';
 $csrfToken = rex_csrf_token::factory('clang');
 
 // ----- delete clang
-if ('deleteclang' == $func && '' != $clangId && rex_clang::exists($clangId)) {
+if ('deleteclang' == $func && rex_clang::exists($clangId)) {
     try {
         if (!$csrfToken->isValid()) {
             throw new rex_functional_exception(rex_i18n::msg('csrf_token_invalid'));

@@ -37,18 +37,24 @@ abstract class rex_cronjob
      * @param string $key
      * @param mixed $value
      * @return void
+     *
+     * @psalm-flow ($value) -> $this->params[$key]
      */
     public function setParam($key, $value)
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         $this->params[$key] = $value;
     }
 
     /**
      * @param array<string, mixed> $params
      * @return void
+     *
+     * @psalm-flow ($params) -> $this->params
      */
     public function setParams(array $params)
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         $this->params = $params;
     }
 
@@ -56,15 +62,24 @@ abstract class rex_cronjob
      * @param string $key
      * @param mixed $default
      * @return mixed
+     *
+     * @psalm-flow $this->params[$key] -> return
+     * @psalm-flow ($default) -> return
      */
     public function getParam($key, $default = null)
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         return $this->params[$key] ?? $default;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     *
+     * @psalm-flow $this->params -> return
+     */
     public function getParams()
     {
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         return $this->params;
     }
 

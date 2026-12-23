@@ -258,7 +258,9 @@ final class rex_media_service
         $sql = rex_sql::factory();
         $sql->setQuery('DELETE FROM ' . rex::getTable('media') . ' WHERE filename = ? LIMIT 1', [$filename]);
 
-        rex_file::delete(rex_path::media($filename));
+        /** @psalm-taint-escape file */ // the medium exists
+        $path = rex_path::media($filename);
+        rex_file::delete($path);
         rex_media_cache::delete($filename);
 
         rex_extension::registerPoint(new rex_extension_point('MEDIA_DELETED', '', [

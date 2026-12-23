@@ -81,6 +81,8 @@ class rex
      * @throws InvalidArgumentException on invalid parameters
      *
      * @return bool TRUE when an existing value was overridden, otherwise FALSE
+     *
+     * @psalm-flow ($value) -> rex::$properties[$key]
      */
     public static function setProperty($key, $value)
     {
@@ -133,6 +135,7 @@ class rex
                 break;
         }
         $exists = isset(self::$properties[$key]);
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         self::$properties[$key] = $value;
         return $exists;
     }
@@ -178,14 +181,16 @@ class rex
      *     mixed|null
      *     ))))))))))))))))))))))))))))
      * ) The value for $key or $default if $key cannot be found
+     *
+     * @psalm-flow rex::$properties[$key] -> return
+     * @psalm-flow ($default) -> return
      */
     public static function getProperty($key, $default = null)
     {
-        /** @psalm-suppress TypeDoesNotContainType */
         if (!is_string($key)) {
             throw new InvalidArgumentException('Expecting $key to be string, but ' . gettype($key) . ' given!');
         }
-        /** @psalm-suppress MixedReturnStatement */
+        /** @psalm-suppress MixedReturnStatement, TaintedInput */ // tracked per key by @psalm-flow
         return self::$properties[$key] ?? $default;
     }
 
@@ -379,6 +384,7 @@ class rex
     {
         $user = self::getProperty('user');
 
+        /** @psalm-suppress TypeDoesNotContainType */ // .phpstorm.meta.php types the property as non-nullable
         if (!$user instanceof rex_user) {
             throw new rex_exception('User object does not exist');
         }
@@ -482,7 +488,7 @@ class rex
      */
     public static function getVersion($format = null)
     {
-        /** @psalm-taint-escape file */
+        /** @psalm-taint-escape input */ // format is checked in setProperty()
         $version = self::getProperty('version');
 
         if ($format) {
@@ -648,6 +654,7 @@ class rex
             return array_map(static fn (mixed $value) => self::convertEnvVariables($value), $value);
         }
 
+        /** @psalm-taint-escape input */ // the variable name comes from config.yml, so it is an environment variable, not request input
         $value = $_SERVER[$var] ?? $_ENV[$var] ?? null;
 
         if (null === $value) {

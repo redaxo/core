@@ -63,17 +63,27 @@ if (rex_post('btn_update', 'string')) {
         } elseif (!$perm->hasCategoryPerm($gf->getValue('category_id')) || !$perm->hasCategoryPerm($rexFileCategory)) {
             $error = rex_i18n::msg('no_rights_to_this_function');
         } else {
+            /** @psalm-taint-escape file */ // normalized by rex_mediapool::filename()
             $filename = (string) $gf->getValue('filename');
             $data = [];
             $data['category_id'] = $rexFileCategory;
             $data['title'] = rex_request('ftitle', 'string');
 
             if ($_FILES['file_new'] ?? null) {
-                $data['file'] = rex_files('file_new', [
+                /**
+                 * The temporary path is set by PHP, the client filename is only used for its extension.
+                 *
+                 * @psalm-taint-escape file
+                 * @psalm-taint-escape ssrf
+                 * @psalm-taint-escape url_path
+                 * @psalm-taint-escape url_component
+                 */
+                $file = rex_files('file_new', [
                     ['name', 'string'],
                     ['tmp_name', 'string'],
                     ['error', 'int'],
                 ]);
+                $data['file'] = $file;
             }
 
             try {
@@ -153,7 +163,7 @@ if ($isImage) {
     }
 
     if (!is_file(rex_path::media($fname))) {
-        $sidebar = '<i class="rex-mime rex-mime-error"></i><span class="sr-only">' . $fname . '</span>';
+        $sidebar = '<i class="rex-mime rex-mime-error"></i><span class="sr-only">' . rex_escape($fname) . '</span>';
     } else {
         $sidebar = '
                 <a href="' . $imgMax . '">

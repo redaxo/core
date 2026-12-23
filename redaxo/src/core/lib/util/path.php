@@ -29,6 +29,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function base($file = '')
     {
@@ -41,6 +43,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function frontend($file = '')
     {
@@ -63,6 +67,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backend($file = '')
     {
@@ -85,6 +91,11 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     * @psalm-taint-specialize
      */
     public static function media($file = '')
     {
@@ -97,6 +108,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function assets($file = '')
     {
@@ -109,6 +122,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreAssets($file = '')
     {
@@ -124,6 +139,8 @@ class rex_path
      * @return non-empty-string
      *
      * @see assets()
+     *
+     * @psalm-taint-specialize
      */
     public static function addonAssets($addon, $file = '')
     {
@@ -140,6 +157,8 @@ class rex_path
      * @return non-empty-string
      *
      * @see assets()
+     *
+     * @psalm-taint-specialize
      */
     public static function pluginAssets($addon, $plugin, $file = '')
     {
@@ -152,6 +171,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function bin($file = '')
     {
@@ -164,6 +185,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function data($file = '')
     {
@@ -176,6 +199,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreData($file = '')
     {
@@ -189,6 +214,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function addonData($addon, $file = '')
     {
@@ -203,6 +230,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function pluginData($addon, $plugin, $file = '')
     {
@@ -213,6 +242,8 @@ class rex_path
      * Returns the path to the cache folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function log(string $file = ''): string
     {
@@ -230,6 +261,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function cache($file = '')
     {
@@ -242,6 +275,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreCache($file = '')
     {
@@ -255,6 +290,11 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     * @psalm-taint-specialize
      */
     public static function addonCache($addon, $file = '')
     {
@@ -269,6 +309,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function pluginCache($addon, $plugin, $file = '')
     {
@@ -281,6 +323,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function src($file = '')
     {
@@ -293,6 +337,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function core($file = '')
     {
@@ -306,6 +352,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function addon($addon, $file = '')
     {
@@ -320,6 +368,8 @@ class rex_path
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function plugin($addon, $plugin, $file = '')
     {
@@ -332,6 +382,8 @@ class rex_path
      * @param non-empty-string $relPath The relative path
      *
      * @return string Absolute path
+     *
+     * @psalm-pure
      */
     public static function absolute($relPath)
     {
@@ -367,6 +419,8 @@ class rex_path
      * @param string|null $basePath Defaults to `rex_path::base()`
      *
      * @return string
+     *
+     * @psalm-taint-specialize
      */
     public static function relative($absPath, $basePath = null)
     {
@@ -396,17 +450,27 @@ class rex_path
      * @param string $path
      *
      * @return string
+     *
+     * @psalm-taint-specialize
+     * @psalm-taint-escape file
+     * @psalm-taint-escape include
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
      */
     public static function basename($path)
     {
-        /** @psalm-taint-escape text */
         $path = str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $path);
 
         /** @psalm-suppress ForbiddenCode */
         return basename($path);
     }
 
-    /** @return non-empty-string|null */
+    /**
+     * @return non-empty-string|null
+     *
+     * @psalm-taint-specialize
+     */
     public static function findBinaryPath(string $commandName): ?string
     {
         if (!function_exists('exec')) {
@@ -421,7 +485,7 @@ class rex_path
             if ('' === $out[0]) {
                 throw new rex_exception('empty binary path found.');
             }
-            return (string) $out[0];
+            return $out[0];
         }
 
         return null;

@@ -23,11 +23,20 @@ if ('add_file' == $mediaMethod) {
             $data = [];
             $data['title'] = rex_request('ftitle', 'string');
             $data['category_id'] = (int) $rexFileCategory;
-            $data['file'] = rex_files('file_new', [
+            /**
+             * The temporary path is set by PHP, the client filename is normalized by rex_mediapool::filename().
+             *
+             * @psalm-taint-escape file
+             * @psalm-taint-escape ssrf
+             * @psalm-taint-escape url_path
+             * @psalm-taint-escape url_component
+             */
+            $file = rex_files('file_new', [
                 ['name', 'string'],
                 ['tmp_name', 'string'],
                 ['error', 'int'],
             ]);
+            $data['file'] = $file;
 
             try {
                 $data = rex_media_service::addMedia($data, true, rex_post('args', 'array'));

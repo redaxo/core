@@ -40,7 +40,7 @@ $roles = [];
 $sqlRole = rex_sql::factory();
 $sqlRole->setQuery('SELECT id, name FROM ' . rex::getTablePrefix() . 'user_role ORDER BY name');
 foreach ($sqlRole as $role) {
-    $roles[$role->getValue('id')] = $role->getValue('name');
+    $roles[(int) $role->getValue('id')] = $role->getValue('name');
     $selRole->addOption($role->getValue('name'), $role->getValue('id'));
 }
 $userrole = rex_request('userrole', 'array');

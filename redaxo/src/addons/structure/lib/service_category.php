@@ -114,9 +114,7 @@ class rex_category_service
             $AART->insert();
 
             // ----- PRIOR
-            if (isset($data['catpriority'])) {
-                self::newCatPrio($categoryId, $key, 0, $data['catpriority'], $id);
-            }
+            self::newCatPrio($categoryId, $key, 0, $data['catpriority'], $id);
 
             $message = rex_i18n::msg('category_added_and_startarticle_created');
 

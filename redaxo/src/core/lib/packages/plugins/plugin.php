@@ -102,26 +102,31 @@ class rex_plugin extends rex_package implements rex_plugin_interface
         return 'plugin';
     }
 
+    /** @psalm-taint-specialize */
     public function getPath($file = '')
     {
         return rex_path::plugin($this->getAddon()->getName(), $this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getAssetsPath($file = '')
     {
         return rex_path::pluginAssets($this->getAddon()->getName(), $this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getAssetsUrl($file = '')
     {
         return rex_url::pluginAssets($this->getAddon()->getName(), $this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getDataPath($file = '')
     {
         return rex_path::pluginData($this->getAddon()->getName(), $this->getName(), $file);
     }
 
+    /** @psalm-taint-specialize */
     public function getCachePath($file = '')
     {
         return rex_path::pluginCache($this->getAddon()->getName(), $this->getName(), $file);

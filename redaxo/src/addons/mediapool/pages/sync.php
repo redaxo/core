@@ -69,6 +69,7 @@ if (rex_post('save', 'boolean') && rex_post('sync_files', 'boolean')) {
                 if (false === $key = array_search($filename, $diffFiles)) {
                     continue;
                 }
+                $filename = $diffFiles[$key];
 
                 $data = [];
                 $data['title'] = $ftitle;

@@ -31,7 +31,9 @@ class rex_cronjob_urlrequest extends rex_cronjob
             ) {
                 // maximal eine Umleitung zulassen
                 $this->setParam('redirect', false);
-                $this->setParam('url', $location);
+                /** @psalm-taint-escape ssrf */ // following redirects is intended
+                $url = $location;
+                $this->setParam('url', $url);
                 // rekursiv erneut ausfuehren
                 $success = $this->execute();
                 if ($this->hasMessage()) {

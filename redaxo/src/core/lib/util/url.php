@@ -29,6 +29,8 @@ class rex_url
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function base($file = '')
     {
@@ -41,6 +43,8 @@ class rex_url
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function frontend($file = '')
     {
@@ -54,6 +58,8 @@ class rex_url
      * @param bool $escape Flag whether the argument separator "&" should be escaped (&amp;)
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function frontendController(array $params = [], $escape = true)
     {
@@ -68,6 +74,8 @@ class rex_url
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backend($file = '')
     {
@@ -81,6 +89,8 @@ class rex_url
      * @param bool $escape Flag whether the argument separator "&" should be escaped (&amp;)
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backendController(array $params = [], $escape = true)
     {
@@ -97,6 +107,8 @@ class rex_url
      * @param bool $escape Flag whether the argument separator "&" should be escaped (&amp;)
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backendPage($page, array $params = [], $escape = true)
     {
@@ -110,6 +122,8 @@ class rex_url
      * @param bool $escape Flag whether the argument separator "&" should be escaped (&amp;)
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function currentBackendPage(array $params = [], $escape = true)
     {
@@ -122,6 +136,9 @@ class rex_url
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape url_scheme
+     * @psalm-taint-specialize
      */
     public static function media($file = '')
     {
@@ -134,6 +151,8 @@ class rex_url
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function assets($file = '')
     {
@@ -146,6 +165,8 @@ class rex_url
      * @param string $file File
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreAssets($file = '')
     {
@@ -161,6 +182,8 @@ class rex_url
      * @return non-empty-string
      *
      * @see assets()
+     *
+     * @psalm-taint-specialize
      */
     public static function addonAssets($addon, $file = '')
     {
@@ -177,6 +200,8 @@ class rex_url
      * @return non-empty-string
      *
      * @see assets()
+     *
+     * @psalm-taint-specialize
      */
     public static function pluginAssets($addon, $plugin, $file = '')
     {

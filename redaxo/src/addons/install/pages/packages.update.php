@@ -103,6 +103,7 @@ if ($core && !empty($coreVersions)) {
             </tr>';
 
     if (preg_match('{^https?://}i', $addon['website'])) {
+        /** @psalm-suppress TaintedUrlScheme */ // the scheme is checked above
         $panel .= '
             <tr>
                 <th>' . $package->i18n('website') . '</th>
