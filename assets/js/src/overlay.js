@@ -19,6 +19,70 @@ function scopeOf(url) {
     return pageOf(url).split('/')[0];
 }
 
+/** Stylesheets and scripts of this document and those loaded for overlays, keyed by their URL without cache buster. */
+const loadedAssets = new Map();
+
+function assetKey(url) {
+    url = new URL(url);
+    url.searchParams.delete('buster');
+
+    return url.toString();
+}
+
+function assetsOf(root, base, skip = null) {
+    return [...root.querySelectorAll('link[rel~="stylesheet"][href], script[src]')]
+        .filter(element => !skip?.contains(element))
+        .map(element => {
+            const url = new URL(element.getAttribute('href') ?? element.getAttribute('src'), base).toString();
+
+            return {element, url, key: assetKey(url)};
+        });
+}
+
+for (const {key} of assetsOf(document, location.href)) {
+    loadedAssets.set(key, Promise.resolve());
+}
+
+/**
+ * Loads the stylesheets and scripts a page adds to its head (`Asset::addCssFile()`, `Asset::addJsFile()`) and this
+ * document doesn't have yet, in their order; resolves once all are loaded, so their `rex:ready` listeners see the page.
+ */
+function loadAssets(doc, main, base) {
+    // the nonce of this document, so the loaded files pass its content security policy like its own files
+    const nonce = document.querySelector('script[nonce]')?.nonce ?? '';
+
+    return Promise.all(assetsOf(doc, base, main).map(({element, url, key}) => {
+        if (!loadedAssets.has(key)) {
+            const asset = 'LINK' === element.tagName
+                ? Object.assign(document.createElement('link'), {rel: 'stylesheet', href: url, media: element.media || 'all'})
+                // inserted scripts run as soon as they are loaded, unless `async` is turned off: they keep their order
+                : Object.assign(document.createElement('script'), {src: url, type: element.type || 'text/javascript', async: element.hasAttribute('async')});
+            asset.nonce = nonce;
+            // a file that fails to load doesn't keep the page from showing, like in a page of its own
+            loadedAssets.set(key, new Promise(resolve => {
+                asset.addEventListener('load', resolve, {once: true});
+                asset.addEventListener('error', resolve, {once: true});
+            }));
+            document.head.append(asset);
+        }
+
+        return loadedAssets.get(key);
+    }));
+}
+
+/** Adds the JS properties of a loaded page (`Asset::setJsProperty()`) that this document doesn't have yet to `rex`. */
+function adoptProperties(doc) {
+    const json = doc.getElementById('rex-js-properties')?.textContent;
+    if (!json) {
+        return;
+    }
+    for (const [key, value] of Object.entries(JSON.parse(json))) {
+        if (!(key in window.rex)) {
+            window.rex[key] = value;
+        }
+    }
+}
+
 class Overlay {
     /**
      * @param {string|URL} url
@@ -108,6 +172,13 @@ class Overlay {
             const done = main.querySelector('[data-rex-overlay-done]');
             if (done) {
                 this.close(false, done.dataset.rexOverlayDone);
+                return;
+            }
+
+            // a page in an overlay works like on its own: its JS properties and files are there before it is shown
+            adoptProperties(doc);
+            await loadAssets(doc, main, response.url);
+            if (loading.signal.aborted) {
                 return;
             }
 

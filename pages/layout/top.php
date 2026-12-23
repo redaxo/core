@@ -101,7 +101,8 @@ $fragment = new Fragment();
 $fragment->setVar('pageTitle', Controller::getPageTitle());
 $fragment->setVar('cssFiles', Asset::getCssFiles());
 $fragment->setVar('jsFiles', Asset::getJsFilesWithOptions());
-$fragment->setVar('jsProperties', json_encode(Asset::getJsProperties()), false);
+// `<` and `>` as escapes, so the JSON can't end its script element
+$fragment->setVar('jsProperties', json_encode(Asset::getJsProperties(), JSON_HEX_TAG), false);
 $fragment->setVar('favicon', Asset::getFavicon());
 $fragment->setVar('pageHeader', Extension::dispatch(new BackendPageHead()), false);
 $fragment->setVar('bodyAttr', ' ' . $bodyAttributes->toString(), false);

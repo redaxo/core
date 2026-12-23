@@ -44,10 +44,10 @@ use function Redaxo\Core\View\escape;
         }
     }
     echo "\n";
+    // the JS properties as data, so pages loaded into an overlay can hand theirs over too (inline scripts don't run there)
+    echo "\n" . '    <script type="application/json" id="rex-js-properties">' . $this->jsProperties . '</script>';
     echo "\n" . '    <script type="text/javascript" nonce="' . Response::getNonce() . '">';
-    echo "\n" . '    <!--';
-    echo "\n" . '    var rex = ' . $this->jsProperties . ';';
-    echo "\n" . '    //-->';
+    echo "\n" . '    var rex = JSON.parse(document.getElementById(\'rex-js-properties\').textContent);';
     echo "\n" . '    </script>';
     foreach ($this->jsFiles as $file) {
         if (is_string($file)) {
