@@ -3,6 +3,8 @@
 namespace Redaxo\Core\View;
 
 use Redaxo\Core\Backend\Controller;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageAfterTitle;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageTitle;
 use Redaxo\Core\Backend\Navigation;
 use Redaxo\Core\Backend\Page;
 use Redaxo\Core\Content\Article;
@@ -10,7 +12,6 @@ use Redaxo\Core\Content\Category;
 use Redaxo\Core\Core;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Form\Widget\FileInput;
 use Redaxo\Core\Form\Widget\SelectInput;
@@ -101,9 +102,9 @@ final class View
             $subtitle = '';
         }
 
-        $title = Extension::dispatch(new ExtensionPoint('PAGE_TITLE', $head));
+        $title = Extension::dispatch(new BackendPageTitle($head));
 
-        return (string) new PageHeader(Html::raw($title), navigation: Html::raw($subtitle))->render() . Extension::dispatch(new ExtensionPoint('PAGE_TITLE_SHOWN', ''));
+        return (string) new PageHeader(Html::raw($title), navigation: Html::raw($subtitle))->render() . Extension::dispatch(new BackendPageAfterTitle());
     }
 
     /**

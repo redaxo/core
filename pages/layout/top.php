@@ -2,13 +2,16 @@
 
 use Redaxo\Core\Backend\Appearance;
 use Redaxo\Core\Backend\Controller;
+use Redaxo\Core\Backend\ExtensionPoint\BackendBodyAttributes;
+use Redaxo\Core\Backend\ExtensionPoint\BackendMainNavigation;
+use Redaxo\Core\Backend\ExtensionPoint\BackendMetaNavigation;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageHead;
 use Redaxo\Core\Backend\Layout\MainNavigation;
 use Redaxo\Core\Backend\Layout\TopBar;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Navigation;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Security\ApiFunction\UserImpersonate;
 use Redaxo\Core\Security\CsrfToken;
@@ -17,6 +20,7 @@ use Redaxo\Core\Util\Str;
 use Redaxo\Core\View\Asset;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
+use Redaxo\Core\View\HtmlAttributes;
 
 use function Redaxo\Core\View\escape;
 
@@ -29,39 +33,17 @@ if (!$curPage->hasLayout()) {
     return;
 }
 
-$bodyAttr = [];
-
-$bodyAttr['id'] = ['rex-page-' . Str::normalize(Controller::getCurrentPage(), '-', ' ')];
-
-$bodyAttr['class'] = ['rex-is-logged-out'];
-if ($user) {
-    $bodyAttr['class'] = ['rex-is-logged-in'];
-}
-if (Core::isDevMode()) {
-    $bodyAttr['class'][] = 'rex-is-devmode';
-}
-if ($curPage->isPopup()) {
-    $bodyAttr['class'][] = 'rex-is-popup';
-}
-if (Core::getImpersonator()) {
-    $bodyAttr['class'][] = 'rex-is-impersonated';
-}
-
-if ($theme = Appearance::getTheme()) {
-    $bodyAttr['class'][] = 'rex-theme-' . $theme;
-}
-
-// ----- EXTENSION POINT
-$bodyAttr = Extension::dispatch(new ExtensionPoint('PAGE_BODY_ATTR', $bodyAttr));
-
-$body = '';
-foreach ($bodyAttr as $k => $v) {
-    $body .= ' ' . $k . '="';
-    if (is_array($v)) {
-        $body .= implode(' ', $v);
-    }
-    $body .= '"';
-}
+$theme = Appearance::getTheme();
+$bodyAttributes = Extension::dispatch(new BackendBodyAttributes(new HtmlAttributes([
+    'id' => 'rex-page-' . Str::normalize(Controller::getCurrentPage(), '-', ' '),
+    'class' => [
+        $user ? 'rex-is-logged-in' : 'rex-is-logged-out',
+        'rex-is-devmode' => Core::isDevMode(),
+        'rex-is-popup' => $curPage->isPopup(),
+        'rex-is-impersonated' => null !== Core::getImpersonator(),
+        ...null === $theme ? [] : ['rex-theme-' . $theme],
+    ],
+])));
 
 $hasNavigation = $curPage->hasNavigation();
 
@@ -88,7 +70,7 @@ if ($user && $hasNavigation) {
 } elseif ($hasNavigation) {
     $metaItems[] = '<li>' . I18n::msg('logged_out') . '</li>';
 }
-$metaItems = Extension::dispatch(new ExtensionPoint('META_NAVI', $metaItems));
+$metaItems = Extension::dispatch(new BackendMetaNavigation(array_map(Html::raw(...), $metaItems)));
 
 $navigation = null;
 if ($user && $hasNavigation) {
@@ -110,7 +92,7 @@ if ($user && $hasNavigation) {
         }
     }
 
-    $n = Extension::dispatch(new ExtensionPoint('PAGE_NAVIGATION', $n));
+    $n = Extension::dispatch(new BackendMainNavigation($n));
 
     $navigation = new MainNavigation($n->getNavigation());
 }
@@ -121,12 +103,12 @@ $fragment->setVar('cssFiles', Asset::getCssFiles());
 $fragment->setVar('jsFiles', Asset::getJsFilesWithOptions());
 $fragment->setVar('jsProperties', json_encode(Asset::getJsProperties()), false);
 $fragment->setVar('favicon', Asset::getFavicon());
-$fragment->setVar('pageHeader', Extension::dispatch(new ExtensionPoint('PAGE_HEADER', '')), false);
-$fragment->setVar('bodyAttr', $body, false);
+$fragment->setVar('pageHeader', Extension::dispatch(new BackendPageHead()), false);
+$fragment->setVar('bodyAttr', ' ' . $bodyAttributes->toString(), false);
 echo $fragment->parse('core/top.php');
 
 echo new TopBar(
-    array_map(Html::raw(...), $metaItems),
+    $metaItems,
     popup: $curPage->isPopup(),
     login: 'login' === Controller::getCurrentPage(),
 )->render();

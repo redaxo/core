@@ -3,6 +3,9 @@
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\Backend\Appearance;
 use Redaxo\Core\Backend\Controller;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageAfterTitle;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageChecked;
+use Redaxo\Core\Backend\ExtensionPoint\BackendPagesPrepared;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageBeforeSlices;
@@ -216,8 +219,8 @@ if (Core::getUser()) {
     }
 
     if (Request::isPostMaxSizeExceeded()) {
-        Extension::register('PAGE_TITLE_SHOWN', static function (ExtensionPoint $ep) {
-            return Message::error(I18n::msg('post_max_size_exceeded', Formatter::bytes(Type::string(ini_get('post_max_size'))))) . Type::string($ep->subject);
+        Extension::register(BackendPageAfterTitle::class, static function (BackendPageAfterTitle $ep) {
+            return Message::error(I18n::msg('post_max_size_exceeded', Formatter::bytes(Type::string(ini_get('post_max_size'))))) . $ep->subject;
         });
     }
 }
@@ -407,8 +410,7 @@ if (Core::getUser()) {
     Controller::appendPackagePages();
 }
 
-$pages = Extension::dispatch(new ExtensionPoint('PAGES_PREPARED', Controller::getPages()));
-Controller::setPages($pages);
+Controller::setPages(Extension::dispatch(new BackendPagesPrepared(Controller::getPages())));
 
 // Set Startpage
 if ($user = Core::getUser()) {
@@ -431,12 +433,10 @@ if ('content' == Controller::getCurrentPagePart(1)) {
     Controller::getPageObject('structure')->setIsActive(true);
 }
 
-// ----- EXTENSION POINT
-// page variable validated
-Extension::dispatch(new ExtensionPoint('PAGE_CHECKED', $page, ['pages' => $pages], true));
+Extension::dispatch(new BackendPageChecked($page));
 
 if ($page) {
-    // trigger api functions after PAGE_CHECKED, if page param is set
+    // trigger api functions after BackendPageChecked, if page param is set
     // the api function is responsible for checking permissions.
     ApiFunction::handleCall();
 }

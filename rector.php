@@ -733,6 +733,14 @@ return RectorConfig::configure()
         'MAILER_PRE_SEND' => Mailer\ExtensionPoint\MailSending::class,
         'MAILER_SENT' => Mailer\ExtensionPoint\MailSent::class,
         'MAILER_FAILED' => Mailer\ExtensionPoint\MailFailed::class,
+        'PAGES_PREPARED' => Backend\ExtensionPoint\BackendPagesPrepared::class,
+        'PAGE_CHECKED' => Backend\ExtensionPoint\BackendPageChecked::class,
+        'PAGE_BODY_ATTR' => Backend\ExtensionPoint\BackendBodyAttributes::class,
+        'META_NAVI' => Backend\ExtensionPoint\BackendMetaNavigation::class,
+        'PAGE_NAVIGATION' => Backend\ExtensionPoint\BackendMainNavigation::class,
+        'PAGE_HEADER' => Backend\ExtensionPoint\BackendPageHead::class,
+        'PAGE_TITLE' => Backend\ExtensionPoint\BackendPageTitle::class,
+        'PAGE_TITLE_SHOWN' => Backend\ExtensionPoint\BackendPageAfterTitle::class,
     ])
     ->withConfiguredRule(RenameClassConstFetchRector::class, [
         new RenameClassAndConstFetch(ExtensionPoint\Extension::class, 'EARLY', ExtensionPoint\ExtensionLevel::class, 'Early'),
