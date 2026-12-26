@@ -59,12 +59,12 @@
         align-items: center;
     }
 
+    /* the sort order wraps below the search on narrow screens instead of overflowing them */
     .rex-mediapool-search {
-        flex-wrap: nowrap;
-
         & > search {
             flex: none;
             width: 16rem;
+            max-width: 100%;
         }
 
         & > select {
