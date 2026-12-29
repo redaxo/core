@@ -34,7 +34,7 @@ if ($PERMALL) {
                 } catch (rex_functional_exception $e) {
                     $error = $e->getMessage();
                 }
-            } elseif ('add_file_cat' == $mediaMethod) {
+            } else {
                 $parent = null;
                 $parentId = rex_request('cat_id', 'int');
                 if ($parentId) {
