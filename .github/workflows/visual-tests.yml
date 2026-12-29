@@ -87,7 +87,7 @@ jobs:
                 if: env.warm_cache_only == 0
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
-                    php-version: '8.6'
+                    php-version: '8.5'
                     ini-values: 'error_reporting=E_ALL, display_errors=On, display_startup_errors=On'
                     extensions: gd, pdo_mysql
                     coverage: none # disable xdebug, pcov
