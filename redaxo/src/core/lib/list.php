@@ -1247,7 +1247,14 @@ class rex_list implements rex_url_provider_interface
      */
     public function getArrayValue($column)
     {
-        return json_decode($this->getValue($column), true);
+        $value = $this->getValue($column);
+
+        if (null === $value) {
+            return [];
+        }
+
+        /** @var array<mixed> */
+        return json_decode((string) $value, true);
     }
 
     /**
