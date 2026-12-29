@@ -47,7 +47,7 @@ class rex_navigation
     private array $filter = [];
     /**
      * @var list<array{
-     *     callback: callable(rex_category, int, array<int|string, int|string|list<string>>,array<int|string, int|string|list<string>>, string):bool,
+     *     callback: callable(rex_category, int, array<int|string, int|string|list<string>> &$li, array<int|string, int|string|list<string>> &$a, string &$aContent):bool,
      *     depth: int|''
      * }>
      */
@@ -237,7 +237,7 @@ class rex_navigation
     /**
      * Fügt einen Callback hinzu.
      *
-     * @param callable(rex_category,int,array<int|string, int|string|list<string>>,array<int|string, int|string|list<string>>,string):bool $callback z.B. myFunc oder myClass::myMethod
+     * @param callable(rex_category, int, array<int|string, int|string|list<string>> &$li, array<int|string, int|string|list<string>> &$a, string &$aContent):bool $callback z.B. myFunc oder myClass::myMethod
      * @param int|'' $depth "" wenn auf allen Ebenen, wenn definiert, dann wird der Filter nur auf dieser Ebene angewendet
      *
      * @return $this
@@ -387,10 +387,10 @@ class rex_navigation
             $aContent = rex_escape($nav->getName());
             if ($this->checkFilter($nav, $depth) && $this->checkCallbacks($nav, $depth, $li, $a, $aContent)) {
                 // callbacks can set the class as string, or remove it
-                /** @psalm-suppress RedundantCast */
-                $li['class'] = (array) ($li['class'] ?? []);
-                /** @psalm-suppress RedundantCast */
-                $a['class'] = (array) ($a['class'] ?? []);
+                $li['class'] ??= [];
+                $li['class'] = is_array($li['class']) ? $li['class'] : [(string) $li['class']];
+                $a['class'] ??= [];
+                $a['class'] = is_array($a['class']) ? $a['class'] : [(string) $a['class']];
 
                 $li['class'][] = 'rex-article-' . $nav->getId();
                 // classes abhaengig vom pfad

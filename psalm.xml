@@ -37,6 +37,7 @@
     </projectFiles>
     <stubs>
         <file name="redaxo/src/core/.phpstorm.meta.php" />
+        <file name="redaxo/src/core/vendor/symfony/var-dumper/Resources/functions/dump.php" />
     </stubs>
     <universalObjectCrates>
         <class name="rex_fragment" />
@@ -71,10 +72,13 @@
         <InternalClass errorLevel="info" />
         <InternalMethod errorLevel="info" />
         <InternalProperty errorLevel="info" />
+        <LooseEqualityComparison errorLevel="info" />
         <MissingClassConstType errorLevel="info" />
         <MissingClosureParamType errorLevel="info" />
         <MissingClosureReturnType errorLevel="info" />
+        <MissingExtensionRequirement errorLevel="suppress" />
         <MissingParamType errorLevel="info" />
+        <MissingStrictParameter errorLevel="info" />
         <PropertyNotSetInConstructor errorLevel="info" />
         <RedundantCastGivenDocblockType errorLevel="info" />
         <RedundantConditionGivenDocblockType errorLevel="info" />

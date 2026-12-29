@@ -704,6 +704,7 @@ class rex_article_content_base
         $articleContent = $this->postArticle($articleContent, $moduleId);
 
         // -------------------------- schreibe content
+        /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // slices contain html
         echo $articleContent;
     }
 }

@@ -21,6 +21,7 @@ class rex_cronjob_phpcode extends rex_cronjob
         try {
             $return = eval($code);
         } catch (Throwable $exception) {
+            /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // buffered, stripped of tags and stored as message
             echo $exception::class . ': ' . $exception->getMessage();
         }
 

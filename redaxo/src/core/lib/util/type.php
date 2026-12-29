@@ -108,6 +108,7 @@ class rex_type
         }
 
         if (is_callable($vartype)) {
+            /** @psalm-suppress TaintedCallable */ // $vartype is given by the calling code, not by user input
             return call_user_func($vartype, $var);
         }
         if (is_string($vartype)) {

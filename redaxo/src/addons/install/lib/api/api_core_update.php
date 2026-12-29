@@ -50,6 +50,7 @@ class rex_api_install_core_update extends rex_api_function
         $updateAddons = [];
         $updateAddonsConfig = [];
         try {
+            /** @psalm-suppress TaintedTimingComparison */ // the checksum is not a secret
             if ($version['checksum'] != md5_file($archivefile)) {
                 throw new rex_functional_exception($installAddon->i18n('warning_zip_wrong_checksum'));
             }
@@ -168,7 +169,7 @@ class rex_api_install_core_update extends rex_api_function
             if (!@rename($pathCore, $pathOld)) {
                 $message = $pathCore . ' could not be moved to ' . $pathOld;
                 $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-                throw new rex_functional_exception($message);
+                throw new rex_functional_exception(rex_escape($message));
             }
             // move new core to main core path
             if (@rename($temppath . 'core', $pathCore)) {
@@ -180,7 +181,7 @@ class rex_api_install_core_update extends rex_api_function
 
                 $message = $temppath . 'core could not be moved to ' . $pathCore;
                 $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-                throw new rex_functional_exception($message);
+                throw new rex_functional_exception(rex_escape($message));
             }
 
             if (is_dir(rex_path::core('assets'))) {

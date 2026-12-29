@@ -31,6 +31,12 @@ class rex_form_restrictons_element extends rex_form_select_element
     /** @return string */
     public function get()
     {
+        /**
+         * The id is normalized by `setAttribute()`.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
         $id = $this->getAttribute('id');
         $checkboxId = $id . '-checkbox';
         $slctDivId = $id . '-div';

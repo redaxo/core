@@ -67,7 +67,7 @@ class rex_metainfo_category_handler extends rex_metainfo_handler
             }
 
             // Auch die Kategorie selbst kann Metafelder haben
-            $s .= ' OR `p`.`restrictions` LIKE "%|' . $params['id'] . '|%"';
+            $s .= ' OR `p`.`restrictions` LIKE "%|' . (int) $params['id'] . '|%"';
         }
 
         return 'AND (`p`.`restrictions` = "" OR `p`.`restrictions` IS NULL ' . $s . ')';

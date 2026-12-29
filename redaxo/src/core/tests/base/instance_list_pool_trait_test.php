@@ -46,7 +46,7 @@ final class rex_instance_list_pool_trait_test extends TestCase
             return [1, 2];
         }), 'getInstance returns array of instances');
 
-        rex_test_instance_list_pool::getInstanceList(2, rex_test_instance_list_pool::get(...), function (): array {
+        rex_test_instance_list_pool::getInstanceList(2, rex_test_instance_list_pool::get(...), function (): never {
             $this->fail('getInstanceList does not call $createListCallback if list alreays exists');
         });
 

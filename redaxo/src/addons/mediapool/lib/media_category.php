@@ -43,7 +43,7 @@ class rex_media_category
             return null;
         }
 
-        return static::getInstance($id, static function ($id) {
+        return static::getInstance($id, static function () use ($id) {
             $catPath = rex_path::addonCache('mediapool', $id . '.mcat');
             $cache = rex_file::getCache($catPath);
 

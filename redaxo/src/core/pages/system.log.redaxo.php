@@ -76,6 +76,7 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
 
     $url = $data[4] ?? null;
     if ($url) {
+        /** @psalm-taint-escape url_scheme */ // built by rex_error_handler::getUrl()
         $url = rex_escape($url);
         $url = '<small class="rex-word-break"><span class="label label-default">' . rex_i18n::msg('syslog_url') . ':</span> <a href="' . $url . '">' . $url . '</a></small>';
     } else {

@@ -89,7 +89,9 @@ class rex_install_package_update extends rex_install_package_download
         if (isset($installConfig['backups']) && $installConfig['backups']) {
             $archivePath = rex_path::addonData('install', $this->addonkey . '/');
             rex_dir::create($archivePath);
-            $archive = $archivePath . strtolower(preg_replace('/[^a-z0-9-_.]/i', '_', $this->addon->getVersion() ?: '0')) . '.zip';
+            /** @psalm-taint-escape file */ // does not contain slashes
+            $archive = strtolower(preg_replace('/[^a-z0-9-_.]/i', '_', $this->addon->getVersion() ?: '0')) . '.zip';
+            $archive = $archivePath . $archive;
             rex_install_archive::copyDirToArchive($path, $archive);
             if (is_dir($assets)) {
                 rex_install_archive::copyDirToArchive($assets, $archive, 'assets');
@@ -115,7 +117,7 @@ class rex_install_package_update extends rex_install_package_download
         if (!@rename($path, $pathOld)) {
             $message = $path . ' could not be moved to ' . $pathOld;
             $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-            throw new rex_functional_exception($message);
+            throw new rex_functional_exception(rex_escape($message));
         }
         // move new addon to main addon path
         if (@rename($temppath, $path)) {
@@ -127,7 +129,7 @@ class rex_install_package_update extends rex_install_package_download
 
             $message = $temppath . ' could not be moved to ' . $path;
             $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-            throw new rex_functional_exception($message);
+            throw new rex_functional_exception(rex_escape($message));
         }
 
         // ---- update assets

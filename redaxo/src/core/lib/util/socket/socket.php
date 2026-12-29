@@ -320,6 +320,7 @@ class rex_socket
                 return $response;
             }
 
+            /** @psalm-taint-escape ssrf */ // following redirects is intended
             $location = $response->getHeader('location');
 
             if (!$location) {

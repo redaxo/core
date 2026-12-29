@@ -60,7 +60,6 @@ class rex_backend_password_policy extends rex_password_policy
             unset($options['block_account_after']);
         }
 
-        /** @psalm-suppress InvalidArgument */
         parent::__construct($options);
     }
 

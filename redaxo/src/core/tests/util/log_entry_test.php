@@ -35,6 +35,7 @@ final class rex_log_entry_test extends TestCase
         self::assertSame($time, $entry->getTimestamp());
         $format = '%d.%m.%Y %H:%M:%S';
 
+        /** @psalm-suppress DeprecatedFunction */
         $expected = @strftime($format, $time); /** @phpstan-ignore-line */
 
         self::assertSame($expected, @$entry->getTimestamp($format));

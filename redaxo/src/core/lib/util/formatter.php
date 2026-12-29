@@ -26,6 +26,7 @@ abstract class rex_formatter
         if (!is_callable([self::class, $formatType])) {
             throw new InvalidArgumentException('Unknown $formatType: "' . $formatType . '"!');
         }
+        /** @psalm-suppress TaintedCallable */ // limited to the methods of this class
         return self::$formatType($value, $format);
     }
 
@@ -93,6 +94,7 @@ abstract class rex_formatter
         }
 
         if (function_exists('strftime')) {
+            /** @psalm-suppress DeprecatedFunction */ // kept for BC
             return strftime($format, $timestamp);
         }
 
@@ -388,6 +390,8 @@ abstract class rex_formatter
      * @param string $format Version format, e.g. "%s.%s"
      *
      * @return string
+     *
+     * @psalm-pure
      */
     public static function version($value, $format)
     {

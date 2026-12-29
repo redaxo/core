@@ -10,7 +10,19 @@ $error = rex_escape(rex_request('warning', 'string'));
 $args = rex_request('args', 'array');
 
 $regex = '@&lt;(/?(?:b|i|code)|br ?/?)&gt;@i';
+/**
+ * Only simple tags without attributes are unescaped.
+ *
+ * @psalm-taint-escape html
+ * @psalm-taint-escape has_quotes
+ */
 $success = preg_replace($regex, '<$1>', $success);
+/**
+ * Only simple tags without attributes are unescaped.
+ *
+ * @psalm-taint-escape html
+ * @psalm-taint-escape has_quotes
+ */
 $error = preg_replace($regex, '<$1>', $error);
 
 // -------------- Additional Args

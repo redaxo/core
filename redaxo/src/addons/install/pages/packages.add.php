@@ -45,6 +45,7 @@ if ($addonkey && isset($addons[$addonkey]) && !rex_addon::exists($addonkey)) {
             </tr>';
 
     if (preg_match('{^https?://}i', $addon['website'])) {
+        /** @psalm-suppress TaintedUrlScheme */ // the scheme is checked above
         $content .= '
             <tr>
                 <th>' . $package->i18n('website') . '</th>
@@ -131,7 +132,7 @@ if ($addonkey && isset($addons[$addonkey]) && !rex_addon::exists($addonkey)) {
 
         if ('published' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
-                return reset($addon1['files'])['created'] <=> reset($addon2['files'])['created'];
+                return (reset($addon1['files'])['created'] ?? '') <=> (reset($addon2['files'])['created'] ?? '');
             });
         } elseif ('downloads' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
@@ -144,7 +145,7 @@ if ($addonkey && isset($addons[$addonkey]) && !rex_addon::exists($addonkey)) {
 
         if ('published' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {
-                return reset($addon2['files'])['created'] <=> reset($addon1['files'])['created'];
+                return (reset($addon2['files'])['created'] ?? '') <=> (reset($addon1['files'])['created'] ?? '');
             });
         } elseif ('downloads' === $sortType) {
             uasort($addons, static function ($addon1, $addon2) {

@@ -142,7 +142,7 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
             }
 
             // Auch die Kategorie selbst kann Metafelder haben
-            $s .= ' OR `p`.`restrictions` LIKE "%|' . $catId . '|%"';
+            $s .= ' OR `p`.`restrictions` LIKE "%|' . (int) $catId . '|%"';
 
             $restrictionsCondition = 'AND (`p`.`restrictions` = "" OR `p`.`restrictions` IS NULL ' . $s . ')';
         }

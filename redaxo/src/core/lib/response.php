@@ -167,6 +167,7 @@ class rex_response
         session_write_close();
 
         if (!$filename) {
+            /** @psalm-taint-escape header */ // name of an existing file
             $filename = rex_path::basename($file);
         }
 
@@ -344,6 +345,7 @@ class rex_response
             header('Connection: close');
         }
 
+        /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // complete response body
         echo $content;
 
         if ($finish) {
@@ -588,6 +590,7 @@ class rex_response
             $str .= '; samesite=' . $sameSite;
         }
 
+        /** @psalm-suppress TaintedHeader */ // the value is rawurlencoded unless the caller requests a raw cookie
         header($str, false);
     }
 
@@ -634,7 +637,15 @@ class rex_response
             self::setStatus(self::HTTP_MOVED_PERMANENTLY);
             // the target is built from the Host header, so shared caches must not serve it to other clients
             self::sendCacheControl('private');
-            self::sendRedirect('https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+            /**
+             * Redirects to the same URL via https.
+             *
+             * @psalm-taint-escape redirect
+             * @psalm-taint-escape url_path
+             * @psalm-taint-escape url_component
+             */
+            $url = 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+            self::sendRedirect($url);
         }
     }
 }
