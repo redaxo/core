@@ -432,11 +432,15 @@ final class rex_media_service
             return null;
         }
 
+        // https://github.com/darylldoyle/svg-sanitizer/pull/132
+        $errorReporting = error_reporting(error_reporting() & ~E_DEPRECATED);
         try {
             $content = (new Sanitizer())->sanitize(rex_type::notNull(rex_file::get($path)));
         } catch (ValueError) {
             // svg-sanitize 1.1.0 throws instead of returning `false` for some malformed input
             $content = false;
+        } finally {
+            error_reporting($errorReporting);
         }
 
         if (false === $content) {
