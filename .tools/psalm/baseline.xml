@@ -4579,9 +4579,6 @@
     <InvalidFalsableReturnType>
       <code><![CDATA[string]]></code>
     </InvalidFalsableReturnType>
-    <MixedReturnStatement>
-      <code><![CDATA[null === $content ? $default : json_decode($content, true)]]></code>
-    </MixedReturnStatement>
     <PossiblyFalseArgument>
       <code><![CDATA[$tmpFile]]></code>
       <code><![CDATA[$tmpFile]]></code>
@@ -4589,7 +4586,6 @@
       <code><![CDATA[fileatime($srcfile)]]></code>
       <code><![CDATA[filemtime($srcfile)]]></code>
       <code><![CDATA[filesize($file)]]></code>
-      <code><![CDATA[json_encode($content)]]></code>
     </PossiblyFalseArgument>
   </file>
   <file src="redaxo/src/core/lib/util/finder.php">
