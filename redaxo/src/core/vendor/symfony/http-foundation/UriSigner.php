@@ -139,12 +139,12 @@ class UriSigner
         ksort($params, \SORT_STRING);
         $url['query'] = http_build_query($params, '', '&');
 
-        $scheme = isset($url['scheme']) ? $url['scheme'].'://' : '';
+        $scheme = isset($url['scheme']) ? $url['scheme'].'://' : (isset($url['host']) ? '//' : '');
         $host = $url['host'] ?? '';
         $port = isset($url['port']) ? ':'.$url['port'] : '';
         $user = $url['user'] ?? '';
         $pass = isset($url['pass']) ? ':'.$url['pass'] : '';
-        $pass = ($user || $pass) ? "$pass@" : '';
+        $pass = (isset($url['user']) || isset($url['pass'])) ? "$pass@" : '';
         $path = $url['path'] ?? '';
         $query = $url['query'] ? '?'.$url['query'] : '';
         $fragment = isset($url['fragment']) ? '#'.$url['fragment'] : '';
@@ -179,11 +179,33 @@ class UriSigner
         $params = [];
 
         if (isset($url['query'])) {
-            parse_str($url['query'], $params);
+            @parse_str($url['query'], $params);
         }
 
         if (!\is_string($hash = $params[$this->hashParameter] ?? null) || '' === $hash) {
             return self::STATUS_MISSING;
+        }
+
+        // parse_url() replaces control bytes with underscores. PHP preserves them in $_GET.
+        // Check using parse_url() because its C locale can differ from PCRE's.
+        $bytes = 'x'.str_replace('#', '', count_chars($uri, 3));
+        if ($bytes !== parse_url('?'.$bytes, \PHP_URL_QUERY)) {
+            return self::STATUS_INVALID;
+        }
+
+        // PHP rewrites names like "user.id" to "user_id". Reject these aliases,
+        // including aliases of the hash parameter, because sign() never emits them.
+        if (array_keys($params) !== array_keys(HeaderUtils::parseQuery(isset($url['query']) ? $url['query'] : ''))) {
+            return self::STATUS_INVALID;
+        }
+
+        // sign() writes one pair per value. PHP ignores some pairs, lets a later pair replace an earlier one
+        // and stops reading after max_input_vars pairs: none of those is hashed, while another reader of
+        // the same query string can take them into account.
+        $values = 0;
+        array_walk_recursive($params, static function () use (&$values) { ++$values; });
+        if ($values !== \count(preg_split('/['.preg_quote(\ini_get('arg_separator.input'), '/').']/', $url['query'], -1, \PREG_SPLIT_NO_EMPTY))) {
+            return self::STATUS_INVALID;
         }
 
         unset($params[$this->hashParameter]);

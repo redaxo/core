@@ -34,7 +34,7 @@ class rex_effect_header extends rex_effect_abstract
         $disposition .= '; filename="' . rex_path::basename($this->media->getMediaFilename()) . '"';
 
         if ('originalname' == $this->params['filename']) {
-            $disposition .= "; filename*=utf-8''" . rawurldecode(rex_media::get($this->media->getMediaFilename())->getOriginalFileName());
+            $disposition .= "; filename*=utf-8''" . rawurlencode(rex_media::get($this->media->getMediaFilename())->getOriginalFileName());
         }
 
         if ('noindex' === ($this->params['index'] ?? null)) {

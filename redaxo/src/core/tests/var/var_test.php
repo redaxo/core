@@ -199,6 +199,6 @@ c', "a\nb\nc"],
             'abc \'de\' "fg" \\ ' . "\n" . 'h' . "\r\n" . 'i'
             EOD;
 
-        $this->assertEquals($expected, rex_var_test_var::quote($string));
+        $this->assertSame($expected, rex_var_test_var::quote($string));
     }
 }

@@ -48,8 +48,8 @@ final class rex_category_test extends TestCase
         /** @psalm-suppress UndefinedPropertyAssignment */
         $instance->cat_foo = 'teststring'; // @phpstan-ignore-line
 
-        self::assertEquals('teststring', $instance->getValue('foo'));
-        self::assertEquals('teststring', $instance->getValue('cat_foo'));
+        self::assertSame('teststring', $instance->getValue('foo'));
+        self::assertSame('teststring', $instance->getValue('cat_foo'));
 
         self::assertNull($instance->getValue('bar'));
         self::assertNull($instance->getValue('cat_bar'));

@@ -43,7 +43,7 @@ class rex_install_webservice
             if ($response->isOk()) {
                 $data = json_decode($response->getBody(), true);
                 if (isset($data['error']) && is_string($data['error'])) {
-                    $error = rex_i18n::msg('install_webservice_error') . '<br />' . $data['error'];
+                    $error = rex_i18n::msg('install_webservice_error') . '<br />' . rex_escape($data['error']);
                 } elseif (is_array($data)) {
                     self::setCache($path, $data);
                     return $data;
@@ -118,7 +118,7 @@ class rex_install_webservice
                 if (!isset($data['error']) || !is_string($data['error'])) {
                     return;
                 }
-                $error = rex_i18n::msg('install_webservice_error') . '<br />' . $data['error'];
+                $error = rex_i18n::msg('install_webservice_error') . '<br />' . rex_escape((string) $data['error']);
             }
         } catch (rex_socket_exception $e) {
             rex_logger::logException($e);
@@ -152,7 +152,7 @@ class rex_install_webservice
                 if (!isset($data['error']) || !is_string($data['error'])) {
                     return;
                 }
-                $error = rex_i18n::msg('install_webservice_error') . '<br />' . $data['error'];
+                $error = rex_i18n::msg('install_webservice_error') . '<br />' . rex_escape((string) $data['error']);
             }
         } catch (rex_socket_exception $e) {
             rex_logger::logException($e);

@@ -1,6 +1,14 @@
 Changelog
 =========
 
+Version 1.4.1 – 07.12.2026
+--------------------------
+
+### Bugfixes
+
+* Konsolenbefehle mit Argumenten oder Optionen, die mehrere Werte annehmen, lösten eine „Array to string conversion“-Warnung aus; außerdem wurden Werte mit dem Standard aller statt der jeweils eigenen Option verglichen (@skerbis)
+
+
 Version 1.3.2 – 07.04.2024
 --------------------------
 

@@ -26,8 +26,8 @@ final class rex_media_test extends TestCase
         /** @psalm-suppress UndefinedPropertyAssignment */
         $media->med_foo = 'teststring'; // @phpstan-ignore-line
 
-        self::assertEquals('teststring', $media->getValue('med_foo'));
-        self::assertEquals('teststring', $media->getValue('foo'));
+        self::assertSame('teststring', $media->getValue('med_foo'));
+        self::assertSame('teststring', $media->getValue('foo'));
 
         self::assertNull($media->getValue('bar'));
         self::assertNull($media->getValue('med_bar'));

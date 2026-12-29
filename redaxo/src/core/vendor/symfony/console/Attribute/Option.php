@@ -150,11 +150,17 @@ class Option
         }
 
         if (is_subclass_of($this->typeName, \BackedEnum::class) && (\is_string($value) || \is_int($value))) {
-            return $this->typeName::tryFrom($value) ?? throw InvalidOptionException::fromEnumValue($this->name, $value, $this->suggestedValues);
+            return Argument::resolveBackedEnum($this->typeName, $value) ?? throw InvalidOptionException::fromEnumValue($this->name, $value, $this->suggestedValues);
         }
 
-        if (\is_string($value) && \in_array($this->typeName, ['int', 'float'], true) && !is_numeric($value)) {
-            throw InvalidOptionException::fromInvalidType($this->name, $value, $this->typeName);
+        $expectedType = match ($this->typeName) {
+            'int', 'bool|int' => 'int',
+            'float', 'bool|float' => 'float',
+            default => null,
+        };
+
+        if (\is_string($value) && (('int' === $expectedType && null === Argument::toInt($value)) || ('float' === $expectedType && !is_numeric($value)))) {
+            throw InvalidOptionException::fromInvalidType($this->name, $value, $expectedType);
         }
 
         if ('array' === $this->typeName && $this->allowNull && [] === $value) {
