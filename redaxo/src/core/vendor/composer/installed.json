@@ -1319,29 +1319,29 @@
         },
         {
             "name": "voku/anti-xss",
-            "version": "4.2.1",
-            "version_normalized": "4.2.1.0",
+            "version": "4.2.5",
+            "version_normalized": "4.2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/voku/anti-xss.git",
-                "reference": "40a0113c68424a9f9e40cf0274cbbc0037e49d64"
+                "reference": "1410cad9aaf018e86b3734d0cbdf70d9b4432c55"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/voku/anti-xss/zipball/40a0113c68424a9f9e40cf0274cbbc0037e49d64",
-                "reference": "40a0113c68424a9f9e40cf0274cbbc0037e49d64",
+                "url": "https://api.github.com/repos/voku/anti-xss/zipball/1410cad9aaf018e86b3734d0cbdf70d9b4432c55",
+                "reference": "1410cad9aaf018e86b3734d0cbdf70d9b4432c55",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.1.0",
-                "voku/portable-ascii": "^3.0",
+                "voku/portable-ascii": "^2.1.2 || ^3.0",
                 "voku/portable-utf8": "^7.0"
             },
             "require-dev": {
                 "phpunit/phpunit": "~7.0 || ~8.0 || ~9.0 || ~10.0 || ~11.0 || ~12.0"
             },
-            "time": "2026-12-18T11:03:34+00:00",
-            "published-time": "2026-12-18T11:11:35+00:00",
+            "time": "2026-12-27T16:43:31+00:00",
+            "published-time": "2026-12-27T19:12:59+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -1379,7 +1379,7 @@
             ],
             "support": {
                 "issues": "https://github.com/voku/anti-xss/issues",
-                "source": "https://github.com/voku/anti-xss/tree/4.2.1"
+                "source": "https://github.com/voku/anti-xss/tree/4.2.5"
             },
             "funding": [
                 {
@@ -1407,22 +1407,22 @@
         },
         {
             "name": "voku/portable-ascii",
-            "version": "3.0.1",
-            "version_normalized": "3.0.1.0",
+            "version": "3.1.6",
+            "version_normalized": "3.1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/voku/portable-ascii.git",
-                "reference": "5fe67d27cbdce851c9b6a362ea011cad78654a85"
+                "reference": "4a9461d70717925e7b374f7a50dd0398afdac64a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/voku/portable-ascii/zipball/5fe67d27cbdce851c9b6a362ea011cad78654a85",
-                "reference": "5fe67d27cbdce851c9b6a362ea011cad78654a85",
+                "url": "https://api.github.com/repos/voku/portable-ascii/zipball/4a9461d70717925e7b374f7a50dd0398afdac64a",
+                "reference": "4a9461d70717925e7b374f7a50dd0398afdac64a",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.1.0",
-                "voku/portable-ascii-mapping-data": "^1.0"
+                "voku/portable-ascii-mapping-data": "^1.0.2"
             },
             "require-dev": {
                 "phpunit/phpunit": "~7.5 || ~8.5 || ~9.6 || ~10.5 || ~11.5"
@@ -1430,8 +1430,8 @@
             "suggest": {
                 "ext-intl": "Use Intl for transliterator_transliterate() support"
             },
-            "time": "2026-12-18T11:03:29+00:00",
-            "published-time": "2026-12-18T11:07:23+00:00",
+            "time": "2026-12-27T12:03:19+00:00",
+            "published-time": "2026-12-27T12:22:14+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1458,7 +1458,7 @@
             ],
             "support": {
                 "issues": "https://github.com/voku/portable-ascii/issues",
-                "source": "https://github.com/voku/portable-ascii/tree/3.0.1"
+                "source": "https://github.com/voku/portable-ascii/tree/3.1.6"
             },
             "funding": [
                 {
@@ -1486,17 +1486,17 @@
         },
         {
             "name": "voku/portable-utf8",
-            "version": "7.0.0",
-            "version_normalized": "7.0.0.0",
+            "version": "7.2.5",
+            "version_normalized": "7.2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/voku/portable-utf8.git",
-                "reference": "8853e2d7e4ecc7aa8f7ad5a9be99f4a1a105aaef"
+                "reference": "bff1484676f1ddf8045da6468a6892d894e996af"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/voku/portable-utf8/zipball/8853e2d7e4ecc7aa8f7ad5a9be99f4a1a105aaef",
-                "reference": "8853e2d7e4ecc7aa8f7ad5a9be99f4a1a105aaef",
+                "url": "https://api.github.com/repos/voku/portable-utf8/zipball/bff1484676f1ddf8045da6468a6892d894e996af",
+                "reference": "bff1484676f1ddf8045da6468a6892d894e996af",
                 "shasum": ""
             },
             "require": {
@@ -1506,7 +1506,7 @@
                 "symfony/polyfill-intl-normalizer": "~1.0",
                 "symfony/polyfill-mbstring": "~1.0",
                 "symfony/polyfill-php72": "~1.0",
-                "voku/portable-ascii": "^3.0",
+                "voku/portable-ascii": "^2.1.2 || ^3.0",
                 "voku/portable-utf8-emoji-data": "^1.1"
             },
             "require-dev": {
@@ -1520,8 +1520,8 @@
                 "ext-json": "Use JSON for string detection",
                 "ext-mbstring": "Use Mbstring for best performance"
             },
-            "time": "2026-12-17T11:14:41+00:00",
-            "published-time": "2026-12-17T11:17:28+00:00",
+            "time": "2026-12-27T15:47:50+00:00",
+            "published-time": "2026-12-27T16:39:40+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1562,7 +1562,7 @@
             ],
             "support": {
                 "issues": "https://github.com/voku/portable-utf8/issues",
-                "source": "https://github.com/voku/portable-utf8/tree/7.0.0"
+                "source": "https://github.com/voku/portable-utf8/tree/7.2.5"
             },
             "funding": [
                 {
