@@ -328,6 +328,11 @@ class rex_api_install_core_update extends rex_api_function
         }
     }
 
+    /**
+     * @template T of rex_package
+     * @param T $package
+     * @param rex_package_manager<T> $manager
+     */
     private function messageFromPackage(rex_package $package, rex_package_manager $manager): string
     {
         return rex_i18n::msg('install_warning_message_from_' . $package->getType(), $package->getPackageId()) . ' ' . $manager->getMessage();

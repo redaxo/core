@@ -114,7 +114,10 @@ class rex_form_prio_element extends rex_form_select_element
         return parent::formatElement();
     }
 
-    /** @return void */
+    /**
+     * @param rex_extension_point<*> $ep
+     * @return void
+     */
     public function organizePriorities(rex_extension_point $ep)
     {
         if ($this->table->equals($ep->getParam('form'))) {

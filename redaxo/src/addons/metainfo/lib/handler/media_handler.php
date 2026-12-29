@@ -12,8 +12,8 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
     /**
      * Extension to check whether the given media is still in use.
      *
+     * @param rex_extension_point<list<string>> $ep
      * @throws rex_exception
-     *
      * @return list<string>
      */
     public static function isMediaInUse(rex_extension_point $ep)
@@ -177,6 +177,7 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
         return $field;
     }
 
+    /** @param rex_extension_point<*> $ep */
     public function extendForm(rex_extension_point $ep)
     {
         $params = $ep->getParams();

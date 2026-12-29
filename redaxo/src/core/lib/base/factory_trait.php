@@ -35,7 +35,6 @@ trait rex_factory_trait
      * Sets the class for the factory.
      *
      * @param class-string<static> $subclass Classname
-     * @psalm-param class-string<self> $subclass https://github.com/vimeo/psalm/issues/5535
      *
      * @throws InvalidArgumentException
      * @return void

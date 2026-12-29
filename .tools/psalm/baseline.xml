@@ -1534,16 +1534,9 @@
       <code><![CDATA[['filename' => $params['filename']]]]></code>
       <code><![CDATA[['mediaid' => $params['id']]]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayAssignment>
-      <code><![CDATA[$warning[]]]></code>
-      <code><![CDATA[$warning[]]]></code>
-      <code><![CDATA[$warning[]]]></code>
-      <code><![CDATA[$warning[]]]></code>
-    </MixedArrayAssignment>
     <MixedAssignment>
       <code><![CDATA[$catId]]></code>
       <code><![CDATA[$params['activeItem']]]></code>
-      <code><![CDATA[$warning]]></code>
     </MixedAssignment>
     <MixedMethodCall>
       <code><![CDATA[getValue]]></code>
@@ -1551,10 +1544,6 @@
     <MixedOperand>
       <code><![CDATA[$ep->getSubject()]]></code>
     </MixedOperand>
-    <MixedReturnStatement>
-      <code><![CDATA[$warning]]></code>
-      <code><![CDATA[$warning]]></code>
-    </MixedReturnStatement>
     <PossiblyNullOperand>
       <code><![CDATA[$sql->getValue('type_id')]]></code>
     </PossiblyNullOperand>
