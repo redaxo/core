@@ -260,7 +260,7 @@ class rex_mailer extends PHPMailer
         // Start - generate mail body
         // the styles are added to the html body only, so they don't end up in the plain text body
         $mailStyle = '<style nonce="' . rex_response::getNonce() . '"> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
-        $mailBody = '<h2>Error protocol for: ' . rex_escape(rex::getServerName()) . '</h2>';
+        $mailBody = '<h2>Error protocol for: ' . rex_escape(rex::getServerName()) . '</h2>' . "\n";
         $mailBody .= '<table>';
         $mailBody .= '    <thead>';
         $mailBody .= '        <tr>';
@@ -270,7 +270,7 @@ class rex_mailer extends PHPMailer
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_file') . '</th>';
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_line') . '</th>';
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_url') . '</th>';
-        $mailBody .= '        </tr>';
+        $mailBody .= '        </tr>' . "\n";
         $mailBody .= '    </thead>';
         $mailBody .= '    <tbody>';
 
@@ -296,14 +296,13 @@ class rex_mailer extends PHPMailer
             }
 
             $mailBody .= '        <tr' . $style . '>';
-            // the log entries contain input of visitors (e.g. the url), so they are escaped
             $mailBody .= '            <td>' . rex_escape($time) . '</td>';
             $mailBody .= '            <td>' . rex_escape($type) . '</td>';
             $mailBody .= '            <td>' . rex_escape(mb_substr($message, 0, 128)) . '</td>';
             $mailBody .= '            <td>' . rex_escape($file) . '</td>';
             $mailBody .= '            <td>' . rex_escape($line) . '</td>';
             $mailBody .= '            <td>' . rex_escape($url) . '</td>';
-            $mailBody .= '        </tr>';
+            $mailBody .= '        </tr>' . "\n";
 
             if ($errorCount >= $maxErrors) {
                 break;
