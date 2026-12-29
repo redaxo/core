@@ -29,7 +29,7 @@ jobs:
                         db-image: 'mysql:5.7'
                     -   php-version: '8.5'
                         db-image: 'mysql:8.0'
-                    -   php-version: '8.5'
+                    -   php-version: '8.6'
                         db-image: 'mysql:8.4'
                     -   php-version: '8.7'
                         db-image: 'mysql:latest'
