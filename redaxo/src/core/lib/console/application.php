@@ -102,16 +102,29 @@ class rex_console_application extends Application
     {
         $io = new SymfonyStyle($input, $output);
 
-        if (function_exists('posix_getuid')) {
-            $currentuser = posix_getpwuid(posix_getuid());
-            $webuser = posix_getpwuid(fileowner(rex_path::backend()));
-            if ($currentuser['name'] !== $webuser['name']) {
-                $io->warning([
-                    'Current user: ' . $currentuser['name'] . "\nOwner of redaxo: " . $webuser['name'],
-                    'Running the console with a different user might cause unexpected side-effects.',
-                ]);
-                return false;
-            }
+        // shared hosts often disable single posix functions (e.g. posix_getpwuid) while others stay available
+        if (!function_exists('posix_getuid') || !function_exists('posix_getpwuid')) {
+            return true;
+        }
+
+        $owner = fileowner(rex_path::backend());
+        if (false === $owner) {
+            return true;
+        }
+
+        // false for a uid without passwd entry (e.g. container volumes owned by a host user)
+        $currentuser = posix_getpwuid(posix_getuid());
+        $webuser = posix_getpwuid($owner);
+        if (false === $currentuser || false === $webuser) {
+            return true;
+        }
+
+        if ($currentuser['name'] !== $webuser['name']) {
+            $io->warning([
+                'Current user: ' . $currentuser['name'] . "\nOwner of redaxo: " . $webuser['name'],
+                'Running the console with a different user might cause unexpected side-effects.',
+            ]);
+            return false;
         }
 
         return true;

@@ -250,13 +250,18 @@ class rex_mailer extends PHPMailer
     public static function errorMail(): void
     {
         $addon = rex_addon::get('phpmailer');
-        $logFile = rex_path::log('system.log');
+        $logFile = rex_logger::getPath();
         $lastSendTime = (int) $addon->getConfig('last_log_file_send_time', 0);
         $lastErrors = (string) $addon->getConfig('last_errors', '');
         $currentErrors = '';
 
-        // Check if the log file has content
-        if (!filesize($logFile)) {
+        // At most one mail per interval: return before the log file is read
+        if (time() - $lastSendTime < (int) $addon->getConfig('errormail')) {
+            return;
+        }
+
+        // Check if the log file has content and was changed since the last mail
+        if (!is_file($logFile) || !filesize($logFile) || filemtime($logFile) < $lastSendTime) {
             return;
         }
 
@@ -264,8 +269,9 @@ class rex_mailer extends PHPMailer
         $logevent = false;
 
         // Start - generate mail body
-        $mailBody = '<h2>Error protocol for: ' . rex::getServerName() . '</h2>';
-        $mailBody .= '<style nonce="' . rex_response::getNonce() . '"> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
+        // the styles are added to the html body only, so they don't end up in the plain text body
+        $mailStyle = '<style nonce="' . rex_response::getNonce() . '"> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
+        $mailBody = '<h2>Error protocol for: ' . rex_escape(rex::getServerName()) . '</h2>' . "\n";
         $mailBody .= '<table>';
         $mailBody .= '    <thead>';
         $mailBody .= '        <tr>';
@@ -275,7 +281,7 @@ class rex_mailer extends PHPMailer
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_file') . '</th>';
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_line') . '</th>';
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_url') . '</th>';
-        $mailBody .= '        </tr>';
+        $mailBody .= '        </tr>' . "\n";
         $mailBody .= '    </thead>';
         $mailBody .= '    <tbody>';
 
@@ -301,13 +307,13 @@ class rex_mailer extends PHPMailer
             }
 
             $mailBody .= '        <tr' . $style . '>';
-            $mailBody .= '            <td>' . $time . '</td>';
-            $mailBody .= '            <td>' . $type . '</td>';
-            $mailBody .= '            <td>' . substr($message, 0, 128) . '</td>';
-            $mailBody .= '            <td>' . $file . '</td>';
-            $mailBody .= '            <td>' . $line . '</td>';
-            $mailBody .= '            <td>' . $url . '</td>';
-            $mailBody .= '        </tr>';
+            $mailBody .= '            <td>' . rex_escape($time) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($type) . '</td>';
+            $mailBody .= '            <td>' . rex_escape(mb_substr($message, 0, 128)) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($file) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($line) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($url) . '</td>';
+            $mailBody .= '        </tr>' . "\n";
 
             if ($errorCount >= $maxErrors) {
                 break;
@@ -325,19 +331,16 @@ class rex_mailer extends PHPMailer
         // Create hash of current errors
         $currentErrorsHash = md5($currentErrors);
 
-        // Combine time-based and content-based checks
-        $timeSinceLastSend = time() - $lastSendTime;
-        $errorMailInterval = (int) $addon->getConfig('errormail');
-
-        if ($timeSinceLastSend < $errorMailInterval && $currentErrorsHash === $lastErrors) {
+        // Errors already sent with the last mail
+        if ($currentErrorsHash === $lastErrors) {
             return;
         }
 
         // Send email
         $mail = new self();
         $mail->Subject = rex::getServerName() . ' - Error Report';
-        $mail->Body = $mailBody;
-        $mail->AltBody = strip_tags($mailBody);
+        $mail->Body = $mailStyle . $mailBody;
+        $mail->AltBody = html_entity_decode(strip_tags($mailBody), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $mail->FromName = 'REDAXO Error Report';
         $mail->addAddress(rex::getErrorEmail());
 

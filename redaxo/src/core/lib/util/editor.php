@@ -109,7 +109,7 @@ class rex_editor
     {
         $supportedEditors = $this->getSupportedEditors();
 
-        $editor = array_key_exists('editor', $_COOKIE) ? $_COOKIE['editor'] : rex::getProperty('editor');
+        $editor = is_string($_COOKIE['editor'] ?? null) ? $_COOKIE['editor'] : rex::getProperty('editor');
 
         if (null !== $editor && array_key_exists($editor, $supportedEditors)) {
             return $editor;
@@ -120,7 +120,7 @@ class rex_editor
 
     public function getBasepath(): ?string
     {
-        $path = array_key_exists('editor_basepath', $_COOKIE) ? $_COOKIE['editor_basepath'] : rex::getProperty('editor_basepath');
+        $path = is_string($_COOKIE['editor_basepath'] ?? null) ? $_COOKIE['editor_basepath'] : rex::getProperty('editor_basepath');
 
         return $path ? rtrim($path, '\\/') . DIRECTORY_SEPARATOR : null;
     }

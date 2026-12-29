@@ -2,13 +2,15 @@ name: Visual Regression Testing
 
 on:
     push:
-        branches: [temp]
+        branches: [temp, 5.x, 6.x]
     pull_request:
         types: [opened, synchronize, reopened, ready_for_review]
     repository_dispatch:
         types: [visual-tests-command] # triggered by /visual-tests PR comment
 
 env:
+    # Pushes to the base branches only warm the caches, PRs can only restore the caches of their base branch.
+    warm_cache_only: ${{ github.event_name == 'push' && github.ref != 'refs/heads/temp' && 1 || 0 }}
     writable: ${{ (github.event_name == 'repository_dispatch' || github.ref == 'refs/heads/temp' || github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') && 1 || 0 }}
 
 permissions:
@@ -42,6 +44,7 @@ jobs:
                 with:
                     ref: ${{ github.head_ref }}
                     token: ${{ secrets.BOT_TOKEN }}
+                    fetch-depth: 3 # for the screenshot commit limit
             -   name: Checkout fork
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: env.writable == 0
@@ -52,9 +55,15 @@ jobs:
                     token: ${{ secrets.BOT_TOKEN }}
                     repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
                     ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    fetch-depth: 3 # for the screenshot commit limit
+
+            # Started without waiting, it comes up while the dependencies install
+            -   name: Start MySQL
+                if: env.warm_cache_only == 0
+                run: sudo systemctl start mysql.service --no-block
 
             -   name: Setup nodejs
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+                uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
                 with:
                     node-version: 23
                     cache: npm
@@ -69,12 +78,14 @@ jobs:
                 with:
                     path: ~/.cache/ms-playwright
                     key: playwright-${{ hashFiles('package.json') }}
+                    lookup-only: ${{ env.warm_cache_only == 1 }}
             -   name: Install Playwright browsers binaries if cache missed
                 run: npx playwright install chromium --with-deps
                 if: steps.playwright-cache.outputs.cache-hit != 'true'
 
             -   name: Setup PHP
-                uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+                if: env.warm_cache_only == 0
+                uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
                 with:
                     php-version: '8.5'
                     ini-values: 'error_reporting=E_ALL, display_errors=On, display_startup_errors=On'
@@ -82,21 +93,27 @@ jobs:
                     coverage: none # disable xdebug, pcov
                     tools: cs2pr
 
+            -   name: Wait for MySQL
+                if: env.warm_cache_only == 0
+                run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
+
             -   name: Init database
+                if: env.warm_cache_only == 0
                 run: |
-                    sudo systemctl start mysql.service
                     mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
                     php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
                     php redaxo/bin/console config:set --type boolean debug.enabled true -v
                     php redaxo/bin/console config:set --type boolean debug.throw_always_exception true -v
 
             -   name: Import mock data
+                if: env.warm_cache_only == 0
                 run: |
                     mkdir -p $GITHUB_WORKSPACE/redaxo/data/addons/backup && cp -r .tools/visual-tests/fixtures/initial-content.sql $GITHUB_WORKSPACE/redaxo/data/addons/backup/
                     cp -r .tools/visual-tests/fixtures/media/* $GITHUB_WORKSPACE/media/
                     cp -f .tools/visual-tests/fixtures/README.md $GITHUB_WORKSPACE/redaxo/src/addons/project/README.de.md
                     php redaxo/bin/console setup:run -n --lang=de_de --db-password=root --db-setup=import --db-import=initial-content --admin-username=myusername --admin-password=mypassword --ansi -v
             -   name: Install packages
+                if: env.warm_cache_only == 0
                 run: |
                     php redaxo/bin/console package:install phpmailer --ansi -v
                     php redaxo/bin/console package:install cronjob --ansi -v
@@ -107,6 +124,7 @@ jobs:
                     php redaxo/bin/console package:install structure/version --ansi -v
 
             -   name: Start php server
+                if: env.warm_cache_only == 0
                 run: |
                     cat <<EOF > router.php
                     <?php
@@ -116,6 +134,7 @@ jobs:
                     PHP_CLI_SERVER_WORKERS=4 php -S localhost:8080 router.php &
 
             -   name: Take screenshots (differential)
+                if: env.warm_cache_only == 0
                 run: |
                     php redaxo/bin/console config:set setup true -t boolean --ansi -v
                     php redaxo/bin/console cache:clear --ansi -v
@@ -126,9 +145,21 @@ jobs:
                     git add .tools/visual-tests/screenshots/
                     git diff --cached --exit-code --name-only .tools/visual-tests/screenshots/
 
-            -   name: Commit changed files
-                uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7.2.0
+            # Stops endless commit loops when screenshots are not deterministic: after three screenshot commits in a row
+            # the job only fails, until another commit resets the streak.
+            -   name: Check screenshot commit limit
+                id: commit-limit
                 if: failure() && env.writable == 1
+                run: |
+                    streak=$(git log -3 --format='%cn|%s' | awk '$0 != "rex-bot|test: update screenshots" { exit } { n++ } END { print n + 0 }')
+                    if [ "$streak" -ge 3 ]; then
+                        echo "::error::Screenshots still differ after $streak screenshot commits in a row, not committing again. Probably the screenshots are not deterministic."
+                        echo "reached=1" >> "$GITHUB_OUTPUT"
+                    fi
+
+            -   name: Commit changed files
+                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+                if: failure() && env.writable == 1 && steps.commit-limit.outputs.reached != 1
                 with:
                     commit_message: 'test: update screenshots'
                     commit_user_name: rex-bot
@@ -141,10 +172,3 @@ jobs:
                 env:
                     GH_TOKEN: ${{ secrets.BOT_TOKEN }}
                 run: gh pr merge --disable-auto "${{ github.event.pull_request.number || github.event.client_payload.pull_request.number }}"
-
-            -   name: Remove automerge label
-                uses: actions-ecosystem/action-remove-labels@2ce5d41b4b6aa8503e285553f75ed56e0a40bae0 # v1.3.0
-                if: failure() && env.writable == 1
-                with:
-                    github_token: ${{ secrets.BOT_TOKEN }}
-                    labels: automerge

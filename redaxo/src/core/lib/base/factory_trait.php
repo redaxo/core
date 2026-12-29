@@ -57,6 +57,7 @@ trait rex_factory_trait
      * Returns the class for the factory. In case no factory is defined the late static binding class is returned.
      *
      * @return class-string<static>
+     * @phpstan-impure
      */
     public static function getFactoryClass()
     {
@@ -68,6 +69,7 @@ trait rex_factory_trait
      * Returns the explicitly set factory class, otherwise null.
      *
      * @return class-string<static>|null
+     * @phpstan-impure
      */
     public static function getExplicitFactoryClass(): ?string
     {
@@ -79,6 +81,7 @@ trait rex_factory_trait
      * Returns if the class has a custom factory class.
      *
      * @return bool
+     * @phpstan-impure
      */
     public static function hasFactoryClass()
     {

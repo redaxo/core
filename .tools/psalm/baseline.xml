@@ -682,10 +682,6 @@
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
     </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$data['error']]]></code>
-      <code><![CDATA[$data['error']]]></code>
-    </MixedOperand>
   </file>
   <file src="redaxo/src/addons/install/pages/packages.add.php">
     <MixedArgument>
@@ -3806,13 +3802,6 @@
     </MixedAssignment>
   </file>
   <file src="redaxo/src/core/lib/console/application.php">
-    <PossiblyFalseArgument>
-      <code><![CDATA[fileowner(rex_path::backend())]]></code>
-    </PossiblyFalseArgument>
-    <PossiblyInvalidArrayAccess>
-      <code><![CDATA[$currentuser['name']]]></code>
-      <code><![CDATA[$webuser['name']]]></code>
-    </PossiblyInvalidArrayAccess>
     <PossiblyNullReference>
       <code><![CDATA[boot]]></code>
     </PossiblyNullReference>
@@ -3840,9 +3829,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$propertyKey]]></code>
     </ArgumentTypeCoercion>
-    <MixedArgument>
-      <code><![CDATA[$config]]></code>
-    </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$config]]></code>
       <code><![CDATA[$config]]></code>
@@ -4958,14 +4944,6 @@
       <code><![CDATA[$filename]]></code>
       <code><![CDATA[$pattern]]></code>
     </MixedArgument>
-    <MixedArrayAssignment>
-      <code><![CDATA[$this->$var[]]]></code>
-      <code><![CDATA[$this->$var[]]]></code>
-    </MixedArrayAssignment>
-    <MixedOperand>
-      <code><![CDATA[$this->$var]]></code>
-      <code><![CDATA[$this->$var]]></code>
-    </MixedOperand>
   </file>
   <file src="redaxo/src/core/lib/util/formatter.php">
     <FalsableReturnStatement>
@@ -5631,9 +5609,6 @@
     </PossiblyFalseArgument>
   </file>
   <file src="redaxo/src/core/tests/util/socket_test.php">
-    <MixedAssignment>
-      <code><![CDATA[$result]]></code>
-    </MixedAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[$stream]]></code>
       <code><![CDATA[$stream]]></code>

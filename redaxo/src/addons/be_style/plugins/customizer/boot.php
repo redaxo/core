@@ -24,7 +24,7 @@ if (rex::isBackend() && 'css' == rex_request('codemirror_output', 'string', ''))
     if ('' != rex_request('themes', 'string', '')) {
         $themes = explode(',', rex_request('themes', 'string', ''));
         foreach ($themes as $theme) {
-            if (preg_match('/[a-z0-9\._-]+/i', $theme)) {
+            if (preg_match('/^[a-z0-9._-]+$/iD', $theme)) {
                 $filenames[] = $plugin->getAssetsUrl('vendor/codemirror/theme/' . $theme . '.css');
             }
         }
@@ -134,8 +134,8 @@ if (rex::isBackend() && rex::getUser()) {
         // JsProperty Codemirror-Options
         rex_view::setJsProperty('customizer_codemirror_options', str_replace(["\n", "\r"], '', trim($config['codemirror-options'] ?? '')));
         // JsProperty JS/CSS-Buster
-        $mtimejs = filemtime($plugin->getAssetsUrl('vendor/codemirror/codemirror.min.js'));
-        $mtimecss = filemtime($plugin->getAssetsUrl('vendor/codemirror/codemirror.min.css'));
+        $mtimejs = (string) filemtime($plugin->getAssetsPath('vendor/codemirror/codemirror.min.js'));
+        $mtimecss = (string) filemtime($plugin->getAssetsPath('vendor/codemirror/codemirror.min.css'));
         if (isset($_SESSION['codemirror_reload'])) {
             $mtimejs .= $_SESSION['codemirror_reload'];
             $mtimecss .= $_SESSION['codemirror_reload'];

@@ -12,7 +12,7 @@ final class rex_config_test extends TestCase
         self::assertFalse(rex_config::remove('test-ns', 'mykey'), 'remove() returns false when deleting non-existing key');
         self::assertSame([], rex_config::get('test-ns'), 'get() returns empty array when getting empty namespace');
         self::assertNull(rex_config::get('test-ns', 'mykey'), 'get() returns null when getting non-existing key');
-        self::assertEquals('defaultReturn', rex_config::get('test-ns', 'mykey', 'defaultReturn'), 'get returns the given default');
+        self::assertSame('defaultReturn', rex_config::get('test-ns', 'mykey', 'defaultReturn'), 'get returns the given default');
     }
 
     public function testSetGetRemoveConfig(): void
@@ -24,15 +24,15 @@ final class rex_config_test extends TestCase
         self::assertTrue(rex_config::has('test-ns'), 'namespace exists after setting a value');
         self::assertTrue(rex_config::has('test-ns', 'mykey1'), 'the key itself exists');
 
-        self::assertEquals(['mykey1' => 'myvalA', 'mykey2' => 'myvalB', 'mykey3' => 'myvalC'], rex_config::get('test-ns'), 'get() returns array of stored values');
-        self::assertEquals('myvalA', rex_config::get('test-ns', 'mykey1'), 'get() returns the stored value');
+        self::assertSame(['mykey1' => 'myvalA', 'mykey2' => 'myvalB', 'mykey3' => 'myvalC'], rex_config::get('test-ns'), 'get() returns array of stored values');
+        self::assertSame('myvalA', rex_config::get('test-ns', 'mykey1'), 'get() returns the stored value');
 
         self::assertTrue(rex_config::set('test-ns', 'mykey1', 'myval1'), 'set() returns true, when config already exists');
         self::assertTrue(rex_config::set('test-ns', ['mykey4' => 'myval4', 'mykey2' => 'myval2', 'mykey5' => 'myval5']), 'set() returns true, when config already exists');
 
         $arr = rex_config::get('test-ns');
         rex_config::set('test-ns', $arr);
-        self::assertEquals($arr, rex_config::get('test-ns'), 'set($ns, get($ns)) is idempotent');
+        self::assertSame($arr, rex_config::get('test-ns'), 'set($ns, get($ns)) is idempotent');
 
         self::assertTrue(rex_config::remove('test-ns', 'mykey1'), 'remove() returns true, when deleting an existing key');
         rex_config::remove('test-ns', 'mykey2');

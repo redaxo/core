@@ -130,11 +130,10 @@ class rex_finder implements IteratorAggregate, Countable
      */
     public function ignoreFiles($glob, $recursive = true)
     {
-        $var = $recursive ? 'ignoreFilesRecursive' : 'ignoreFiles';
-        if (is_array($glob)) {
-            $this->$var += $glob;
+        if ($recursive) {
+            $this->ignoreFilesRecursive = array_merge($this->ignoreFilesRecursive, (array) $glob);
         } else {
-            $this->$var[] = $glob;
+            $this->ignoreFiles = array_merge($this->ignoreFiles, (array) $glob);
         }
 
         return $this;
@@ -150,11 +149,10 @@ class rex_finder implements IteratorAggregate, Countable
      */
     public function ignoreDirs($glob, $recursive = true)
     {
-        $var = $recursive ? 'ignoreDirsRecursive' : 'ignoreDirs';
-        if (is_array($glob)) {
-            $this->$var += $glob;
+        if ($recursive) {
+            $this->ignoreDirsRecursive = array_merge($this->ignoreDirsRecursive, (array) $glob);
         } else {
-            $this->$var[] = $glob;
+            $this->ignoreDirs = array_merge($this->ignoreDirs, (array) $glob);
         }
 
         return $this;

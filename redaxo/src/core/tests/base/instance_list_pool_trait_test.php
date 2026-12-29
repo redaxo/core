@@ -42,7 +42,7 @@ final class rex_instance_list_pool_trait_test extends TestCase
             rex_test_instance_list_pool::get(2),
         ];
         self::assertEquals($expected, rex_test_instance_list_pool::getInstanceList(2, rex_test_instance_list_pool::get(...), function ($id) {
-            $this->assertEquals(2, $id);
+            $this->assertSame(2, $id);
             return [1, 2];
         }), 'getInstance returns array of instances');
 
@@ -51,8 +51,8 @@ final class rex_instance_list_pool_trait_test extends TestCase
         });
 
         rex_test_instance_list_pool::getInstanceList([3, 'test'], rex_test_instance_list_pool::get(...), function ($key1, $key2): array {
-            $this->assertEquals(3, $key1, 'getInstanceList passes key array as arguments to callback');
-            $this->assertEquals('test', $key2, 'getInstanceList passes key array as arguments to callback');
+            $this->assertSame(3, $key1, 'getInstanceList passes key array as arguments to callback');
+            $this->assertSame('test', $key2, 'getInstanceList passes key array as arguments to callback');
 
             return [];
         });
@@ -60,8 +60,8 @@ final class rex_instance_list_pool_trait_test extends TestCase
         rex_test_instance_list_pool::getInstanceList(
             4,
             function ($key1, $key2) {
-                $this->assertEquals(3, $key1, 'getInstanceList passes instance key array as arguments to callback');
-                $this->assertEquals('test', $key2, 'getInstanceList passes instance key array as arguments to callback');
+                $this->assertSame(3, $key1, 'getInstanceList passes instance key array as arguments to callback');
+                $this->assertSame('test', $key2, 'getInstanceList passes instance key array as arguments to callback');
             },
             static function () {
                 return [[3, 'test']];
@@ -85,7 +85,7 @@ final class rex_instance_list_pool_trait_test extends TestCase
 
     public function testGetInstanceListPoolKey(): void
     {
-        self::assertEquals('1', rex_test_instance_list_pool::getInstanceListPoolKey(1));
-        self::assertEquals('2###test', rex_test_instance_list_pool::getInstanceListPoolKey([2, 'test']));
+        self::assertSame('1', rex_test_instance_list_pool::getInstanceListPoolKey(1));
+        self::assertSame('2###test', rex_test_instance_list_pool::getInstanceListPoolKey([2, 'test']));
     }
 }

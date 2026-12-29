@@ -51,7 +51,7 @@ class rex_install_package_update extends rex_install_package_download
         try {
             $config = rex_file::getConfig($packageFile);
         } catch (rex_yaml_parse_exception $e) {
-            return rex_i18n::msg('package_invalid_yml_file') . ' ' . $e->getMessage();
+            return rex_i18n::msg('package_invalid_yml_file') . ' ' . rex_escape($e->getMessage());
         }
 
         if ($this->addon->isAvailable() && true !== ($msg = $this->checkRequirements($config))) {
@@ -65,7 +65,7 @@ class rex_install_package_update extends rex_install_package_download
             } catch (rex_functional_exception $e) {
                 return $e->getMessage();
             } catch (rex_sql_exception $e) {
-                return 'SQL error: ' . $e->getMessage();
+                return 'SQL error: ' . nl2br(rex_escape($e->getMessage()));
             }
             if ('' != ($msg = (string) $this->addon->getProperty('updatemsg', ''))) {
                 return $msg;
