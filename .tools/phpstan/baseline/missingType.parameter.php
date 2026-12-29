@@ -44,16 +44,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method rex_effect_mirror::imagereflection() has parameter $reflectionHeight with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method rex_effect_mirror::imagereflection() has parameter $reflectionOpacity with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method rex_effect_mirror::imagereflection() has parameter $transparent with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',

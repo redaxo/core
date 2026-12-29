@@ -43,9 +43,9 @@ class rex_effect_filter_colorize extends rex_effect_abstract
             for ($x = 0; $x < $srcX; ++$x) {
                 $rgb = imagecolorat($dstIm, $x, $y);
                 $TabColors = imagecolorsforindex($dstIm, $rgb);
-                $colorR = (int) floor($TabColors['red'] * $this->params['filter_r'] / 255);
-                $colorG = (int) floor($TabColors['green'] * $this->params['filter_g'] / 255);
-                $colorB = (int) floor($TabColors['blue'] * $this->params['filter_b'] / 255);
+                $colorR = min(255, (int) floor($TabColors['red'] * $this->params['filter_r'] / 255));
+                $colorG = min(255, (int) floor($TabColors['green'] * $this->params['filter_g'] / 255));
+                $colorB = min(255, (int) floor($TabColors['blue'] * $this->params['filter_b'] / 255));
                 $newcol = imagecolorallocate($dstIm, $colorR, $colorG, $colorB);
                 imagesetpixel($dstIm, $x, $y, $newcol);
             }
