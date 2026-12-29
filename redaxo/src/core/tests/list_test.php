@@ -15,6 +15,14 @@ final class rex_list_test extends TestCase
         self::assertSame($expected, $method->invoke(null, $query));
     }
 
+    public function testGetArrayValue(): void
+    {
+        $list = rex_list::factory('SELECT \'["foo"]\' AS array_value, NULL AS null_value');
+
+        self::assertSame(['foo'], $list->getArrayValue('array_value'));
+        self::assertSame([], $list->getArrayValue('null_value'));
+    }
+
     public function testGetSortColumnOnlyAllowsSortableColumns(): void
     {
         $list = $this->createListWithSortableColumn('mylist', 'name');
