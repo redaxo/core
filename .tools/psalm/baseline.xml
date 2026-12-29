@@ -857,11 +857,9 @@
       <code><![CDATA[$h * ((int) rtrim($this->params['height'], '%') / 100)]]></code>
     </InvalidOperand>
     <MixedArgument>
-      <code><![CDATA[$alpha]]></code>
       <code><![CDATA[$bgColor[0]]]></code>
       <code><![CDATA[$bgColor[1]]]></code>
       <code><![CDATA[$bgColor[2]]]></code>
-      <code><![CDATA[$destHeight]]></code>
       <code><![CDATA[$image]]></code>
       <code><![CDATA[$image]]></code>
       <code><![CDATA[$image]]></code>
@@ -873,28 +871,12 @@
       <code><![CDATA[$rgba['red']]]></code>
       <code><![CDATA[$this->params['height']]]></code>
       <code><![CDATA[$this->params['height']]]></code>
-      <code><![CDATA[127 * $transparency]]></code>
     </MixedArgument>
     <MixedArrayAccess>
       <code><![CDATA[$bgColor[0]]]></code>
       <code><![CDATA[$bgColor[1]]]></code>
       <code><![CDATA[$bgColor[2]]]></code>
     </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$alpha]]></code>
-      <code><![CDATA[$alphaStep]]></code>
-      <code><![CDATA[$destHeight]]></code>
-      <code><![CDATA[$transparency]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$alphaStep]]></code>
-      <code><![CDATA[$reflectionHeight]]></code>
-      <code><![CDATA[$reflectionHeight]]></code>
-      <code><![CDATA[$reflectionOpacity]]></code>
-      <code><![CDATA[$reflectionOpacity / 100]]></code>
-      <code><![CDATA[$transparency]]></code>
-      <code><![CDATA[$y * $alphaStep]]></code>
-    </MixedOperand>
     <PossiblyFalseArgument>
       <code><![CDATA[$rgba]]></code>
       <code><![CDATA[$rgba]]></code>
