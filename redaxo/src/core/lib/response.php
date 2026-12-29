@@ -203,20 +203,7 @@ class rex_response
                         header('Content-Length: ' . (string) $range->getLength());
                         header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
 
-                        // Don't output more bytes as requested
-                        // default chunk size is usually 8192 bytes
-                        $chunkSize = $range->getLength() > 8192 ? 8192 : (int) $range->getLength();
-
-                        fseek($handle, (int) $range->getStart());
-                        while (ftell($handle) < $range->getEnd()) {
-                            // Abort on client disconnect.
-                            // With ignore_user_abort(true), the script is not aborted on client disconnect.
-                            // To avoid reading the entire stream and dismissing the data afterward, check between the chunks if the client is still there.
-                            if (1 === ignore_user_abort() && 1 === connection_aborted()) {
-                                break 2;
-                            }
-                            echo fread($handle, $chunkSize);
-                        }
+                        self::outputRange($handle, (int) $range->getStart(), (int) $range->getLength());
                     }
                     fclose($handle);
                 } else {
@@ -230,6 +217,29 @@ class rex_response
         }
 
         readfile($file);
+    }
+
+    /** @param resource $handle */
+    private static function outputRange($handle, int $start, int $length): void
+    {
+        fseek($handle, $start);
+
+        while ($length > 0) {
+            // Abort on client disconnect.
+            // With ignore_user_abort(true), the script is not aborted on client disconnect.
+            // To avoid reading the entire stream and dismissing the data afterward, check between the chunks if the client is still there.
+            if (1 === ignore_user_abort() && 1 === connection_aborted()) {
+                return;
+            }
+
+            $chunk = fread($handle, min(8192, $length));
+            if (false === $chunk || '' === $chunk) {
+                return;
+            }
+
+            echo $chunk;
+            $length -= strlen($chunk);
+        }
     }
 
     /**
