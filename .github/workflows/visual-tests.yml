@@ -87,7 +87,7 @@ jobs:
                 if: env.warm_cache_only == 0
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
-                    php-version: '8.5'
+                    php-version: '8.6'
                     ini-values: 'error_reporting=E_ALL, display_errors=On, display_startup_errors=On'
                     extensions: gd, pdo_mysql
                     coverage: none # disable xdebug, pcov
@@ -123,15 +123,15 @@ jobs:
                     php redaxo/bin/console package:install structure/history --ansi -v
                     php redaxo/bin/console package:install structure/version --ansi -v
 
-            -   name: Start php server
+            # Not the built-in PHP server, because it rejects requests exceeding post_max_size before they reach REDAXO
+            -   name: Start web server
                 if: env.warm_cache_only == 0
+                env:
+                    PROJECT_ROOT: ${{ github.workspace }}
                 run: |
-                    cat <<EOF > router.php
-                    <?php
-                    if (preg_match('@redaxo/(?:bin|data|cache|src)@', \$_SERVER['REQUEST_URI'])) http_response_code(403);
-                    else return false;
-                    EOF
-                    PHP_CLI_SERVER_WORKERS=4 php -S localhost:8080 router.php &
+                    php-fpm8.6 --nodaemonize -c "$(php -r 'echo php_ini_loaded_file();')" -y .tools/visual-tests/php-fpm.conf &
+                    apache2 -f "$PROJECT_ROOT/.tools/visual-tests/apache.conf" -DFOREGROUND &
+                    timeout 30 sh -c 'until curl -sf -o /dev/null http://localhost:8080/redaxo/index.php; do sleep 0.5; done'
 
             -   name: Take screenshots (differential)
                 if: env.warm_cache_only == 0
