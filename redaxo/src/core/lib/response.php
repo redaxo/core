@@ -1,6 +1,7 @@
 <?php
 
 use Ramsey\Http\Range\Exception\HttpRangeException;
+use Ramsey\Http\Range\Unit\UnitRangeInterface;
 use Ramsey\Http\Range\UnitFactory;
 
 /**
@@ -192,31 +193,51 @@ class rex_response
         header('Accept-Ranges: bytes');
         $rangeHeader = rex_request::server('HTTP_RANGE', 'string', null);
         if ($rangeHeader) {
-            try {
-                $filesize = rex_type::int(filesize($file));
-                $unitFactory = new UnitFactory();
-                $ranges = $unitFactory->getUnit(trim($rangeHeader), $filesize)->getRanges();
-                $handle = fopen($file, 'r');
-                if (is_resource($handle)) {
-                    foreach ($ranges as $range) {
-                        header('HTTP/1.1 ' . self::HTTP_PARTIAL_CONTENT);
-                        header('Content-Length: ' . (string) $range->getLength());
-                        header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
+            $filesize = rex_type::int(filesize($file));
 
-                        self::outputRange($handle, (int) $range->getStart(), (int) $range->getLength());
-                    }
-                    fclose($handle);
-                } else {
-                    // Send Error if file couldn't be read
-                    header('HTTP/1.1 ' . self::HTTP_INTERNAL_ERROR);
-                }
+            try {
+                $range = self::parseRange($rangeHeader, $filesize);
             } catch (HttpRangeException) {
                 header('HTTP/1.1 ' . self::HTTP_RANGE_NOT_SATISFIABLE);
+                header('Content-Length: 0');
+                header('Content-Range: bytes */' . $filesize);
+                return;
             }
-            return;
+
+            if ($range) {
+                $handle = fopen($file, 'r');
+                if (!is_resource($handle)) {
+                    // Send Error if file couldn't be read
+                    header('HTTP/1.1 ' . self::HTTP_INTERNAL_ERROR);
+                    header('Content-Length: 0');
+                    return;
+                }
+
+                header('HTTP/1.1 ' . self::HTTP_PARTIAL_CONTENT);
+                header('Content-Length: ' . (string) $range->getLength());
+                header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
+
+                self::outputRange($handle, (int) $range->getStart(), (int) $range->getLength());
+                fclose($handle);
+                return;
+            }
         }
 
         readfile($file);
+    }
+
+    /**
+     * @throws HttpRangeException
+     * @return UnitRangeInterface|null The requested range, or `null` if the whole file should be sent
+     */
+    private static function parseRange(string $rangeHeader, int $filesize): ?UnitRangeInterface
+    {
+        // Multiple ranges would require a multipart response, but servers are allowed to ignore the range header
+        if (str_contains($rangeHeader, ',')) {
+            return null;
+        }
+
+        return (new UnitFactory())->getUnit(trim($rangeHeader), $filesize)->getRanges()[0];
     }
 
     /** @param resource $handle */
