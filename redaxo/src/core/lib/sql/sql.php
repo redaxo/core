@@ -773,7 +773,9 @@ class rex_sql implements Iterator
     public function getDateTimeValue($column)
     {
         $value = $this->getValue($column);
-        return $value ? strtotime($value) : null;
+        $timestamp = $value ? strtotime($value) : false;
+
+        return false === $timestamp ? null : $timestamp;
     }
 
     /**
