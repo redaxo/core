@@ -15,7 +15,7 @@ class rex_log_file implements Iterator
     /** @var string */
     private $path;
 
-    /** @var resource */
+    /** @var resource|null */
     private $file;
 
     /** @var resource|null */
@@ -53,7 +53,7 @@ class rex_log_file implements Iterator
         if ($maxFileSize && filesize($path) > $maxFileSize) {
             rename($path, $path . '.2');
         }
-        $this->file = fopen($path, 'a+');
+        $this->file = fopen($path, 'a+') ?: null;
     }
 
     public static function factory(string $path, ?int $maxFileSize = null): static
@@ -63,13 +63,17 @@ class rex_log_file implements Iterator
     }
 
     /**
-     * Adds a log entry.
+     * Adds a log entry. The entry is dropped if the log file could not be opened.
      *
      * @param list<string|int> $data Log data
      * @return void
      */
     public function add(array $data)
     {
+        if (!$this->file) {
+            return;
+        }
+
         fseek($this->file, 0, SEEK_END);
         fwrite($this->file, new rex_log_entry(time(), $data) . "\n");
     }
@@ -91,6 +95,11 @@ class rex_log_file implements Iterator
     {
         $bufferSize = 500;
 
+        if (!$this->file && !$this->second) {
+            // main file could not be opened -> continue with file2
+            $this->pos = -1;
+        }
+
         if ($this->pos < 0) {
             // position is before file start -> look for next file
             $path2 = $this->path . '.2';
@@ -102,7 +111,12 @@ class rex_log_file implements Iterator
             }
             // switch to file2 and reset position
             if (!$this->file2) {
-                $this->file2 = fopen($path2, 'r');
+                $this->file2 = fopen($path2, 'r') ?: null;
+            }
+            if (!$this->file2) {
+                $this->currentLine = null;
+                $this->key = null;
+                return;
             }
             $this->second = true;
             $this->pos = null;
