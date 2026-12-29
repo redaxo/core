@@ -79,6 +79,7 @@
         <MissingExtensionRequirement errorLevel="suppress" />
         <MissingParamType errorLevel="info" />
         <MissingStrictParameter errorLevel="info" />
+        <NoValueGivenDocblockType errorLevel="info" />
         <PropertyNotSetInConstructor errorLevel="info" />
         <RedundantCastGivenDocblockType errorLevel="info" />
         <RedundantConditionGivenDocblockType errorLevel="info" />

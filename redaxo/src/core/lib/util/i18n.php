@@ -39,7 +39,7 @@ class rex_i18n
 
             // In setup we want to reach the php extensions check even if intl extension is missing
             if (class_exists(Locale::class)) {
-                Locale::setDefault($lang . '-' . strtoupper($country));
+                Locale::setDefault($lang . '-' . strtoupper(rex_type::string($country)));
             }
 
             $locales = [];

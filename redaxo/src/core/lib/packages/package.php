@@ -236,6 +236,7 @@ abstract class rex_package implements rex_package_interface
 
         unset($file, $context);
 
+        /** @psalm-suppress TaintedExtract */ // the keys are set by the calling code, and existing variables are kept
         extract($__context, EXTR_SKIP);
 
         if (is_file($__path = $this->getPath($__file))) {

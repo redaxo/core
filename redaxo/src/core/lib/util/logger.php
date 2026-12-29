@@ -9,8 +9,6 @@ use Psr\Log\LogLevel;
  * @author staabm
  *
  * @package redaxo\core
- *
- * @psalm-suppress ImmutableDependency psalm's psr/log stub excludes write-refs, which every unannotated method may need
  */
 class rex_logger extends AbstractLogger
 {

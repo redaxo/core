@@ -6,6 +6,11 @@ $error = '';
 // ------------------------------ Requestvars
 $function = rex_request('function', 'string');
 $impname = rex_request('impname', 'string');
+/** @psalm-taint-escape file */ // the temporary path is set by PHP
+$upload = rex_files('FORM', [
+    ['size', [['importfile', 'int']]],
+    ['tmp_name', [['importfile', 'string']]],
+]);
 
 @set_time_limit(0);
 
@@ -44,7 +49,7 @@ if ($function && !$csrfToken->isValid()) {
 
     // noch checken das nicht alle tabellen geloescht werden
     // install/temp.sql aendern
-    if (isset($_FILES['FORM']) && $_FILES['FORM']['size']['importfile'] < 1 && '' == $impname) {
+    if ($upload['size']['importfile'] < 1 && '' == $impname) {
         $error = rex_i18n::msg('backup_no_import_file_chosen_or_wrong_version') . '<br>';
     } else {
         if ('' != $impname) {
@@ -53,7 +58,7 @@ if ($function && !$csrfToken->isValid()) {
             $fileTemp = rex_backup::getDir() . '/temp.sql';
         }
 
-        if ('' != $impname || @move_uploaded_file($_FILES['FORM']['tmp_name']['importfile'], $fileTemp)) {
+        if ('' != $impname || @move_uploaded_file($upload['tmp_name']['importfile'], $fileTemp)) {
             $state = rex_backup::importDb($fileTemp);
             if ($state['state']) {
                 $success = $state['message'];
@@ -72,7 +77,7 @@ if ($function && !$csrfToken->isValid()) {
 } elseif ('fileimport' == $function) {
     // ------------------------------ FUNC FILEIMPORT
 
-    if (isset($_FILES['FORM']) && $_FILES['FORM']['size']['importfile'] < 1 && '' == $impname) {
+    if ($upload['size']['importfile'] < 1 && '' == $impname) {
         $error = rex_i18n::msg('backup_no_import_file_chosen') . '<br/>';
     } else {
         if ('' == $impname) {
@@ -81,7 +86,7 @@ if ($function && !$csrfToken->isValid()) {
             $fileTemp = rex_backup::getDir() . '/' . $impname;
         }
 
-        if ('' != $impname || @move_uploaded_file($_FILES['FORM']['tmp_name']['importfile'], $fileTemp)) {
+        if ('' != $impname || @move_uploaded_file($upload['tmp_name']['importfile'], $fileTemp)) {
             $return = rex_backup::importFiles($fileTemp);
             if ($return['state']) {
                 $success = $return['message'];
