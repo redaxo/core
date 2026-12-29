@@ -355,7 +355,6 @@ class rex_response
             header('Connection: close');
         }
 
-        /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // complete response body
         echo $content;
 
         if ($finish) {

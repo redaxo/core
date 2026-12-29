@@ -36,6 +36,12 @@ if (rex::isBackend()) {
             rex_redirect(rex_article::getNotfoundArticleId(), rex_clang::getStartId());
         }
 
+        /**
+         * The subject is complete page markup.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
         $content = $ep->getSubject();
 
         $article = new rex_article_content();
