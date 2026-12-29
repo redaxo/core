@@ -112,7 +112,7 @@ final class rex_string_test extends TestCase
 
 
             <a href="">Foo</a>
-            <a href="index.php">Foo</a>
+            <a href="index.php" >Foo</a>
             <img src="foo.jpg" />
 
             <pre><code>

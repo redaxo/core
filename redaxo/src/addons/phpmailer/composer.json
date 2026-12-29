@@ -2,7 +2,7 @@
     "type": "project",
 
     "require": {
-        "phpmailer/phpmailer": "^7.5.0"
+        "phpmailer/phpmailer": "^7.5.2"
     },
 
     "config": {
