@@ -33,4 +33,40 @@ final class rex_response_test extends TestCase
             [false, ''],
         ];
     }
+
+    #[DataProvider('provideOutputRange')]
+    public function testOutputRange(int $start, int $length): void
+    {
+        $content = substr(str_repeat('0123456789abcdefg', 1500), 0, 20_000);
+        $handle = fopen('php://memory', 'w+');
+        self::assertIsResource($handle);
+        fwrite($handle, $content);
+
+        $method = new ReflectionMethod(rex_response::class, 'outputRange');
+
+        ob_start();
+        try {
+            $method->invoke(null, $handle, $start, $length);
+        } finally {
+            $output = ob_get_clean();
+            fclose($handle);
+        }
+
+        self::assertSame(substr($content, $start, $length), $output);
+    }
+
+    /** @return array<string, array{int, int}> */
+    public static function provideOutputRange(): array
+    {
+        return [
+            'first byte' => [0, 1],
+            'last byte' => [19_999, 1],
+            'less than one chunk' => [10, 100],
+            'exactly one chunk' => [0, 8192],
+            'one byte more than one chunk' => [0, 8193],
+            'multiple chunks with remainder' => [100, 10_000],
+            'whole file' => [0, 20_000],
+            'file shorter than expected' => [19_000, 2000],
+        ];
+    }
 }
