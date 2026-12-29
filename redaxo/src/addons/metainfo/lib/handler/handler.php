@@ -386,7 +386,7 @@ abstract class rex_metainfo_handler
                     $rexInput->addAttributes($attrArray);
                     $rexInput->setButtonId($mediaId);
                     $rexInput->setAttribute('name', $name);
-                    $rexInput->setValue($dbvalues[0]);
+                    $rexInput->setValue((string) $dbvalues[0]);
 
                     if (isset($paramArray['category'])) {
                         $rexInput->setCategoryId((int) $paramArray['category']);
@@ -422,7 +422,7 @@ abstract class rex_metainfo_handler
                     $rexInput->addAttributes($attrArray);
                     $rexInput->setButtonId($mlistId);
                     $rexInput->setAttribute('name', $name);
-                    $rexInput->setValue($dbvalues[0]);
+                    $rexInput->setValue((string) $dbvalues[0]);
 
                     if (isset($paramArray['category'])) {
                         $rexInput->setCategoryId((int) $paramArray['category']);

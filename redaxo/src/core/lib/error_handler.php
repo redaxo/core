@@ -427,7 +427,7 @@ abstract class rex_error_handler
         foreach ($exception->getTrace() as $frame) {
             $function = $frame['function'];
             if (isset($frame['class'])) {
-                $function = $frame['class'] . $frame['type'] . $function;
+                $function = $frame['class'] . ($frame['type'] ?? '::') . $function;
             }
 
             $file = isset($frame['file']) ? rex_path::relative($frame['file']) : '';

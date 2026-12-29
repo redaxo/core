@@ -44,10 +44,10 @@ if ('add_file' == $mediaMethod) {
                 if (rex_post('saveandexit', 'boolean')) {
                     if ('' != $openerInputField) {
                         if (str_starts_with($openerInputField, 'REX_MEDIALIST_')) {
-                            $js = "selectMedialist('" . $data['filename'] . "');";
+                            $js = "selectMedialist('" . rex_escape((string) $data['filename'], 'js') . "');";
                             $js .= 'location.href = "' . rex_url::backendPage('mediapool', ['info' => $info, 'opener_input_field' => $openerInputField], false) . '";';
                         } else {
-                            $js = "selectMedia('" . $data['filename'] . "');";
+                            $js = "selectMedia('" . rex_escape((string) $data['filename'], 'js') . "');";
                         }
                     }
 

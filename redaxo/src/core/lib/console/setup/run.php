@@ -225,7 +225,7 @@ class rex_command_setup_run extends rex_console_command implements rex_command_o
             $config['db'][1]['name'] = $this->getOptionOrAsk(
                 'Database name',
                 'db-name',
-                $config['db'][1]['name'],
+                (string) ($config['db'][1]['name'] ?? ''),
                 'Using database name "%s"',
                 $requiredValue,
             );
