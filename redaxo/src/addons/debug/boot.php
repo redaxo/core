@@ -10,10 +10,10 @@ if (rex::isBackend() && 'debug' === rex_request::get('page') && rex::getUser()?-
     $index = file_get_contents(rex_addon::get('debug')->getAssetsPath('clockwork/index.html'));
 
     $editor = rex_editor::factory();
-    $curEditor = $editor->getName();
+    $curEditor = rex_escape($editor->getName(), 'js');
     $editorBasepath = $editor->getBasepath();
 
-    $siteKey = rex_debug_clockwork::getFullClockworkApiUrl();
+    $siteKey = rex_escape(rex_debug_clockwork::getFullClockworkApiUrl(), 'js');
     $localPath = null;
     $realPath = null;
 
@@ -23,11 +23,13 @@ if (rex::isBackend() && 'debug' === rex_request::get('page') && rex::getUser()?-
     }
 
     // prepend backend folder
-    $apiUrl = dirname($_SERVER['REQUEST_URI']) . '/' . rex_debug_clockwork::getClockworkApiUrl();
+    $apiUrl = rex_escape(dirname($_SERVER['REQUEST_URI']) . '/' . rex_debug_clockwork::getClockworkApiUrl(), 'js');
     $appearance = rex::getTheme();
     if (!$appearance) {
         $appearance = 'auto';
     }
+
+    $appearance = rex_escape($appearance, 'js');
 
     $nonce = rex_response::getNonce();
 
