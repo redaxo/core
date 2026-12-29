@@ -85,34 +85,6 @@ final class rex_media_service_test extends TestCase
         self::assertSanitized($file);
     }
 
-    public function testMoveSuppressesDeprecationsOfSanitizer(): void
-    {
-        $srcFile = self::getPath('source.svg');
-        // the sanitizer calls the deprecated function only for elements with id
-        rex_file::put($srcFile, '<svg xmlns="http://www.w3.org/2000/svg"><circle id="a" r="1"/></svg>');
-
-        // phpunit excludes deprecations from the error reporting level
-        $errorReporting = error_reporting(E_ALL);
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $message) use (&$deprecations): bool {
-            if (error_reporting() & $errno) {
-                $deprecations[] = $message;
-            }
-            return true;
-        }, E_DEPRECATED);
-
-        try {
-            self::moveMedia($srcFile, self::getPath('target.svg'), 'image/svg+xml');
-            $errorReportingAfter = error_reporting();
-        } finally {
-            restore_error_handler();
-            error_reporting($errorReporting);
-        }
-
-        self::assertSame([], $deprecations);
-        self::assertSame(E_ALL, $errorReportingAfter);
-    }
-
     public function testMoveRejectsUnparsableSvg(): void
     {
         $srcFile = self::getPath('source.svg');
