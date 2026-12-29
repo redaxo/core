@@ -38,7 +38,7 @@ abstract class rex_package_manager
      *
      * @template TS as rex_package
      * @param TS $package Package
-     * @return (TS is rex_plugin ? rex_plugin_manager : (TS is rex_addon ? rex_addon_manager : self<*>))
+     * @return self<TS>
      */
     public static function factory(rex_package $package)
     {
@@ -46,6 +46,7 @@ abstract class rex_package_manager
             $class = $package instanceof rex_plugin ? rex_plugin_manager::class : rex_addon_manager::class;
             return $class::factory($package);
         }
+        /** @var class-string<self<TS>> $class */
         $class = static::getFactoryClass();
         return new $class($package);
     }
