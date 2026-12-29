@@ -158,6 +158,15 @@ if ('cli' === PHP_SAPI) {
         rex_debug_clockwork::ensureStoragePath();
 
         $clockwork = rex_debug_clockwork::getInstance();
-        $clockwork->resolveRequest()->storeRequest();
+
+        // https://github.com/itsgoingd/clockwork/pull/765
+        $errorReporting = error_reporting(error_reporting() & ~E_DEPRECATED);
+        try {
+            $clockwork->resolveRequest();
+        } finally {
+            error_reporting($errorReporting);
+        }
+
+        $clockwork->storeRequest();
     });
 }
