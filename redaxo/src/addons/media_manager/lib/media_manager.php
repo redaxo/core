@@ -442,6 +442,7 @@ class rex_media_manager
 
     /**
      * Checks if media is used by this addon.
+     * @param rex_extension_point<list<string>> $ep
      * @return list<string> Warning message as array
      */
     public static function mediaIsInUse(rex_extension_point $ep)
@@ -470,7 +471,10 @@ class rex_media_manager
         return $warning;
     }
 
-    /** @return void */
+    /**
+     * @param rex_extension_point<*> $ep
+     * @return void
+     */
     public static function mediaUpdated(rex_extension_point $ep)
     {
         /** @psalm-taint-escape file */ // normalized by rex_mediapool::filename()

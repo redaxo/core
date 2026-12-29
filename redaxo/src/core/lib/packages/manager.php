@@ -38,7 +38,7 @@ abstract class rex_package_manager
      *
      * @template TS as rex_package
      * @param TS $package Package
-     * @return (TS is rex_plugin ? rex_plugin_manager : (TS is rex_addon ? rex_addon_manager : self))
+     * @return (TS is rex_plugin ? rex_plugin_manager : (TS is rex_addon ? rex_addon_manager : self<*>))
      */
     public static function factory(rex_package $package)
     {

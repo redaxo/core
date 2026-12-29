@@ -84,7 +84,7 @@ class rex_sql implements Iterator
     /** @var list<self> */
     protected $records;
 
-    /** @var PDOStatement|null */
+    /** @var PDOStatement<*>|null */
     protected $stmt;
 
     /** @var array<positive-int, PDO> */
@@ -338,7 +338,7 @@ class rex_sql implements Iterator
      *
      * @throws rex_sql_exception
      *
-     * @return PDOStatement The prepared statement
+     * @return PDOStatement<*> The prepared statement
      *
      * @psalm-taint-sink sql $query
      */

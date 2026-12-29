@@ -744,6 +744,7 @@ abstract class rex_metainfo_handler
      * Retrieves the activeItem from the current context.
      * Afterwards the actual metaForm extension will be rendered.
      *
+     * @param rex_extension_point<*> $ep
      * @return string
      */
     abstract public function extendForm(rex_extension_point $ep);
