@@ -216,6 +216,27 @@ final class rex_sql_test extends TestCase
         $sql->getArrayValue('col_array');
     }
 
+    #[DataProvider('provideGetDateTimeValue')]
+    public function testGetDateTimeValue(?int $expected, ?string $value): void
+    {
+        $sql = rex_sql::factory();
+        $sql->setValue('col_date', $value);
+
+        self::assertSame($expected, $sql->getDateTimeValue('col_date'));
+    }
+
+    /** @return array<string, array{int|null, string|null}> */
+    public static function provideGetDateTimeValue(): array
+    {
+        return [
+            'valid' => [1_377_644_822, '2013-08-27 23:07:02 UTC'],
+            'timestamp 0' => [0, '1970-01-01 00:00:00 UTC'],
+            'null' => [null, null],
+            'empty' => [null, ''],
+            'invalid' => [null, 'foo'],
+        ];
+    }
+
     public function testInsertRow(): void
     {
         $sql = rex_sql::factory();
