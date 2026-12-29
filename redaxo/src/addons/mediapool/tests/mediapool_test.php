@@ -63,4 +63,26 @@ final class rex_mediapool_test extends TestCase
             [false, __DIR__ . '/../CHANGELOG.md', 'foo.txt'],
         ];
     }
+
+    #[DataProvider('provideFilename')]
+    public function testFilename(string $expected, string $filename): void
+    {
+        self::assertSame($expected, rex_mediapool::filename($filename, false));
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function provideFilename(): array
+    {
+        return [
+            'umlaut' => ['test_mueller.jpg', 'Test Müller.jpg'],
+            'invalid utf-8' => ['test_m_ller.jpg', "Test M\xfcller.jpg"],
+            'non-latin characters' => ['_.jpg', '日本.jpg'],
+            'non-latin characters without extension' => ['_.txt', '日本'],
+            'blocked extension' => ['test_php.txt', 'test.php'],
+            'blocked extension without base name' => ['__php.txt', '.php'],
+            'blocked extension with non-latin characters' => ['__php.txt', '日本.php'],
+            'blocked double extension with non-latin characters' => ['_.php_jpg.txt', '日本.php.jpg'],
+            'htaccess' => ['__htaccess.txt', '.htaccess'],
+        ];
+    }
 }
