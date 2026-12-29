@@ -220,16 +220,13 @@ class rex_mailer extends PHPMailer
     {
         $dir = self::logFolder() . '/' . date('Y') . '/' . date('m');
         rex_dir::create($dir);
-        $count = 1;
-        $archiveFile = $dir . '/' . $status . date('Y-m-d_H_i_s') . '.eml';
-        // the name is reserved by creating the file with mode "x", which fails if the file exists, so mails archived by
-        // parallel requests in the same second don't overwrite each other (if the folder is not writable, the loop stops
-        // and rex_file::put() fails as before)
-        $handle = @fopen($archiveFile, 'x');
-        while (false === $handle && is_file($archiveFile)) {
-            $archiveFile = $dir . '/' . $status . date('Y-m-d_H_i_s') . '_' . (++$count) . '.eml';
+        $count = 0;
+        do {
+            $suffix = ++$count > 1 ? '_' . $count : '';
+            $archiveFile = $dir . '/' . $status . date('Y-m-d_H_i_s') . $suffix . '.eml';
+            // mode "x" reserves the name atomically, so parallel requests can't overwrite each other's mails
             $handle = @fopen($archiveFile, 'x');
-        }
+        } while (false === $handle && is_file($archiveFile));
         if (false !== $handle) {
             fclose($handle);
         }
