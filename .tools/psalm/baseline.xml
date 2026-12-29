@@ -4579,9 +4579,6 @@
     <InvalidFalsableReturnType>
       <code><![CDATA[string]]></code>
     </InvalidFalsableReturnType>
-    <MixedReturnStatement>
-      <code><![CDATA[null === $content ? $default : json_decode($content, true)]]></code>
-    </MixedReturnStatement>
     <PossiblyFalseArgument>
       <code><![CDATA[$tmpFile]]></code>
       <code><![CDATA[$tmpFile]]></code>
@@ -4589,7 +4586,6 @@
       <code><![CDATA[fileatime($srcfile)]]></code>
       <code><![CDATA[filemtime($srcfile)]]></code>
       <code><![CDATA[filesize($file)]]></code>
-      <code><![CDATA[json_encode($content)]]></code>
     </PossiblyFalseArgument>
   </file>
   <file src="redaxo/src/core/lib/util/finder.php">
@@ -4676,10 +4672,6 @@
       <code><![CDATA[new rex_log_entry(time(), $data)]]></code>
     </ImplicitToStringCast>
     <PossiblyFalseArgument>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
       <code><![CDATA[$this->buffer]]></code>
       <code><![CDATA[$timestamp]]></code>
     </PossiblyFalseArgument>
@@ -4687,8 +4679,6 @@
       <code><![CDATA[ftell($file)]]></code>
     </PossiblyFalseOperand>
     <PossiblyFalsePropertyAssignmentValue>
-      <code><![CDATA[fopen($path, 'a+')]]></code>
-      <code><![CDATA[fopen($path2, 'r')]]></code>
       <code><![CDATA[fread($file, $bufferSize)]]></code>
     </PossiblyFalsePropertyAssignmentValue>
     <PossiblyInvalidArrayAccess>

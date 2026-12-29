@@ -94,6 +94,20 @@ final class rex_log_file_test extends TestCase
         self::assertEquals($expected, iterator_to_array($log));
     }
 
+    public function testNotOpenableFile(): void
+    {
+        $path = $this->getPath('not_openable.log');
+        rex_dir::create($path); // a directory can not be opened as log file
+
+        $log = @rex_log_file::factory($path);
+        $log->add(['test']);
+        self::assertSame([], iterator_to_array($log));
+
+        rex_file::put($path . '.2', '2013-08-27 23:07:02 | test1');
+        $expected = [new rex_log_entry(mktime(23, 7, 2, 8, 27, 2013), ['test1'])];
+        self::assertEquals($expected, iterator_to_array($log));
+    }
+
     public function testDelete(): void
     {
         $path = $this->getPath('delete.log');
