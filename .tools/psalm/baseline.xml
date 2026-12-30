@@ -114,22 +114,10 @@
       <code><![CDATA[$this->jsProperties]]></code>
     </MixedOperand>
   </file>
-  <file src="pages/credits.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[escape($supportpage)]]></code>
-      <code><![CDATA[escape($supportpage)]]></code>
-    </TaintedUrlScheme>
-  </file>
   <file src="pages/layout/top.php">
     <PossiblyNullArgument>
       <code><![CDATA[preg_replace('/[^a-zA-Z0-9\-]*/', '', str_replace('_', '-', $p))]]></code>
     </PossiblyNullArgument>
-    <TaintedUrlScheme>
-      <code><![CDATA[escape(Url::backendController(['rex_logout' => 1] + CsrfToken::factory('backend_logout')->getUrlParams()))]]></code>
-      <code><![CDATA[escape(Url::backendController(['rex_logout' => 1] + CsrfToken::factory('backend_logout')->getUrlParams()))]]></code>
-      <code><![CDATA[escape(Url::currentBackendPage(['_impersonate' => '_depersonate'] + UserImpersonate::getUrlParams()))]]></code>
-      <code><![CDATA[escape(Url::currentBackendPage(['_impersonate' => '_depersonate'] + UserImpersonate::getUrlParams()))]]></code>
-    </TaintedUrlScheme>
   </file>
   <file src="pages/mediapool/media.detail.php">
     <MixedArgument>
@@ -188,14 +176,6 @@
       <code><![CDATA[addSubpage]]></code>
       <code><![CDATA[getSubpages]]></code>
     </PossiblyNullReference>
-    <TaintedHtml>
-      <code><![CDATA[echo Extension::dispatch($header);]]></code>
-      <code><![CDATA[echo Extension::dispatch($header);]]></code>
-    </TaintedHtml>
-    <TaintedTextWithQuotes>
-      <code><![CDATA[echo Extension::dispatch($header);]]></code>
-      <code><![CDATA[echo Extension::dispatch($header);]]></code>
-    </TaintedTextWithQuotes>
   </file>
   <file src="pages/system/log.external.php">
     <MixedArgument>
@@ -386,17 +366,6 @@
     <PossiblyNullReference>
       <code><![CDATA[getColumnMeta]]></code>
     </PossiblyNullReference>
-    <TaintedSql>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[?string]]></code>
-      <code><![CDATA[?string]]></code>
-      <code><![CDATA[?string]]></code>
-      <code><![CDATA[string]]></code>
-      <code><![CDATA[string]]></code>
-      <code><![CDATA[string]]></code>
-    </TaintedSql>
   </file>
   <file src="src/Database/Table.php">
     <PossiblyNullArgument>
@@ -423,10 +392,6 @@
     <PossiblyNullOperand>
       <code><![CDATA[$uri]]></code>
     </PossiblyNullOperand>
-    <TaintedUrlScheme>
-      <code><![CDATA[escape($url)]]></code>
-      <code><![CDATA[escape($url)]]></code>
-    </TaintedUrlScheme>
   </file>
   <file src="src/ExtensionPoint/Extension.php">
     <InvalidArgument>
@@ -455,12 +420,6 @@
       <code><![CDATA[non-empty-string]]></code>
     </MoreSpecificReturnType>
   </file>
-  <file src="src/Filesystem/Dir.php">
-    <TaintedFile>
-      <code><![CDATA[rmdir($dir)]]></code>
-      <code><![CDATA[rmdir($dir)]]></code>
-    </TaintedFile>
-  </file>
   <file src="src/Filesystem/File.php">
     <FalsableReturnStatement>
       <code><![CDATA[ob_get_clean()]]></code>
@@ -476,10 +435,6 @@
       <code><![CDATA[filemtime($srcfile)]]></code>
       <code><![CDATA[filesize($file)]]></code>
     </PossiblyFalseArgument>
-    <TaintedFile>
-      <code><![CDATA[copy($srcfile, $dstfile)]]></code>
-      <code><![CDATA[rename($srcfile, $dstfile)]]></code>
-    </TaintedFile>
   </file>
   <file src="src/Filesystem/Finder.php">
     <MixedArgument>
@@ -565,19 +520,6 @@
       <code><![CDATA[$replace['{' . $key . '}']]]></code>
       <code><![CDATA[$val]]></code>
     </MixedAssignment>
-  </file>
-  <file src="src/MediaPool/MediaHandler.php">
-    <TaintedFile>
-      <code><![CDATA[chmod($dstFile, $perm ?: 0o666 & ~umask())]]></code>
-    </TaintedFile>
-  </file>
-  <file src="src/Migration/WebRunner.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[$action]]></code>
-      <code><![CDATA[$action]]></code>
-      <code><![CDATA[$url]]></code>
-      <code><![CDATA[$url]]></code>
-    </TaintedUrlScheme>
   </file>
   <file src="src/Security/ApiFunction/UserHasSession.php">
     <MixedArgument>
@@ -775,10 +717,6 @@
     <PossiblyNullArgument>
       <code><![CDATA[$value]]></code>
     </PossiblyNullArgument>
-    <TaintedUrlScheme>
-      <code><![CDATA[escape($value . $format['params'])]]></code>
-      <code><![CDATA[escape($value . $format['params'])]]></code>
-    </TaintedUrlScheme>
   </file>
   <file src="src/Util/Pager.php">
     <InvalidOperand>
@@ -824,12 +762,6 @@
       <code><![CDATA[$var[$key]]]></code>
     </MixedAssignment>
   </file>
-  <file src="src/Util/UsageList.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[escape($url)]]></code>
-      <code><![CDATA[escape($url)]]></code>
-    </TaintedUrlScheme>
-  </file>
   <file src="src/Util/VarDumper.php">
     <ArgumentTypeCoercion>
       <code><![CDATA[$line]]></code>
@@ -847,24 +779,6 @@
     <MixedAssignment>
       <code><![CDATA[self::$jsProperties[$key]]]></code>
     </MixedAssignment>
-  </file>
-  <file src="src/View/Component/Pagination.view.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[$url($page)]]></code>
-      <code><![CDATA[$url($page)]]></code>
-      <code><![CDATA[$url($page)]]></code>
-      <code><![CDATA[$url($page)]]></code>
-      <code><![CDATA[$url($target)]]></code>
-      <code><![CDATA[$url($target)]]></code>
-      <code><![CDATA[$url($target)]]></code>
-      <code><![CDATA[$url($target)]]></code>
-    </TaintedUrlScheme>
-  </file>
-  <file src="src/View/Component/Table.view.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[escape($column->sortUrl)]]></code>
-      <code><![CDATA[escape($column->sortUrl)]]></code>
-    </TaintedUrlScheme>
   </file>
   <file src="src/View/Fragment.php">
     <MixedArgument>

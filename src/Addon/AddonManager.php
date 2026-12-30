@@ -129,6 +129,7 @@ class AddonManager
      */
     private static function getInstalledAddons(): array
     {
+        /** @psalm-taint-escape file */ // only written by recordInstalled(), with the names of installed addons
         $addons = Type::array(Core::getConfig(self::CONFIG_ADDONS_INSTALLED, []));
 
         // instances from before the owned schema was recorded store a plain list of names

@@ -123,8 +123,7 @@ echo View::languageSwitch($context);
 // ----- category pfad und rechte
 echo View::structureBreadcrumb($categoryId, $articleId, $languageId);
 
-$header = new ContentPageHeader($OOArt, Controller::getCurrentPage(), $ctype, $function, $sliceId, $sliceRevision);
-echo Extension::dispatch($header);
+echo Extension::dispatch($header = new ContentPageHeader($OOArt, Controller::getCurrentPage(), $ctype, $function, $sliceId, $sliceRevision));
 $sliceRevision = $header->sliceRevision;
 
 $user = Core::requireUser();

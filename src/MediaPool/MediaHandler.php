@@ -208,7 +208,7 @@ final class MediaHandler
 
             $originalName = self::originalName($file);
             $srcFile = $file->getPathname();
-            $dstFile = Path::media($filename);
+            $dstFile = Path::media($previous->fileName);
             $filetype = File::mimeType($srcFile, $originalName);
 
             $extensionNew = mb_strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
@@ -346,8 +346,7 @@ final class MediaHandler
 
         if ($pager) {
             $countQuery = str_replace('SELECT m.filename', 'SELECT count(*)', $query);
-            $ep = new MediaListQuery($countQuery, $queryParams, count: true);
-            $countQuery = Extension::dispatch($ep);
+            $countQuery = Extension::dispatch($ep = new MediaListQuery($countQuery, $queryParams, count: true));
 
             $sql->setQuery($countQuery, $ep->params);
             $pager->setRowCount($sql->getIntValue('count(*)'));
@@ -359,8 +358,7 @@ final class MediaHandler
             $query .= ' LIMIT ' . $pager->getCursor() . ',' . $pager->getRowsPerPage();
         }
 
-        $ep = new MediaListQuery($query, $queryParams);
-        $query = Extension::dispatch($ep);
+        $query = Extension::dispatch($ep = new MediaListQuery($query, $queryParams));
         $queryParams = $ep->params;
 
         $items = [];
@@ -394,8 +392,7 @@ final class MediaHandler
             $sums[] = 'COUNT(CASE WHEN ' . $kind->sqlCondition('m.filetype') . ' THEN 1 END) AS ' . $kind->value;
         }
 
-        $ep = new MediaListQuery('SELECT ' . implode(', ', $sums) . ' FROM ' . $from, $queryParams, count: true);
-        $query = Extension::dispatch($ep);
+        $query = Extension::dispatch($ep = new MediaListQuery('SELECT ' . implode(', ', $sums) . ' FROM ' . $from, $queryParams, count: true));
 
         $sql = Sql::factory();
         $sql->setQuery($query, $ep->params);

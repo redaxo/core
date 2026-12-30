@@ -60,7 +60,10 @@ function escape(mixed $value, string $strategy = 'html'): mixed
         }
 
         if ($value instanceof Stringable) {
-            /** @psalm-suppress ImpureMethodCall */ // escape() assumes a pure __toString()
+            /**
+             * @psalm-suppress ImpureMethodCall escape() assumes a pure __toString()
+             * @psalm-taint-escape url_scheme psalm merges the taints of all __toString() methods here
+             */
             $value = (string) $value;
         } else {
             return $value;
