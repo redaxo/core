@@ -26,6 +26,8 @@ class Inline
 {
     public const REGEX_QUOTED_STRING = '(?:"([^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+)"|\'([^\']*+(?:\'\'[^\']*+)*+)\')';
 
+    private const POSITIVE_INFINITY_WITH_SIGN = ['+.inf', '+.Inf', '+.INF'];
+
     public static int $parsedLineNumber = -1;
     public static ?string $parsedFilename = null;
 
@@ -93,7 +95,7 @@ class Inline
         }
 
         // some comments are allowed at the end
-        if (preg_replace('/\s*#.*$/A', '', substr($value, $i))) {
+        if ('' !== preg_replace('/\s*#.*$/A', '', substr($value, $i))) {
             throw new ParseException(\sprintf('Unexpected characters near "%s".', substr($value, $i)), self::$parsedLineNumber + 1, $value, self::$parsedFilename);
         }
 
@@ -184,6 +186,7 @@ class Inline
             case Escaper::requiresDoubleQuoting($value):
             case Yaml::DUMP_FORCE_DOUBLE_QUOTES_ON_VALUES & $flags:
                 return Escaper::escapeWithDoubleQuotes($value);
+            case \in_array($value, self::POSITIVE_INFINITY_WITH_SIGN, true):
             case Escaper::requiresSingleQuoting($value):
                 $singleQuoted = Escaper::escapeWithSingleQuotes($value);
                 if (!str_contains($value, "'")) {
@@ -303,17 +306,20 @@ class Inline
             // "normal" string
             $isQuoted = false;
 
+            // the quoted value of a built-in tag can contain delimiters and comment characters
+            $quotedLength = $evaluate && '!' === $scalar[$i] && Parser::preg_match('/![^ \t\n\[\]{},]++[ \t]++'.self::REGEX_QUOTED_STRING.'/A', $scalar, $match, 0, $i) ? \strlen($match[0]) : 0;
+
             if (!$delimiters) {
                 $output = substr($scalar, $i);
                 $i += \strlen($output);
 
                 // remove comments
-                if (Parser::preg_match('/(?<![ \t])[ \t]++#/', $output, $match, \PREG_OFFSET_CAPTURE)) {
+                if (Parser::preg_match('/(?<![ \t])[ \t]++#/', $output, $match, \PREG_OFFSET_CAPTURE, $quotedLength)) {
                     $output = substr($output, 0, $match[0][1]);
                 }
             } elseif (\strlen($characters = implode('', $delimiters)) === \count($delimiters)) {
                 // the scalar ends at the first delimiter, which must come before any new line
-                $length = strcspn($scalar, $characters."\n", $i);
+                $length = $quotedLength + strcspn($scalar, $characters."\n", $i + $quotedLength);
 
                 if (!isset($scalar[$i + $length]) || !str_contains($characters, $scalar[$i + $length])) {
                     throw new ParseException(\sprintf('Malformed inline YAML string: "%s".', $scalar), self::$parsedLineNumber + 1, null, self::$parsedFilename);
@@ -436,8 +442,13 @@ class Inline
                         $value = self::parseMapping($state, $sequence, $flags, $i, $references);
                         break;
                     default:
-                        // a !php/const or !php/enum key of an embedded mapping is evaluated by parseMapping()
-                        $evaluate = null === $tag && !Parser::preg_match('/!php\/(?:const|enum) [^ ,\]]+?(?<!:): +[^ ,\]]/A', substr($sequence, $i, strcspn($sequence, ',]', $i)));
+                        if (null === $tag) {
+                            // a !php/const or !php/enum key of an embedded mapping is evaluated by parseMapping()
+                            $evaluate = !Parser::preg_match('/!php\/(?:const|enum) [^ ,\]]+?(?<!:): +[^ ,\]]/A', substr($sequence, $i, strcspn($sequence, ',]', $i)));
+                        } else {
+                            $evaluate = self::shouldEvaluateTaggedScalar($tag, $sequence[$i]);
+                        }
+
                         $offset = $i;
                         $quoted = '"' === $sequence[$i] || "'" === $sequence[$i];
                         $value = self::parseScalar($sequence, $flags, $quoted ? [',', ']', ':'] : [',', ']'], $i, $evaluate, $references, $isQuoted, $state);
@@ -450,7 +461,7 @@ class Inline
                         }
 
                         // the value can be an array if a reference has been resolved to an array var
-                        if (\is_string($value) && !$isQuoted && str_contains($value, ': ')) {
+                        if (\is_string($value) && !$isQuoted && str_contains($value, ': ') && str_contains(substr($sequence, $offset, $i - $offset), ': ')) {
                             // embedded mapping, whose value can be a collection that spans several scalars
                             $value = '{'.$value;
 
@@ -691,7 +702,7 @@ class Inline
                         $state->anchorNodeCounts[$anchorRef] = 0;
                         if (!$isMergeKey) {
                             if ($allowOverwrite || !isset($output[$key])) {
-                                $output[$key] = null !== $tag ? new TaggedValue($tag, $value) : $value;
+                                $output[$key] = null !== $tag && '' !== $tag ? new TaggedValue($tag, $value) : $value;
                             } elseif (isset($output[$key])) {
                                 throw new ParseException(\sprintf('Duplicate key "%s" detected.', $key), self::$parsedLineNumber + 1, $mapping);
                             }
@@ -730,7 +741,7 @@ class Inline
                                     $output += $parsedValue;
                                 }
                             } elseif ($allowOverwrite || !isset($output[$key])) {
-                                if (null !== $tag) {
+                                if (null !== $tag && '' !== $tag) {
                                     $output[$key] = new TaggedValue($tag, $value);
                                 } else {
                                     $output[$key] = $value;
@@ -753,7 +764,7 @@ class Inline
                             if ($isMergeKey) {
                                 $output += (array) $value;
                             } elseif ($allowOverwrite || !isset($output[$key])) {
-                                if (null !== $tag) {
+                                if (null !== $tag && '' !== $tag) {
                                     $output[$key] = new TaggedValue($tag, $value);
                                 } else {
                                     $output[$key] = $value;
@@ -763,7 +774,8 @@ class Inline
                             }
                             break;
                         default:
-                            $value = self::parseScalar($mapping, $flags, [',', '}', "\n"], $i, null === $tag, $references, $isValueQuoted, $state);
+                            $evaluate = null === $tag || self::shouldEvaluateTaggedScalar($tag, $mapping[$i]);
+                            $value = self::parseScalar($mapping, $flags, [',', '}', "\n"], $i, $evaluate, $references, $isValueQuoted, $state);
                             if (null !== $anchorRef) {
                                 $references[$anchorRef] = $value;
                                 $state->anchorNodeCounts[$anchorRef] = $state->nodeCount - $nodeCount;
@@ -783,7 +795,7 @@ class Inline
 
                                 $output += $value;
                             } elseif ($allowOverwrite || !isset($output[$key])) {
-                                if (null !== $tag) {
+                                if (null !== $tag && '' !== $tag) {
                                     $output[$key] = new TaggedValue($tag, $value);
                                 } else {
                                     $output[$key] = $value;
@@ -849,6 +861,9 @@ class Inline
             case 'false' === $scalarLower:
                 return false;
             case '!' === $scalar[0]:
+                // a tag can be separated from its value by several spaces or tabs
+                $scalar = preg_replace('/^(![^ \t]*+)[ \t]++/', '$1 ', $scalar);
+
                 switch (true) {
                     case '!!str' === $scalar:
                     case '!!binary' === $scalar:
@@ -875,7 +890,14 @@ class Inline
                                 throw new ParseException('Missing value for tag "!php/object".', self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
                             }
 
-                            return unserialize(self::parseScalar(substr($scalar, 12)), ['allowed_classes' => true]);
+                            $i = 12;
+                            $serialized = self::parseScalar($scalar, 0, null, $i);
+
+                            if (isset($scalar[$i])) {
+                                throw new ParseException(\sprintf('Unexpected characters near "%s".', substr($scalar, $i)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
+                            }
+
+                            return unserialize($serialized, ['allowed_classes' => true]);
                         }
 
                         if (self::$exceptionOnInvalidType) {
@@ -889,8 +911,14 @@ class Inline
                                 throw new ParseException('Missing value for tag "!php/const".', self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
                             }
 
-                            $i = 0;
-                            if (\defined($const = self::parseScalar(substr($scalar, 11), 0, null, $i, false))) {
+                            $i = 11;
+                            $const = self::parseScalar($scalar, 0, null, $i, false);
+
+                            if (isset($scalar[$i])) {
+                                throw new ParseException(\sprintf('Unexpected characters near "%s".', substr($scalar, $i)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
+                            }
+
+                            if (\defined($const)) {
                                 return \constant($const);
                             }
 
@@ -907,8 +935,13 @@ class Inline
                                 throw new ParseException('Missing value for tag "!php/enum".', self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
                             }
 
-                            $i = 0;
-                            $enumName = self::parseScalar(substr($scalar, 10), 0, null, $i, false);
+                            $i = 10;
+                            $enumName = self::parseScalar($scalar, 0, null, $i, false);
+
+                            if (isset($scalar[$i])) {
+                                throw new ParseException(\sprintf('Unexpected characters near "%s".', substr($scalar, $i)), self::$parsedLineNumber + 1, $scalar, self::$parsedFilename);
+                            }
+
                             $useName = str_contains($enumName, '::');
                             $enum = $useName ? strstr($enumName, '::', true) : $enumName;
 
@@ -982,6 +1015,7 @@ class Inline
 
                         return '0x' === $scalar[0].$scalar[1] ? hexdec($scalar) : (float) $scalar;
                     case '.inf' === $scalarLower:
+                    case \in_array($scalar, self::POSITIVE_INFINITY_WITH_SIGN, true):
                         return -log(0);
                     case '.nan' === $scalarLower:
                         return \NAN;
@@ -1046,7 +1080,7 @@ class Inline
         $tag = substr($value, $i + 1, $tagLength);
 
         $nextOffset = $i + $tagLength + 1;
-        $nextOffset += strspn($value, ' ', $nextOffset);
+        $nextOffset += strspn($value, " \t", $nextOffset);
 
         if ('' === $tag && (!isset($value[$nextOffset]) || \in_array($value[$nextOffset], [']', '}', ','], true))) {
             throw new ParseException('Using the unquoted scalar value "!" is not supported. You must quote it.', self::$parsedLineNumber + 1, $value, self::$parsedFilename);
@@ -1135,5 +1169,11 @@ class Inline
     private static function getHexRegex(): string
     {
         return '~^0x[0-9a-fA-F_]++$~';
+    }
+
+    private static function shouldEvaluateTaggedScalar(string $tag, string $firstChar): bool
+    {
+        // A tag without a value holds an empty string. Do not resolve a second tag or an alias.
+        return '' !== $tag && !\in_array($firstChar, [',', ']', '}', "\n", '!', '*'], true);
     }
 }
