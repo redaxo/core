@@ -100,6 +100,7 @@ class rex_string
         $string = preg_replace_callback($pattern, $callback, $string);
 
         $parts = preg_split('@\s+@', $string);
+        rex_type::array($parts);
         $i = 0;
         foreach ($parts as $part) {
             $part = explode('=', $part, 2);

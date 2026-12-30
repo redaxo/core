@@ -1183,21 +1183,15 @@ class rex_list implements rex_url_provider_interface
 
     protected function formatRowAttributes(): string
     {
-        $rowAttributesCallable = null;
+        if (!$this->rowAttributes) {
+            return '';
+        }
+
         if (is_callable($this->rowAttributes)) {
-            $rowAttributesCallable = $this->rowAttributes;
-        } elseif ($this->rowAttributes) {
-            $rowAttributes = rex_string::buildAttributes($this->rowAttributes);
-            $rowAttributesCallable = function (self $list) use ($rowAttributes) {
-                return $this->replaceVariables($rowAttributes);
-            };
+            return ' ' . ($this->rowAttributes)($this);
         }
 
-        if ($rowAttributesCallable) {
-            return ' ' . $rowAttributesCallable($this);
-        }
-
-        return '';
+        return ' ' . $this->replaceVariables(rex_string::buildAttributes($this->rowAttributes));
     }
 
     /** @return string */

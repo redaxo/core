@@ -1415,8 +1415,7 @@ class rex_sql implements Iterator
                     throw new rex_sql_exception('Unable to fetch meta data for column ' . $i . '!', null, $this);
                 }
 
-                /** @var string $table */
-                $table = $metadata['table'] ?? '';
+                $table = rex_type::string($metadata['table'] ?? null);
 
                 $this->rawFieldnames[] = $metadata['name'];
 

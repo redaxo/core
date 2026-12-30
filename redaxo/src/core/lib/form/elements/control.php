@@ -89,10 +89,14 @@ class rex_form_control_element extends rex_form_element
         return $s;
     }
 
-    /** @return bool */
+    /**
+     * @param rex_form_element|null $element
+     *
+     * @return bool
+     */
     public function submitted($element)
     {
-        return is_object($element) && '' != rex_post($element->getAttribute('name'), 'string');
+        return is_object($element) && '' != rex_post(rex_type::string($element->getAttribute('name')), 'string');
     }
 
     /** @return bool */
