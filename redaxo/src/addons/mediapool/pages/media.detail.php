@@ -147,17 +147,17 @@ if ($isImage) {
     $fragment->setVar('elements', [$e], false);
     $addExtInfo = $fragment->parse('core/form/form.php');
 
-    $imgn = rex_url::media($fname) . '?buster=' . $gf->getDateTimeValue('updatedate');
+    $imgn = rex_escape(rex_url::media($fname)) . '?buster=' . $gf->getDateTimeValue('updatedate');
     $width = '';
 
     if ($rfwidth > 0) {
         $width = ' width="' . $rfwidth . '"';
     }
-    $imgMax = rex_url::media($fname);
+    $imgMax = rex_escape(rex_url::media($fname));
 
     if (rex_addon::get('media_manager')->isAvailable() && 'svg' != rex_file::extension($fname)) {
-        $imgn = rex_media_manager::getUrl('rex_media_medium', $encodedFname, $gf->getDateTimeValue('updatedate'));
-        $imgMax = rex_media_manager::getUrl('rex_media_large', $encodedFname, $gf->getDateTimeValue('updatedate'));
+        $imgn = rex_media_manager::getUrl('rex_media_medium', $fname, $gf->getDateTimeValue('updatedate'));
+        $imgMax = rex_media_manager::getUrl('rex_media_large', $fname, $gf->getDateTimeValue('updatedate'));
 
         $width = '';
     }
@@ -183,9 +183,9 @@ if ('' != $success) {
 
 $openerLink = '';
 if ('' != $openerInputField) {
-    $openerLink = '<a class="btn btn-xs btn-select" onclick="selectMedia(\'' . $encodedFname . '\', \'' . rex_escape($gf->getValue('title'), 'js') . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
+    $openerLink = '<a class="btn btn-xs btn-select" onclick="selectMedia(\'' . rex_escape($fname, 'js') . '\', \'' . rex_escape($gf->getValue('title'), 'js') . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
     if (str_starts_with($openerInputField, 'REX_MEDIALIST_')) {
-        $openerLink = '<a class="btn btn-xs btn-select btn-highlight" onclick="selectMedialist(\'' . $encodedFname . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
+        $openerLink = '<a class="btn btn-xs btn-select btn-highlight" onclick="selectMedialist(\'' . rex_escape($fname, 'js') . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
     }
 
     $openerLink = ' | ' . $openerLink;
