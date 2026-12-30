@@ -39,7 +39,7 @@ final class TableColumnTest extends TestCase
     public function testForKeyRejectsTheRow(string $expectedMessage, array $row): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         (TableColumn::forKey('Label', 'name')->cell)($row);
     }

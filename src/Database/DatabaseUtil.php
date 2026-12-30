@@ -14,7 +14,12 @@ final readonly class DatabaseUtil
 {
     private function __construct() {}
 
-    /** @psalm-taint-escape file */
+    /**
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     */
     public static function slowQueryLogPath(): ?string
     {
         $db = Sql::factory();

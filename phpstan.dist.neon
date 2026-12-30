@@ -6,7 +6,7 @@ rules:
     - Redaxo\PHPStan\Rule\EscapedTranslationAsTextRule
 
 parameters:
-    level: 6
+    level: 7
     phpVersion: 80500 # PHP 8.5
     treatPhpDocTypesAsCertain: false
     editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'

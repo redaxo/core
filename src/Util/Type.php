@@ -191,7 +191,7 @@ final class Type
     public static function notNull(mixed $value): mixed
     {
         if (null === $value) {
-            throw new InvalidArgumentException('Exptected a value other than null.');
+            throw new InvalidArgumentException('Expected a value other than null.');
         }
 
         return $value;
@@ -220,7 +220,7 @@ final class Type
     public static function bool(mixed $value): bool
     {
         if (!is_bool($value)) {
-            throw new InvalidArgumentException('Exptected a boolean, but got ' . get_debug_type($value) . '.');
+            throw new InvalidArgumentException('Expected a boolean, but got ' . get_debug_type($value) . '.');
         }
 
         return $value;
@@ -242,7 +242,7 @@ final class Type
     public static function string(mixed $value): string
     {
         if (!is_string($value)) {
-            throw new InvalidArgumentException('Exptected a string, but got ' . get_debug_type($value) . '.');
+            throw new InvalidArgumentException('Expected a string, but got ' . get_debug_type($value) . '.');
         }
 
         return $value;
@@ -264,7 +264,7 @@ final class Type
     public static function int(mixed $value): int
     {
         if (!is_int($value)) {
-            throw new InvalidArgumentException('Exptected an integer, but got ' . get_debug_type($value) . '.');
+            throw new InvalidArgumentException('Expected an integer, but got ' . get_debug_type($value) . '.');
         }
 
         return $value;
@@ -287,7 +287,7 @@ final class Type
     public static function array(mixed $value): array
     {
         if (!is_array($value)) {
-            throw new InvalidArgumentException('Exptected an array, but got ' . get_debug_type($value) . '.');
+            throw new InvalidArgumentException('Expected an array, but got ' . get_debug_type($value) . '.');
         }
 
         return $value;
@@ -303,7 +303,7 @@ final class Type
     public static function instanceOf(mixed $value, string $class): object
     {
         if (!$value instanceof $class) {
-            throw new InvalidArgumentException('Exptected a ' . $class . ', but got ' . get_debug_type($value) . '.');
+            throw new InvalidArgumentException('Expected a ' . $class . ', but got ' . get_debug_type($value) . '.');
         }
 
         return $value;

@@ -340,7 +340,7 @@ class BackendLogin extends Login
 
     public static function getStayLoggedInCookieName(): string
     {
-        return 'rex_user_' . sha1(Core::getProject()->instanceId);
+        return 'rex_user_' . hash('xxh128', Core::getProject()->instanceId);
     }
 
     public static function hasSession(): bool
@@ -393,6 +393,7 @@ class BackendLogin extends Login
         }
 
         // Fallback for legacy passwords from REDAXO 5.x which were sha1-prehashed
+        /** @psalm-suppress WeakHash */
         if (password_verify(sha1($password), $hash)) {
             self::$legacySha1Hash = $hash;
             return true;

@@ -37,6 +37,8 @@ final class Str
      *
      * On HFS+ filesystem (OS X) filenames are stored in UTF8 NFD while all other filesystems are
      * using UTF8 NFC. NFC is more common in general.
+     *
+     * @psalm-taint-specialize
      */
     public static function normalizeEncoding(string $string): string
     {
@@ -51,6 +53,12 @@ final class Str
      *
      * @param string $replaceChar Character that is used to replace not allowed chars
      * @param string $allowedChars Allowed character list
+     *
+     * @psalm-taint-escape ($allowedChars is '' ? 'file' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'ssrf' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'url_path' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'url_component' : null)
+     * @psalm-taint-specialize
      */
     public static function normalize(string $string, string $replaceChar = '_', string $allowedChars = ''): string
     {
@@ -91,6 +99,7 @@ final class Str
         $string = preg_replace_callback($pattern, $callback, $string);
 
         $parts = preg_split('@\s+@', $string);
+        Type::array($parts);
         $i = 0;
         foreach ($parts as $part) {
             $part = explode('=', $part, 2);
@@ -110,6 +119,11 @@ final class Str
      * Generates URL-encoded query string.
      *
      * @param TUrlParams $params
+     *
+     * @psalm-taint-escape redirect
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
+     * @psalm-taint-specialize
      */
     public static function buildQuery(array $params): string
     {

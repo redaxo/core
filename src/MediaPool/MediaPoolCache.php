@@ -17,7 +17,9 @@ final class MediaPoolCache
     /** Löscht die gecachte Medium-Datei. */
     public static function delete(string $filename): void
     {
-        File::delete(Path::coreCache('mediapool/' . $filename . '.media'));
+        /** @psalm-taint-escape file */ // limited to `.media` files
+        $mediaFile = Path::coreCache('mediapool/' . $filename . '.media');
+        File::delete($mediaFile);
         Media::clearInstances($filename);
         self::deleteLists();
     }
@@ -119,6 +121,7 @@ final class MediaPoolCache
             }
         }
 
+        /** @psalm-taint-escape file */ // the filename exists in the media table
         $mediaFile = Path::coreCache('mediapool/' . $filename . '.media');
         return File::putCache($mediaFile, $cacheArray);
     }

@@ -103,6 +103,7 @@ class Sql implements Iterator
     /** @var list<Sql> */
     protected array $records = [];
 
+    /** @var PDOStatement<*>|null */
     protected ?PDOStatement $stmt = null;
 
     /** @var array<positive-int, Mysql> */
@@ -384,7 +385,7 @@ class Sql implements Iterator
      *
      * @param string $query A query string with placeholders
      * @throws SqlException
-     * @return PDOStatement The prepared statement
+     * @return PDOStatement<*> The prepared statement
      *
      * @psalm-taint-sink sql $query
      */
@@ -851,7 +852,9 @@ class Sql implements Iterator
     public function getDateTimeValue(string $column): ?int
     {
         $value = $this->getValue($column);
-        return $value ? strtotime($value) : null;
+        $timestamp = $value ? strtotime($value) : false;
+
+        return false === $timestamp ? null : $timestamp;
     }
 
     /**
@@ -1458,9 +1461,13 @@ class Sql implements Iterator
         $qualifiedIndexes = [];
         for ($i = 0; $i < $this->getFields(); ++$i) {
             $metadata = $this->stmt->getColumnMeta($i);
+            if (false === $metadata) {
+                throw new SqlException('Unable to fetch meta data for column ' . $i . '!', null, $this);
+            }
+
             $name = Type::string($metadata['name']);
             // the table alias, empty for expressions and literals
-            $table = Type::string($metadata['table']);
+            $table = Type::string($metadata['table'] ?? null);
 
             $this->fieldnames[] = $name;
             $this->columnIndexes[$name] ??= $i;
@@ -1873,7 +1880,7 @@ class Sql implements Iterator
      */
     public function getDbType(): string
     {
-        $version = $this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = Type::string($this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION));
 
         return false === stripos($version, 'mariadb') ? self::MYSQL : self::MARIADB;
     }
@@ -1885,7 +1892,7 @@ class Sql implements Iterator
      */
     public function getDbVersion(): string
     {
-        $version = $this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = Type::string($this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION));
 
         if (preg_match('/^(\d+\.\d+\.\d+)(?:-(\d+\.\d+\.\d+)-mariadb)?/i', $version, $match)) {
             return $match[2] ?? $match[1];

@@ -48,11 +48,10 @@ final class InstanceListPoolTraitTest extends TestCase
             return [1, 2];
         }), 'getInstance returns array of instances');
 
-        TestInstanceListPool::getInstanceList(2, TestInstanceListPool::get(...), static function (): array {
+        TestInstanceListPool::getInstanceList(2, TestInstanceListPool::get(...), static function (): never {
             self::fail('getInstanceList does not call $createListCallback if list alreays exists');
         });
 
-        /** @psalm-suppress InvalidArgument */
         TestInstanceListPool::getInstanceList(
             4,
             static function (array $keys): ?object {
