@@ -10,7 +10,7 @@ use Redaxo\Core\Cronjob\Cronjob;
 use Redaxo\Core\Cronjob\CronjobManager;
 use Redaxo\Core\Cronjob\CronjobRegistry;
 use Redaxo\Core\Database\Sql;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Tests\Cronjob\Fixtures\CronjobFixture;
 use Redaxo\Test\TestAddon;
 use ReflectionProperty;
@@ -73,7 +73,7 @@ final class CronjobManagerTest extends TestCase
     {
         $_SERVER['REX_CRONJOBS'] = $value;
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(ConfigurationException::class);
 
         CronjobManager::getSetting();
     }

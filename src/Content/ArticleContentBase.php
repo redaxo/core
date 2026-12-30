@@ -7,7 +7,7 @@ use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesQuery;
 use Redaxo\Core\Content\ExtensionPoint\SliceOutput;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\InvalidArgumentException;
-use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
@@ -213,7 +213,7 @@ class ArticleContentBase
         );
 
         if (null === $result) {
-            throw new LogicException('Error while replacing links.');
+            throw new RuntimeException('Error while replacing links: ' . preg_last_error_msg());
         }
 
         return $result;

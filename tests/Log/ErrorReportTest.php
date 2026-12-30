@@ -6,7 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Core;
 use Redaxo\Core\Env;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Log\ErrorReport;
@@ -51,7 +51,7 @@ final class ErrorReportTest extends TestCase
 
         try {
             $_SERVER['REX_ERROR_EMAIL_INTERVAL'] = $interval;
-            $this->expectException(InvalidArgumentException::class);
+            $this->expectException(ConfigurationException::class);
             ErrorReport::getInterval();
         } finally {
             self::restoreEnv('REX_ERROR_EMAIL_INTERVAL', $orig);

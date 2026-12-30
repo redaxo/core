@@ -4,7 +4,7 @@ namespace Redaxo\Core\Mailer;
 
 use Redaxo\Core\Core;
 use Redaxo\Core\Env;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Path;
@@ -14,6 +14,7 @@ use Redaxo\Core\Mailer\ExtensionPoint\MailSending;
 use Redaxo\Core\Mailer\ExtensionPoint\MailSent;
 use Redaxo\Core\Util\Timer;
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mailer\SentMessage;
@@ -21,6 +22,7 @@ use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\RawMessage;
 
@@ -55,7 +57,13 @@ final readonly class Mailer implements MailerInterface
     /** @internal */
     public static function fromEnv(): self
     {
-        $transport = Transport::fromDsn(Env::require('MAILER_DSN'), client: Core::getHttpClient());
+        $dsn = Env::require('MAILER_DSN');
+
+        try {
+            $transport = Transport::fromDsn($dsn, client: Core::getHttpClient());
+        } catch (MailerException $exception) {
+            throw new ConfigurationException(sprintf('The env var "MAILER_DSN" is invalid: %s', $exception->getMessage()), previous: $exception);
+        }
 
         $from = Env::get('REX_MAILER_FROM');
         $recipients = Env::get('REX_MAILER_RECIPIENTS');
@@ -64,16 +72,25 @@ final readonly class Mailer implements MailerInterface
         if (null === $logMode) {
             $logMode = MailLogMode::Errors;
         } else {
-            $logMode = MailLogMode::tryFrom($logMode) ?? throw new InvalidArgumentException(sprintf('The env var "REX_MAILER_LOG" must be one of "none", "errors" or "all", "%s" given.', $logMode));
+            $logMode = MailLogMode::tryFrom($logMode) ?? throw new ConfigurationException(sprintf('The env var "REX_MAILER_LOG" must be one of "none", "errors" or "all", "%s" given.', $logMode));
         }
 
         return new self(
             $transport,
-            defaultFrom: null === $from ? null : Address::create($from),
-            detourRecipients: null === $recipients ? [] : array_map(static fn (string $address) => Address::create(trim($address)), explode(',', $recipients)),
+            defaultFrom: null === $from ? null : self::createAddress('REX_MAILER_FROM', $from),
+            detourRecipients: null === $recipients ? [] : array_map(static fn (string $address) => self::createAddress('REX_MAILER_RECIPIENTS', trim($address)), explode(',', $recipients)),
             logMode: $logMode,
             archive: Env::getBool('REX_MAILER_ARCHIVE'),
         );
+    }
+
+    private static function createAddress(string $envVar, string $address): Address
+    {
+        try {
+            return Address::create($address);
+        } catch (MimeException $exception) {
+            throw new ConfigurationException(sprintf('The env var "%s" is invalid: %s', $envVar, $exception->getMessage()), previous: $exception);
+        }
     }
 
     /**

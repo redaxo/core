@@ -7,7 +7,7 @@ use Redaxo\Core\Backend\Controller;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ExtensionPoint\ArticleUrl;
 use Redaxo\Core\Core;
-use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Util\Str;
@@ -62,7 +62,7 @@ final class Url
         }
 
         if (!Core::hasRequest()) {
-            throw new LogicException('The base url is missing, the env var "REX_BASE_URL" is required to build absolute urls on the console.');
+            throw new ConfigurationException('The base url is missing, the env var "REX_BASE_URL" is required to build absolute urls on the console.');
         }
 
         $request = Core::getRequest();

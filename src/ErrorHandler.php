@@ -3,7 +3,7 @@
 namespace Redaxo\Core;
 
 use ErrorException;
-use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Exception\HttpException;
@@ -374,7 +374,7 @@ final class ErrorHandler
         foreach (explode(',', $levels) as $level) {
             $level = trim($level);
             if (!preg_match('/^E_[A-Z_]+$/', $level) || !defined($level)) {
-                throw new LogicException(sprintf('The env var "REX_ERROR_THROW" contains the invalid error level "%s", it must contain "none", "all" or a comma-separated list of error level constant names, e.g. "E_WARNING,E_NOTICE".', $level));
+                throw new ConfigurationException(sprintf('The env var "REX_ERROR_THROW" contains the invalid error level "%s", it must contain "none", "all" or a comma-separated list of error level constant names, e.g. "E_WARNING,E_NOTICE".', $level));
             }
             $bitmask |= (int) constant($level);
         }

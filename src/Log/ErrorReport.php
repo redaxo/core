@@ -6,7 +6,7 @@ use IntlDateFormatter;
 use LimitIterator;
 use Redaxo\Core\Core;
 use Redaxo\Core\Env;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Formatter;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -161,7 +161,7 @@ final class ErrorReport
 
         $seconds = filter_var($interval, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
         if (false === $seconds) {
-            throw new InvalidArgumentException(sprintf('The env var "REX_ERROR_EMAIL_INTERVAL" must be a number of seconds, "%s" given.', $interval));
+            throw new ConfigurationException(sprintf('The env var "REX_ERROR_EMAIL_INTERVAL" must be a number of seconds, "%s" given.', $interval));
         }
 
         return $seconds;

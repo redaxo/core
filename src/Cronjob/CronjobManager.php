@@ -8,7 +8,7 @@ use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Env;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Log\LogFile;
 use Redaxo\Core\Log\Logger;
@@ -131,7 +131,7 @@ final class CronjobManager
         foreach ($all ? array_slice($parts, 1) : $parts as $part) {
             $name = $all ? substr($part, 1) : $part;
             if ($all !== str_starts_with($part, '-') || '' === $name || in_array($name, ['all', 'none'], true)) {
-                throw new InvalidArgumentException(sprintf('The env var "REX_CRONJOBS" must be "all", "none", "all" followed by excluded names ("all,-foo") or a list of names ("foo,bar"), "%s" given.', $value));
+                throw new ConfigurationException(sprintf('The env var "REX_CRONJOBS" must be "all", "none", "all" followed by excluded names ("all,-foo") or a list of names ("foo,bar"), "%s" given.', $value));
             }
             $names[] = $name;
         }

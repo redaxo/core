@@ -3,7 +3,7 @@
 use Redaxo\Core\Cronjob\Cronjob;
 use Redaxo\Core\Cronjob\CronjobManager;
 use Redaxo\Core\Cronjob\CronjobRegistry;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
@@ -111,7 +111,7 @@ echo $message;
 
 try {
     $setting = CronjobManager::getSetting();
-} catch (InvalidArgumentException $exception) {
+} catch (ConfigurationException $exception) {
     echo Message::error(escape($exception->getMessage()));
     $setting = null;
 }

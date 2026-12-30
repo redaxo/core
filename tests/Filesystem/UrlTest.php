@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Redaxo\Core\AbstractProject;
 use Redaxo\Core\Core;
 use Redaxo\Core\Environment;
-use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Util\Type;
 use Symfony\Component\HttpFoundation\Request;
@@ -95,7 +95,7 @@ final class UrlTest extends TestCase
     {
         Core::setRequest(null);
 
-        $this->expectException(LogicException::class);
+        $this->expectException(ConfigurationException::class);
         Url::absoluteBase();
     }
 

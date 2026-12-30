@@ -3,6 +3,7 @@
 namespace Redaxo\Core;
 
 use Composer\InstalledVersions;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\Mailer\Mailer;
@@ -125,7 +126,7 @@ final class Core
             if (!self::$invalidModeReported) {
                 self::$invalidModeReported = true;
 
-                throw new LogicException(sprintf('The env var "REX_MODE" contains the invalid value "%s", it must be one of "dev", "live" or "hardened".', $mode));
+                throw new ConfigurationException(sprintf('The env var "REX_MODE" contains the invalid value "%s", it must be one of "dev", "live" or "hardened".', $mode));
             }
 
             return Mode::Live;

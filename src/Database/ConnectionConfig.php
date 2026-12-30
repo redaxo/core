@@ -3,6 +3,7 @@
 namespace Redaxo\Core\Database;
 
 use Redaxo\Core\Env;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\InvalidArgumentException;
 
 use function filter_var;
@@ -39,7 +40,14 @@ final readonly class ConnectionConfig
      */
     public static function get(int $db = 1): self
     {
-        return self::fromUrl(Env::require(self::getEnvVar($db)));
+        $envVar = self::getEnvVar($db);
+        $url = Env::require($envVar);
+
+        try {
+            return self::fromUrl($url);
+        } catch (InvalidArgumentException $exception) {
+            throw new ConfigurationException(sprintf('The env var "%s" is invalid: %s', $envVar, $exception->getMessage()), previous: $exception);
+        }
     }
 
     /**

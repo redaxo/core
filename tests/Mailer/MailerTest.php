@@ -3,8 +3,9 @@
 namespace Redaxo\Core\Tests\Mailer;
 
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Mailer\ExtensionPoint\MailFailed;
@@ -91,14 +92,28 @@ final class MailerTest extends TestCase
         Mailer::fromEnv();
     }
 
-    public function testFromEnvWithInvalidLogMode(): void
+    #[DataProvider('provideFromEnvWithInvalidValue')]
+    public function testFromEnvWithInvalidValue(string $name, string $value): void
     {
         $_SERVER['MAILER_DSN'] = 'null://null';
-        $_SERVER['REX_MAILER_LOG'] = 'errors_only';
+        $_SERVER[$name] = $value;
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('The env var "' . $name . '"');
 
         Mailer::fromEnv();
+    }
+
+    /** @return list<array{string, string}> */
+    public static function provideFromEnvWithInvalidValue(): array
+    {
+        return [
+            ['MAILER_DSN', 'foo'],
+            ['MAILER_DSN', 'foo://bar'],
+            ['REX_MAILER_FROM', 'foo'],
+            ['REX_MAILER_RECIPIENTS', 'test@example.org, foo'],
+            ['REX_MAILER_LOG', 'errors_only'],
+        ];
     }
 
     public function testSendAddsDefaultFrom(): void
