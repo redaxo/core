@@ -55,6 +55,8 @@ class Editor
     /**
      * @param int|numeric-string $line
      *
+     * @return string|null Unescaped url
+     *
      * @psalm-taint-escape url_scheme
      */
     public function getUrl(string $filePath, int|string $line): ?string

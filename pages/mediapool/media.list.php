@@ -352,12 +352,12 @@ foreach ($items as $media) {
 
         if ('svg' === $fileExt) {
             // SVG is rendered by the browser directly, no image driver involved
-            $thumbnail = '<img class="rex-thumbnail" src="' . Url::media($media->fileName) . '?buster=' . $buster . '" width="80" height="80" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
-            $tilePreview = '<img src="' . Url::media($media->fileName) . '?buster=' . $buster . '" alt="' . $alt . '" loading="lazy" />';
+            $thumbnail = '<img class="rex-thumbnail" src="' . escape(Url::media($media->fileName) . '?buster=' . $buster) . '" width="80" height="80" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
+            $tilePreview = '<img src="' . escape(Url::media($media->fileName) . '?buster=' . $buster) . '" alt="' . $alt . '" loading="lazy" />';
         } elseif (MediaManager::canPreview($fileExt)) {
             // a rasterised preview can be produced (image formats always, plus e.g. PDF when the driver supports it)
-            $thumbnail = '<img class="rex-thumbnail" src="' . MediaManager::getUrl('rex_media_small', urlencode($media->fileName), $buster) . '" width="100" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
-            $tilePreview = '<img src="' . MediaManager::getUrl('rex_media_medium', urlencode($media->fileName), $buster) . '" alt="' . $alt . '" loading="lazy" />';
+            $thumbnail = '<img class="rex-thumbnail" src="' . escape(MediaManager::getUrl('rex_media_small', $media->fileName, $buster)) . '" width="100" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
+            $tilePreview = '<img src="' . escape(MediaManager::getUrl('rex_media_medium', $media->fileName, $buster)) . '" alt="' . $alt . '" loading="lazy" />';
         }
     }
 

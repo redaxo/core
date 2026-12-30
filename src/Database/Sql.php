@@ -937,10 +937,7 @@ class Sql implements Iterator
     /**
      * Prueft, ob eine Spalte im Resultset vorhanden ist.
      *
-     * @template T as string
-     * @param T $column Name der Spalte
-     *
-     * @psalm-assert-if-true !null $this->isNull(T)
+     * @param string $column Name der Spalte
      */
     public function hasValue(string $column): bool
     {

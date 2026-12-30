@@ -203,13 +203,13 @@ if ($isSvg || MediaManager::canPreview($fileExt)) {
             $imgMax = Url::media($fname);
         } else {
             $width = '';
-            $imgn = MediaManager::getUrl('rex_media_medium', $encodedFname, $gf->getDateTimeValue('updatedate'));
-            $imgMax = MediaManager::getUrl('rex_media_large', $encodedFname, $gf->getDateTimeValue('updatedate'));
+            $imgn = MediaManager::getUrl('rex_media_medium', $fname, $gf->getDateTimeValue('updatedate'));
+            $imgMax = MediaManager::getUrl('rex_media_large', $fname, $gf->getDateTimeValue('updatedate'));
         }
 
         $sidebar = '
-                <a href="' . $imgMax . '">
-                    <img class="rex-u-img-fluid" src="' . $imgn . '"' . $width . ' alt="' . escape($ftitle) . '" title="' . escape($ftitle) . '" />
+                <a ' . new HtmlAttributes(['href' => $imgMax])->toString() . '>
+                    <img class="rex-u-img-fluid" src="' . escape($imgn) . '"' . $width . ' alt="' . escape($ftitle) . '" title="' . escape($ftitle) . '" />
                 </a>';
 
         // images that media types can crop get the focus point picker in place of the plain preview
@@ -218,7 +218,7 @@ if ($isSvg || MediaManager::canPreview($fileExt)) {
                 <div data-rex-focuspoint>
                     <input type="hidden" name="focus_point" value="' . escape((string) $media->focusPoint) . '" />
                     <div class="rex-focuspoint-image" tabindex="0" role="application" aria-label="' . I18n::msg('pool_focuspoint_image') . '">
-                        <img class="rex-u-img-fluid" src="' . $imgn . '" alt="' . escape($ftitle) . '" />
+                        <img class="rex-u-img-fluid" src="' . escape($imgn) . '" alt="' . escape($ftitle) . '" />
                         <span class="rex-focuspoint-marker" aria-hidden="true"></span>
                     </div>
                     <p class="rex-focuspoint-info">
