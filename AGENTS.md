@@ -78,6 +78,11 @@ All core classes use the `rex_` prefix (e.g., `rex_sql`, `rex_addon`, `rex_file`
 - Don't write bare `@name` tokens in commit messages (e.g. annotations like `@internal`/`@deprecated`, or anything that looks like a username): GitHub autolinks them into user mentions and pings a random account. Wrap them in backticks (`` `@internal` ``) — GitHub renders code spans in commit messages and doesn't link mentions inside them
 - Don't put issue references (`Fixes #123`, `Closes #123`) in commit messages — they belong in the PR description instead
 
+### Unexpected values
+Fail loudly instead of hiding errors: if a value can't be missing or invalid in practice, assert it (e.g. `rex_type::string(…)`, `rex_type::notNull(…)`) or throw an exception. Don't silence static analysis with casts or fallbacks like `?? ''` or `?: []`. This also applies to mistakes in the calling code, e.g. a hard-coded id that doesn't exist.
+
+Use a fallback only if the missing value is a normal case at runtime, e.g. a file that isn't part of the mediapool.
+
 ### Comments
 The measure for a code comment is whether it helps someone looking at this code in a year — not whether it explains the change being made right now.
 
