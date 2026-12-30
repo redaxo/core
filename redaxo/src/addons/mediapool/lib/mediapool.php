@@ -22,12 +22,8 @@ final class rex_mediapool
         // ----- neuer filename und extension holen
         $newMediaName = rex_string::normalize(mb_scrub($mediaName, 'UTF-8'), '_', '.-@');
 
-        // no base name left, e.g. because it consisted of non-latin characters only
-        if ('' === $newMediaName || str_starts_with($newMediaName, '.')) {
-            $newMediaName = '_' . $newMediaName;
-        }
-
-        if ($pos = strrpos($newMediaName, '.')) {
+        $pos = strrpos($newMediaName, '.');
+        if (false !== $pos) {
             $newMediaBaseName = substr($newMediaName, 0, strlen($newMediaName) - (strlen($newMediaName) - $pos));
             $newMediaExtension = substr($newMediaName, $pos, strlen($newMediaName) - $pos);
         } else {
@@ -41,6 +37,11 @@ final class rex_mediapool
             // because some webspaces execute files like file.php.txt as a php script
             $newMediaBaseName .= str_replace('.', '_', $newMediaExtension);
             $newMediaExtension = '.txt';
+        }
+
+        // no base name left, e.g. because it consisted of non-latin characters only
+        if ('' === $newMediaBaseName || str_starts_with($newMediaBaseName, '.')) {
+            $newMediaBaseName = '_' . $newMediaBaseName;
         }
 
         $newMediaName = $newMediaBaseName . $newMediaExtension;

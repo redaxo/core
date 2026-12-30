@@ -79,10 +79,10 @@ final class rex_mediapool_test extends TestCase
             'non-latin characters' => ['_.jpg', '日本.jpg'],
             'non-latin characters without extension' => ['_.txt', '日本'],
             'blocked extension' => ['test_php.txt', 'test.php'],
-            'blocked extension without base name' => ['__php.txt', '.php'],
-            'blocked extension with non-latin characters' => ['__php.txt', '日本.php'],
+            'blocked extension without base name' => ['_php.txt', '.php'],
+            'blocked extension with non-latin characters' => ['_php.txt', '日本.php'],
             'blocked double extension with non-latin characters' => ['_.php_jpg.txt', '日本.php.jpg'],
-            'htaccess' => ['__htaccess.txt', '.htaccess'],
+            'htaccess' => ['_htaccess.txt', '.htaccess'],
         ];
     }
 }
