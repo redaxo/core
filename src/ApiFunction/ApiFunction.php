@@ -206,7 +206,7 @@ abstract class ApiFunction
                         $session = Session::start();
                         $results = Type::array($session->get(self::REQ_RESULT_PARAM, []));
                         $result = $result->toJson();
-                        $key = sha1($result);
+                        $key = hash('xxh128', $result);
                         $results[$key] = $result;
                         $session->set(self::REQ_RESULT_PARAM, $results);
 

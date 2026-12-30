@@ -264,9 +264,6 @@
     <RedundantCondition>
       <code><![CDATA[$apiImpl instanceof self]]></code>
     </RedundantCondition>
-    <WeakHash>
-      <code><![CDATA[sha1($result)]]></code>
-    </WeakHash>
   </file>
   <file src="src/Backend/Controller.php">
     <PossiblyFalseArgument>
@@ -533,14 +530,6 @@
       <code><![CDATA[$_SERVER['HTTP_HOST']]]></code>
       <code><![CDATA[$_SERVER['REQUEST_URI']]]></code>
     </PossiblyUndefinedArrayOffset>
-    <WeakHash>
-      <code><![CDATA[md5(preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content))]]></code>
-    </WeakHash>
-  </file>
-  <file src="src/Log/ErrorReport.php">
-    <WeakHash>
-      <code><![CDATA[md5($currentErrors)]]></code>
-    </WeakHash>
   </file>
   <file src="src/Log/LogEntry.php">
     <PossiblyFalseArgument>
@@ -617,10 +606,6 @@
     <PossiblyNullReference>
       <code><![CDATA[getValue]]></code>
     </PossiblyNullReference>
-    <WeakHash>
-      <code><![CDATA[sha1($password)]]></code>
-      <code><![CDATA[sha1(Core::getProject()->instanceId)]]></code>
-    </WeakHash>
   </file>
   <file src="src/Security/BackendPasswordPolicy.php">
     <ArgumentTypeCoercion>
@@ -880,11 +865,6 @@
       <code><![CDATA[escape($column->sortUrl)]]></code>
       <code><![CDATA[escape($column->sortUrl)]]></code>
     </TaintedUrlScheme>
-  </file>
-  <file src="src/View/DataList.php">
-    <WeakHash>
-      <code><![CDATA[md5($query)]]></code>
-    </WeakHash>
   </file>
   <file src="src/View/Fragment.php">
     <MixedArgument>

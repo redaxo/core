@@ -111,10 +111,9 @@ final class ErrorReport
             return;
         }
 
-        $currentErrorsHash = md5($currentErrors);
+        $currentErrorsHash = hash('xxh128', $currentErrors);
 
         // errors already sent with the last mail
-        /** @psalm-suppress TaintedTimingComparison */ // the hash is no secret
         if ($currentErrorsHash === $lastErrors) {
             return;
         }
