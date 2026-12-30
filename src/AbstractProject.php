@@ -5,6 +5,7 @@ namespace Redaxo\Core;
 use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Database\Table;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Filesystem\Path;
@@ -87,7 +88,11 @@ abstract class AbstractProject implements RunnerInterface
     final public ?string $baseUrl = null {
         get {
             if (null === $this->baseUrl && null !== $url = Env::get('REX_BASE_URL')) {
-                $this->baseUrl = self::normalizeBaseUrl($url);
+                try {
+                    $this->baseUrl = self::normalizeBaseUrl($url);
+                } catch (InvalidArgumentException $exception) {
+                    throw new ConfigurationException(sprintf('The env var "REX_BASE_URL" is invalid: %s', $exception->getMessage()), previous: $exception);
+                }
             }
 
             return $this->baseUrl;

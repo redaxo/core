@@ -7,7 +7,7 @@ use Redaxo\Core\Core;
 use Redaxo\Core\Database\ConnectionConfig;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Env;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Form\Form;
@@ -34,7 +34,6 @@ use Redaxo\Core\View\Component\TableColumn;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Message;
-use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
 use Symfony\Component\Mime\Address;
 
 use function Redaxo\Core\View\escape;
@@ -53,7 +52,7 @@ if (null === Env::get('MAILER_DSN')) {
 } else {
     try {
         $mailer = Core::getMailer();
-    } catch (MailerException|InvalidArgumentException $exception) {
+    } catch (ConfigurationException $exception) {
         $mailerError = $exception->getMessage();
     }
 }

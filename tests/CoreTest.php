@@ -4,7 +4,7 @@ namespace Redaxo\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Core;
-use Redaxo\Core\Exception\LogicException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Mode;
 
 /** @internal */
@@ -63,7 +63,7 @@ final class CoreTest extends TestCase
             self::assertSame(Mode::Live, Core::getMode(), 'the fail-safe fallback is the live mode');
 
             $_SERVER['REX_MODE'] = 'prod';
-            $this->expectException(LogicException::class);
+            $this->expectException(ConfigurationException::class);
             Core::getMode();
         } finally {
             self::restoreEnv('REX_MODE', $origServer);

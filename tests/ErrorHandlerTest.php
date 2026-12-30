@@ -6,6 +6,7 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\ErrorHandler;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Util\Type;
 use ReflectionMethod;
@@ -80,7 +81,7 @@ final class ErrorHandlerTest extends TestCase
     {
         $_SERVER['REX_ERROR_THROW'] = $levels;
 
-        $this->expectException(LogicException::class);
+        $this->expectException(ConfigurationException::class);
         ErrorHandler::getThrowErrorLevels();
     }
 
