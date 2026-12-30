@@ -34,6 +34,8 @@ final class Url
      * Returns a base url.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function base(string $file = ''): string
     {
@@ -47,6 +49,8 @@ final class Url
      * On the console there is no request, so the base url has to be configured there.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function absoluteBase(string $file = ''): string
     {
@@ -86,6 +90,8 @@ final class Url
      *
      * @param TUrlParams $params
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function frontendController(array $params = []): string
     {
@@ -98,6 +104,8 @@ final class Url
      * Returns the url to the backend.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backend(string $file = ''): string
     {
@@ -109,6 +117,8 @@ final class Url
      *
      * @param TUrlParams $params
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backendController(array $params = []): string
     {
@@ -122,6 +132,8 @@ final class Url
      *
      * @param TUrlParams $params
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backendPage(string $page, array $params = []): string
     {
@@ -133,6 +145,8 @@ final class Url
      *
      * @param TUrlParams $params
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function currentBackendPage(array $params = []): string
     {
@@ -178,6 +192,9 @@ final class Url
      * Returns the url to the media-folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape url_scheme
+     * @psalm-taint-specialize
      */
     public static function media(string $file = ''): string
     {
@@ -188,6 +205,8 @@ final class Url
      * Returns the url to the assets folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function assets(string $file = ''): string
     {
@@ -198,6 +217,8 @@ final class Url
      * Returns the url to the assets folder of the core, which contains all assets required by the core to work properly.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreAssets(string $file = ''): string
     {
@@ -209,6 +230,8 @@ final class Url
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function addonAssets(string $addon, string $file = ''): string
     {

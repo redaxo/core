@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="6.16.1@f1f5de594dc76faf8784e02d3dc4716c91c6f6ac">
+<files psalm-version="7.58.0@efe7d3f0782eee44f492459d9762e5baec21a38b">
   <file src="boot/backend.php">
     <PossiblyFalseArgument>
       <code><![CDATA[$CONTENT]]></code>
@@ -114,21 +114,24 @@
       <code><![CDATA[$this->jsProperties]]></code>
     </MixedOperand>
   </file>
+  <file src="pages/credits.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[escape($supportpage)]]></code>
+      <code><![CDATA[escape($supportpage)]]></code>
+    </TaintedUrlScheme>
+  </file>
   <file src="pages/layout/top.php">
     <PossiblyNullArgument>
       <code><![CDATA[preg_replace('/[^a-zA-Z0-9\-]*/', '', str_replace('_', '-', $p))]]></code>
     </PossiblyNullArgument>
-  </file>
-  <file src="pages/mediapool/index.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$error]]></code>
-      <code><![CDATA[$success]]></code>
-    </PossiblyNullArgument>
+    <TaintedUrlScheme>
+      <code><![CDATA[escape(Url::backendController(['rex_logout' => 1] + CsrfToken::factory('backend_logout')->getUrlParams()))]]></code>
+      <code><![CDATA[escape(Url::backendController(['rex_logout' => 1] + CsrfToken::factory('backend_logout')->getUrlParams()))]]></code>
+      <code><![CDATA[escape(Url::currentBackendPage(['_impersonate' => '_depersonate'] + UserImpersonate::getUrlParams()))]]></code>
+      <code><![CDATA[escape(Url::currentBackendPage(['_impersonate' => '_depersonate'] + UserImpersonate::getUrlParams()))]]></code>
+    </TaintedUrlScheme>
   </file>
   <file src="pages/mediapool/media.detail.php">
-    <InvalidOperand>
-      <code><![CDATA[$gf->getDateTimeValue('updatedate')]]></code>
-    </InvalidOperand>
     <MixedArgument>
       <code><![CDATA[$error]]></code>
       <code><![CDATA[$success]]></code>
@@ -185,6 +188,14 @@
       <code><![CDATA[addSubpage]]></code>
       <code><![CDATA[getSubpages]]></code>
     </PossiblyNullReference>
+    <TaintedHtml>
+      <code><![CDATA[echo Extension::dispatch($header);]]></code>
+      <code><![CDATA[echo Extension::dispatch($header);]]></code>
+    </TaintedHtml>
+    <TaintedTextWithQuotes>
+      <code><![CDATA[echo Extension::dispatch($header);]]></code>
+      <code><![CDATA[echo Extension::dispatch($header);]]></code>
+    </TaintedTextWithQuotes>
   </file>
   <file src="pages/system/log.external.php">
     <MixedArgument>
@@ -195,7 +206,6 @@
       <code><![CDATA[$logFile]]></code>
       <code><![CDATA[$logFile]]></code>
       <code><![CDATA[$logFile]]></code>
-      <code><![CDATA[$logLine]]></code>
     </MixedArgument>
     <PossiblyFalseArgument>
       <code><![CDATA[$lines]]></code>
@@ -206,25 +216,39 @@
       <code><![CDATA[$logFile]]></code>
       <code><![CDATA[$logFile]]></code>
       <code><![CDATA[$logFile]]></code>
-      <code><![CDATA[$logFile]]></code>
     </PossiblyFalseArgument>
+    <PossiblyInvalidArgument>
+      <code><![CDATA[$logLine]]></code>
+    </PossiblyInvalidArgument>
     <TypeDoesNotContainNull>
       <code><![CDATA[isset($logFile)]]></code>
     </TypeDoesNotContainNull>
   </file>
   <file src="pages/system/report.html.php">
-    <InvalidOperand>
-      <code><![CDATA[escape($value)]]></code>
-    </InvalidOperand>
     <InvalidScalarArgument>
       <code><![CDATA[$value]]></code>
     </InvalidScalarArgument>
+    <PossiblyInvalidOperand>
+      <code><![CDATA[escape($value)]]></code>
+    </PossiblyInvalidOperand>
   </file>
   <file src="src/Addon/Addon.php">
+    <FalsableReturnStatement>
+      <code><![CDATA[$this->path = realpath(InstalledVersions::getInstallPath($this->package))]]></code>
+    </FalsableReturnStatement>
+    <InvalidFalsableReturnType>
+      <code><![CDATA[non-empty-string]]></code>
+    </InvalidFalsableReturnType>
     <PossiblyFalseArgument>
       <code><![CDATA[$f]]></code>
       <code><![CDATA[$f]]></code>
     </PossiblyFalseArgument>
+    <PossiblyFalsePropertyAssignmentValue>
+      <code><![CDATA[realpath(InstalledVersions::getInstallPath($this->package))]]></code>
+    </PossiblyFalsePropertyAssignmentValue>
+    <PossiblyNullArgument>
+      <code><![CDATA[InstalledVersions::getInstallPath($this->package)]]></code>
+    </PossiblyNullArgument>
   </file>
   <file src="src/Addon/AddonManager.php">
     <MixedAssignment>
@@ -236,10 +260,13 @@
       <code><![CDATA[json_encode($rows)]]></code>
     </PossiblyFalseArgument>
   </file>
-  <file src="src/ApiFunction/Result.php">
-    <MixedAssignment>
-      <code><![CDATA[$json]]></code>
-    </MixedAssignment>
+  <file src="src/ApiFunction/ApiFunction.php">
+    <RedundantCondition>
+      <code><![CDATA[$apiImpl instanceof self]]></code>
+    </RedundantCondition>
+    <WeakHash>
+      <code><![CDATA[sha1($result)]]></code>
+    </WeakHash>
   </file>
   <file src="src/Backend/Controller.php">
     <PossiblyFalseArgument>
@@ -276,6 +303,11 @@
       <code><![CDATA[$message]]></code>
     </PossiblyNullArgument>
   </file>
+  <file src="src/Content/ApiFunction/ArticleCopy.php">
+    <InvalidReturnType>
+      <code><![CDATA[Result]]></code>
+    </InvalidReturnType>
+  </file>
   <file src="src/Content/ArticleContentBase.php">
     <FalsableReturnStatement>
       <code><![CDATA[$CONTENT]]></code>
@@ -291,42 +323,24 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[(string) $va]]></code>
     </ArgumentTypeCoercion>
-    <InvalidStringClass>
-      <code><![CDATA[$class::$method($category, $depth, $li, $a, $aContent)]]></code>
-    </InvalidStringClass>
-    <MixedAssignment>
-      <code><![CDATA[$result]]></code>
-      <code><![CDATA[$result]]></code>
-      <code><![CDATA[$result]]></code>
-    </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[$method]]></code>
-    </MixedMethodCall>
-  </file>
-  <file src="src/Content/ContentHandler.php">
-    <PossiblyNullArrayOffset>
-      <code><![CDATA[$ctypes]]></code>
-    </PossiblyNullArrayOffset>
   </file>
   <file src="src/Content/Linkmap/ArticleListRenderer.php">
     <PossiblyNullReference>
       <code><![CDATA[getArticles]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/Content/Template.php">
-    <MixedReturnStatement>
-      <code><![CDATA[array_find($this->getContentSections(), static fn (ContentSection $s) => $s->id === $id)]]></code>
-    </MixedReturnStatement>
-  </file>
   <file src="src/Core.php">
     <MixedReturnStatement>
       <code><![CDATA[Config::get(self::CONFIG_NAMESPACE, $key, $default)]]></code>
     </MixedReturnStatement>
   </file>
-  <file src="src/Database/Command/DatabaseConnectionOptionsCommand.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$port]]></code>
-    </PossiblyUndefinedArrayOffset>
+  <file src="src/Database/Column.php">
+    <RedundantCondition>
+      <code><![CDATA[$match[2]]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA['']]></code>
+    </TypeDoesNotContainType>
   </file>
   <file src="src/Database/Command/DatabaseDumpSchemaCommand.php">
     <ArgumentTypeCoercion>
@@ -344,29 +358,12 @@
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </ArgumentTypeCoercion>
-    <FalsableReturnStatement>
-      <code><![CDATA[$value ? strtotime($value) : null]]></code>
-    </FalsableReturnStatement>
-    <InvalidFalsableReturnType>
-      <code><![CDATA[int|null]]></code>
-    </InvalidFalsableReturnType>
     <LessSpecificReturnStatement>
-      <code><![CDATA[$this]]></code>
       <code><![CDATA[$this->getConnection()->quote($value)]]></code>
     </LessSpecificReturnStatement>
-    <MixedArgument>
-      <code><![CDATA[$version]]></code>
-      <code><![CDATA[$version]]></code>
-    </MixedArgument>
     <MixedAssignment>
-      <code><![CDATA[$buffered]]></code>
       <code><![CDATA[$decoded]]></code>
-      <code><![CDATA[$version]]></code>
-      <code><![CDATA[$version]]></code>
     </MixedAssignment>
-    <MixedReturnStatement>
-      <code><![CDATA[$version]]></code>
-    </MixedReturnStatement>
     <MixedReturnTypeCoercion>
       <code><![CDATA[$this->stmt->fetchAll($fetchType)]]></code>
       <code><![CDATA[$this->stmt->fetchAll($fetchType)]]></code>
@@ -392,9 +389,17 @@
     <PossiblyNullReference>
       <code><![CDATA[getColumnMeta]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$port]]></code>
-    </PossiblyUndefinedArrayOffset>
+    <TaintedSql>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[?string]]></code>
+      <code><![CDATA[?string]]></code>
+      <code><![CDATA[?string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+    </TaintedSql>
   </file>
   <file src="src/Database/Table.php">
     <PossiblyNullArgument>
@@ -421,10 +426,23 @@
     <PossiblyNullOperand>
       <code><![CDATA[$uri]]></code>
     </PossiblyNullOperand>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$frame['function']]]></code>
-      <code><![CDATA[$frame['type']]]></code>
-    </PossiblyUndefinedArrayOffset>
+    <TaintedUrlScheme>
+      <code><![CDATA[escape($url)]]></code>
+      <code><![CDATA[escape($url)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="src/ExtensionPoint/Extension.php">
+    <InvalidArgument>
+      <code><![CDATA[$extensionPoint]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/ExtensionPoint/ExtensionPoint.php">
+    <RedundantCondition>
+      <code><![CDATA[$this->readonly]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
   </file>
   <file src="src/Filesystem/DefaultPathProvider.php">
     <LessSpecificReturnStatement>
@@ -440,6 +458,12 @@
       <code><![CDATA[non-empty-string]]></code>
     </MoreSpecificReturnType>
   </file>
+  <file src="src/Filesystem/Dir.php">
+    <TaintedFile>
+      <code><![CDATA[rmdir($dir)]]></code>
+      <code><![CDATA[rmdir($dir)]]></code>
+    </TaintedFile>
+  </file>
   <file src="src/Filesystem/File.php">
     <FalsableReturnStatement>
       <code><![CDATA[ob_get_clean()]]></code>
@@ -454,46 +478,35 @@
       <code><![CDATA[fileatime($srcfile)]]></code>
       <code><![CDATA[filemtime($srcfile)]]></code>
       <code><![CDATA[filesize($file)]]></code>
-      <code><![CDATA[json_encode($content)]]></code>
     </PossiblyFalseArgument>
+    <TaintedFile>
+      <code><![CDATA[copy($srcfile, $dstfile)]]></code>
+      <code><![CDATA[rename($srcfile, $dstfile)]]></code>
+    </TaintedFile>
   </file>
   <file src="src/Filesystem/Finder.php">
     <MixedArgument>
       <code><![CDATA[$filename]]></code>
       <code><![CDATA[$pattern]]></code>
     </MixedArgument>
-    <MixedArrayAssignment>
-      <code><![CDATA[$this->$var[]]]></code>
-      <code><![CDATA[$this->$var[]]]></code>
-    </MixedArrayAssignment>
-    <MixedOperand>
-      <code><![CDATA[$this->$var]]></code>
-      <code><![CDATA[$this->$var]]></code>
-    </MixedOperand>
   </file>
-  <file src="src/Filesystem/Path.php">
-    <LessSpecificReturnStatement>
-      <code><![CDATA[(string) $out[0]]]></code>
-    </LessSpecificReturnStatement>
-    <MoreSpecificReturnType>
-      <code><![CDATA[non-empty-string|null]]></code>
-    </MoreSpecificReturnType>
-  </file>
-  <file src="src/Http/Context.php">
-    <InvalidOperand>
-      <code><![CDATA[escape($valVal ?? '')]]></code>
-      <code><![CDATA[escape($value ?? '')]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="src/Http/Request.php">
+  <file src="src/Form/Field/Number.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$type]]></code>
+      <code><![CDATA[$number]]></code>
     </ArgumentTypeCoercion>
   </file>
+  <file src="src/Http/Context.php">
+    <PossiblyInvalidOperand>
+      <code><![CDATA[escape($valVal ?? '')]]></code>
+      <code><![CDATA[escape($value ?? '')]]></code>
+    </PossiblyInvalidOperand>
+  </file>
+  <file src="src/Http/Request.php">
+    <MixedArgumentTypeCoercion>
+      <code><![CDATA[$type]]></code>
+    </MixedArgumentTypeCoercion>
+  </file>
   <file src="src/Http/Response.php">
-    <InvalidOperand>
-      <code><![CDATA[filesize($file)]]></code>
-    </InvalidOperand>
     <MixedAssignment>
       <code><![CDATA[$finish]]></code>
     </MixedAssignment>
@@ -520,6 +533,14 @@
       <code><![CDATA[$_SERVER['HTTP_HOST']]]></code>
       <code><![CDATA[$_SERVER['REQUEST_URI']]]></code>
     </PossiblyUndefinedArrayOffset>
+    <WeakHash>
+      <code><![CDATA[md5(preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content))]]></code>
+    </WeakHash>
+  </file>
+  <file src="src/Log/ErrorReport.php">
+    <WeakHash>
+      <code><![CDATA[md5($currentErrors)]]></code>
+    </WeakHash>
   </file>
   <file src="src/Log/LogEntry.php">
     <PossiblyFalseArgument>
@@ -530,30 +551,18 @@
     <ImplicitToStringCast>
       <code><![CDATA[new LogEntry(time(), $data)]]></code>
     </ImplicitToStringCast>
-    <InvalidArrayAccess>
-      <code><![CDATA[$this->buffer[$this->bufferPos]]]></code>
-    </InvalidArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$char]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$char]]></code>
-    </MixedOperand>
     <PossiblyFalseArgument>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
       <code><![CDATA[$this->buffer]]></code>
     </PossiblyFalseArgument>
     <PossiblyFalseOperand>
       <code><![CDATA[ftell($file)]]></code>
     </PossiblyFalseOperand>
     <PossiblyFalsePropertyAssignmentValue>
-      <code><![CDATA[fopen($path, 'a+')]]></code>
-      <code><![CDATA[fopen($path2, 'r')]]></code>
       <code><![CDATA[fread($file, $bufferSize)]]></code>
     </PossiblyFalsePropertyAssignmentValue>
+    <PossiblyInvalidArrayAccess>
+      <code><![CDATA[$this->buffer[$this->bufferPos]]]></code>
+    </PossiblyInvalidArrayAccess>
   </file>
   <file src="src/Log/Logger.php">
     <MixedArgument>
@@ -567,6 +576,19 @@
       <code><![CDATA[$replace['{' . $key . '}']]]></code>
       <code><![CDATA[$val]]></code>
     </MixedAssignment>
+  </file>
+  <file src="src/MediaPool/MediaHandler.php">
+    <TaintedFile>
+      <code><![CDATA[chmod($dstFile, $perm ?: 0o666 & ~umask())]]></code>
+    </TaintedFile>
+  </file>
+  <file src="src/Migration/WebRunner.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[$action]]></code>
+      <code><![CDATA[$action]]></code>
+      <code><![CDATA[$url]]></code>
+      <code><![CDATA[$url]]></code>
+    </TaintedUrlScheme>
   </file>
   <file src="src/Security/ApiFunction/UserHasSession.php">
     <MixedArgument>
@@ -595,6 +617,10 @@
     <PossiblyNullReference>
       <code><![CDATA[getValue]]></code>
     </PossiblyNullReference>
+    <WeakHash>
+      <code><![CDATA[sha1($password)]]></code>
+      <code><![CDATA[sha1(Core::getProject()->instanceId)]]></code>
+    </WeakHash>
   </file>
   <file src="src/Security/BackendPasswordPolicy.php">
     <ArgumentTypeCoercion>
@@ -632,6 +658,9 @@
     <PossiblyNullArgument>
       <code><![CDATA[$this->userPassword]]></code>
     </PossiblyNullArgument>
+    <RedundantCast>
+      <code><![CDATA[(string) $previous]]></code>
+    </RedundantCast>
   </file>
   <file src="src/Security/PasswordPolicy.php">
     <PossiblyFalseArgument>
@@ -647,12 +676,10 @@
       <code><![CDATA[getComplexPerm]]></code>
       <code><![CDATA[hasPerm]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$method]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="src/Security/UserRole.php">
     <MixedArgument>
+      <code><![CDATA[$perms[$key]]]></code>
       <code><![CDATA[$perms[$key]]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
@@ -693,6 +720,7 @@
     <MixedAssignment>
       <code><![CDATA[$dbCreate]]></code>
       <code><![CDATA[$login]]></code>
+      <code><![CDATA[$optionValue]]></code>
       <code><![CDATA[$password]]></code>
     </MixedAssignment>
     <MixedOperand>
@@ -701,6 +729,12 @@
     </MixedOperand>
   </file>
   <file src="src/Setup/Setup.php">
+    <InvalidReturnStatement>
+      <code><![CDATA[$res]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[array<string, non-empty-list<string>>]]></code>
+    </InvalidReturnType>
     <MixedArgument>
       <code><![CDATA[$func($path)]]></code>
       <code><![CDATA[$path]]></code>
@@ -750,9 +784,16 @@
       <code><![CDATA[$value / 1024]]></code>
       <code><![CDATA[$value /= 1024]]></code>
     </InvalidOperand>
+    <MixedReturnStatement>
+      <code><![CDATA[call_user_func($format, $value)]]></code>
+    </MixedReturnStatement>
     <PossiblyNullArgument>
       <code><![CDATA[$value]]></code>
     </PossiblyNullArgument>
+    <TaintedUrlScheme>
+      <code><![CDATA[escape($value . $format['params'])]]></code>
+      <code><![CDATA[escape($value . $format['params'])]]></code>
+    </TaintedUrlScheme>
   </file>
   <file src="src/Util/Pager.php">
     <InvalidOperand>
@@ -765,15 +806,9 @@
     </PossiblyNullArgument>
   </file>
   <file src="src/Util/Str.php">
-    <MixedArgument>
-      <code><![CDATA[$part]]></code>
-    </MixedArgument>
-    <MixedAssignment>
-      <code><![CDATA[$part]]></code>
-    </MixedAssignment>
-    <PossiblyFalseIterator>
-      <code><![CDATA[$parts]]></code>
-    </PossiblyFalseIterator>
+    <MixedArgumentTypeCoercion>
+      <code><![CDATA[$value]]></code>
+    </MixedArgumentTypeCoercion>
     <PossiblyNullArgument>
       <code><![CDATA[$string]]></code>
       <code><![CDATA[$string]]></code>
@@ -804,6 +839,12 @@
       <code><![CDATA[$var[$key]]]></code>
     </MixedAssignment>
   </file>
+  <file src="src/Util/UsageList.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[escape($url)]]></code>
+      <code><![CDATA[escape($url)]]></code>
+    </TaintedUrlScheme>
+  </file>
   <file src="src/Util/VarDumper.php">
     <ArgumentTypeCoercion>
       <code><![CDATA[$line]]></code>
@@ -822,6 +863,37 @@
       <code><![CDATA[self::$jsProperties[$key]]]></code>
     </MixedAssignment>
   </file>
+  <file src="src/View/Component/Pagination.view.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[$url($page)]]></code>
+      <code><![CDATA[$url($page)]]></code>
+      <code><![CDATA[$url($page)]]></code>
+      <code><![CDATA[$url($page)]]></code>
+      <code><![CDATA[$url($target)]]></code>
+      <code><![CDATA[$url($target)]]></code>
+      <code><![CDATA[$url($target)]]></code>
+      <code><![CDATA[$url($target)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="src/View/Component/Table.view.php">
+    <TaintedHtml>
+      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
+      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
+    </TaintedHtml>
+    <TaintedTextWithQuotes>
+      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
+      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
+    </TaintedTextWithQuotes>
+    <TaintedUrlScheme>
+      <code><![CDATA[escape($column->sortUrl)]]></code>
+      <code><![CDATA[escape($column->sortUrl)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="src/View/DataList.php">
+    <WeakHash>
+      <code><![CDATA[md5($query)]]></code>
+    </WeakHash>
+  </file>
   <file src="src/View/Fragment.php">
     <MixedArgument>
       <code><![CDATA[$this->decorator->filename]]></code>
@@ -830,10 +902,21 @@
       <code><![CDATA[$this->decorator]]></code>
     </MixedPropertyAssignment>
   </file>
+  <file src="src/View/Html.php">
+    <TaintedHtml>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+    </TaintedHtml>
+  </file>
   <file src="src/View/View.php">
-    <PossiblyFalseOperand>
-      <code><![CDATA[ini_get('max_input_time')]]></code>
-    </PossiblyFalseOperand>
     <PossiblyNullArgument>
       <code><![CDATA[Controller::getCurrentPagePart(1)]]></code>
     </PossiblyNullArgument>
@@ -843,32 +926,16 @@
   </file>
   <file src="src/View/escape.php">
     <InvalidReturnStatement>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
       <code><![CDATA[$value]]></code>
     </InvalidReturnStatement>
     <InvalidReturnType>
       <code><![CDATA[(T is Stringable ? string : T)]]></code>
     </InvalidReturnType>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-      <code><![CDATA[$string]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$v]]></code>
       <code><![CDATA[$v]]></code>
       <code><![CDATA[$value[$k]]]></code>
     </MixedAssignment>
-    <NoValue>
-      <code><![CDATA[$strategy]]></code>
-    </NoValue>
     <PossiblyFalseArgument>
       <code><![CDATA[$codepoint]]></code>
       <code><![CDATA[1 === strlen($char) ? ord($char) : mb_ord($char, 'UTF-8')]]></code>
@@ -884,12 +951,6 @@
     <MixedArrayAccess>
       <code><![CDATA[$property->getValue()[1]]]></code>
     </MixedArrayAccess>
-  </file>
-  <file src="tests/Database/SqlTest.php">
-    <PossiblyFalseArgument>
-      <code><![CDATA[strtotime('yesterday')]]></code>
-      <code><![CDATA[strtotime('yesterday')]]></code>
-    </PossiblyFalseArgument>
   </file>
   <file src="tests/ExtensionPoint/ExtensionTest.php">
     <MixedAssignment>

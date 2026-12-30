@@ -28,7 +28,7 @@ final class AddonTest extends TestCase
     public function testInstanceOfUnregisteredClass(string $class): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(sprintf('Class "%s" is not registered as an addon class.', $class));
+        $this->expectExceptionMessageIsOrContains(sprintf('Class "%s" is not registered as an addon class.', $class));
 
         $class::instance();
     }

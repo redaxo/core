@@ -94,6 +94,7 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
 
     $url = $data[4] ?? null;
     if ($url) {
+        /** @psalm-taint-escape url_scheme */ // built by ErrorHandler::getUrl()
         $url = escape($url);
         $url = '<small class="rex-u-word-break"><span class="rex-badge">' . I18n::msg('syslog_url') . ':</span> <a href="' . $url . '">' . $url . '</a></small>';
     } else {

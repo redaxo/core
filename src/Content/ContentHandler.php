@@ -350,7 +350,7 @@ final class ContentHandler
 
                 // collect all affected ctypes
                 if ('content_section_id' == $colname) {
-                    $ctypes[$value][$slice->getIntValue('revision')] = true;
+                    $ctypes[(int) $value][$slice->getIntValue('revision')] = true;
                 }
 
                 if ('id' != $colname) {
@@ -383,7 +383,7 @@ final class ContentHandler
                 DatabaseUtil::organizePriorities(
                     'rex_article_slice',
                     'priority',
-                    'article_id=' . $toId . ' AND language_id=' . $toLanguageId . ' AND content_section_id=' . (int) $ctype . ' AND revision=' . $revision,
+                    'article_id=' . $toId . ' AND language_id=' . $toLanguageId . ' AND content_section_id=' . $ctype . ' AND revision=' . $revision,
                     'priority, id',
                 );
             }

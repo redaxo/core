@@ -59,7 +59,7 @@ $success = '';
 $csrfToken = CsrfToken::factory('language');
 
 // ----- delete language
-if ('delete' == $func && '' != $languageId && Language::exists($languageId)) {
+if ('delete' == $func && Language::exists($languageId)) {
     try {
         if (!$csrfToken->isValid()) {
             throw new UserMessageException(I18n::msg('csrf_token_invalid'));

@@ -86,7 +86,7 @@ final class MailerTest extends TestCase
 
     public function testFromEnvWithoutDsn(): void
     {
-        $this->expectExceptionMessage('The env var "MAILER_DSN" is missing or empty');
+        $this->expectExceptionMessageIsOrContains('The env var "MAILER_DSN" is missing or empty');
 
         Mailer::fromEnv();
     }
@@ -161,7 +161,7 @@ final class MailerTest extends TestCase
         $mailer = new Mailer($transport, logMode: MailLogMode::None);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('REX_MAILER_FROM');
+        $this->expectExceptionMessageIsOrContains('REX_MAILER_FROM');
 
         try {
             $mailer->send(self::createEmail());

@@ -15,7 +15,7 @@ Bugfixes for code that also exists in `5.x` target `5.x` only — `5.x` is merge
 
 ### Quality Checks
 ```bash
-composer check          # Run all checks (cs + sa + phpunit + taint)
+composer check          # Run all checks (cs + sa + phpunit)
 composer cs              # Code style: rector + php-cs-fixer (fixes in place — no dry-run script)
 composer sa              # Static analysis: phpstan + psalm
 composer phpunit         # Run all test suites
@@ -25,9 +25,8 @@ composer baseline        # Regenerate all analysis baselines
 ### Individual Tools
 ```bash
 composer phpstan        # PHPStan
-composer psalm          # Psalm
+composer psalm          # Psalm (including taint analysis)
 composer psalm:no-cache # Psalm with a cleared cache (see note below)
-composer taint          # Psalm taint analysis
 composer rector         # Rector
 composer cs-fixer       # php-cs-fixer
 ```
@@ -91,7 +90,7 @@ All core classes live in the `Redaxo\Core\` namespace, mapped to `src/`. Tests l
 - Soft line limit ~120 chars (applies to comments too — don't wrap at 80)
 - In multi-line phpdoc descriptions (e.g. for `@param`), indent continuation lines by 4 spaces — don't align them with the start of the description text
 - Code style enforced by rector + php-cs-fixer (custom REDAXO config) — run `composer cs` after edits
-- PHPStan level 6 + Psalm level 1, both with baselines in `.tools/phpstan/` and `.tools/psalm/`
+- PHPStan level 7 + Psalm level 1, both with baselines in `.tools/phpstan/` and `.tools/psalm/`
 - PHPUnit strict mode: warnings, notices, deprecations all fail the build
 - In tests, prefer data providers over repeating similar test methods; name providers with a `provide` prefix and place each one directly after its test method
 - In YAML files, prefer single quotes when quoting is needed
@@ -100,6 +99,11 @@ All core classes live in the `Redaxo\Core\` namespace, mapped to `src/`. Tests l
 - **Properties**: prefer modern public properties (with `readonly`, asymmetric visibility, property hooks as appropriate) over getter/setter methods
 - **Form field attributes** (`#[Text(…)]`, `#[Choice(…)]` …): one line if only the label is given, otherwise one argument per line with a trailing comma; the label stays positional, all other arguments are named. Each attribute gets its own `#[…]`
 - Don't put issue references (`Fixes #123`, `Closes #123`) in commit messages — they belong in the PR description instead
+
+### Unexpected values
+Fail loudly instead of hiding errors: if a value can't be missing or invalid in practice, assert it (e.g. `Type::string(…)`, `Type::notNull(…)`) or throw an exception. Don't silence static analysis with casts or fallbacks like `?? ''` or `?: []`. This also applies to mistakes in the calling code, e.g. a hard-coded id that doesn't exist.
+
+Use a fallback only if the missing value is a normal case at runtime, e.g. a file that isn't part of the mediapool.
 
 ### Comments
 The measure for a code comment is whether it helps someone looking at this code in a year — not whether it explains the change being made right now.
@@ -110,6 +114,17 @@ The measure for a code comment is whether it helps someone looking at this code 
 
 ### Baselines
 The static analysis baselines exist to grandfather pre-existing issues. **New code must not add to the baselines** — fix the issue instead. Only regenerate baselines (`composer baseline`) when intentionally accepting new findings, and call that out in the PR.
+
+## Merging Pull Requests
+
+Unless told otherwise, "merge the PR" means a squash merge with a message you write yourself (following the commit message rules above):
+
+- Write subject and body from the final diff, not from the commit list or an outdated PR description. Pass both explicitly (`gh pr merge --squash --subject … --body-file …`), otherwise GitHub fills the body with all commit messages and lists every committer as co-author.
+- Subject: the PR title including its conventional commit prefix, improved if necessary, with ` (#<number>)` appended (GitHub doesn't add it to a custom subject).
+- Body: briefly what was wrong or missing and why it is solved this way. Leave it empty if the subject says it all.
+- Decide on co-authors by looking at the individual commits: add a `Co-authored-by: Name <email>` trailer for everyone besides the PR author who contributed substantially (functional additions, restructuring, relevant tests). Merging the base branch, code style fixes, typos, baseline or screenshot updates and similar don't count. No trailers for bots or AI tools.
+- People may have committed under several accounts or email addresses: add only one trailer per person, and none for the PR author.
+- Mention the final message and the co-author decision in your reply.
 
 ## Backwards Compatibility
 

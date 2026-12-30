@@ -57,6 +57,14 @@ final class Media
         $languageId ??= Language::getCurrentId();
 
         return self::getInstance([$name, $languageId], static function () use ($name, $languageId): ?self {
+            /**
+             * Limited to local `.media` files, which are only generated for existing media.
+             *
+             * @psalm-taint-escape file
+             * @psalm-taint-escape ssrf
+             * @psalm-taint-escape url_path
+             * @psalm-taint-escape url_component
+             */
             $mediaPath = Path::coreCache('mediapool/' . $name . '.media');
 
             $cache = File::getCache($mediaPath, []);

@@ -327,6 +327,8 @@ final class Formatter
      * @see https://www.php.net/manual/en/function.sprintf.php
      *
      * @param string|null $format Version format, e.g. "%s.%s"
+     *
+     * @psalm-pure
      */
     public static function version(string $value, ?string $format): string
     {
@@ -361,7 +363,7 @@ final class Formatter
             }
         }
         // Protokoll
-        if (!preg_match('@((ht|f)tps?|telnet|redaxo)://@', $value)) {
+        if (!preg_match('@^\s*((ht|f)tps?|telnet|redaxo)://@', $value)) {
             $value = 'https://' . $value;
         }
 

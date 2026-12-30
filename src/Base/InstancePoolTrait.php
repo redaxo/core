@@ -25,7 +25,6 @@ trait InstancePoolTrait
     {
         $key = self::getInstancePoolKey($key);
         $class = static::class;
-        /** @psalm-suppress PropertyTypeCoercion https://github.com/vimeo/psalm/issues/10835 */
         self::$instances[$class][$key] = Type::instanceOf($instance, $class);
     }
 
@@ -56,7 +55,6 @@ trait InstancePoolTrait
         $class = static::class;
         if ($createCallback && !array_key_exists($key, self::$instances[$class] ?? [])) {
             $instance = $createCallback();
-            /** @psalm-suppress PropertyTypeCoercion https://github.com/vimeo/psalm/issues/10835 */
             self::$instances[$class][$key] = $instance instanceof static ? $instance : null;
         }
         return self::$instances[$class][$key] ?? null;

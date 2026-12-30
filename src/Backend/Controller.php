@@ -421,6 +421,7 @@ final class Controller
 
             unset($context, $path, $addon);
 
+            /** @psalm-suppress TaintedExtract */ // the keys are set by the calling code
             extract($__context, EXTR_SKIP);
 
             return include $__path;

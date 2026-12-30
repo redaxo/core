@@ -113,6 +113,7 @@ if (Request::post('btn_update', 'string')) {
         } elseif (!$perm->hasCategoryPerm($gf->getNullableIntValue('category_id')) || !$perm->hasCategoryPerm($rexFileCategory)) {
             $error = I18n::msg('no_rights_to_this_function');
         } else {
+            /** @psalm-taint-escape file */ // normalized by MediaPool::filename()
             $filename = $gf->getStringValue('filename');
             $data = [];
             $data['category_id'] = $rexFileCategory ?: null;
@@ -193,7 +194,7 @@ if ($fwidth > 0 && $fheight > 0) {
 // image driver can actually rasterise here (images always, plus e.g. PDF with Imagick + Ghostscript)
 if ($isSvg || MediaManager::canPreview($fileExt)) {
     if (!is_file(Path::media($fname))) {
-        $sidebar = '<i class="rex-mime rex-mime-error" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . $fname . '</span>';
+        $sidebar = '<i class="rex-mime rex-mime-error" aria-hidden="true"></i><span class="rex-u-visually-hidden">' . escape($fname) . '</span>';
     } else {
         if ($isSvg) {
             $rfwidth = min($fwidth, 200);

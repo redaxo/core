@@ -59,7 +59,7 @@ if ($PERMALL) {
                 } elseif ('delete_file_cat' == $mediaMethod) {
                     MediaCategoryHandler::delete($editId);
                     $success = I18n::msg('pool_kat_deleted');
-                } elseif ('add_file_cat' == $mediaMethod) {
+                } else {
                     $category = MediaCategoryHandler::add([
                         'parent_id' => Request::request('cat_id', 'int') ?: null,
                         'name' => Request::request('catname', 'string'),

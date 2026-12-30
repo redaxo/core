@@ -63,13 +63,20 @@ final class File
      *
      * @param string $file Path to the file
      * @param array<mixed>|null $default Default value
-     * @return array<mixed>|null Content of the file or default value if the file isn't readable
+     * @return array<mixed>|null Content of the file or default value if the file isn't readable or doesn't contain valid json
      * @psalm-return ($default is null ? array<mixed>|null : array<mixed>)
      */
     public static function getCache(string $file, ?array $default = []): ?array
     {
         $content = self::get($file);
-        return null === $content ? $default : Type::array(json_decode($content, true));
+        if (null === $content) {
+            return $default;
+        }
+
+        /** @var array<mixed>|null $data */
+        $data = json_decode($content, true);
+
+        return $data ?? $default;
     }
 
     /**
@@ -148,7 +155,9 @@ final class File
      */
     public static function putCache(string $file, array $content): bool
     {
-        return self::put($file, json_encode($content));
+        $content = json_encode($content);
+
+        return false !== $content && self::put($file, $content);
     }
 
     /**
@@ -236,6 +245,8 @@ final class File
      * @param string $filename Filename
      *
      * @return string Extension of $filename
+     *
+     * @psalm-taint-specialize
      */
     public static function extension(string $filename): string
     {
@@ -251,6 +262,8 @@ final class File
      *     the original file extension)
      *
      * @return string|null Mime type or `null` if the type could not be detected
+     *
+     * @psalm-taint-specialize
      */
     public static function mimeType(string $file, ?string $filename = null): ?string
     {

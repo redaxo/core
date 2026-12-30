@@ -57,6 +57,7 @@ final readonly class LogEntry implements Stringable
         return $this->data;
     }
 
+    /** @psalm-taint-escape url_scheme */
     public function __toString(): string
     {
         $data = array_map(static function ($part) {

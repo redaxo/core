@@ -267,7 +267,7 @@ final class SqlTest extends TestCase
         $sql->setQuery('SELECT ' . $sqlValue . ' AS col');
 
         $this->expectException(SqlException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         $sql->$method('col');
     }
@@ -325,6 +325,27 @@ final class SqlTest extends TestCase
         return [
             ["'not-a valid json string'"],
             ["'5'"],
+        ];
+    }
+
+    #[DataProvider('provideGetDateTimeValue')]
+    public function testGetDateTimeValue(?int $expected, ?string $value): void
+    {
+        $sql = Sql::factory();
+        $sql->setQuery('SELECT ? AS col_date', [$value]);
+
+        self::assertSame($expected, $sql->getDateTimeValue('col_date'));
+    }
+
+    /** @return array<string, array{int|null, string|null}> */
+    public static function provideGetDateTimeValue(): array
+    {
+        return [
+            'valid' => [1_377_644_822, '2013-08-27 23:07:02 UTC'],
+            'timestamp 0' => [0, '1970-01-01 00:00:00 UTC'],
+            'null' => [null, null],
+            'empty' => [null, ''],
+            'invalid' => [null, 'foo'],
         ];
     }
 
@@ -569,7 +590,7 @@ final class SqlTest extends TestCase
         $sql->setValue('col_str', 'def');
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
 
         $sql->setQuery('SELECT * FROM ' . self::TABLE);
         self::assertSame('def', $sql->getValue('col_str'));

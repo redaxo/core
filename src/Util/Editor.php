@@ -10,6 +10,7 @@ use Redaxo\Core\Util\ExtensionPoint\EditorUrl;
 
 use function array_key_exists;
 use function ini_get;
+use function is_string;
 
 use const DIRECTORY_SEPARATOR;
 
@@ -51,7 +52,11 @@ class Editor
         return new $class();
     }
 
-    /** @param int|numeric-string $line */
+    /**
+     * @param int|numeric-string $line
+     *
+     * @psalm-taint-escape url_scheme
+     */
     public function getUrl(string $filePath, int|string $line): ?string
     {
         $editor = $this->getName();
@@ -107,7 +112,7 @@ class Editor
     {
         $supportedEditors = $this->getSupportedEditors();
 
-        $editor = array_key_exists('editor', $_COOKIE) ? $_COOKIE['editor'] : Env::get('REX_EDITOR');
+        $editor = is_string($_COOKIE['editor'] ?? null) ? $_COOKIE['editor'] : Env::get('REX_EDITOR');
 
         if (null !== $editor && array_key_exists($editor, $supportedEditors)) {
             return $editor;
@@ -119,7 +124,7 @@ class Editor
     /** Returns the local base path from the `editor_basepath` cookie or the env var `REX_EDITOR_BASEPATH`. */
     public function getBasepath(): ?string
     {
-        $path = array_key_exists('editor_basepath', $_COOKIE) ? $_COOKIE['editor_basepath'] : Env::get('REX_EDITOR_BASEPATH');
+        $path = is_string($_COOKIE['editor_basepath'] ?? null) ? $_COOKIE['editor_basepath'] : Env::get('REX_EDITOR_BASEPATH');
 
         return $path ? rtrim($path, '\\/') . DIRECTORY_SEPARATOR : null;
     }

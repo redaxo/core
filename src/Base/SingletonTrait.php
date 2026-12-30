@@ -20,7 +20,6 @@ trait SingletonTrait
     {
         $class = static::class;
         if (!isset(self::$instances[$class])) {
-            /** @psalm-suppress PropertyTypeCoercion */
             self::$instances[$class] = new static();
         }
 

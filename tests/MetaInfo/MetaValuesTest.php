@@ -33,7 +33,7 @@ final class MetaValuesTest extends TestCase
     public function testUnknownKey(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown meta field "aiGenerated" of Media');
+        $this->expectExceptionMessageIsOrContains('Unknown meta field "aiGenerated" of Media');
 
         new MetaValues(MetaEntity::Media, ['aiGenerated' => true]);
     }

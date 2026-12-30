@@ -28,6 +28,8 @@ class DefaultPathProvider
      * Initializes the class.
      *
      * @param bool $provideAbsolutes Flag whether to return absolute path, or relative ones
+     *
+     * @psalm-taint-specialize
      */
     public function __construct(AbstractProject $project, bool $provideAbsolutes)
     {
@@ -64,6 +66,8 @@ class DefaultPathProvider
      * Returns the path to the frontend (the document root).
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function frontend(string $file): string
     {
@@ -113,6 +117,8 @@ class DefaultPathProvider
      * Returns the path to the media-folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function media(string $file): string
     {
@@ -123,6 +129,8 @@ class DefaultPathProvider
      * Returns the path to the assets folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function assets(string $file): string
     {
@@ -133,6 +141,8 @@ class DefaultPathProvider
      * Returns the path to the assets folder of the core, which contains all assets required by the core to work properly.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function coreAssets(string $file): string
     {
@@ -144,6 +154,8 @@ class DefaultPathProvider
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function addonAssets(string $addon, string $file): string
     {
@@ -154,6 +166,8 @@ class DefaultPathProvider
      * Returns the path to the bin folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function bin(string $file): string
     {
@@ -164,6 +178,8 @@ class DefaultPathProvider
      * Returns the path to the var folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function var(string $file): string
     {
@@ -174,6 +190,8 @@ class DefaultPathProvider
      * Returns the path to the data folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function data(string $file): string
     {
@@ -184,6 +202,8 @@ class DefaultPathProvider
      * Returns the path to the data folder of the core.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function coreData(string $file): string
     {
@@ -195,6 +215,8 @@ class DefaultPathProvider
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function addonData(string $addon, string $file): string
     {
@@ -205,6 +227,8 @@ class DefaultPathProvider
      * Returns the path to the log folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function log(string $file): string
     {
@@ -215,6 +239,8 @@ class DefaultPathProvider
      * Returns the path to the cache folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function cache(string $file): string
     {
@@ -225,6 +251,8 @@ class DefaultPathProvider
      * Returns the path to the cache folder of the core.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function coreCache(string $file): string
     {
@@ -236,6 +264,8 @@ class DefaultPathProvider
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function addonCache(string $addon, string $file): string
     {
