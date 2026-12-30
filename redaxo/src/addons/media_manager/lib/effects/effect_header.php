@@ -33,8 +33,9 @@ class rex_effect_header extends rex_effect_abstract
         $disposition = 'download' == $this->params['download'] ? 'attachment' : 'inline';
         $disposition .= '; filename="' . rex_path::basename($this->media->getMediaFilename()) . '"';
 
-        if ('originalname' == $this->params['filename']) {
-            $disposition .= "; filename*=utf-8''" . rawurlencode(rex_media::get($this->media->getMediaFilename())->getOriginalFileName());
+        // the file is not necessarily part of the mediapool
+        if ('originalname' == $this->params['filename'] && $media = rex_media::get($this->media->getMediaFilename())) {
+            $disposition .= "; filename*=utf-8''" . rawurlencode($media->getOriginalFileName());
         }
 
         if ('noindex' === ($this->params['index'] ?? null)) {
