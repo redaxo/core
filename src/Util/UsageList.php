@@ -35,7 +35,12 @@ final class UsageList
             $html .= '<p>' . escape($group) . '</p><ul>';
             foreach ($usages as ['label' => $label, 'url' => $url]) {
                 $label = escape($label);
-                $html .= '<li>' . (null === $url ? $label : '<a href="' . escape($url) . '">' . $label . '</a>') . '</li>';
+                if (null !== $url) {
+                    /** @psalm-taint-escape url_scheme */ // backend url, see add()
+                    $href = escape($url);
+                    $label = '<a href="' . $href . '">' . $label . '</a>';
+                }
+                $html .= '<li>' . $label . '</li>';
             }
             $html .= '</ul>';
         }
