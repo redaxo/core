@@ -59,7 +59,6 @@
         align-items: center;
     }
 
-    /* the sort order wraps below the search on narrow screens instead of overflowing them */
     .rex-mediapool-search {
         & > search {
             flex: none;
