@@ -70,7 +70,7 @@ All core classes use the `rex_` prefix (e.g., `rex_sql`, `rex_addon`, `rex_file`
 - Soft line limit ~120 chars (applies to comments too — don't wrap at 80)
 - In multi-line phpdoc descriptions (e.g. for `@param`), indent continuation lines by 4 spaces — don't align them with the start of the description text
 - Code style enforced by rector + php-cs-fixer (custom REDAXO config) — run `composer cs` after edits
-- PHPStan level 6 + Psalm level 1, both with baselines in `.tools/phpstan/` and `.tools/psalm/`
+- PHPStan level 7 + Psalm level 1, both with baselines in `.tools/phpstan/` and `.tools/psalm/`
 - PHPUnit strict mode: warnings, notices, deprecations all fail the build
 - In tests, prefer data providers over repeating similar test methods; name providers with a `provide` prefix and place each one directly after its test method
 - In YAML files, prefer single quotes when quoting is needed

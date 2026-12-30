@@ -101,6 +101,6 @@ trait rex_factory_trait
     protected static function callFactoryClass($method, array $arguments)
     {
         $class = static::getFactoryClass();
-        return call_user_func_array([$class, $method], $arguments);
+        return call_user_func_array([$class, $method], $arguments); // @phpstan-ignore argument.type
     }
 }

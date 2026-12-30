@@ -1411,20 +1411,26 @@ class rex_sql implements Iterator
             $stripTableName = null;
             for ($i = 0; $i < $this->getFields(); ++$i) {
                 $metadata = $this->stmt->getColumnMeta($i);
+                if (false === $metadata) {
+                    throw new rex_sql_exception('Unable to fetch meta data for column ' . $i . '!', null, $this);
+                }
+
+                /** @var string $table */
+                $table = $metadata['table'] ?? '';
 
                 $this->rawFieldnames[] = $metadata['name'];
 
                 if (null === $stripTableName) {
-                    $stripTableName = str_starts_with($metadata['name'], $metadata['table'] . '.');
+                    $stripTableName = str_starts_with($metadata['name'], $table . '.');
                 }
                 if ($stripTableName) {
-                    $metadata['name'] = substr($metadata['name'], strlen($metadata['table'] . '.'));
+                    $metadata['name'] = substr($metadata['name'], strlen($table . '.'));
                 }
 
                 $this->fieldnames[] = $metadata['name'];
 
-                if (!in_array($metadata['table'], $this->tablenames)) {
-                    $this->tablenames[] = $metadata['table'];
+                if (!in_array($table, $this->tablenames)) {
+                    $this->tablenames[] = $table;
                 }
             }
         }
