@@ -816,9 +816,6 @@
     <MixedArgument>
       <code><![CDATA[$this->params['cache']]]></code>
     </MixedArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getOriginalFileName]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="redaxo/src/addons/media_manager/lib/effects/effect_image_format.php">
     <MixedArgument>
