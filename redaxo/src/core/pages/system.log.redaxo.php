@@ -69,7 +69,7 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
 
         $fullPath = str_starts_with($file, 'rex://') ? $file : rex_path::base($file);
         if ($url = $editor->getUrl($fullPath, (int) ($line ?? 1))) {
-            $path = '<a href="' . $url . '">' . $path . '</a>';
+            $path = '<a href="' . rex_escape($url) . '">' . $path . '</a>';
         }
         $path = '<small class="rex-word-break"><span class="label label-default">' . rex_i18n::msg('syslog_file') . ':</span> ' . $path . '</small><br>';
     }
@@ -109,7 +109,7 @@ $formElements[] = $n;
 
 if ($url = $editor->getUrl($logFile, 0)) {
     $n = [];
-    $n['field'] = '<a class="btn btn-save" href="' . $url . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
+    $n['field'] = '<a class="btn btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
     $formElements[] = $n;
 }
 
