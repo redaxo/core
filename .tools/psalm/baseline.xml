@@ -48,26 +48,16 @@
   <file src="redaxo/src/addons/backup/lib/cronjob.php">
     <MixedArgument>
       <code><![CDATA[$excludedTables]]></code>
-      <code><![CDATA[$filename]]></code>
       <code><![CDATA[$this->getParam('delete_interval')]]></code>
       <code><![CDATA[$this->getParam('mailaddress')]]></code>
     </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$excludedTables]]></code>
-      <code><![CDATA[$filename]]></code>
     </MixedAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[glob(rex_path::addonData('backup', '*' . $ext . '.gz'), GLOB_NOSORT)]]></code>
       <code><![CDATA[glob(rex_path::addonData('backup', '*' . $ext), GLOB_NOSORT)]]></code>
     </PossiblyFalseArgument>
-    <PossiblyInvalidOperand>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$filename]]></code>
-    </PossiblyInvalidOperand>
   </file>
   <file src="redaxo/src/addons/backup/pages/export.php">
     <ArgumentTypeCoercion>
@@ -112,11 +102,6 @@
       <code><![CDATA[rex_file::get($filename)]]></code>
       <code><![CDATA[rex_file::get($filename)]]></code>
     </PossiblyNullOperand>
-  </file>
-  <file src="redaxo/src/addons/be_style/plugins/customizer/pages/system.customizer.php">
-    <PossiblyFalseIterator>
-      <code><![CDATA[glob($curDir . '/codemirror/theme/*.css')]]></code>
-    </PossiblyFalseIterator>
   </file>
   <file src="redaxo/src/addons/be_style/plugins/redaxo/boot.php">
     <MixedArgument>
@@ -1820,17 +1805,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[(string) $va]]></code>
     </ArgumentTypeCoercion>
-    <InvalidStringClass>
-      <code><![CDATA[$class::$method($category, $depth, $li, $a, $aContent)]]></code>
-    </InvalidStringClass>
-    <MixedAssignment>
-      <code><![CDATA[$result]]></code>
-      <code><![CDATA[$result]]></code>
-      <code><![CDATA[$result]]></code>
-    </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[$method]]></code>
-    </MixedMethodCall>
     <PossiblyNullArgument>
       <code><![CDATA[$cat]]></code>
     </PossiblyNullArgument>
@@ -3762,14 +3736,6 @@
       <code><![CDATA[createInput]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="redaxo/src/core/lib/form/elements/control.php">
-    <MixedArgument>
-      <code><![CDATA[$element->getAttribute('name')]]></code>
-    </MixedArgument>
-    <MixedMethodCall>
-      <code><![CDATA[getAttribute]]></code>
-    </MixedMethodCall>
-  </file>
   <file src="redaxo/src/core/lib/form/elements/element.php">
     <InvalidReturnStatement>
       <code><![CDATA[$this->getAttribute('class')]]></code>
@@ -4456,14 +4422,9 @@
       <code><![CDATA[$lastRow]]></code>
       <code><![CDATA[$this->lastRow]]></code>
     </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$metadata['table']]]></code>
-      <code><![CDATA[$metadata['table']]]></code>
-    </MixedOperand>
     <MixedPropertyTypeCoercion>
       <code><![CDATA[$this->fieldnames]]></code>
       <code><![CDATA[$this->rawFieldnames]]></code>
-      <code><![CDATA[$this->tablenames]]></code>
     </MixedPropertyTypeCoercion>
     <MixedReturnStatement>
       <code><![CDATA[$this->lastRow[$column]]]></code>
@@ -4788,9 +4749,6 @@
     <MixedAssignment>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
-    <PossiblyFalseIterator>
-      <code><![CDATA[$parts]]></code>
-    </PossiblyFalseIterator>
     <PossiblyNullArgument>
       <code><![CDATA[$string]]></code>
       <code><![CDATA[$string]]></code>
@@ -5188,16 +5146,6 @@
       <code><![CDATA[json_encode($array)]]></code>
       <code><![CDATA[json_encode($array)]]></code>
     </PossiblyFalseArgument>
-  </file>
-  <file src="redaxo/src/core/tests/view_test.php">
-    <PossiblyInvalidArrayAccess>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$options]]></code>
-      <code><![CDATA[$options]]></code>
-      <code><![CDATA[$options]]></code>
-    </PossiblyInvalidArrayAccess>
   </file>
   <file src="redaxo/src/core/update.php">
     <MixedArrayAccess>

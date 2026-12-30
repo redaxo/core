@@ -70,13 +70,18 @@ All core classes use the `rex_` prefix (e.g., `rex_sql`, `rex_addon`, `rex_file`
 - Soft line limit ~120 chars (applies to comments too — don't wrap at 80)
 - In multi-line phpdoc descriptions (e.g. for `@param`), indent continuation lines by 4 spaces — don't align them with the start of the description text
 - Code style enforced by rector + php-cs-fixer (custom REDAXO config) — run `composer cs` after edits
-- PHPStan level 6 + Psalm level 1, both with baselines in `.tools/phpstan/` and `.tools/psalm/`
+- PHPStan level 7 + Psalm level 1, both with baselines in `.tools/phpstan/` and `.tools/psalm/`
 - PHPUnit strict mode: warnings, notices, deprecations all fail the build
 - In tests, prefer data providers over repeating similar test methods; name providers with a `provide` prefix and place each one directly after its test method
 - In YAML files, prefer single quotes when quoting is needed
 - Comments and commit messages in English; commits use conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `style:`, `ci:`). The same rules (English + conventional commit prefix) apply to PR titles, since they become the commit message on squash merge
 - Don't write bare `@name` tokens in commit messages (e.g. annotations like `@internal`/`@deprecated`, or anything that looks like a username): GitHub autolinks them into user mentions and pings a random account. Wrap them in backticks (`` `@internal` ``) — GitHub renders code spans in commit messages and doesn't link mentions inside them
 - Don't put issue references (`Fixes #123`, `Closes #123`) in commit messages — they belong in the PR description instead
+
+### Unexpected values
+Fail loudly instead of hiding errors: if a value can't be missing or invalid in practice, assert it (e.g. `rex_type::string(…)`, `rex_type::notNull(…)`) or throw an exception. Don't silence static analysis with casts or fallbacks like `?? ''` or `?: []`. This also applies to mistakes in the calling code, e.g. a hard-coded id that doesn't exist.
+
+Use a fallback only if the missing value is a normal case at runtime, e.g. a file that isn't part of the mediapool.
 
 ### Comments
 The measure for a code comment is whether it helps someone looking at this code in a year — not whether it explains the change being made right now.

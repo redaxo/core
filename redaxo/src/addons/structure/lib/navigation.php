@@ -338,24 +338,7 @@ class rex_navigation
     {
         foreach ($this->callbacks as $c) {
             if ('' == $c['depth'] || $c['depth'] == $depth) {
-                $callback = $c['callback'];
-                if (is_string($callback)) {
-                    $callback = explode('::', $callback, 2);
-                    if (count($callback) < 2) {
-                        $callback = $callback[0];
-                    }
-                }
-                if (is_array($callback) && count($callback) > 1) {
-                    [$class, $method] = $callback;
-                    if (is_object($class)) {
-                        $result = $class->$method($category, $depth, $li, $a, $aContent);
-                    } else {
-                        $result = $class::$method($category, $depth, $li, $a, $aContent);
-                    }
-                } else {
-                    $result = $callback($category, $depth, $li, $a, $aContent);
-                }
-                if (!$result) {
+                if (!$c['callback']($category, $depth, $li, $a, $aContent)) {
                     return false;
                 }
             }

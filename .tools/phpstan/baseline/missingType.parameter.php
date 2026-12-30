@@ -479,11 +479,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../redaxo/src/core/lib/form/elements/container.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method rex_form_control_element::submitted() has parameter $element with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/core/lib/form/elements/control.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method rex_form_prio_element::setWhereCondition() has parameter $whereCondition with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/core/lib/form/elements/prio.php',
