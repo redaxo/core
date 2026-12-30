@@ -60,11 +60,10 @@
     }
 
     .rex-mediapool-search {
-        flex-wrap: nowrap;
-
         & > search {
             flex: none;
             width: 16rem;
+            max-width: 100%;
         }
 
         & > select {

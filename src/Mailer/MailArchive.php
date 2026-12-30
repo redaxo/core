@@ -4,6 +4,7 @@ namespace Redaxo\Core\Mailer;
 
 use DateTimeInterface;
 use Redaxo\Core\Cronjob\AsCronjob;
+use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Finder;
 use Redaxo\Core\Filesystem\Path;
@@ -43,10 +44,16 @@ final class MailArchive
 
         $dir = self::folder() . '/' . date('Y') . '/' . date('m');
         $prefix = $sent ? '' : 'not_sent_';
-        $count = 1;
-        $file = $dir . '/' . $prefix . date('Y-m-d_H_i_s') . '.eml';
-        while (is_file($file)) {
-            $file = $dir . '/' . $prefix . date('Y-m-d_H_i_s') . '_' . (++$count) . '.eml';
+        Dir::create($dir);
+        $count = 0;
+        do {
+            $suffix = ++$count > 1 ? '_' . $count : '';
+            $file = $dir . '/' . $prefix . date('Y-m-d_H_i_s') . $suffix . '.eml';
+            // mode "x" reserves the name atomically, so parallel requests can't overwrite each other's mails
+            $handle = @fopen($file, 'x');
+        } while (false === $handle && is_file($file));
+        if (false !== $handle) {
+            fclose($handle);
         }
 
         File::put($file, $content);

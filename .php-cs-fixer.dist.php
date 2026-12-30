@@ -28,6 +28,7 @@ $finder = Finder::create()
 ;
 
 return Config::redaxo6()
+    ->setUnsupportedPhpVersionAllowed(true)
     // the error handler of REDAXO discards silenced errors, so a muted deprecation would never be reported
     ->setRules(['error_suppression' => ['mute_deprecation_error' => false]])
     ->setFinder($finder)

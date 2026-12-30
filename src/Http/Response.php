@@ -4,6 +4,7 @@ namespace Redaxo\Core\Http;
 
 use DateTimeInterface;
 use Ramsey\Http\Range\Exception\HttpRangeException;
+use Ramsey\Http\Range\Unit\UnitRangeInterface;
 use Ramsey\Http\Range\UnitFactory;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -18,6 +19,7 @@ use function in_array;
 use function ini_get;
 use function is_resource;
 use function sprintf;
+use function strlen;
 
 use const PHP_SAPI;
 
@@ -164,6 +166,7 @@ final class Response
         Session::close();
 
         if (!$filename) {
+            /** @psalm-taint-escape header */ // name of an existing file
             $filename = Path::basename($file);
         }
 
@@ -188,44 +191,74 @@ final class Response
         header('Accept-Ranges: bytes');
         $rangeHeader = Request::server('HTTP_RANGE', 'string', null);
         if ($rangeHeader) {
+            $filesize = Type::int(filesize($file));
+
             try {
-                $filesize = Type::int(filesize($file));
-                $unitFactory = new UnitFactory();
-                $ranges = $unitFactory->getUnit(trim($rangeHeader), $filesize)->getRanges();
-                $handle = fopen($file, 'r');
-                if (is_resource($handle)) {
-                    foreach ($ranges as $range) {
-                        header('HTTP/1.1 ' . self::HTTP_PARTIAL_CONTENT);
-                        header('Content-Length: ' . (string) $range->getLength());
-                        header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
-
-                        // Don't output more bytes as requested
-                        // default chunk size is usually 8192 bytes
-                        $chunkSize = $range->getLength() > 8192 ? 8192 : (int) $range->getLength();
-
-                        fseek($handle, (int) $range->getStart());
-                        while (ftell($handle) < $range->getEnd()) {
-                            // Abort on client disconnect.
-                            // With ignore_user_abort(true), the script is not aborted on client disconnect.
-                            // To avoid reading the entire stream and dismissing the data afterward, check between the chunks if the client is still there.
-                            if (1 === ignore_user_abort() && 1 === connection_aborted()) {
-                                break 2;
-                            }
-                            echo fread($handle, $chunkSize);
-                        }
-                    }
-                    fclose($handle);
-                } else {
-                    // Send Error if file couldn't be read
-                    header('HTTP/1.1 ' . self::HTTP_INTERNAL_ERROR);
-                }
+                $range = self::parseRange($rangeHeader, $filesize);
             } catch (HttpRangeException) {
                 header('HTTP/1.1 ' . self::HTTP_RANGE_NOT_SATISFIABLE);
+                header('Content-Length: 0');
+                header('Content-Range: bytes */' . $filesize);
+                return;
             }
-            return;
+
+            if ($range) {
+                $handle = fopen($file, 'r');
+                if (!is_resource($handle)) {
+                    // Send Error if file couldn't be read
+                    header('HTTP/1.1 ' . self::HTTP_INTERNAL_ERROR);
+                    header('Content-Length: 0');
+                    return;
+                }
+
+                header('HTTP/1.1 ' . self::HTTP_PARTIAL_CONTENT);
+                header('Content-Length: ' . (string) $range->getLength());
+                header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
+
+                self::outputRange($handle, (int) $range->getStart(), (int) $range->getLength());
+                fclose($handle);
+                return;
+            }
         }
 
         readfile($file);
+    }
+
+    /**
+     * @throws HttpRangeException
+     * @return UnitRangeInterface|null The requested range, or `null` if the whole file should be sent
+     */
+    private static function parseRange(string $rangeHeader, int $filesize): ?UnitRangeInterface
+    {
+        // Multiple ranges would require a multipart response, but servers are allowed to ignore the range header
+        if (str_contains($rangeHeader, ',')) {
+            return null;
+        }
+
+        return new UnitFactory()->getUnit(trim($rangeHeader), $filesize)->getRanges()[0];
+    }
+
+    /** @param resource $handle */
+    private static function outputRange($handle, int $start, int $length): void
+    {
+        fseek($handle, $start);
+
+        while ($length > 0) {
+            // Abort on client disconnect.
+            // With ignore_user_abort(true), the script is not aborted on client disconnect.
+            // To avoid reading the entire stream and dismissing the data afterward, check between the chunks if the client is still there.
+            if (1 === ignore_user_abort() && 1 === connection_aborted()) {
+                return;
+            }
+
+            $chunk = fread($handle, min(8192, $length));
+            if (false === $chunk || '' === $chunk) {
+                return;
+            }
+
+            echo $chunk;
+            $length -= strlen($chunk);
+        }
     }
 
     /**
@@ -294,7 +327,7 @@ final class Response
 
             // ----- ETAG
             if (!self::$sentEtag && self::$useEtag) {
-                self::sendEtag($etag ?: self::md5($content));
+                self::sendEtag($etag ?: self::contentHash($content));
             }
         }
 
@@ -528,13 +561,13 @@ final class Response
     }
 
     /**
-     * Creates the md5 checksum for the content.
+     * Creates the hash for the content.
      *
      * Dynamic content surrounded by `<!--DYN-->…<!--/DYN-->` is ignored.
      */
-    private static function md5(string $content): string
+    private static function contentHash(string $content): string
     {
-        return md5(preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content));
+        return hash('xxh128', preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content));
     }
 
     public static function enforceHttps(): void
@@ -543,7 +576,15 @@ final class Response
             self::setStatus(self::HTTP_MOVED_PERMANENTLY);
             // the target is built from the Host header, so shared caches must not serve it to other clients
             self::sendCacheControl('private');
-            self::sendRedirect('https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+            /**
+             * Redirects to the same URL via https.
+             *
+             * @psalm-taint-escape redirect
+             * @psalm-taint-escape url_path
+             * @psalm-taint-escape url_component
+             */
+            $url = 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+            self::sendRedirect($url);
         }
     }
 }

@@ -74,6 +74,24 @@ final class FileTest extends TestCase
         self::assertSame($content, File::getCache($file), 'getCache() returns content of file');
     }
 
+    public function testPutCacheNotEncodable(): void
+    {
+        $file = self::getPath('not_encodable.cache');
+        File::putCache($file, ['old']);
+
+        self::assertFalse(File::putCache($file, ["invalid utf-8 \xfc"]), 'putCache() returns false if the content can not be encoded');
+        self::assertSame(['old'], File::getCache($file), 'putCache() keeps the existing file if the content can not be encoded');
+    }
+
+    public function testGetCacheInvalidContent(): void
+    {
+        $file = self::getPath('invalid.cache');
+        File::put($file, '');
+
+        self::assertSame([], File::getCache($file));
+        self::assertSame(['myDefault'], File::getCache($file, ['myDefault']));
+    }
+
     public function testPutInNewDir(): void
     {
         $file = self::getPath('subdir/test.txt');

@@ -164,7 +164,7 @@ final class FormatterTest extends TestCase
             Formatter::bytes($value * 1000 * 1000),
         );
 
-        self::assertEquals(
+        self::assertSame(
             '128,00 MiB',
             Formatter::bytes('128M'),
         );
@@ -268,6 +268,24 @@ final class FormatterTest extends TestCase
             '<a href="http://example.org?ilike=+1" data-haha="foo">http://example.org</a>',
             Formatter::url($value, $format),
         );
+    }
+
+    #[DataProvider('provideUrlProtocol')]
+    public function testUrlProtocol(string $expected, string $value): void
+    {
+        self::assertSame('<a href="' . $expected . '">' . $expected . '</a>', Formatter::url($value));
+    }
+
+    /** @return list<array{string, string}> */
+    public static function provideUrlProtocol(): array
+    {
+        return [
+            ['https://example.org', 'example.org'],
+            ['https://example.org', 'https://example.org'],
+            [' https://example.org', ' https://example.org'],
+            ['redaxo://1', 'redaxo://1'],
+            ['https://javascript:alert(1)//http://', 'javascript:alert(1)//http://'],
+        ];
     }
 
     public function testEmail(): void

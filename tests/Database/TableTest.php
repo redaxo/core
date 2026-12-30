@@ -889,7 +889,7 @@ final class TableTest extends TestCase
     public function testRenameNonExistingTable(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Table "rex_non_existing" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Table "rex_non_existing" does not exist.');
 
         Table::get('rex_non_existing')
             ->setName('rex_foo')

@@ -29,6 +29,8 @@ final class Path
      * Returns the base/root path.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function base(string $file = ''): string
     {
@@ -39,6 +41,8 @@ final class Path
      * Returns the path to the frontend (the document root).
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function frontend(string $file = ''): string
     {
@@ -59,6 +63,8 @@ final class Path
      * Returns the path to the backend (folder where the backend controller is placed).
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function backend(string $file = ''): string
     {
@@ -79,6 +85,11 @@ final class Path
      * Returns the path to the media-folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     * @psalm-taint-specialize
      */
     public static function media(string $file = ''): string
     {
@@ -89,6 +100,8 @@ final class Path
      * Returns the path to the assets folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function assets(string $file = ''): string
     {
@@ -99,6 +112,8 @@ final class Path
      * Returns the path to the assets folder of the core, which contains all assets required by the core to work properly.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreAssets(string $file = ''): string
     {
@@ -110,6 +125,8 @@ final class Path
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function addonAssets(string $addon, string $file = ''): string
     {
@@ -120,6 +137,8 @@ final class Path
      * Returns the path to the bin folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function bin(string $file = ''): string
     {
@@ -130,6 +149,8 @@ final class Path
      * Returns the path to the data folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function data(string $file = ''): string
     {
@@ -140,6 +161,8 @@ final class Path
      * Returns the path to the data folder of the core.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreData(string $file = ''): string
     {
@@ -151,6 +174,8 @@ final class Path
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function addonData(string $addon, string $file = ''): string
     {
@@ -161,6 +186,8 @@ final class Path
      * Returns the path to the cache folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function log(string $file = ''): string
     {
@@ -171,6 +198,8 @@ final class Path
      * Returns the path to the cache folder.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function cache(string $file = ''): string
     {
@@ -181,6 +210,8 @@ final class Path
      * Returns the path to the cache folder of the core.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function coreCache(string $file = ''): string
     {
@@ -192,6 +223,11 @@ final class Path
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     * @psalm-taint-specialize
      */
     public static function addonCache(string $addon, string $file = ''): string
     {
@@ -202,6 +238,8 @@ final class Path
      * Returns the path to the actual core.
      *
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function core(string $file = ''): string
     {
@@ -213,6 +251,8 @@ final class Path
      *
      * @param non-empty-string $addon
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public static function addon(string $addon, string $file = ''): string
     {
@@ -224,6 +264,8 @@ final class Path
      *
      * @param non-empty-string $relPath The relative path
      * @return string Absolute path
+     *
+     * @psalm-pure
      */
     public static function absolute(string $relPath): string
     {
@@ -253,6 +295,8 @@ final class Path
      * If the path is outside of the base path, the absolute path will be kept.
      *
      * @param string|null $basePath Defaults to `Path::base()`
+     *
+     * @psalm-taint-specialize
      */
     public static function relative(string $absPath, ?string $basePath = null): string
     {
@@ -282,17 +326,27 @@ final class Path
      * Returns the basename (filename) of the path independent of directory separator (/ or \).
      *
      * This method should be used to secure incoming GET/POST parameters containing a filename.
+     *
+     * @psalm-taint-specialize
+     * @psalm-taint-escape file
+     * @psalm-taint-escape include
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
      */
     public static function basename(string $path): string
     {
-        /** @psalm-taint-escape text */
         $path = str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $path);
 
         /** @psalm-suppress ForbiddenCode */
         return basename($path);
     }
 
-    /** @return non-empty-string|null */
+    /**
+     * @return non-empty-string|null
+     *
+     * @psalm-taint-specialize
+     */
     public static function findBinaryPath(string $commandName): ?string
     {
         if (!function_exists('exec')) {
@@ -307,7 +361,7 @@ final class Path
             if ('' === $out[0]) {
                 throw new LogicException('Empty binary path found.');
             }
-            return (string) $out[0];
+            return $out[0];
         }
 
         return null;

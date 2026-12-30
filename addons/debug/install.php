@@ -4,6 +4,8 @@ use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\Util\Type;
 
+use function Redaxo\Core\View\escape;
+
 $addon = Addon::require('debug');
 
 // extract clockwork frontend
@@ -15,7 +17,7 @@ $error = 'Unable to extract the Clockwork frontend archive ' . $path;
 try {
     $extracted = true === $zipArchive->open($path) && $zipArchive->extractTo($addon->getAssetsPath('clockwork'));
 } catch (Exception $e) {
-    throw new UserMessageException($error . ': ' . $e->getMessage(), $e);
+    throw new UserMessageException($error . ': ' . escape($e->getMessage()), $e);
 }
 
 if (!$extracted) {

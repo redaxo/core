@@ -7,8 +7,8 @@ use PHPUnit\Framework\TestCase;
 use Redaxo\Core\AbstractProject;
 use Redaxo\Core\Env;
 use Redaxo\Core\Environment;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\InvalidArgumentException;
-use Redaxo\Core\Exception\LogicException;
 
 /** @internal */
 final class AbstractProjectTest extends TestCase
@@ -25,7 +25,7 @@ final class AbstractProjectTest extends TestCase
             self::assertSame('test-instance', $project->instanceId);
 
             unset($_SERVER['REX_INSTANCE_ID'], $_ENV['REX_INSTANCE_ID']);
-            $this->expectException(LogicException::class);
+            $this->expectException(ConfigurationException::class);
             self::assertNotEmpty($project->instanceId);
         } finally {
             if (null === $origServer) {
@@ -108,7 +108,7 @@ final class AbstractProjectTest extends TestCase
 
             $_SERVER['REX_BASE_URL'] = 'example.org';
             $project = new class(Environment::Frontend) extends AbstractProject {};
-            $this->expectException(InvalidArgumentException::class);
+            $this->expectException(ConfigurationException::class);
             self::assertNull($project->baseUrl);
         } finally {
             if (null === $orig) {

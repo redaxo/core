@@ -4,7 +4,7 @@ namespace Redaxo\Core\Mailer;
 
 use Redaxo\Core\Core;
 use Redaxo\Core\Env;
-use Redaxo\Core\Exception\InvalidArgumentException;
+use Redaxo\Core\Exception\ConfigurationException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Path;
@@ -14,6 +14,7 @@ use Redaxo\Core\Mailer\ExtensionPoint\MailSending;
 use Redaxo\Core\Mailer\ExtensionPoint\MailSent;
 use Redaxo\Core\Util\Timer;
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mailer\SentMessage;
@@ -21,6 +22,7 @@ use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\RawMessage;
 
@@ -55,20 +57,27 @@ final readonly class Mailer implements MailerInterface
     /** @internal */
     public static function fromEnv(): self
     {
-        $transport = Transport::fromDsn(Env::require('MAILER_DSN'), client: Core::getHttpClient());
+        $dsn = Env::require('MAILER_DSN');
+
+        try {
+            $transport = Transport::fromDsn($dsn, client: Core::getHttpClient());
+        } catch (MailerException $exception) {
+            throw new ConfigurationException(sprintf('The env var "MAILER_DSN" is invalid: %s', $exception->getMessage()), previous: $exception);
+        }
 
         $from = Env::get('REX_MAILER_FROM');
 
-        // empty entries (e.g. a trailing comma) are skipped, but a set detour without any address is an error, so that
-        // mails are never delivered to the actual recipients by mistake
         $detourRecipients = [];
         if (null !== $recipients = Env::get('REX_MAILER_RECIPIENTS')) {
-            $detourRecipients = array_values(array_map(
-                Address::create(...),
-                array_filter(array_map(trim(...), explode(',', $recipients)), static fn (string $address): bool => '' !== $address),
-            ));
+            foreach (explode(',', $recipients) as $address) {
+                if ('' !== $address = trim($address)) {
+                    $detourRecipients[] = self::createAddress('REX_MAILER_RECIPIENTS', $address);
+                }
+            }
+
+            // without this check, the mails would be delivered to the actual recipients
             if (!$detourRecipients) {
-                throw new InvalidArgumentException(sprintf('The env var "REX_MAILER_RECIPIENTS" must contain at least one address, "%s" given.', $recipients));
+                throw new ConfigurationException(sprintf('The env var "REX_MAILER_RECIPIENTS" must contain at least one address, "%s" given.', $recipients));
             }
         }
 
@@ -76,16 +85,25 @@ final readonly class Mailer implements MailerInterface
         if (null === $logMode) {
             $logMode = MailLogMode::Errors;
         } else {
-            $logMode = MailLogMode::tryFrom($logMode) ?? throw new InvalidArgumentException(sprintf('The env var "REX_MAILER_LOG" must be one of "none", "errors" or "all", "%s" given.', $logMode));
+            $logMode = MailLogMode::tryFrom($logMode) ?? throw new ConfigurationException(sprintf('The env var "REX_MAILER_LOG" must be one of "none", "errors" or "all", "%s" given.', $logMode));
         }
 
         return new self(
             $transport,
-            defaultFrom: null === $from ? null : Address::create($from),
+            defaultFrom: null === $from ? null : self::createAddress('REX_MAILER_FROM', $from),
             detourRecipients: $detourRecipients,
             logMode: $logMode,
             archive: Env::getBool('REX_MAILER_ARCHIVE'),
         );
+    }
+
+    private static function createAddress(string $envVar, string $address): Address
+    {
+        try {
+            return Address::create($address);
+        } catch (MimeException $exception) {
+            throw new ConfigurationException(sprintf('The env var "%s" is invalid: %s', $envVar, $exception->getMessage()), previous: $exception);
+        }
     }
 
     /**

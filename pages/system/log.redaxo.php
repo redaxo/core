@@ -87,13 +87,14 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
 
         $fullPath = str_starts_with($file, 'rex://') ? $file : Path::base($file);
         if ($url = $editor->getUrl($fullPath, (int) ($line ?? 1))) {
-            $path = '<a href="' . $url . '">' . $path . '</a>';
+            $path = '<a ' . new HtmlAttributes(['href' => $url])->toString() . '>' . $path . '</a>';
         }
         $path = '<small class="rex-u-word-break"><span class="rex-badge">' . I18n::msg('syslog_file') . ':</span> ' . $path . '</small><br>';
     }
 
     $url = $data[4] ?? null;
     if ($url) {
+        /** @psalm-taint-escape url_scheme */ // built by ErrorHandler::getUrl()
         $url = escape($url);
         $url = '<small class="rex-u-word-break"><span class="rex-badge">' . I18n::msg('syslog_url') . ':</span> <a href="' . $url . '">' . $url . '</a></small>';
     } else {

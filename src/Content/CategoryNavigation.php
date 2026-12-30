@@ -10,8 +10,6 @@ use Redaxo\Core\Util\Str;
 use function count;
 use function in_array;
 use function is_array;
-use function is_object;
-use function is_string;
 use function Redaxo\Core\View\escape;
 use function sprintf;
 
@@ -56,8 +54,9 @@ class CategoryNavigation
     private array $linkclasses = [];
     /** @var list<array{metafield: string, value: int|string, type: string, depth: int|null}> */
     private array $filter = [];
-    /** @var list<array{
-     *     callback: callable(Category, int, array<int|string, int|string|list<string>>, array<int|string, int|string|list<string>>, string):bool,
+    /**
+     * @var list<array{
+     *     callback: callable(Category, int, array<int|string, int|string|list<string>> &$li, array<int|string, int|string|list<string>> &$a, string &$aContent):bool,
      *     depth: int|null
      * }>
      */
@@ -220,7 +219,7 @@ class CategoryNavigation
     /**
      * Fügt einen Callback hinzu.
      *
-     * @param callable(Category, int, array<(int|string), (int|string|list<string>)>, array<(int|string), (int|string|list<string>)>, string):bool $callback z.B. myFunc oder myClass::myMethod
+     * @param callable(Category, int, array<int|string, int|string|list<string>> &$li, array<int|string, int|string|list<string>> &$a, string &$aContent):bool $callback z.B. myFunc oder myClass::myMethod
      * @param int|null $depth NULL wenn auf allen Ebenen, wenn definiert, dann wird der Filter nur auf dieser Ebene angewendet
      */
     public function addCallback(callable $callback, ?int $depth = null): void
@@ -304,24 +303,7 @@ class CategoryNavigation
     {
         foreach ($this->callbacks as $c) {
             if (null === $c['depth'] || $c['depth'] === $depth) {
-                $callback = $c['callback'];
-                if (is_string($callback)) {
-                    $callback = explode('::', $callback, 2);
-                    if (count($callback) < 2) {
-                        $callback = $callback[0];
-                    }
-                }
-                if (is_array($callback) && count($callback) > 1) {
-                    [$class, $method] = $callback;
-                    if (is_object($class)) {
-                        $result = $class->$method($category, $depth, $li, $a, $aContent);
-                    } else {
-                        $result = $class::$method($category, $depth, $li, $a, $aContent);
-                    }
-                } else {
-                    $result = $callback($category, $depth, $li, $a, $aContent);
-                }
-                if (!$result) {
+                if (!$c['callback']($category, $depth, $li, $a, $aContent)) {
                     return false;
                 }
             }
@@ -346,6 +328,12 @@ class CategoryNavigation
             $a['href'] = [$nav->getUrl()];
             $aContent = escape($nav->name);
             if ($this->checkFilter($nav, $depth) && $this->checkCallbacks($nav, $depth, $li, $a, $aContent)) {
+                // callbacks can set the class as string, or remove it
+                $li['class'] ??= [];
+                $li['class'] = is_array($li['class']) ? $li['class'] : [(string) $li['class']];
+                $a['class'] ??= [];
+                $a['class'] = is_array($a['class']) ? $a['class'] : [(string) $a['class']];
+
                 $li['class'][] = 'rex-article-' . $nav->id;
                 // classes abhaengig vom pfad
                 if ($nav->id == $this->currentCategoryId) {
