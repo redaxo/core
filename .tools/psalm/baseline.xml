@@ -4712,10 +4712,6 @@
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$value]]></code>
     </PossiblyUndefinedArrayOffset>
-    <TaintedCallable>
-      <code><![CDATA[$data]]></code>
-      <code><![CDATA[$data]]></code>
-    </TaintedCallable>
   </file>
   <file src="redaxo/src/core/lib/util/socket/socket_response.php">
     <MixedReturnStatement>

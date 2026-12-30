@@ -416,11 +416,13 @@ class rex_socket
         foreach ($headerStrings as $header) {
             fwrite($this->stream, str_replace(["\r", "\n"], '', $header) . $eol);
         }
-        if (!is_callable($data)) {
+        if (is_string($data)) {
             fwrite($this->stream, 'Content-Length: ' . rex_string::size($data) . $eol);
             fwrite($this->stream, $eol . $data);
         } else {
-            call_user_func($data, $this->stream);
+            /** @psalm-taint-escape callable */ // strings are never called, they are always sent as body
+            $callback = $data;
+            $callback($this->stream);
         }
 
         $meta = stream_get_meta_data($this->stream);
