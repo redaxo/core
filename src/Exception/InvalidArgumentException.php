@@ -9,7 +9,6 @@ final class InvalidArgumentException extends \InvalidArgumentException implement
     /** @pure */
     public function __construct(string $message, ?Throwable $previous = null)
     {
-        /** @psalm-suppress ImpureMethodCall */
         parent::__construct($message, 0, $previous);
     }
 }

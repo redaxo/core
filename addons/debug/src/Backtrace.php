@@ -42,7 +42,6 @@ final class Backtrace
 
         $start = 0;
         for ($i = 0; $i < count($trace); ++$i) {
-            /** @psalm-suppress PossiblyUndefinedArrayOffset */
             if (isset($trace[$i + 1]['class']) && in_array($trace[$i + 1]['class'], $ignoredClasses, true)) {
                 continue;
             }

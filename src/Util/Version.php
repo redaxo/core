@@ -23,6 +23,8 @@ final class Version
      * Splits a version string into its parts.
      *
      * @return list<string>
+     *
+     * @psalm-pure
      */
     public static function split(string $version): array
     {

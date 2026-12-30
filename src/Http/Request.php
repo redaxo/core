@@ -28,7 +28,7 @@ final class Request
      * @param TCastType $type Cast type
      * @param mixed $default Default value
      *
-     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function get(string $varname, string|array|Closure|null $type = null, mixed $default = ''): mixed
     {
@@ -42,7 +42,7 @@ final class Request
      * @param TCastType $type Cast type
      * @param mixed $default Default value
      *
-     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function post(string $varname, string|array|Closure|null $type = null, mixed $default = ''): mixed
     {
@@ -56,7 +56,7 @@ final class Request
      * @param TCastType $type Cast type
      * @param mixed $default Default value
      *
-     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function request(string $varname, string|array|Closure|null $type = null, mixed $default = ''): mixed
     {
@@ -82,7 +82,7 @@ final class Request
      * @param TCastType $type Cast type
      * @param mixed $default Default value
      *
-     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($type is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function cookie(string $varname, string|array|Closure|null $type = null, mixed $default = ''): mixed
     {

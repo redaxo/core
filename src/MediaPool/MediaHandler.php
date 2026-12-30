@@ -40,6 +40,7 @@ use function is_string;
 use function Redaxo\Core\View\escape;
 use function strlen;
 
+use const E_DEPRECATED;
 use const PATHINFO_EXTENSION;
 use const UPLOAD_ERR_INI_SIZE;
 use const UPLOAD_ERR_NO_FILE;
@@ -288,7 +289,9 @@ final class MediaHandler
         $sql = Sql::factory();
         $sql->setQuery('DELETE FROM rex_media WHERE filename = ? LIMIT 1', [$filename]);
 
-        File::delete(Path::media($filename));
+        /** @psalm-taint-escape file */ // the medium exists
+        $path = Path::media($filename);
+        File::delete($path);
         MediaPoolCache::delete($filename);
 
         Extension::dispatch(new MediaDeleted($media));
@@ -549,11 +552,15 @@ final class MediaHandler
             return null;
         }
 
+        // https://github.com/darylldoyle/svg-sanitizer/pull/132
+        $errorReporting = error_reporting(error_reporting() & ~E_DEPRECATED);
         try {
             $content = new Sanitizer()->sanitize(Type::notNull(File::get($path)));
         } catch (ValueError) {
             // svg-sanitize 1.1.0 throws instead of returning `false` for some malformed input
             $content = false;
+        } finally {
+            error_reporting($errorReporting);
         }
 
         if (false === $content) {

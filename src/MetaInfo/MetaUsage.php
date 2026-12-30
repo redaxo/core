@@ -72,7 +72,7 @@ final class MetaUsage
         if ($condition = $where(MetaEntity::Media)) {
             $items = $sql->getArray('SELECT DISTINCT m.id, m.filename, m.category_id FROM rex_media m LEFT JOIN rex_media_translation l ON l.media_id = m.id WHERE ' . $condition);
             foreach ($items as $item) {
-                $usages->add(I18n::rawMsg('minfo_usage_media'), (string) $item['filename'], Url::backendPage('mediapool/detail', ['file_id' => (int) $item['id'], 'rex_file_category' => (int) $item['category_id']]));
+                $usages->add(I18n::rawMsg('minfo_usage_media'), (string) $item['filename'], Url::backendPage('mediapool/media', ['file_id' => (int) $item['id'], 'rex_file_category' => (int) $item['category_id']]));
             }
         }
 

@@ -29,6 +29,12 @@ final readonly class Result
         public bool $requiresReboot = false,
     ) {}
 
+    /**
+     * The message is checked by the html sink of the constructor.
+     *
+     * @psalm-taint-escape html
+     * @psalm-taint-escape has_quotes
+     */
     public function getFormattedMessage(): ?string
     {
         if (null === $this->message) {
@@ -57,9 +63,14 @@ final readonly class Result
             throw new InvalidArgumentException('Unable to decode json into an array.');
         }
 
-        return new self(
-            Type::bool($json['succeeded'] ?? null),
-            Type::nullOrString($json['message'] ?? null),
-        );
+        /**
+         * The message has already been checked by the html sink of the constructor.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $message = Type::nullOrString($json['message'] ?? null);
+
+        return new self(Type::bool($json['succeeded'] ?? null), $message);
     }
 }

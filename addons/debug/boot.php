@@ -152,7 +152,15 @@ if ('cli' === PHP_SAPI) {
         $addon->ensureClockworkStoragePath();
 
         $clockwork = $addon->clockwork;
-        $clockwork->resolveRequest();
+
+        // https://github.com/itsgoingd/clockwork/pull/765
+        $errorReporting = error_reporting(error_reporting() & ~E_DEPRECATED);
+        try {
+            $clockwork->resolveRequest();
+        } finally {
+            error_reporting($errorReporting);
+        }
+
         $clockwork->storeRequest();
     });
 }
