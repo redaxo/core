@@ -18,6 +18,8 @@ foreach ($report as $title => $group) {
             }
             if (rex_version::isUnstable($value)) {
                 $value = '<i class="rex-icon rex-icon-unstable-version" title="' . rex_i18n::msg('unstable_version') . '"></i> ' . rex_escape($value);
+            } else {
+                $value = rex_escape($value);
             }
         } elseif (is_bool($value)) {
             $value = $value ? 'yes' : 'no';
