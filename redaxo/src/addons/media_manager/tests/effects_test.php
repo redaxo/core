@@ -94,6 +94,39 @@ final class rex_media_manager_effects_test extends TestCase
         yield 'empty opacity' => [60, '20', ''];
     }
 
+    public function testHeaderOriginalFilename(): void
+    {
+        $cacheFile = rex_path::addonCache('mediapool', 'effects_test_header.jpg.media');
+        rex_file::putCache($cacheFile, ['filename' => 'effects_test_header.jpg', 'originalname' => 'Müller.jpg']);
+
+        try {
+            self::assertSame(
+                "inline; filename=\"effects_test_header.jpg\"; filename*=utf-8''M%C3%BCller.jpg",
+                $this->getContentDisposition('effects_test_header.jpg'),
+            );
+        } finally {
+            rex_file::delete($cacheFile);
+            rex_media::clearInstance('effects_test_header.jpg');
+        }
+    }
+
+    public function testHeaderOriginalFilenameWithoutMedia(): void
+    {
+        self::assertSame('inline; filename="not_in_mediapool.jpg"', $this->getContentDisposition('not_in_mediapool.jpg'));
+    }
+
+    private function getContentDisposition(string $filename): string
+    {
+        $media = new rex_managed_media($this->getPath($filename));
+
+        $effect = new rex_effect_header();
+        $effect->setMedia($media);
+        $effect->setParams(['download' => 'open', 'cache' => 'unspecified', 'filename' => 'originalname']);
+        $effect->execute();
+
+        return $media->getHeader()['Content-Disposition'];
+    }
+
     /** @param array<string, string> $params */
     private function execute(rex_effect_abstract $effect, array $params): GdImage
     {
