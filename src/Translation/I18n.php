@@ -9,6 +9,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Finder;
 use Redaxo\Core\Translation\ExtensionPoint\TranslationMissing;
+use Redaxo\Core\Util\Type;
 
 use function array_values;
 use function call_user_func;
@@ -72,7 +73,7 @@ final class I18n
 
             // In setup we want to reach the php extensions check even if intl extension is missing
             if (class_exists(Locale::class)) {
-                Locale::setDefault($lang . '-' . strtoupper($country));
+                Locale::setDefault($lang . '-' . strtoupper(Type::string($country)));
             }
 
             $locales = [];
@@ -135,6 +136,7 @@ final class I18n
      *
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
+     * @psalm-taint-specialize
      */
     public static function msg(string $key, string|int ...$replacements): string
     {
@@ -162,6 +164,7 @@ final class I18n
      *
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
+     * @psalm-taint-specialize
      */
     public static function msgInLocale(string $key, string $locale, string|int ...$replacements): string
     {
@@ -173,6 +176,8 @@ final class I18n
      *
      * @param string|int ...$replacements A arbritary number of strings used for interpolating within the resolved message
      * @return non-empty-string Translation for the key
+     *
+     * @psalm-taint-specialize
      */
     public static function rawMsgInLocale(string $key, string $locale, string|int ...$replacements): string
     {
@@ -184,6 +189,8 @@ final class I18n
      *
      * @param list<string|int> $replacements A arbritary number of strings/ints used for interpolating within the resolved message
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     private static function getMsgFallback(string $key, array $replacements, string $locale): string
     {
@@ -223,9 +230,11 @@ final class I18n
      *
      * @param list<string|int> $replacements A arbritary number of strings/ints used for interpolating within the resolved message
      *
-     * @psalm-taint-escape ($escape is true ? "html" : null)
-     *
      * @return non-empty-string
+     *
+     * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-escape ($escape is true ? "has_quotes" : null)
+     * @psalm-taint-specialize
      */
     private static function getMsg(string $key, bool $escape, array $replacements, ?string $locale = null): string
     {
@@ -326,6 +335,7 @@ final class I18n
      * @param callable(string):string|null $i18nFunction Function that returns the translation for the i18n key
      *
      * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-escape ($escape is true ? "has_quotes" : null)
      * @psalm-taint-specialize
      *
      * @return non-empty-string Translated text
@@ -357,9 +367,11 @@ final class I18n
      * @param bool $escape Flag whether the translated text should be escaped
      * @param callable|null $i18nFunction Function that returns the translation for the i18n key
      *
-     * @psalm-taint-escape ($escape is true ? "html" : null)
-     *
      * @return scalar|array<scalar|array<mixed>>
+     *
+     * @psalm-taint-escape ($escape is true ? "html" : null)
+     * @psalm-taint-escape ($escape is true ? "has_quotes" : null)
+     * @psalm-taint-specialize
      */
     public static function translateArray(array|string|int|float|bool|null $array, bool $escape = true, ?callable $i18nFunction = null): array|string|int|float|bool|null
     {
@@ -412,8 +424,8 @@ final class I18n
     /**
      * @return non-empty-string the validated locale
      *
-     * @psalm-taint-escape file
-     * @psalm-taint-escape include
+     * @psalm-taint-escape input
+     * @psalm-taint-specialize
      */
     private static function validateLocale(string $locale): string
     {

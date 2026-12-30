@@ -353,7 +353,7 @@ final class MediaHandlerTest extends TestCase
     public function testAddRejectsFailedUpload(string $expectedMessage, int $error): void
     {
         $this->expectException(UserMessageException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         MediaHandler::add([
             'file' => new UploadedFile(self::getPath('phpUpl04d'), 'media_handler_test.txt', error: $error, test: true),
@@ -375,7 +375,7 @@ final class MediaHandlerTest extends TestCase
         File::put($srcFile, 'test');
 
         $this->expectException(UserMessageException::class);
-        $this->expectExceptionMessage(I18n::msg('pool_file_upload_error'));
+        $this->expectExceptionMessageIsOrContains(I18n::msg('pool_file_upload_error'));
 
         // without test mode the file must have been uploaded via http
         MediaHandler::add(['file' => new UploadedFile($srcFile, 'media_handler_test.txt'), 'category_id' => null]);

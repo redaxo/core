@@ -281,6 +281,8 @@ class Login
      * Setzte eine Session-Variable.
      *
      * @param scalar|array<array-key, scalar>|null $value
+     *
+     * @psalm-flow ($value) -> Login::$sessionVars[$varname]
      */
     public function setSessionVar(string $varname, mixed $value): void
     {
@@ -303,6 +305,9 @@ class Login
      *     scalar|array<array-key, scalar>|null
      *     )))))
      * )
+     *
+     * @psalm-flow Login::$sessionVars[$varname] -> return
+     * @psalm-flow ($default) -> return
      */
     public function getSessionVar(string $varname, mixed $default = ''): mixed
     {

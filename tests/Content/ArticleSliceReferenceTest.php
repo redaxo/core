@@ -92,7 +92,7 @@ final class ArticleSliceReferenceTest extends TestCase
         ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => self::LINKED]);
 
         $this->expectException(UserMessageException::class);
-        $this->expectExceptionMessage('test ' . self::ARTICLE);
+        $this->expectExceptionMessageIsOrContains('test ' . self::ARTICLE);
 
         ArticleHandler::delete(self::LINKED);
     }
@@ -116,7 +116,7 @@ final class ArticleSliceReferenceTest extends TestCase
             });
 
             $this->expectException(UserMessageException::class);
-            $this->expectExceptionMessage('used by foo ' . self::LINKED);
+            $this->expectExceptionMessageIsOrContains('used by foo ' . self::LINKED);
 
             ArticleHandler::delete(self::LINKED);
         } finally {

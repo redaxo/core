@@ -187,7 +187,7 @@ final class FormTest extends TestCase
         self::assertSame('Inline', $data->title);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('A form for an anonymous class needs an explicit name.');
+        $this->expectExceptionMessageIsOrContains('A form for an anonymous class needs an explicit name.');
         new Form($data);
     }
 

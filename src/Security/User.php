@@ -142,6 +142,7 @@ final class User
         if (str_contains($perm, '/')) {
             [$complexPerm, $method] = explode('/', $perm, 2);
             $complexPerm = $this->getComplexPerm($complexPerm);
+            /** @psalm-suppress TaintedCallable */ // complex perms deliberately expose their public methods as perm checks
             return $complexPerm ? $complexPerm->$method() : false;
         }
         if ($this->hasRole()) {

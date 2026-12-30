@@ -40,7 +40,10 @@ final class TableColumn
         public HtmlAttributes $attributes = new HtmlAttributes(),
         /** Whether the cells are the headers of their rows, e.g. the labels of a table of properties */
         public bool $rowHeader = false,
-        /** Label of the cells where the rows become blocks on small screens, defaults to a plain string label */
+        /**
+         * Label of the cells where the rows become blocks on small screens, defaults to a plain string or translatable
+         *     label except for icons and actions.
+         */
         public ?string $title = null,
         /** Whether the header label is only read by screen readers, e.g. the ids next to the add icon */
         public bool $hiddenLabel = false,

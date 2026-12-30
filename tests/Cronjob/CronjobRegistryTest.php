@@ -34,7 +34,7 @@ final class CronjobRegistryTest extends TestCase
     public function testBuildInvalid(string $expectedMessage, array $entries): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         CronjobRegistry::build($entries);
     }

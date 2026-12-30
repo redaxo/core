@@ -14,8 +14,11 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Throwable;
 
+use function Redaxo\Core\View\escape;
 use function sprintf;
 
+use const ENT_HTML5;
+use const ENT_QUOTES;
 use const FILTER_VALIDATE_INT;
 
 /**
@@ -51,8 +54,9 @@ final class ErrorReport
         $file = LogFile::factory($logFile);
         $logevent = false;
 
-        $mailBody = '<h2>Error protocol for: ' . Core::getProject()->instanceName . '</h2>';
-        $mailBody .= '<style> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
+        // the styles are added to the html body only, so they don't end up in the plain text body
+        $mailStyle = '<style> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
+        $mailBody = '<h2>Error protocol for: ' . escape(Core::getProject()->instanceName) . '</h2>' . "\n";
         $mailBody .= '<table>';
         $mailBody .= '    <thead>';
         $mailBody .= '        <tr>';
@@ -62,7 +66,7 @@ final class ErrorReport
         $mailBody .= '            <th>' . I18n::msg('syslog_file') . '</th>';
         $mailBody .= '            <th>' . I18n::msg('syslog_line') . '</th>';
         $mailBody .= '            <th>' . I18n::msg('syslog_url') . '</th>';
-        $mailBody .= '        </tr>';
+        $mailBody .= '        </tr>' . "\n";
         $mailBody .= '    </thead>';
         $mailBody .= '    <tbody>';
 
@@ -88,13 +92,13 @@ final class ErrorReport
             }
 
             $mailBody .= '        <tr' . $style . '>';
-            $mailBody .= '            <td>' . $time . '</td>';
-            $mailBody .= '            <td>' . $type . '</td>';
-            $mailBody .= '            <td>' . substr($message, 0, 128) . '</td>';
-            $mailBody .= '            <td>' . $file . '</td>';
-            $mailBody .= '            <td>' . $line . '</td>';
-            $mailBody .= '            <td>' . $url . '</td>';
-            $mailBody .= '        </tr>';
+            $mailBody .= '            <td>' . escape($time) . '</td>';
+            $mailBody .= '            <td>' . escape($type) . '</td>';
+            $mailBody .= '            <td>' . escape(mb_substr($message, 0, 128)) . '</td>';
+            $mailBody .= '            <td>' . escape($file) . '</td>';
+            $mailBody .= '            <td>' . escape($line) . '</td>';
+            $mailBody .= '            <td>' . escape($url) . '</td>';
+            $mailBody .= '        </tr>' . "\n";
 
             if ($errorCount >= $maxErrors) {
                 break;
@@ -108,7 +112,7 @@ final class ErrorReport
             return;
         }
 
-        $currentErrorsHash = md5($currentErrors);
+        $currentErrorsHash = hash('xxh128', $currentErrors);
 
         // errors already sent with the last mail
         if ($currentErrorsHash === $lastErrors) {
@@ -121,8 +125,8 @@ final class ErrorReport
             $email = new Email()
                 ->to($recipient)
                 ->subject(Core::getProject()->instanceName . ' - Error Report')
-                ->html($mailBody)
-                ->text(strip_tags($mailBody));
+                ->html($mailStyle . $mailBody)
+                ->text(html_entity_decode(strip_tags($mailBody), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 
             if (null !== $mailer->defaultFrom) {
                 $email->from(new Address($mailer->defaultFrom->getAddress(), 'REDAXO Error Report'));

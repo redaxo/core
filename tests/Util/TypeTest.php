@@ -3,6 +3,7 @@
 namespace Redaxo\Core\Tests\Util;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Util\Type;
@@ -99,17 +100,16 @@ final class TypeTest extends TestCase
         Type::cast(1, $type);
     }
 
+    #[DoesNotPerformAssertions]
     public function testRequireKeys(): void
     {
-        $this->expectNotToPerformAssertions();
-
         Type::requireKeys(['foo' => 1, 'bar' => null], 'foo', 'bar');
     }
 
     public function testRequireKeysThrowsForMissingKey(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing required key "baz".');
+        $this->expectExceptionMessageIsOrContains('Missing required key "baz".');
 
         Type::requireKeys(['foo' => 1, 'bar' => null], 'foo', 'baz');
     }

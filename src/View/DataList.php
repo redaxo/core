@@ -78,7 +78,7 @@ final class DataList implements Renderable, UrlProviderInterface
             }
         }
 
-        $this->name = $name ?? substr(md5($query), 0, 8);
+        $this->name = $name ?? substr(hash('xxh128', $query), 0, 8);
         $this->empty = I18n::rawMsg('list_no_rows');
         $this->attributes = new HtmlAttributes();
 

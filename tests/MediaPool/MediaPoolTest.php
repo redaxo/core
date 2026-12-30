@@ -74,6 +74,28 @@ final class MediaPoolTest extends TestCase
         ];
     }
 
+    #[DataProvider('provideFilename')]
+    public function testFilename(string $expected, string $filename): void
+    {
+        self::assertSame($expected, MediaPool::filename($filename, false));
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function provideFilename(): array
+    {
+        return [
+            'umlaut' => ['test_mueller.jpg', 'Test Müller.jpg'],
+            'invalid utf-8' => ['test_m_ller.jpg', "Test M\xfcller.jpg"],
+            'non-latin characters' => ['_.jpg', '日本.jpg'],
+            'non-latin characters without extension' => ['_.txt', '日本'],
+            'blocked extension' => ['test_php.txt', 'test.php'],
+            'blocked extension without base name' => ['_php.txt', '.php'],
+            'blocked extension with non-latin characters' => ['_php.txt', '日本.php'],
+            'blocked double extension with non-latin characters' => ['_.php_jpg.txt', '日本.php.jpg'],
+            'htaccess' => ['_htaccess.txt', '.htaccess'],
+        ];
+    }
+
     /** @param array<string, mixed> $values */
     #[DataProvider('provideFindUsages')]
     public function testFindUsages(bool $expected, string $moduleKey, array $values): void

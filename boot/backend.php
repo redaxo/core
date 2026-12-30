@@ -78,7 +78,14 @@ if (WebRunner::isInstallationPending()) {
 // assets which are passed with a cachebuster will be cached very long,
 // as we assume their url will change when the underlying content changes
 if (Request::get('asset') && Request::get('buster')) {
-    /** @psalm-taint-escape file */ // it is not escaped here, but it is validated below via the realpath
+    /**
+     * Not escaped here, but validated below via realpath.
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     */
     $assetFile = Request::get('asset', 'string');
 
     // relative to the assets-root
@@ -118,6 +125,12 @@ if (Request::get('asset') && Request::get('buster')) {
         $pubroot = dirname($_SERVER['PHP_SELF']) . '/' . $relativeroot;
 
         $prefix = $pubroot . dirname($assetFile) . '/';
+        /**
+         * Served as text/css.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
         $styles = preg_replace('/(url\(["\']?)([^\/"\'])([^\:\)]+["\']?\))/i', '$1' . $prefix . '$2$3', $content);
 
         Response::sendCacheControl('max-age=31536000, immutable');

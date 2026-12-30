@@ -14,10 +14,10 @@ use function Redaxo\Core\View\escape;
 $index = Type::string(file_get_contents(Addon::require('debug')->getAssetsPath('clockwork/index.html')));
 
 $editor = Editor::factory();
-$curEditor = $editor->getName();
+$curEditor = escape($editor->getName(), 'js');
 $editorBasepath = $editor->getBasepath();
 
-$siteKey = ClockworkMetadata::getFullUrl();
+$siteKey = escape(ClockworkMetadata::getFullUrl(), 'js');
 $localPath = null;
 $realPath = null;
 
@@ -27,11 +27,13 @@ if ($editorBasepath) {
 }
 
 // prepend backend folder
-$apiUrl = dirname(Type::string($_SERVER['REQUEST_URI'] ?? null)) . '/' . ClockworkMetadata::getUrl();
+$apiUrl = escape(dirname(Type::string($_SERVER['REQUEST_URI'] ?? null)) . '/' . ClockworkMetadata::getUrl(), 'js');
 $appearance = Appearance::getTheme();
 if (!$appearance) {
     $appearance = 'auto';
 }
+
+$appearance = escape($appearance, 'js');
 
 $nonce = Response::getNonce();
 
