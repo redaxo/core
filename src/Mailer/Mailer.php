@@ -66,7 +66,20 @@ final readonly class Mailer implements MailerInterface
         }
 
         $from = Env::get('REX_MAILER_FROM');
-        $recipients = Env::get('REX_MAILER_RECIPIENTS');
+
+        $detourRecipients = [];
+        if (null !== $recipients = Env::get('REX_MAILER_RECIPIENTS')) {
+            foreach (explode(',', $recipients) as $address) {
+                if ('' !== $address = trim($address)) {
+                    $detourRecipients[] = self::createAddress('REX_MAILER_RECIPIENTS', $address);
+                }
+            }
+
+            // without this check, the mails would be delivered to the actual recipients
+            if (!$detourRecipients) {
+                throw new ConfigurationException(sprintf('The env var "REX_MAILER_RECIPIENTS" must contain at least one address, "%s" given.', $recipients));
+            }
+        }
 
         $logMode = Env::get('REX_MAILER_LOG');
         if (null === $logMode) {
@@ -78,7 +91,7 @@ final readonly class Mailer implements MailerInterface
         return new self(
             $transport,
             defaultFrom: null === $from ? null : self::createAddress('REX_MAILER_FROM', $from),
-            detourRecipients: null === $recipients ? [] : array_map(static fn (string $address) => self::createAddress('REX_MAILER_RECIPIENTS', trim($address)), explode(',', $recipients)),
+            detourRecipients: $detourRecipients,
             logMode: $logMode,
             archive: Env::getBool('REX_MAILER_ARCHIVE'),
         );

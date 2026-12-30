@@ -85,6 +85,17 @@ final class MailerTest extends TestCase
         self::assertFalse($mailer->archive);
     }
 
+    public function testFromEnvIgnoresEmptyRecipients(): void
+    {
+        $_SERVER['MAILER_DSN'] = 'null://null';
+        $_SERVER['REX_MAILER_RECIPIENTS'] = 'test1@example.org,, test2@example.org, ';
+
+        self::assertEquals(
+            [new Address('test1@example.org'), new Address('test2@example.org')],
+            Mailer::fromEnv()->detourRecipients,
+        );
+    }
+
     public function testFromEnvWithoutDsn(): void
     {
         $this->expectExceptionMessageIsOrContains('The env var "MAILER_DSN" is missing or empty');
@@ -112,6 +123,8 @@ final class MailerTest extends TestCase
             ['MAILER_DSN', 'foo://bar'],
             ['REX_MAILER_FROM', 'foo'],
             ['REX_MAILER_RECIPIENTS', 'test@example.org, foo'],
+            ['REX_MAILER_RECIPIENTS', ','],
+            ['REX_MAILER_RECIPIENTS', ' '],
             ['REX_MAILER_LOG', 'errors_only'],
         ];
     }
