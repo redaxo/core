@@ -327,7 +327,7 @@ final class Response
 
             // ----- ETAG
             if (!self::$sentEtag && self::$useEtag) {
-                self::sendEtag($etag ?: self::md5($content));
+                self::sendEtag($etag ?: self::contentHash($content));
             }
         }
 
@@ -561,13 +561,13 @@ final class Response
     }
 
     /**
-     * Creates the md5 checksum for the content.
+     * Creates the hash for the content.
      *
      * Dynamic content surrounded by `<!--DYN-->…<!--/DYN-->` is ignored.
      */
-    private static function md5(string $content): string
+    private static function contentHash(string $content): string
     {
-        return md5(preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content));
+        return hash('xxh128', preg_replace('@<!--DYN-->.*<!--/DYN-->@U', '', $content));
     }
 
     public static function enforceHttps(): void
