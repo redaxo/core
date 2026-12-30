@@ -49,7 +49,7 @@ class rex_editor
      * @param string $filePath
      * @param int|numeric-string $line
      *
-     * @return string|null
+     * @return string|null Unescaped url
      *
      * @psalm-taint-escape url_scheme
      */
@@ -80,10 +80,13 @@ class rex_editor
             $editorUrl = str_replace('%f', $filePath, $editorUrl);
         }
 
-        return rex_extension::registerPoint(new rex_extension_point('EDITOR_URL', $editorUrl, [
+        $editorUrl = rex_extension::registerPoint(new rex_extension_point('EDITOR_URL', $editorUrl, [
             'file' => $filePath,
             'line' => $line,
         ]));
+
+        // listeners may return already escaped urls, e.g. by `rex_url::backendPage()`
+        return null === $editorUrl ? null : str_replace('&amp;', '&', $editorUrl);
     }
 
     /** @return array<self::EDITOR_*, string> */
