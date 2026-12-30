@@ -145,7 +145,24 @@ class BinaryFileResponse extends Response
      */
     public function setAutoEtag(): static
     {
-        $this->setEtag(base64_encode(hash_file('xxh128', $this->file->getPathname(), true)));
+        if (!$this->tempFileObject) {
+            return $this->setEtag(base64_encode(hash_file('xxh128', $this->file->getPathname(), true)));
+        }
+
+        $position = $this->tempFileObject->ftell();
+        $hash = hash_init('xxh128');
+        try {
+            $this->tempFileObject->rewind();
+            while (!$this->tempFileObject->eof()) {
+                if (false === $chunk = $this->tempFileObject->fread($this->chunkSize)) {
+                    throw new FileException('Unable to read the temporary file.');
+                }
+                hash_update($hash, $chunk);
+            }
+        } finally {
+            $this->tempFileObject->fseek($position);
+        }
+        $this->setEtag(base64_encode(hash_final($hash, true)));
 
         return $this;
     }
@@ -216,7 +233,7 @@ class BinaryFileResponse extends Response
         $sendfileType = self::$trustXSendfileTypeHeader ? $request->headers->get('X-Sendfile-Type') : null;
         $type = self::SENDFILE_TYPES[strtolower($sendfileType ?? '')] ?? null;
 
-        if (null !== $type) {
+        if (null !== $type && !$this->tempFileObject) {
             // Use X-Sendfile, do not send any content.
             $path = $this->file->getRealPath();
             // Fall back to scheme://path for stream wrapped locations.
@@ -239,6 +256,7 @@ class BinaryFileResponse extends Response
                         // as nginx does not serve arbitrary file paths.
                         $this->headers->set($type, rawurlencode($path));
                         $this->maxlen = 0;
+                        $this->deleteFileAfterSend = false;
                         break;
                     }
                 }
@@ -246,6 +264,7 @@ class BinaryFileResponse extends Response
                 // mod_xsendfile and lighttpd URL-decode the path
                 $this->headers->set($type, strtr(rawurlencode($path), ['%2F' => '/', '%5C' => '\\']));
                 $this->maxlen = 0;
+                $this->deleteFileAfterSend = false;
             }
         } elseif (0 < $fileSize && $request->headers->has('Range') && $request->isMethod('GET')) {
             // Process the range headers.
@@ -328,20 +347,26 @@ class BinaryFileResponse extends Response
 
             ignore_user_abort(true);
 
-            if (0 !== $this->offset) {
-                $file->fseek($this->offset);
+            if (0 !== $this->offset && 0 !== @$file->fseek($this->offset)) {
+                // the stream can't seek: read and drop the content before the range
+                for ($skip = $this->offset; 0 < $skip; $skip -= \strlen($data)) {
+                    if ('' === $data = (string) $file->fread(min($skip, $this->chunkSize))) {
+                        return $this;
+                    }
+                }
             }
 
             $length = $this->maxlen;
             while ($length && !$file->eof()) {
                 $read = $length > $this->chunkSize || 0 > $length ? $this->chunkSize : $length;
 
-                if (false === $data = $file->fread($read)) {
+                $data = $file->fread($read);
+                if (false === $data || '' === $data) {
                     break;
                 }
                 while ('' !== $data) {
                     $read = fwrite($out, $data);
-                    if (false === $read || connection_aborted()) {
+                    if (false === $read || 0 === $read || connection_aborted()) {
                         break 2;
                     }
                     if (0 < $length) {

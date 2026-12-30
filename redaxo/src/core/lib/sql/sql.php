@@ -831,11 +831,8 @@ class rex_sql implements Iterator
     /**
      * Prueft, ob eine Spalte im Resultset vorhanden ist.
      *
-     * @template T as string
-     * @param T $column Name der Spalte
+     * @param string $column Name der Spalte
      * @return bool
-     *
-     * @psalm-assert-if-true !null $this->isNull(T)
      */
     public function hasValue($column)
     {

@@ -1085,7 +1085,7 @@ class Response
 
         $ret = [];
         foreach ($vary as $item) {
-            $ret[] = preg_split('/[\s,]+/', $item);
+            $ret[] = preg_split('/[\s,]+/', $item, -1, \PREG_SPLIT_NO_EMPTY);
         }
 
         return array_merge([], ...$ret);
@@ -1144,7 +1144,7 @@ class Response
             }
         }
         // Only do If-Modified-Since date comparison when If-None-Match is not present as per https://tools.ietf.org/html/rfc7232#section-3.3.
-        elseif ($modifiedSince && $lastModified) {
+        elseif (!$ifNoneMatchEtags && $modifiedSince && $lastModified) {
             try {
                 $notModified = $request->headers->getDate('If-Modified-Since') >= $this->getLastModified();
             } catch (\RuntimeException) {
@@ -1258,7 +1258,7 @@ class Response
      */
     public function isRedirect(?string $location = null): bool
     {
-        return \in_array($this->statusCode, [201, 301, 302, 303, 307, 308], true) && (null === $location ?: $location == $this->headers->get('Location'));
+        return \in_array($this->statusCode, [201, 301, 302, 303, 307, 308], true) && (null === $location || $location === $this->headers->get('Location'));
     }
 
     /**
@@ -1310,7 +1310,7 @@ class Response
     }
 
     /**
-     * Checks if we need to remove Cache-Control for SSL encrypted downloads when using IE < 9.
+     * Checks if we need to replace Cache-Control for SSL encrypted downloads when using IE < 9.
      *
      * @see http://support.microsoft.com/kb/323308
      *
@@ -1320,7 +1320,7 @@ class Response
     {
         if (false !== stripos($this->headers->get('Content-Disposition') ?? '', 'attachment') && 1 == preg_match('/MSIE (.*?);/i', $request->server->get('HTTP_USER_AGENT') ?? '', $match) && $request->isSecure()) {
             if ((int) preg_replace('/(MSIE )(.*?);/', '$2', $match[0]) < 9) {
-                $this->headers->remove('Cache-Control');
+                $this->headers->set('Cache-Control', 'private');
             }
         }
     }

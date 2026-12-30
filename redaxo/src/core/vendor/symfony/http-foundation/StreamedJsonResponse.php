@@ -44,7 +44,8 @@ namespace Symfony\Component\HttpFoundation;
  */
 class StreamedJsonResponse extends StreamedResponse
 {
-    private const PLACEHOLDER = '__symfony_json__';
+    private readonly string $placeholder;
+    private array $activeIterables = [];
 
     /**
      * @param mixed[]                        $data            JSON Data containing PHP generators which will be streamed as list of data or a Generator
@@ -59,6 +60,9 @@ class StreamedJsonResponse extends StreamedResponse
         private int $encodingOptions = JsonResponse::DEFAULT_ENCODING_OPTIONS,
     ) {
         parent::__construct($this->stream(...), $status, $headers);
+
+        // random, so that no string of the data can be mistaken for a placeholder
+        $this->placeholder = '__symfony_json_'.bin2hex(random_bytes(16)).'__';
 
         if (!$this->headers->get('Content-Type')) {
             $this->headers->set('Content-Type', 'application/json');
@@ -82,7 +86,17 @@ class StreamedJsonResponse extends StreamedResponse
         }
 
         if (is_iterable($data) && !$data instanceof \JsonSerializable) {
-            $this->streamIterable($data, $jsonEncodingOptions, $keyEncodingOptions);
+            $id = spl_object_id($data);
+            if (isset($this->activeIterables[$id])) {
+                throw new \JsonException('Recursion detected', \JSON_ERROR_RECURSION);
+            }
+
+            $this->activeIterables[$id] = true;
+            try {
+                $this->streamIterable($data, $jsonEncodingOptions, $keyEncodingOptions);
+            } finally {
+                unset($this->activeIterables[$id]);
+            }
 
             return;
         }
@@ -96,8 +110,7 @@ class StreamedJsonResponse extends StreamedResponse
 
         $data = $this->prepareArray($data, $generators);
 
-        // a quote after a backslash belongs to a string that contains the placeholder text, not to a placeholder
-        $jsonParts = preg_split('/(?<!\\\\)"'.self::PLACEHOLDER.'"/', json_encode($data, $jsonEncodingOptions));
+        $jsonParts = explode('"'.$this->placeholder.'"', json_encode($data, $jsonEncodingOptions));
 
         foreach ($generators as $index => $generator) {
             // send first and between parts of the structure
@@ -119,15 +132,11 @@ class StreamedJsonResponse extends StreamedResponse
         // Build a separate array so replacing an object never writes through a reference in the input.
         $result = [];
         foreach ($data as $key => $item) {
-            if (self::PLACEHOLDER === $key) {
-                $generators[] = $key;
-            }
-
             if (\is_array($item)) {
                 $item = $this->prepareArray($item, $generators, $depth + 1);
-            } elseif (\is_object($item) || self::PLACEHOLDER === $item) {
+            } elseif (\is_object($item)) {
                 $generators[] = $item;
-                $item = self::PLACEHOLDER;
+                $item = $this->placeholder;
             }
 
             $result[$key] = $item;
