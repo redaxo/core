@@ -5,25 +5,9 @@ global $ftitle, $error, $success;
 // -------------- Defaults
 $subpage = rex_be_controller::getCurrentPagePart(2);
 $func = rex_request('func', 'string');
-$success = rex_escape(rex_request('info', 'string'));
-$error = rex_escape(rex_request('warning', 'string'));
+$success = rex_escape(rex_request('info', 'string'), 'html_simplified');
+$error = rex_escape(rex_request('warning', 'string'), 'html_simplified');
 $args = rex_request('args', 'array');
-
-$regex = '@&lt;(/?(?:b|i|code)|br ?/?)&gt;@i';
-/**
- * Only simple tags without attributes are unescaped.
- *
- * @psalm-taint-escape html
- * @psalm-taint-escape has_quotes
- */
-$success = preg_replace($regex, '<$1>', $success);
-/**
- * Only simple tags without attributes are unescaped.
- *
- * @psalm-taint-escape html
- * @psalm-taint-escape has_quotes
- */
-$error = preg_replace($regex, '<$1>', $error);
 
 // -------------- Additional Args
 $argUrl = ['args' => $args];
