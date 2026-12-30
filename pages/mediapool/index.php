@@ -22,13 +22,9 @@ use function Redaxo\Core\View\escape;
 // -------------- Defaults
 $subpage = Controller::getCurrentPagePart(2);
 $func = Request::request('func', 'string');
-$success = escape(Request::request('info', 'string'));
-$error = escape(Request::request('warning', 'string'));
+$success = escape(Request::request('info', 'string'), 'html_simplified');
+$error = escape(Request::request('warning', 'string'), 'html_simplified');
 $types = Request::request('types', 'string');
-
-$regex = '@&lt;(/?(?:b|i|code)|br ?/?)&gt;@i';
-$success = preg_replace($regex, '<$1>', $success);
-$error = preg_replace($regex, '<$1>', $error);
 
 // -------------- Additional Args
 $argUrl = [];

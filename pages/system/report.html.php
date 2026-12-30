@@ -38,6 +38,8 @@ foreach ($report as $title => $group) {
             }
             if (Version::isUnstable($value)) {
                 $value = '<i class="rex-icon rex-icon-unstable-version" title="' . I18n::msg('unstable_version') . '" role="img"></i> ' . escape($value);
+            } else {
+                $value = escape($value);
             }
         } elseif (is_bool($value)) {
             $value = $value ? 'yes' : 'no';
