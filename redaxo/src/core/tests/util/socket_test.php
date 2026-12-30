@@ -77,6 +77,36 @@ final class rex_socket_test extends TestCase
         fclose($stream);
     }
 
+    /** @param string|callable(resource): void $data */
+    #[DataProvider('provideWriteRequestBody')]
+    public function testWriteRequestBody(string|callable $data, string $expected): void
+    {
+        $socket = rex_socket::factory('www.example.com');
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        (new ReflectionProperty(rex_socket::class, 'stream'))->setValue($socket, $stream);
+
+        (new ReflectionMethod(rex_socket::class, 'writeRequest'))->invoke($socket, 'POST', '/', [], $data);
+
+        rewind($stream);
+        self::assertSame("POST / HTTP/1.1\r\n" . $expected, stream_get_contents($stream));
+        fclose($stream);
+    }
+
+    /** @return iterable<string, array{string|callable(resource): void, string}> */
+    public static function provideWriteRequestBody(): iterable
+    {
+        yield 'string' => ['foo=bar', "Content-Length: 7\r\n\r\nfoo=bar"];
+        yield 'string matching a function name' => ['time', "Content-Length: 4\r\n\r\ntime"];
+        yield 'closure' => [
+            /** @param resource $stream */
+            static function ($stream) {
+                fwrite($stream, "Content-Length: 3\r\n\r\nfoo");
+            },
+            "Content-Length: 3\r\n\r\nfoo",
+        ];
+    }
+
     /** @return list<array{string, string, int, bool, string}> */
     public static function parseUrlProvider(): array
     {
