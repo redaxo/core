@@ -4459,14 +4459,9 @@
       <code><![CDATA[$lastRow]]></code>
       <code><![CDATA[$this->lastRow]]></code>
     </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$metadata['table']]]></code>
-      <code><![CDATA[$metadata['table']]]></code>
-    </MixedOperand>
     <MixedPropertyTypeCoercion>
       <code><![CDATA[$this->fieldnames]]></code>
       <code><![CDATA[$this->rawFieldnames]]></code>
-      <code><![CDATA[$this->tablenames]]></code>
     </MixedPropertyTypeCoercion>
     <MixedReturnStatement>
       <code><![CDATA[$this->lastRow[$column]]]></code>
