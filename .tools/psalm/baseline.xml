@@ -876,14 +876,6 @@
     </TaintedUrlScheme>
   </file>
   <file src="src/View/Component/Table.view.php">
-    <TaintedHtml>
-      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
-      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
-    </TaintedHtml>
-    <TaintedTextWithQuotes>
-      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
-      <code><![CDATA[<?= null === $table->rowAttributes ? '' : ($table->rowAttributes)($row) ?>]]></code>
-    </TaintedTextWithQuotes>
     <TaintedUrlScheme>
       <code><![CDATA[escape($column->sortUrl)]]></code>
       <code><![CDATA[escape($column->sortUrl)]]></code>
