@@ -34,7 +34,7 @@ jobs:
                     BOT_LOGIN: rex-bot
                 with:
                     github-token: ${{ secrets.BOT_TOKEN }}
-                    script: await require('./.github/scripts/fork-commits.js')({ github, context, core })
+                    script: await require('./.github/scripts/fork-commits.cjs')({ github, context, core })
 
     commit:
         runs-on: ubuntu-latest
@@ -64,4 +64,4 @@ jobs:
                     GIT_COMMITTER_EMAIL: rex-bot@users.noreply.github.com
                 with:
                     github-token: ${{ secrets.BOT_TOKEN }}
-                    script: await require('./.github/scripts/fork-commits.js')({ github, context, core })
+                    script: await require('./.github/scripts/fork-commits.cjs')({ github, context, core })
