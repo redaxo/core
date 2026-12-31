@@ -38,22 +38,9 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1 && github.event_name != 'repository_dispatch'
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout read-only
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
-                with:
-                    ref: ${{ github.event.pull_request.head.sha }}
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
-                with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
-                    ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -97,15 +84,9 @@ jobs:
         steps:
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout read-only
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
-                with:
-                    ref: ${{ github.event.pull_request.head.sha }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
