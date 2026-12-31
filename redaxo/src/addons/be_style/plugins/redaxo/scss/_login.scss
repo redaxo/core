@@ -108,9 +108,9 @@
         }
     }
     .btn-default {
-        background-color: transparent;
+        background-color: $color-a-dark;
         border-color: $color-a-dark;
-        color: $color-a-light;
+        color: #fff;
         transition: background-color 100ms ease-out;
         &:hover,
         &:focus {

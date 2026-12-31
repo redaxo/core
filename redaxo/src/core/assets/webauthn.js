@@ -138,20 +138,12 @@ if (window.PublicKeyCredential) {
         ready = true;
     });
 
-    // The detection methods are missing in older browsers.
-    Promise.all([
-        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.(),
-        PublicKeyCredential.isConditionalMediationAvailable?.(),
-    ]).then(results => {
-        // Signing in also works with security keys or a phone, only autofill and adding passkeys depend on this.
-        const platformSupport = results.every(r => r === true);
-
+    // The detection method is missing in older browsers.
+    Promise.resolve(PublicKeyCredential.isConditionalMediationAvailable?.()).then(autofill => {
         const init = function (container) {
             let form = container.querySelector('form[data-auth-add-passkey]');
             if (form) {
-                if (platformSupport) {
-                    authAddPasskey(form);
-                }
+                authAddPasskey(form);
                 authPasskeyVerify(form);
             }
             form = container.querySelector('form[data-auth-change-password]');
@@ -161,7 +153,7 @@ if (window.PublicKeyCredential) {
 
             form = container.querySelector('form[data-auth-login]');
             if (form) {
-                authLogin(form, platformSupport);
+                authLogin(form, autofill);
             }
         }
 
