@@ -94,7 +94,7 @@ if (true === Core::getConfig('article_history', false) && preg_match('@^https?:/
     ContentSecurityPolicy::backend()->add('frame-src', $origin[0]);
 }
 
-// the history is a popup page of its own, without the editor around it
+// the history is a page of its own, opened in an overlay, without the editor around it
 if ('history' === Controller::getCurrentPagePart(2)) {
     Controller::includeCurrentPageSubPath(compact('OOArt', 'articleId', 'languageId', 'categoryId'));
     return;

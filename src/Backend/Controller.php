@@ -195,7 +195,6 @@ final class Controller
         self::$pages['linkmap'] = new MainPage('system', 'linkmap', I18n::msg('linkmap'))
             ->setPath(Path::core('pages/structure/linkmap.php'))
             ->setRequiredPermissions('structure/hasStructurePerm')
-            ->setPopup(true)
             ->setHidden()
         ;
 
@@ -224,8 +223,8 @@ final class Controller
                 ->setRequiredPermissions('history[article_rollback]')
                 ->setSubPath(Path::core('pages/structure/content.history.php'))
                 ->setIcon('rex-icon rex-icon-history')
-                ->setPopup(true)
                 ->setItemAttr('left', 'true')
+                ->setLinkAttr('data-rex-overlay', '')
                 ->setLinkAttr('title', I18n::msg('structure_history'))
                 ->setLinkAttr('aria-label', I18n::msg('structure_history')),
             );
