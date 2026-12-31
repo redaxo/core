@@ -2,6 +2,7 @@
  Dropdowns (`.rex-dropdown`, Redaxo\Core\View\Component\Dropdown): a toggle (`data-rex-dropdown`, a button) and a
  menu of links (`.rex-dropdown-menu`), opened by js/src/toggles.js through `aria-expanded` of the toggle. The menu
  opens above when there is no room below (`data-placement="top"`) and aligns to the end with `data-align="end"`.
+ With `search`, a search field at the top filters the items.
  */
 
 @layer components {
@@ -105,6 +106,26 @@
         font-size: var(--rex-font-size-small);
         line-height: var(--rex-line-height);
         white-space: nowrap;
+    }
+
+    /* search field filtering the items, the hidden ones get `hidden` */
+    .rex-dropdown-search {
+        padding: 2px 8px 5px;
+
+        & > .rex-input {
+            width: 100%;
+            min-width: 12rem;
+        }
+    }
+
+    .rex-dropdown-empty {
+        margin: 0;
+        padding: 6px 12px 2px;
+        color: var(--rex-color-text-muted);
+
+        &:empty {
+            display: none;
+        }
     }
 
     .rex-dropdown-divider {

@@ -1,5 +1,6 @@
 /*
- Toggles: dropdowns (`data-rex-dropdown`, and `data-toggle="dropdown"` of the Bootstrap 3 markup), collapsible
+ Toggles: dropdowns (`data-rex-dropdown`, and `data-toggle="dropdown"` of the Bootstrap 3 markup, optionally with a
+ search field `data-rex-dropdown-search` filtering the items), collapsible
  elements (`data-toggle="collapse"`) and tabs (`data-toggle="tab"`).
  */
 
@@ -27,6 +28,7 @@ function toggleDropdown(toggle) {
     const dropdown = toggle.parentElement;
     const open = !dropdown.classList.contains('open');
     closeDropdowns(dropdown);
+    let search = null;
 
     if (open) {
         const menu = dropdown.querySelector(`:scope > ${MENU}`);
@@ -35,6 +37,11 @@ function toggleDropdown(toggle) {
         delete dropdown.dataset.placement;
         dropdown.classList.add('open');
         toggle.setAttribute('aria-expanded', 'true');
+        search = menu?.querySelector('[data-rex-dropdown-search]');
+        if (search) {
+            search.value = '';
+            filterDropdown(search);
+        }
         const height = menu?.offsetHeight ?? 0;
         if (innerHeight - rect.bottom < height && rect.top > height) {
             dropdown.classList.add('dropup');
@@ -44,7 +51,27 @@ function toggleDropdown(toggle) {
         dropdown.classList.remove('open');
     }
     toggle.setAttribute('aria-expanded', String(open));
+    search?.focus();
 }
+
+/** Hides the items whose text doesn't contain the term of the search field. */
+function filterDropdown(search) {
+    const term = search.value.trim().toLocaleLowerCase();
+    const menu = search.closest(MENU);
+    let visible = 0;
+    for (const item of menu.querySelectorAll(':scope > li:has(> :is(a, button))')) {
+        item.hidden = '' !== term && !item.textContent.toLocaleLowerCase().includes(term);
+        visible += item.hidden ? 0 : 1;
+    }
+    // a live region, so the empty result is announced
+    menu.querySelector('.rex-dropdown-empty').textContent = visible > 0 ? '' : (window.rex.i18n?.select_no_results ?? 'No results');
+}
+
+document.addEventListener('input', event => {
+    if (event.target.matches('[data-rex-dropdown-search]')) {
+        filterDropdown(event.target);
+    }
+});
 
 document.addEventListener('click', event => {
     const toggle = event.target.closest(TOGGLE);
@@ -55,14 +82,14 @@ document.addEventListener('click', event => {
         }
         return;
     }
-    // forms inside a dropdown menu stay open while being filled in
-    if (!event.target.closest(`${MENU} form`)) {
+    // forms and the search field inside a dropdown menu keep it open
+    if (!event.target.closest(`${MENU} :is(form, [data-rex-dropdown-search])`)) {
         closeDropdowns();
     }
 });
 
 function dropdownItems(dropdown) {
-    return [...dropdown.querySelectorAll(`:scope > ${MENU} li:not(.disabled) :is(a[href], button:not(:disabled))`)];
+    return [...dropdown.querySelectorAll(`:scope > ${MENU} li:not(.disabled, [hidden]) :is(a[href], button:not(:disabled))`)];
 }
 
 document.addEventListener('keydown', event => {
@@ -71,7 +98,9 @@ document.addEventListener('keydown', event => {
     if (closedToggle && !closedToggle.parentElement.classList.contains('open') && 'ArrowDown' === event.key) {
         event.preventDefault();
         toggleDropdown(closedToggle);
-        dropdownItems(closedToggle.parentElement)[0]?.focus();
+        if (!closedToggle.parentElement.querySelector(`:scope > ${MENU} [data-rex-dropdown-search]`)) {
+            dropdownItems(closedToggle.parentElement)[0]?.focus();
+        }
         return;
     }
 
@@ -85,6 +114,11 @@ document.addEventListener('keydown', event => {
         event.preventDefault();
         closeDropdowns();
         toggle.focus();
+    } else if (event.target.matches('[data-rex-dropdown-search]') && ('ArrowDown' === event.key || 'Enter' === event.key)) {
+        // from the search field, the arrow key moves to the first match and Enter follows it
+        event.preventDefault();
+        const first = dropdownItems(dropdown)[0];
+        'Enter' === event.key ? first?.click() : first?.focus();
     } else if (('ArrowDown' === event.key || 'ArrowUp' === event.key) && !event.target.matches('input, select, textarea')) {
         // fields of a form in the menu keep their own arrow keys
         event.preventDefault();

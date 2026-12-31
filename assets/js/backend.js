@@ -452,6 +452,7 @@ function toggleDropdown(toggle) {
   const dropdown = toggle.parentElement;
   const open = !dropdown.classList.contains("open");
   closeDropdowns(dropdown);
+  let search = null;
   if (open) {
     const menu = dropdown.querySelector(`:scope > ${MENU}`);
     const rect = dropdown.getBoundingClientRect();
@@ -459,6 +460,11 @@ function toggleDropdown(toggle) {
     delete dropdown.dataset.placement;
     dropdown.classList.add("open");
     toggle.setAttribute("aria-expanded", "true");
+    search = menu?.querySelector("[data-rex-dropdown-search]");
+    if (search) {
+      search.value = "";
+      filterDropdown(search);
+    }
     const height = menu?.offsetHeight ?? 0;
     if (innerHeight - rect.bottom < height && rect.top > height) {
       dropdown.classList.add("dropup");
@@ -468,7 +474,23 @@ function toggleDropdown(toggle) {
     dropdown.classList.remove("open");
   }
   toggle.setAttribute("aria-expanded", String(open));
+  search?.focus();
 }
+function filterDropdown(search) {
+  const term = search.value.trim().toLocaleLowerCase();
+  const menu = search.closest(MENU);
+  let visible = 0;
+  for (const item of menu.querySelectorAll(":scope > li:has(> :is(a, button))")) {
+    item.hidden = "" !== term && !item.textContent.toLocaleLowerCase().includes(term);
+    visible += item.hidden ? 0 : 1;
+  }
+  menu.querySelector(".rex-dropdown-empty").textContent = visible > 0 ? "" : window.rex.i18n?.select_no_results ?? "No results";
+}
+document.addEventListener("input", (event) => {
+  if (event.target.matches("[data-rex-dropdown-search]")) {
+    filterDropdown(event.target);
+  }
+});
 document.addEventListener("click", (event) => {
   const toggle = event.target.closest(TOGGLE);
   if (toggle) {
@@ -478,19 +500,21 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-  if (!event.target.closest(`${MENU} form`)) {
+  if (!event.target.closest(`${MENU} :is(form, [data-rex-dropdown-search])`)) {
     closeDropdowns();
   }
 });
 function dropdownItems(dropdown) {
-  return [...dropdown.querySelectorAll(`:scope > ${MENU} li:not(.disabled) :is(a[href], button:not(:disabled))`)];
+  return [...dropdown.querySelectorAll(`:scope > ${MENU} li:not(.disabled, [hidden]) :is(a[href], button:not(:disabled))`)];
 }
 document.addEventListener("keydown", (event) => {
   const closedToggle = event.target.closest(TOGGLE);
   if (closedToggle && !closedToggle.parentElement.classList.contains("open") && "ArrowDown" === event.key) {
     event.preventDefault();
     toggleDropdown(closedToggle);
-    dropdownItems(closedToggle.parentElement)[0]?.focus();
+    if (!closedToggle.parentElement.querySelector(`:scope > ${MENU} [data-rex-dropdown-search]`)) {
+      dropdownItems(closedToggle.parentElement)[0]?.focus();
+    }
     return;
   }
   const dropdown = event.target.closest(`.open:has(> :is(${TOGGLE}))`);
@@ -502,6 +526,10 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     closeDropdowns();
     toggle.focus();
+  } else if (event.target.matches("[data-rex-dropdown-search]") && ("ArrowDown" === event.key || "Enter" === event.key)) {
+    event.preventDefault();
+    const first = dropdownItems(dropdown)[0];
+    "Enter" === event.key ? first?.click() : first?.focus();
   } else if (("ArrowDown" === event.key || "ArrowUp" === event.key) && !event.target.matches("input, select, textarea")) {
     event.preventDefault();
     const items = dropdownItems(dropdown);
@@ -1771,7 +1799,7 @@ document.addEventListener("change", (event) => {
   }
 });
 
-// node_modules/@github/clipboard-copy-element/dist/clipboard.js
+// ../../../redaxo_instances/redaxo6/project/node_modules/@github/clipboard-copy-element/dist/clipboard.js
 function createNode(text) {
   const node = document.createElement("pre");
   node.style.width = "1px";
@@ -1816,7 +1844,7 @@ function copyText(text) {
   return Promise.resolve();
 }
 
-// node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element.js
+// ../../../redaxo_instances/redaxo6/project/node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element.js
 async function copy(button) {
   const id = button.getAttribute("for");
   const text = button.getAttribute("value");
@@ -1899,7 +1927,7 @@ var ClipboardCopyElement = class extends HTMLElement {
   }
 };
 
-// node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element-define.js
+// ../../../redaxo_instances/redaxo6/project/node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element-define.js
 var root = typeof globalThis !== "undefined" ? globalThis : window;
 try {
   root.ClipboardCopyElement = ClipboardCopyElement.define();

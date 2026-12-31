@@ -35,6 +35,8 @@ final class Dropdown implements Renderable
         public ButtonVariant $variant = ButtonVariant::Secondary,
         /** Without the wrapping element, when the surrounding element (e.g. a button group) takes its role */
         public bool $wrapped = true,
+        /** Search field at the top of the menu, which filters the items by their text */
+        public bool $search = false,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 }
