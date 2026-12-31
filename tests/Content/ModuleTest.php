@@ -20,22 +20,23 @@ use Redaxo\Core\Translation\I18n;
 /** @internal */
 final class ModuleTest extends TestCase
 {
-    private const int FAKE_ID = 2_147_483_647;
+    private int $articleId;
 
     #[Override]
     protected function setUp(): void
     {
         // the slices need an article to hang off, see the foreign key of `rex_article_slice`
-        Sql::factory()
+        $this->articleId = Sql::factory()
             ->setTable('rex_article')
-            ->setValues(['id' => self::FAKE_ID, 'parent_id' => null, 'priority' => 1, 'path' => '|'])
+            ->setValues(['parent_id' => null, 'priority' => 1, 'path' => '|'])
             ->addGlobalCreateFields()
             ->addGlobalUpdateFields()
-            ->insert();
+            ->insert()
+            ->getLastId();
 
         Sql::factory()
             ->setTable('rex_article_translation')
-            ->setValues(['article_id' => self::FAKE_ID, 'language_id' => 1, 'name' => 'test', 'status' => 1])
+            ->setValues(['article_id' => $this->articleId, 'language_id' => 1, 'name' => 'test', 'status' => 1])
             ->insert();
     }
 
@@ -45,10 +46,10 @@ final class ModuleTest extends TestCase
         // the translation and the slices are removed by the foreign keys
         Sql::factory()
             ->setTable('rex_article')
-            ->setWhere(['id' => self::FAKE_ID])
+            ->setWhere(['id' => $this->articleId])
             ->delete();
 
-        ArticleCache::delete(self::FAKE_ID);
+        ArticleCache::delete($this->articleId);
     }
 
     public function testRegistry(): void
@@ -173,14 +174,14 @@ final class ModuleTest extends TestCase
         $this->createSlice('test_fields', ['headline' => 'Hello', 'item_count' => 3]);
         $this->createSlice('unknown');
 
-        ContentHandler::generateArticleContent(self::FAKE_ID, 1);
+        ContentHandler::generateArticleContent($this->articleId, 1);
 
-        self::assertSame('outputHello|3|', new ArticleContent(self::FAKE_ID, 1)->renderContent());
+        self::assertSame('outputHello|3|', new ArticleContent($this->articleId, 1)->renderContent());
     }
 
     /** @param array<string, mixed> $values */
     private function createSlice(string $moduleKey, array $values = []): ArticleSlice
     {
-        return ContentHandler::addSlice(self::FAKE_ID, 1, 1, $moduleKey, $values);
+        return ContentHandler::addSlice($this->articleId, 1, 1, $moduleKey, $values);
     }
 }
