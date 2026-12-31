@@ -190,8 +190,8 @@ final class ContentHandlerTest extends TestCase
         $edited = ContentHandler::editSlice($slice->id, ['headline' => 'bar']);
 
         self::assertSame($slice->id, $edited->id);
-        // the other fields keep their values
-        self::assertSame(['headline' => 'bar'] + $slice->data, $edited->data);
+        // the other fields keep their values; MySQL sorts the keys of JSON columns, MariaDB does not
+        self::assertArraysAreIdenticalIgnoringOrder(['headline' => 'bar'] + $slice->data, $edited->data);
         self::assertSame(7, $edited->data['item_count'] ?? null);
         self::assertSame($edited->data, ArticleSlice::getArticleSliceById($slice->id, 1)?->data);
 
@@ -241,10 +241,10 @@ final class ContentHandlerTest extends TestCase
         TestHooksModule::$saved = [];
 
         $slice = ContentHandler::addSlice($this->articleId, 1, 1, 'test_hooks', ['title' => 'Foo']);
-        self::assertSame(['title' => 'Foo', 'slug' => 'foo'], $slice->data);
+        self::assertArraysAreIdenticalIgnoringOrder(['title' => 'Foo', 'slug' => 'foo'], $slice->data);
 
         $slice = ContentHandler::editSlice($slice->id, ['title' => 'Bar']);
-        self::assertSame(['title' => 'Bar', 'slug' => 'bar'], $slice->data);
+        self::assertArraysAreIdenticalIgnoringOrder(['title' => 'Bar', 'slug' => 'bar'], $slice->data);
 
         self::assertSame([[$slice->id, 'foo'], [$slice->id, 'bar']], TestHooksModule::savedSlices());
     }
