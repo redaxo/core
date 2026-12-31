@@ -83,6 +83,9 @@ class rex_command_user_set_password extends rex_console_command
             ->setValue('password_change_required', (int) $input->getOption('password-change-required'))
             ->update();
 
+        // a stay-logged-in cookie would otherwise keep working with the new password
+        rex_user_session::getInstance()->removeSessionsExceptCurrent($id);
+
         rex_extension::registerPoint(new rex_extension_point('PASSWORD_UPDATED', '', [
             'user_id' => $id,
             'user' => $user,
