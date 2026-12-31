@@ -5,6 +5,7 @@ version: 2
 updates:
     -   package-ecosystem: github-actions
         directory: /
+        target-branch: 5.x # merged up to 6.x
         schedule:
             interval: monthly
         groups:
