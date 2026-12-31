@@ -54,6 +54,45 @@ final class ContentHandler
     }
 
     /**
+     * Checks whether the user may add, change or delete the slice, with the same rules as the slice editor.
+     *
+     * The user needs the language and the category of the article and the module, and the revision has to be
+     * editable directly (see `canEditRevision()`). Except for deleting, the template and the category also have to
+     * allow the module. Code that writes slices for a user outside the slice editor, like an API or an import, uses
+     * this before `addSlice()`, `editSlice()` or `deleteSlice()`; for a new slice pass `ArticleSlice::forNewSlice()`.
+     */
+    public static function canEditSlice(User $user, ArticleSlice $slice, bool $delete = false): bool
+    {
+        $article = Article::get($slice->articleId, $slice->languageId);
+        if (null === $article) {
+            return false;
+        }
+
+        if (
+            !$user->getComplexPerm('language')?->hasPerm($slice->languageId)
+            || !$user->getComplexPerm('structure')?->hasCategoryPerm($article->categoryId ?? 0)
+            || !$user->getComplexPerm('modules')?->hasPerm($slice->moduleKey)
+            || !self::canEditRevision($slice->revision)
+        ) {
+            return false;
+        }
+
+        if ($delete) {
+            return true;
+        }
+
+        $module = Module::getClass($slice->moduleKey);
+        if (null === $module || $slice->contentSectionId < 1) {
+            return false;
+        }
+
+        $category = $article->categoryId > 0 ? Category::get($article->categoryId) : null;
+
+        return Template::checkModuleAllowed($article->templateKey ?? '', $slice->contentSectionId, $slice->moduleKey)
+            && $module::isAllowedInCategory($category);
+    }
+
+    /**
      * @param array<string, mixed> $values the stored values of the module fields, keyed by storage key
      * @param int|null $priority `null` to append the slice to the content section
      */

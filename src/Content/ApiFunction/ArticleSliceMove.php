@@ -7,6 +7,7 @@ use Redaxo\Core\ApiFunction\AsApiFunction;
 use Redaxo\Core\ApiFunction\Exception\ApiFunctionException;
 use Redaxo\Core\ApiFunction\Result;
 use Redaxo\Core\Content\Article;
+use Redaxo\Core\Content\ArticleSlice;
 use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Content\Module;
 use Redaxo\Core\Content\SliceMoveDirection;
@@ -49,17 +50,12 @@ final class ArticleSliceMove extends ApiFunction
             throw new ApiFunctionException(I18n::msg('module_not_found'));
         }
 
-        $moduleKey = $CM->getStringValue('rex_article_slice.module');
-        if (!Module::exists($moduleKey)) {
+        $slice = ArticleSlice::fromSql($CM);
+        if (!Module::exists($slice->moduleKey)) {
             throw new ApiFunctionException(I18n::msg('module_not_found'));
         }
 
-        if (
-            !$user->getComplexPerm('language')->hasPerm($languageId)
-            || !$user->getComplexPerm('structure')->hasCategoryPerm($article->categoryId)
-            || !$user->getComplexPerm('modules')->hasPerm($moduleKey)
-            || !ContentHandler::canEditRevision($CM->getIntValue('rex_article_slice.revision'))
-        ) {
+        if (!ContentHandler::canEditSlice($user, $slice)) {
             throw new ApiFunctionException(I18n::msg('no_rights_to_this_function'));
         }
 
