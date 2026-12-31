@@ -48,6 +48,9 @@ class rex_api_user_remove_auth_method extends rex_api_function
         $login = rex::getProperty('login');
         if ($userId === rex::requireUser()->getId() && !$login->getImpersonator()) {
             $login->changedPassword(null);
+        } else {
+            // like a password change on the users page: the user has to log in again
+            rex_user_session::getInstance()->removeSessionsExceptCurrent($userId);
         }
 
         return new rex_api_result(true, rex_i18n::msg('password_removed'));
