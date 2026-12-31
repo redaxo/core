@@ -5,13 +5,14 @@ namespace Redaxo\Core\MediaManager;
 use finfo;
 use Imagick;
 use ImagickException;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\Exceptions\ImageException;
+use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 
-use function class_exists;
 use function getimagesize;
 use function getimagesizefromstring;
 use function is_array;
@@ -100,33 +101,27 @@ final class MediaContext
     {
         $this->assertDecodable($source);
 
-        $firstPage = $this->readFirstPageOfDelegateFormat($source);
-        if (null !== $firstPage) {
-            try {
-                return $this->manager->decode($firstPage);
-            } catch (ImageException) {
-                // another driver than Imagick is configured, it decodes the file itself
-            }
-        }
-
         try {
-            return $this->manager->decode($source);
+            return $this->manager->decode($this->readFirstPageOfDelegateFormat($source) ?? $source);
         } catch (ImageException $e) {
             throw new MediaNotFoundException('Could not decode media source as an image.', $e);
         }
     }
 
     /**
-     * Reads only the first page of a file in a delegate format (PDF, TIFF, PSD) with Imagick.
+     * Reads only the first page of a file in a delegate format (PDF, TIFF, PSD) when the Imagick driver is active.
      *
      * Imagick otherwise renders every page of a PDF (and every page or layer of a TIFF or PSD), although a media type only needs
-     * the first one. And `getimagesize()` cannot read these formats, so their size is checked here, before rendering.
+     * the first one. And `getimagesize()` cannot read PDF, so the size of the first page is checked here, before rendering.
      *
      * @throws MediaNotFoundException if the first page exceeds the maximum image size or cannot be read
      */
     private function readFirstPageOfDelegateFormat(string $source): ?Imagick
     {
-        if (!class_exists(Imagick::class) || str_contains($source, "\0") || !is_file($source)) {
+        if (!$this->manager instanceof ImageManager || !$this->manager->driver instanceof ImagickDriver) {
+            return null;
+        }
+        if (str_contains($source, "\0") || !is_file($source)) {
             return null;
         }
         if (!isset(ImageManagerFactory::$delegateFormats[strtolower(File::extension($source))])) {
