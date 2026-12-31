@@ -3,7 +3,7 @@ description: Uploads the changes of a check, so that the "Fork Commits" workflow
 
 inputs:
     id:
-        description: Id of the commit in .github/scripts/fork-commits.js
+        description: Id of the commit in .github/scripts/fork-commits.cjs
         required: true
     paths:
         description: Changed paths to include
