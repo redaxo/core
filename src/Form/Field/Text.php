@@ -40,13 +40,16 @@ class Text extends Field
     public function fromRaw(string|array|null $raw, ValueType $type): ?string
     {
         $value = parent::fromRaw($raw, $type);
-        $value = null === $value ? null : Type::string($value);
 
-        if (null !== $value && null !== $this->maxLength && mb_strlen($value) > $this->maxLength) {
+        return null === $value ? null : Type::string($value);
+    }
+
+    #[Override]
+    public function validate(mixed $value): void
+    {
+        if (null !== $this->maxLength && mb_strlen(Type::string($value)) > $this->maxLength) {
             throw new InvalidValueException(new Translatable('form_max_length', $this->maxLength));
         }
-
-        return $value;
     }
 
     #[Override]

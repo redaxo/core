@@ -3,6 +3,7 @@
 namespace Redaxo\Core\Form;
 
 use Redaxo\Core\Form\Field\Field;
+use Redaxo\Core\Translation\Translatable;
 use ReflectionProperty;
 
 use function preg_replace;
@@ -50,5 +51,21 @@ final readonly class FieldDefinition
     public function setValue(object $data, mixed $value): void
     {
         $this->property->setValue($data, $value);
+    }
+
+    /**
+     * Checks a property value, regardless of where it comes from.
+     *
+     * @throws InvalidValueException
+     */
+    public function validate(mixed $value): void
+    {
+        if ($this->field->required && $this->field->isEmpty($value)) {
+            throw new InvalidValueException(new Translatable('form_required'));
+        }
+
+        if (null !== $value) {
+            $this->field->validate($value);
+        }
     }
 }
