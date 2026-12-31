@@ -22,6 +22,7 @@ jobs:
             group: fork-commits-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
         permissions:
             contents: read
+            pull-requests: write # for minimizing the comment
         steps:
             -   name: Checkout default branch
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,9 +33,10 @@ jobs:
                 uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
                 env:
                     BOT_LOGIN: rex-bot
+                    ACTIONS_TOKEN: ${{ github.token }}
                 with:
                     github-token: ${{ secrets.BOT_TOKEN }}
-                    script: await require('./.github/scripts/fork-commits.js')({ github, context, core })
+                    script: await require('./.github/scripts/fork-commits.cjs')({ github, getOctokit, context, core })
 
     commit:
         runs-on: ubuntu-latest
@@ -47,6 +49,7 @@ jobs:
             group: fork-commits-${{ github.event.issue.number }}
         permissions:
             contents: read
+            pull-requests: write # for minimizing the comment
         steps:
             -   name: Checkout default branch
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,6 +60,7 @@ jobs:
                 uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
                 env:
                     BOT_LOGIN: rex-bot
+                    ACTIONS_TOKEN: ${{ github.token }}
                     BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
                     GIT_AUTHOR_NAME: rex-bot
                     GIT_AUTHOR_EMAIL: rex-bot@users.noreply.github.com
@@ -64,4 +68,4 @@ jobs:
                     GIT_COMMITTER_EMAIL: rex-bot@users.noreply.github.com
                 with:
                     github-token: ${{ secrets.BOT_TOKEN }}
-                    script: await require('./.github/scripts/fork-commits.js')({ github, context, core })
+                    script: await require('./.github/scripts/fork-commits.cjs')({ github, getOctokit, context, core })

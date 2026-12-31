@@ -59,9 +59,11 @@ function git(args, options = {}) {
     });
 }
 
-module.exports = async ({ github, context, core }) => {
+module.exports = async ({ github, getOctokit, context, core }) => {
     const repo = context.repo;
     const botLogin = process.env.BOT_LOGIN;
+    // Minimizing comments would require the full `repo` scope for the bot token
+    const actionsGithub = getOctokit(process.env.ACTIONS_TOKEN);
 
     const getPull = async (number) => (await github.rest.pulls.get({ ...repo, pull_number: number })).data;
     const isOpenForkPull = (pull) =>
@@ -171,12 +173,12 @@ module.exports = async ({ github, context, core }) => {
         );
         const minimize = !patches.length && !notice;
         if (minimize && !node.isMinimized) {
-            await github.graphql(
+            await actionsGithub.graphql(
                 'mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: RESOLVED}) { clientMutationId } }',
                 { id },
             );
         } else if (!minimize && node.isMinimized) {
-            await github.graphql(
+            await actionsGithub.graphql(
                 'mutation($id: ID!) { unminimizeComment(input: {subjectId: $id}) { clientMutationId } }',
                 { id },
             );
