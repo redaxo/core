@@ -97,12 +97,10 @@ final class ArticleContentEditor extends ArticleContentBase
             // }
 
             // ----- EDIT/DELETE BLOCK - Wenn Rechte vorhanden
-            if (Core::requireUser()->getComplexPerm('modules')->hasPerm($moduleKey)) {
-                if ('edit' === $this->function && $this->sliceId === $sliceId) {
-                    // **************** Aktueller Slice
+            if ('edit' === $this->function && $this->sliceId === $sliceId) {
+                $slice = ArticleSlice::fromSql($artDataSql);
 
-                    $slice = ArticleSlice::fromSql($artDataSql);
-
+                if (ContentHandler::canEditSlice(Core::requireUser(), $slice)) {
                     return $sliceContent . $this->editSlice($sliceId, $slice, $sliceCtype, $moduleKey, $artDataSql);
                 }
             }
@@ -169,15 +167,13 @@ final class ArticleContentEditor extends ArticleContentBase
         $moveUpAction = null;
         $moveDownAction = null;
         if (Core::requireUser()->getComplexPerm('modules')->hasPerm($moduleKey)) {
-            $module = Module::getClass($moduleKey);
-            $category = $this->article->categoryId > 0 ? Category::get($this->article->categoryId) : null;
-            $moduleAllowed = (!$this->article->templateKey || Template::checkModuleAllowed($this->article->templateKey, $this->contentSectionId, $moduleKey))
-                && (null === $module || $module::isAllowedInCategory($category));
+            $slice = ArticleSlice::fromSql($artDataSql);
+            $moduleAllowed = ContentHandler::canEditSlice(Core::requireUser(), $slice);
             if ($moduleAllowed) {
                 $editAction = new Action(new Translatable('edit'), $context->getUrl(['function' => 'edit']) . $fragment, IconName::Edit);
             }
 
-            $deleteAction = new Action(
+            $deleteAction = !ContentHandler::canEditSlice(Core::requireUser(), $slice, true) ? null : new Action(
                 new Translatable('delete'),
                 $context->getUrl(['function' => 'delete', 'save' => 1] + CsrfToken::factory('structure_content_slice')->getUrlParams()) . $fragment,
                 IconName::Delete,
