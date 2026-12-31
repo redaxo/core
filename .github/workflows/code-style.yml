@@ -42,9 +42,11 @@ jobs:
                 with:
                     ref: ${{ github.head_ref }}
                     token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout fork
+            -   name: Checkout read-only
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: env.writable == 0
+                with:
+                    ref: ${{ github.event.pull_request.head.sha }}
             -   name: Checkout on chat command
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: github.event_name == 'repository_dispatch'
@@ -58,13 +60,11 @@ jobs:
                 with:
                     php-version: '8.3'
                     coverage: none # disable xdebug, pcov
-                    tools: cs2pr
 
             -   name: Composer install
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
             -   name: Fix code style
-                if: env.writable == 1
                 run: vendor/bin/php-cs-fixer list-files --config=.php-cs-fixer.dist.php | xargs -n 250 -P 3 vendor/bin/php-cs-fixer fix --diff --config=.php-cs-fixer.dist.php
 
             -   name: Commit changed files
@@ -76,9 +76,16 @@ jobs:
                     commit_user_email: rex-bot@users.noreply.github.com
                     branch: ${{ github.head_ref }} # repo dispatch needs the target branch
 
-            -   name: Check code style
+            -   name: Check diff
+                id: check
                 if: env.writable == 0
-                run: vendor/bin/php-cs-fixer fix --ansi --diff --dry-run --format=checkstyle | cs2pr # check whether there are still errors left
+                run: git diff --exit-code
+
+            -   name: Offer commit
+                if: failure() && steps.check.conclusion == 'failure'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: code-style
 
     rector:
         permissions:
@@ -94,9 +101,11 @@ jobs:
                 with:
                     ref: ${{ github.head_ref }}
                     token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout fork
+            -   name: Checkout read-only
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: env.writable == 0
+                with:
+                    ref: ${{ github.event.pull_request.head.sha }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -108,8 +117,7 @@ jobs:
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
             -   name: Fix code style
-                if: env.writable == 1
-                run: vendor/bin/rector process --no-progress-bar
+                run: vendor/bin/rector process --ansi --no-progress-bar
 
             -   name: Commit changed files
                 uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
@@ -119,5 +127,13 @@ jobs:
                     commit_user_name: rex-bot
                     commit_user_email: rex-bot@users.noreply.github.com
 
-            -   name: Check code style
-                run: vendor/bin/rector process --ansi --no-progress-bar --dry-run
+            -   name: Check diff
+                id: check
+                if: env.writable == 0
+                run: git diff --exit-code
+
+            -   name: Offer commit
+                if: failure() && steps.check.conclusion == 'failure'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: rector

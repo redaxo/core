@@ -43,9 +43,11 @@ jobs:
                 with:
                     ref: ${{ github.head_ref }}
                     token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout fork
+            -   name: Checkout read-only
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: env.writable == 0
+                with:
+                    ref: ${{ github.event.pull_request.head.sha }}
             -   name: Checkout on chat command
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: github.event_name == 'repository_dispatch'
@@ -90,7 +92,15 @@ jobs:
                     branch: ${{ github.head_ref }} # repo dispatch needs the target branch
 
             -   name: Check diff
+                id: check
                 if: env.writable == 0
                 run: |
                     # check if compiling the scss lead to uncommitted changes
                     git diff HEAD --exit-code --output=/dev/null || (echo "::error::It seems you missed to commit the compiled css files, run 'redaxo/bin/console be_style:compile' and push the changes." && exit 1)
+
+            -   name: Offer commit
+                if: failure() && steps.check.conclusion == 'failure'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: styles
+                    paths: '*.css'
