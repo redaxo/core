@@ -14,12 +14,15 @@ class rex_webauthn
     private const SESSION_CHALLENGE_CREATE = 'webauthn_challenge_create';
     private const SESSION_CHALLENGE_GET = 'webauthn_challenge_get';
 
+    /** Seconds, long enough to fetch a phone and scan the QR code */
+    private const TIMEOUT = 300;
+
     public function getCreateArgs(): string
     {
         $user = rex::requireUser();
 
         $webauthn = $this->createWebauthnBase();
-        $args = $webauthn->getCreateArgs((string) $user->getId(), $user->getLogin(), $user->getName(), requireResidentKey: true, requireUserVerification: true);
+        $args = $webauthn->getCreateArgs((string) $user->getId(), $user->getLogin(), $user->getName(), timeout: self::TIMEOUT, requireResidentKey: true, requireUserVerification: true);
 
         rex_set_session(self::SESSION_CHALLENGE_CREATE, $webauthn->getChallenge());
 
@@ -48,7 +51,7 @@ class rex_webauthn
     public function getGetArgs(?string $id = null): string
     {
         $webauthn = $this->createWebauthnBase();
-        $args = $webauthn->getGetArgs($id ? [ByteBuffer::fromBase64Url($id)] : [], requireUserVerification: true);
+        $args = $webauthn->getGetArgs($id ? [ByteBuffer::fromBase64Url($id)] : [], timeout: self::TIMEOUT, requireUserVerification: true);
 
         rex_set_session(self::SESSION_CHALLENGE_GET, $webauthn->getChallenge());
 

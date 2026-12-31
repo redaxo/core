@@ -29,11 +29,11 @@ if ('' != $rexUserLoginmessage) {
                     setTimeout(disableLogin, 1000);
                 } else {
                     $("div.rex-message div").html("' . rex_i18n::msg('login_welcome') . '");
-                    $("#rex-form-login").find(":input:not(:hidden)").prop("disabled", "");
+                    $("#rex-form-login").find(":input:not([type=hidden])").prop("disabled", "");
                     $("#rex-id-login-user").focus();
                 }
             };
-            $("#rex-form-login").find(":input:not(:hidden)").prop("disabled", "disabled");
+            $("#rex-form-login").find(":input:not([type=hidden])").prop("disabled", "disabled");
             setTimeout(disableLogin, 1000);
         }';
 }
@@ -97,6 +97,9 @@ $content .= '</fieldset>';
 $formElements = [];
 $n = [];
 $n['field'] = '<button class="btn btn-primary btn-block" type="submit"><i class="rex-icon rex-icon-sign-in"></i> ' . rex_i18n::msg('login') . ' </button>';
+$formElements[] = $n;
+$n = [];
+$n['field'] = '<button class="btn btn-default btn-block hidden" type="button" data-auth-passkey-login><i class="rex-icon rex-icon-passkey"></i> ' . rex_i18n::msg('login_passkey') . '</button>';
 $formElements[] = $n;
 
 $fragment = new rex_fragment();
