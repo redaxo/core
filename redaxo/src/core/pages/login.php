@@ -29,11 +29,11 @@ if ('' != $rexUserLoginmessage) {
                     setTimeout(disableLogin, 1000);
                 } else {
                     $("div.rex-message div").html("' . rex_i18n::msg('login_welcome') . '");
-                    $("#rex-form-login").find(":input:not(:hidden)").prop("disabled", "");
+                    $("#rex-form-login").find(":input:not([type=hidden])").prop("disabled", "");
                     $("#rex-id-login-user").focus();
                 }
             };
-            $("#rex-form-login").find(":input:not(:hidden)").prop("disabled", "disabled");
+            $("#rex-form-login").find(":input:not([type=hidden])").prop("disabled", "disabled");
             setTimeout(disableLogin, 1000);
         }';
 }
