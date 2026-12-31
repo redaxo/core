@@ -38,7 +38,7 @@ final class ArticleContentBaseTest extends TestCase
             ->setValues(['article_id' => $this->articleId, 'language_id' => 1, 'name' => 'test', 'status' => 1])
             ->insert();
 
-        $this->sliceId = ContentHandler::addSlice($this->articleId, 1, 1, 'testmodule1')->id;
+        $this->sliceId = ContentHandler::addSlice($this->articleId, 1, 1, 'testmodule1', ['headline' => 'foo'])->id;
 
         $this->extensions = new ReflectionProperty(Extension::class, 'extensions')->getValue();
     }

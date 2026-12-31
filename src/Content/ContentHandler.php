@@ -3,6 +3,7 @@
 namespace Redaxo\Core\Content;
 
 use Redaxo\Core\Content\Exception\ArticleNotFoundException;
+use Redaxo\Core\Content\Exception\InvalidModuleValuesException;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesCopying;
 use Redaxo\Core\Content\ExtensionPoint\SliceAdding;
@@ -54,54 +55,33 @@ final class ContentHandler
     }
 
     /**
-     * @param array<string, mixed> $values the stored values of the module fields, keyed by storage key
+     * Adds a slice, with the same checks and module hooks as in the backend.
+     *
+     * Permissions are not checked, neither whether the template and the category allow the module.
+     *
+     * @param array<string, mixed> $values the values of the module fields in their stored representation, keyed by
+     *     storage key; the other fields get their default
      * @param int|null $priority `null` to append the slice to the content section
+     *
+     * @throws UserMessageException if the module does not exist
+     * @throws InvalidModuleValuesException
      */
     public static function addSlice(int $articleId, int $languageId, int $contentSectionId, string $moduleKey, array $values = [], ?int $priority = null, int $revision = 0): ArticleSlice
     {
-        $where = 'article_id=' . $articleId . ' AND language_id=' . $languageId . ' AND content_section_id=' . $contentSectionId . ' AND revision=' . $revision;
-
         if (null === $priority) {
             $prevSlice = Sql::factory();
-            $prevSlice->setQuery('SELECT MAX(priority) as priority FROM rex_article_slice WHERE ' . $where);
+            $prevSlice->setQuery(
+                'SELECT MAX(priority) as priority FROM rex_article_slice WHERE article_id = ? AND language_id = ? AND content_section_id = ? AND revision = ?',
+                [$articleId, $languageId, $contentSectionId, $revision],
+            );
 
             $priority = ($prevSlice->getNullableIntValue('priority') ?? 0) + 1;
         }
 
-        Extension::dispatch(new SliceAdding(Article::require($articleId, $languageId), $contentSectionId, $moduleKey, $revision));
+        $module = self::requireModule(ArticleSlice::forNewSlice($articleId, $languageId, $contentSectionId, $moduleKey, $priority, $revision));
+        $module->assignValues($values);
 
-        $sql = Sql::factory();
-        $sql->setTable('rex_article_slice');
-        $sql->setValue('article_id', $articleId);
-        $sql->setValue('language_id', $languageId);
-        $sql->setValue('content_section_id', $contentSectionId);
-        $sql->setValue('module', $moduleKey);
-        $sql->setValue('revision', $revision);
-        $sql->setValue('priority', max(1, $priority));
-        $sql->setValue('data', ArticleSlice::encodeData($values));
-
-        $sql->addGlobalCreateFields();
-        $sql->addGlobalUpdateFields();
-
-        $sql->insert();
-        $sliceId = $sql->getLastId();
-
-        DatabaseUtil::organizePriorities(
-            'rex_article_slice',
-            'priority',
-            $where,
-            'priority, id = ' . $sliceId . ' DESC, id',
-        );
-
-        ArticleCache::delete($articleId, $languageId);
-
-        $article = Article::require($articleId, $languageId);
-        $slice = Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $languageId, $revision));
-        ArticleSliceReference::update($slice);
-
-        Extension::dispatch(new ArticleContentUpdated($article, 'slice_added', $slice));
-
-        return $slice;
+        return self::saveModule($module);
     }
 
     /**
@@ -235,9 +215,15 @@ final class ContentHandler
     }
 
     /**
-     * @param array<string, mixed> $values the stored values of the module fields, keyed by storage key; replaces the previous values
+     * Changes the values of a slice, with the same checks and module hooks as in the backend.
      *
-     * @throws UserMessageException
+     * Permissions are not checked, neither whether the revision may be edited directly.
+     *
+     * @param array<string, mixed> $values the values to change in their stored representation, keyed by storage key;
+     *     the other fields keep their value
+     *
+     * @throws UserMessageException if the slice or its module does not exist
+     * @throws InvalidModuleValuesException
      */
     public static function editSlice(int $sliceId, array $values): ArticleSlice
     {
@@ -248,26 +234,75 @@ final class ContentHandler
             throw new UserMessageException(I18n::msg('slice_not_found'));
         }
 
-        $slice = ArticleSlice::fromSql($sql);
+        $module = self::requireModule(ArticleSlice::fromSql($sql));
+        $module->assignValues($values);
 
-        Extension::dispatch(new SliceUpdating($slice));
+        return self::saveModule($module);
+    }
 
-        Sql::factory()
-            ->setTable('rex_article_slice')
-            ->setWhere(['id' => $sliceId])
-            ->setValue('data', ArticleSlice::encodeData($values))
-            ->addGlobalUpdateFields(self::getUser())
-            ->update();
+    /**
+     * Saves the slice of the module with the current field values, which have to be validated before.
+     *
+     * A slice without id is added at its priority, otherwise only the field values are updated.
+     *
+     * @internal
+     */
+    public static function saveModule(Module $module): ArticleSlice
+    {
+        $module->beforeSave();
 
-        ArticleCache::deleteContent($slice->articleId, $slice->languageId);
+        $slice = $module->slice;
+        $sliceId = $slice->id;
+        $isNew = 0 === $sliceId;
 
-        $article = Article::require($slice->articleId, $slice->languageId);
-        $slice = Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $slice->languageId, $slice->revision));
-        ArticleSliceReference::update($slice);
+        $sql = Sql::factory();
+        $sql->setTable('rex_article_slice');
+        $sql->setValue('data', $module->encodeData());
+        $sql->addGlobalUpdateFields(self::getUser());
 
-        Extension::dispatch(new ArticleContentUpdated($article, 'slice_updated', $slice));
+        if ($isNew) {
+            Extension::dispatch(new SliceAdding(Article::require($slice->articleId, $slice->languageId), $slice->contentSectionId, $slice->moduleKey, $slice->revision));
 
-        return $slice;
+            $sql->setValue('article_id', $slice->articleId);
+            $sql->setValue('language_id', $slice->languageId);
+            $sql->setValue('content_section_id', $slice->contentSectionId);
+            $sql->setValue('module', $slice->moduleKey);
+            $sql->setValue('revision', $slice->revision);
+            $sql->setValue('priority', max(1, $slice->priority));
+            $sql->addGlobalCreateFields(self::getUser());
+            $sql->insert();
+            $sliceId = $sql->getLastId();
+
+            DatabaseUtil::organizePriorities(
+                'rex_article_slice',
+                'priority',
+                'article_id=' . $slice->articleId . ' AND language_id=' . $slice->languageId . ' AND content_section_id=' . $slice->contentSectionId . ' AND revision=' . $slice->revision,
+                'priority, id = ' . $sliceId . ' DESC, id',
+            );
+
+            ArticleCache::delete($slice->articleId, $slice->languageId);
+        } else {
+            // a separate object, as the module of `$slice` already holds the new values
+            Extension::dispatch(new SliceUpdating(Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $slice->languageId, $slice->revision))));
+
+            $sql->setWhere(['id' => $sliceId]);
+            $sql->update();
+
+            ArticleCache::deleteContent($slice->articleId, $slice->languageId);
+        }
+
+        $saved = Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $slice->languageId, $slice->revision));
+        ArticleSliceReference::update($saved);
+
+        Extension::dispatch(new ArticleContentUpdated(
+            Article::require($saved->articleId, $saved->languageId),
+            $isNew ? 'slice_added' : 'slice_updated',
+            $saved,
+        ));
+
+        Module::of($saved)->afterSave();
+
+        return $saved;
     }
 
     /**
@@ -425,6 +460,16 @@ final class ContentHandler
                 opcache_invalidate($articleContentFile);
             }
         }
+    }
+
+    /** @throws UserMessageException */
+    private static function requireModule(ArticleSlice $slice): Module
+    {
+        if (!Module::exists($slice->moduleKey)) {
+            throw new UserMessageException(I18n::msg('module_not_found'));
+        }
+
+        return Module::of($slice);
     }
 
     private static function getUser(): string

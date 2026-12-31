@@ -4,6 +4,7 @@ namespace Redaxo\Core\Content;
 
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Content\Exception\ArticleNotFoundException;
+use Redaxo\Core\Content\Exception\InvalidModuleValuesException;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Form\Field\Field;
 use Redaxo\Core\Form\Field\ReferencesItems;
@@ -62,7 +63,7 @@ abstract class Module
      * Returns the module of the given slice, holding its stored field values.
      *
      * Called on a concrete module class, the slice must belong to that module.
-     * The instance is shared per slice, changes to it are not persisted.
+     * The instance is shared per slice, changes to it are not persisted; use {@see ContentHandler::editSlice()} for that.
      */
     final public static function of(ArticleSlice $slice): static
     {
@@ -206,6 +207,28 @@ abstract class Module
         }
 
         return true;
+    }
+
+    /**
+     * Writes values given in the stored representation into the fields, with the same checks as {@see self::submitForm()}.
+     *
+     * If the values are rejected, the instance may be partially changed.
+     *
+     * @param array<string, mixed> $values keyed by storage key; the other fields keep their value
+     * @throws InvalidModuleValuesException
+     * @internal
+     */
+    final public function assignValues(array $values): void
+    {
+        $errors = FormSchema::of(static::class)->assign($this, $values);
+        if ($errors) {
+            throw new InvalidModuleValuesException($this->slice->moduleKey, $errors);
+        }
+
+        $error = $this->validate();
+        if (null !== $error) {
+            throw new InvalidModuleValuesException($this->slice->moduleKey, [], Translatable::text($error));
+        }
     }
 
     /**

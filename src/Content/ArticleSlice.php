@@ -64,7 +64,7 @@ final readonly class ArticleSlice
             1,
             $time = time(),
             $time,
-            $user = Core::requireUser()->login,
+            $user = Core::getUser()->login ?? Core::getEnvironment()->value,
             $user,
             $revision,
             [],

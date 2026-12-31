@@ -7,20 +7,15 @@ use Redaxo\Core\Backend\Page;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleSlice;
-use Redaxo\Core\Content\ArticleSliceReference;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Content\ContentHandler;
-use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageAfterSlices;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageBeforeSlices;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageHeader;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageSidebar;
-use Redaxo\Core\Content\ExtensionPoint\SliceAdding;
-use Redaxo\Core\Content\ExtensionPoint\SliceUpdating;
 use Redaxo\Core\Content\Module;
 use Redaxo\Core\Content\Template;
 use Redaxo\Core\Core;
-use Redaxo\Core\Database\DatabaseUtil;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Filesystem\Path;
@@ -218,55 +213,14 @@ if (
                 } else {
                     // ----- SAVE/UPDATE SLICE
                     if ('add' == $function || 'edit' == $function) {
-                        $module->beforeSave();
+                        $sliceId = ContentHandler::saveModule($module)->id;
 
-                        $newsql = Sql::factory();
-                        $newsql->setTable($sliceTable);
-                        $newsql->setValue('data', $module->encodeData());
-
-                        if ('edit' == $function) {
-                            $newsql->setWhere(['id' => $sliceId]);
+                        if ('edit' === $function) {
+                            $info = I18n::msg('block_updated');
                         } else {
-                            $newsql->setValue('article_id', $articleId);
-                            $newsql->setValue('module', $moduleKey);
-                            $newsql->setValue('language_id', $languageId);
-                            $newsql->setValue('content_section_id', $ctype);
-                            $newsql->setValue('revision', $sliceRevision);
-                            $newsql->setValue('priority', $priority);
-                        }
-
-                        if ('edit' == $function) {
-                            $newsql->addGlobalUpdateFields();
-
-                            Extension::dispatch(new SliceUpdating(Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $languageId, $sliceRevision))));
-
-                            $newsql->update();
-
-                            $slice = Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $languageId, $sliceRevision));
-                            $info = Extension::dispatch(new ArticleContentUpdated($OOArt, 'slice_updated', $slice, I18n::msg('block_updated')));
-                        } else {
-                            $newsql->addGlobalUpdateFields();
-                            $newsql->addGlobalCreateFields();
-
-                            Extension::dispatch(new SliceAdding($OOArt, $ctype, $moduleKey, $sliceRevision));
-
-                            $newsql->insert();
-                            $sliceId = $newsql->getLastId();
-
-                            DatabaseUtil::organizePriorities(
-                                'rex_article_slice',
-                                'priority',
-                                'article_id=' . $articleId . ' AND language_id=' . $languageId . ' AND content_section_id=' . $ctype . ' AND revision=' . $sliceRevision,
-                                'priority, id = ' . $sliceId . ' DESC, id',
-                            );
-
+                            $info = I18n::msg('block_added');
                             $function = '';
-                            $slice = Type::notNull(ArticleSlice::getArticleSliceById($sliceId, $languageId, $sliceRevision));
-                            $info = Extension::dispatch(new ArticleContentUpdated($OOArt, 'slice_added', $slice, I18n::msg('block_added')));
                         }
-
-                        ArticleSliceReference::update($slice);
-                        Module::of($slice)->afterSave();
                     } else {
                         // make delete
 
