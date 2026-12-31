@@ -4,6 +4,7 @@ namespace Redaxo\Core\Tests\Content;
 
 use Override;
 use PHPUnit\Framework\TestCase;
+use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleHandler;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ArticleSliceReference;
@@ -19,89 +20,81 @@ use ReflectionProperty;
 /** @internal */
 final class ArticleSliceReferenceTest extends TestCase
 {
-    private const int ARTICLE = 2_147_483_646;
-    private const int LINKED = 2_147_483_647;
+    private int $articleId;
+    private int $linkedId;
 
     #[Override]
     protected function setUp(): void
     {
-        foreach ([self::ARTICLE, self::LINKED] as $id) {
-            Sql::factory()
-                ->setTable('rex_article')
-                ->setValues(['id' => $id, 'parent_id' => null, 'priority' => 1, 'path' => '|'])
-                ->addGlobalCreateFields()
-                ->addGlobalUpdateFields()
-                ->insert();
-
-            Sql::factory()
-                ->setTable('rex_article_translation')
-                ->setValues(['article_id' => $id, 'language_id' => 1, 'name' => 'test ' . $id, 'status' => 1])
-                ->insert();
-        }
+        $this->articleId = self::createArticle();
+        $this->linkedId = self::createArticle();
     }
 
     #[Override]
     protected function tearDown(): void
     {
         // the translations, the slices and their references are removed by the foreign keys
-        Sql::factory()->setQuery('DELETE FROM rex_article WHERE id IN (?, ?)', [self::ARTICLE, self::LINKED]);
+        Sql::factory()->setQuery('DELETE FROM rex_article WHERE id IN (?, ?)', [$this->articleId, $this->linkedId]);
+
+        ArticleCache::delete($this->articleId);
+        ArticleCache::delete($this->linkedId);
     }
 
     public function testReferencesFollowTheSlices(): void
     {
-        $slice = ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => self::LINKED]);
-        self::assertSame([self::ARTICLE], $this->findLinkingArticles());
+        $slice = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => $this->linkedId]);
+        self::assertSame([$this->articleId], $this->findLinkingArticles());
 
-        ContentHandler::copyContent(self::ARTICLE, self::LINKED);
-        self::assertSame([self::ARTICLE, self::LINKED], $this->findLinkingArticles());
+        ContentHandler::copyContent($this->articleId, $this->linkedId);
+        self::assertSame([$this->articleId, $this->linkedId], $this->findLinkingArticles());
 
-        ArticleRevision::prepare(self::ARTICLE, 1);
-        self::assertSame(2, $this->countReferences(self::ARTICLE));
+        ArticleRevision::prepare($this->articleId, 1);
+        self::assertSame(2, $this->countReferences($this->articleId));
 
         ContentHandler::deleteSlice($slice->id);
-        self::assertSame(1, $this->countReferences(self::ARTICLE));
+        self::assertSame(1, $this->countReferences($this->articleId));
     }
 
     public function testReferencesOfCollectionItems(): void
     {
-        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'foo', 'items' => [['title' => 'a'], ['title' => 'b', 'link' => self::LINKED]]]);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo', 'items' => [['title' => 'a'], ['title' => 'b', 'link' => $this->linkedId]]]);
 
-        self::assertSame([self::ARTICLE], $this->findLinkingArticles());
+        self::assertSame([$this->articleId], $this->findLinkingArticles());
     }
 
     public function testFieldsWithoutReferences(): void
     {
-        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'foo']);
-        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'unknown', ['link' => self::LINKED]);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo']);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'unknown', ['link' => $this->linkedId]);
 
-        self::assertSame(0, $this->countReferences(self::ARTICLE));
+        self::assertSame(0, $this->countReferences($this->articleId));
     }
 
     public function testRebuild(): void
     {
-        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => self::LINKED]);
-        Sql::factory()->setQuery('DELETE r FROM rex_article_slice_reference r JOIN rex_article_slice s ON s.id = r.slice_id WHERE s.article_id = ?', [self::ARTICLE]);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => $this->linkedId]);
+        Sql::factory()->setQuery('DELETE r FROM rex_article_slice_reference r JOIN rex_article_slice s ON s.id = r.slice_id WHERE s.article_id = ?', [$this->articleId]);
 
         ArticleSliceReference::rebuild();
 
-        self::assertSame([self::ARTICLE], $this->findLinkingArticles());
+        self::assertSame([$this->articleId], $this->findLinkingArticles());
     }
 
     public function testDeletingAReferencedArticleFails(): void
     {
-        ContentHandler::addSlice(self::ARTICLE, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => self::LINKED]);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => $this->linkedId]);
 
         $this->expectException(UserMessageException::class);
-        $this->expectExceptionMessageIsOrContains('test ' . self::ARTICLE);
+        $this->expectExceptionMessageIsOrContains('test ' . $this->articleId);
 
-        ArticleHandler::delete(self::LINKED);
+        ArticleHandler::delete($this->linkedId);
     }
 
     public function testDeletingAnArticleReferencingItself(): void
     {
-        ContentHandler::addSlice(self::LINKED, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => self::LINKED]);
+        ContentHandler::addSlice($this->linkedId, 1, 1, 'test_fields', ['headline' => 'foo', 'link' => $this->linkedId]);
 
-        ArticleHandler::delete(self::LINKED);
+        ArticleHandler::delete($this->linkedId);
 
         self::assertSame([], $this->findLinkingArticles());
     }
@@ -116,9 +109,9 @@ final class ArticleSliceReferenceTest extends TestCase
             });
 
             $this->expectException(UserMessageException::class);
-            $this->expectExceptionMessageIsOrContains('used by foo ' . self::LINKED);
+            $this->expectExceptionMessageIsOrContains('used by foo ' . $this->linkedId);
 
-            ArticleHandler::delete(self::LINKED);
+            ArticleHandler::delete($this->linkedId);
         } finally {
             new ReflectionProperty(Extension::class, 'extensions')->setValue(null, $extensions);
         }
@@ -127,7 +120,7 @@ final class ArticleSliceReferenceTest extends TestCase
     /** @return list<int> */
     private function findLinkingArticles(): array
     {
-        return array_column(ArticleSliceReference::findArticles(Reference::article(self::LINKED)), 'articleId');
+        return array_column(ArticleSliceReference::findArticles(Reference::article($this->linkedId)), 'articleId');
     }
 
     private function countReferences(int $articleId): int
@@ -135,5 +128,23 @@ final class ArticleSliceReferenceTest extends TestCase
         return (int) Sql::factory()
             ->setQuery('SELECT COUNT(*) AS c FROM rex_article_slice_reference r JOIN rex_article_slice s ON s.id = r.slice_id WHERE s.article_id = ?', [$articleId])
             ->getValue('c');
+    }
+
+    private static function createArticle(): int
+    {
+        $id = Sql::factory()
+            ->setTable('rex_article')
+            ->setValues(['parent_id' => null, 'priority' => 1, 'path' => '|'])
+            ->addGlobalCreateFields()
+            ->addGlobalUpdateFields()
+            ->insert()
+            ->getLastId();
+
+        Sql::factory()
+            ->setTable('rex_article_translation')
+            ->setValues(['article_id' => $id, 'language_id' => 1, 'name' => 'test ' . $id, 'status' => 1])
+            ->insert();
+
+        return $id;
     }
 }

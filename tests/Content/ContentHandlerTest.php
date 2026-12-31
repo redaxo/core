@@ -4,6 +4,7 @@ namespace Redaxo\Core\Tests\Content;
 
 use Override;
 use PHPUnit\Framework\TestCase;
+use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleSlice;
 use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
@@ -53,6 +54,8 @@ final class ContentHandlerTest extends TestCase
             ->setTable('rex_article')
             ->setWhere(['id' => $this->articleId])
             ->delete();
+
+        ArticleCache::delete($this->articleId);
     }
 
     public function testSliceActionsDispatchArticleContentUpdatedWithSlice(): void

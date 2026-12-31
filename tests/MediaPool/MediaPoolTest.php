@@ -4,6 +4,7 @@ namespace Redaxo\Core\Tests\MediaPool;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\MediaPool\Media;
@@ -100,16 +101,16 @@ final class MediaPoolTest extends TestCase
     #[DataProvider('provideFindUsages')]
     public function testFindUsages(bool $expected, string $moduleKey, array $values): void
     {
-        $articleId = 2_147_483_647;
         $fileNames = ['rex-test-in-use.jpg', 'rex-test-other.jpg'];
 
         // the slice needs an article to hang off, see the foreign key of `rex_article_slice`
-        Sql::factory()
+        $articleId = Sql::factory()
             ->setTable('rex_article')
-            ->setValues(['id' => $articleId, 'parent_id' => null, 'priority' => 1, 'path' => '|'])
+            ->setValues(['parent_id' => null, 'priority' => 1, 'path' => '|'])
             ->addGlobalCreateFields()
             ->addGlobalUpdateFields()
-            ->insert();
+            ->insert()
+            ->getLastId();
 
         try {
             Sql::factory()
@@ -134,6 +135,7 @@ final class MediaPoolTest extends TestCase
         } finally {
             // the translation, the slice and its references are removed by the foreign keys
             Sql::factory()->setQuery('DELETE FROM rex_article WHERE id = ?', [$articleId]);
+            ArticleCache::delete($articleId);
             Sql::factory()->setQuery('DELETE FROM rex_media WHERE filename IN (?, ?)', $fileNames);
             foreach ($fileNames as $fileName) {
                 MediaPoolCache::delete($fileName);

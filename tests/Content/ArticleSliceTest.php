@@ -9,21 +9,22 @@ use Redaxo\Core\Database\Sql;
 /** @internal */
 final class ArticleSliceTest extends TestCase
 {
-    private const FAKE_ID = 2_147_483_647; // max int on 32bit
+    private int $articleId;
 
     protected function setUp(): void
     {
         // the slices need an article to hang off, see the foreign key of `rex_article_slice`
-        Sql::factory()
+        $this->articleId = Sql::factory()
             ->setTable('rex_article')
-            ->setValues(['id' => self::FAKE_ID, 'parent_id' => null, 'priority' => 1, 'path' => '|'])
+            ->setValues(['parent_id' => null, 'priority' => 1, 'path' => '|'])
             ->addGlobalCreateFields()
             ->addGlobalUpdateFields()
-            ->insert();
+            ->insert()
+            ->getLastId();
 
         Sql::factory()
             ->setTable('rex_article_translation')
-            ->setValues(['article_id' => self::FAKE_ID, 'language_id' => 1, 'name' => 'test', 'status' => 1])
+            ->setValues(['article_id' => $this->articleId, 'language_id' => 1, 'name' => 'test', 'status' => 1])
             ->insert();
     }
 
@@ -32,7 +33,7 @@ final class ArticleSliceTest extends TestCase
         // the translation and the slices are removed by the foreign keys
         Sql::factory()
             ->setTable('rex_article')
-            ->setWhere(['id' => self::FAKE_ID])
+            ->setWhere(['id' => $this->articleId])
             ->delete();
     }
 
@@ -56,8 +57,8 @@ final class ArticleSliceTest extends TestCase
         $firstOnline = $this->addSlice(2, 1, 21);
         $first = $this->addSlice(1, 0, 21);
 
-        self::assertSame($first, ArticleSlice::getFirstSliceForArticle(self::FAKE_ID, 1)?->id);
-        self::assertSame($firstOnline, ArticleSlice::getFirstSliceForArticle(self::FAKE_ID, 1, ignoreOfflines: true)?->id);
+        self::assertSame($first, ArticleSlice::getFirstSliceForArticle($this->articleId, 1)?->id);
+        self::assertSame($firstOnline, ArticleSlice::getFirstSliceForArticle($this->articleId, 1, ignoreOfflines: true)?->id);
     }
 
     public function testGetFirstSliceForContentSection(): void
@@ -67,8 +68,8 @@ final class ArticleSliceTest extends TestCase
         $firstOnline = $this->addSlice(2, 1, 2);
         $first = $this->addSlice(1, 0, 2);
 
-        self::assertSame($first, ArticleSlice::getFirstSliceForContentSection(2, self::FAKE_ID, 1)?->id);
-        self::assertSame($firstOnline, ArticleSlice::getFirstSliceForContentSection(2, self::FAKE_ID, 1, ignoreOfflines: true)?->id);
+        self::assertSame($first, ArticleSlice::getFirstSliceForContentSection(2, $this->articleId, 1)?->id);
+        self::assertSame($firstOnline, ArticleSlice::getFirstSliceForContentSection(2, $this->articleId, 1, ignoreOfflines: true)?->id);
     }
 
     public function testGetNextSlice(): void
@@ -107,7 +108,7 @@ final class ArticleSliceTest extends TestCase
         $sql
             ->setTable('rex_article_slice')
             ->setValues([
-                'article_id' => self::FAKE_ID,
+                'article_id' => $this->articleId,
                 'language_id' => 1,
                 'content_section_id' => $contentSectionId,
                 'module' => 'test',
