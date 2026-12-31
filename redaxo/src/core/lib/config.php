@@ -312,7 +312,7 @@ class rex_config
 
         self::$data = [];
         foreach ($sql as $cfg) {
-            self::$data[$cfg->getValue('namespace')][$cfg->getValue('key')] = json_decode($cfg->getValue('value'), true);
+            self::$data[(string) $cfg->getValue('namespace')][(string) $cfg->getValue('key')] = json_decode($cfg->getValue('value'), true);
         }
     }
 

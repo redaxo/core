@@ -29,8 +29,8 @@ final class rex_article_content_base_test extends TestCase
         $propArticle = new ReflectionProperty(rex_article_content_base::class, 'ARTICLE');
         $propArticle->setValue($instance, rex_sql::factory()->setValue('art_foo', 'teststring'));
 
-        self::assertEquals('teststring', $instance->getValue('foo'));
-        self::assertEquals('teststring', $instance->getValue('art_foo'));
+        self::assertSame('teststring', $instance->getValue('foo'));
+        self::assertSame('teststring', $instance->getValue('art_foo'));
     }
 
     #[DataProvider('dataGetValueNonExisting')]

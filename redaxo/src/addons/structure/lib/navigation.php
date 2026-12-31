@@ -47,7 +47,7 @@ class rex_navigation
     private array $filter = [];
     /**
      * @var list<array{
-     *     callback: callable(rex_category, int, array<int|string, int|string|list<string>>,array<int|string, int|string|list<string>>, string):bool,
+     *     callback: callable(rex_category, int, array<int|string, int|string|list<string>> &$li, array<int|string, int|string|list<string>> &$a, string &$aContent):bool,
      *     depth: int|''
      * }>
      */
@@ -237,7 +237,7 @@ class rex_navigation
     /**
      * Fügt einen Callback hinzu.
      *
-     * @param callable(rex_category,int,array<int|string, int|string|list<string>>,array<int|string, int|string|list<string>>,string):bool $callback z.B. myFunc oder myClass::myMethod
+     * @param callable(rex_category, int, array<int|string, int|string|list<string>> &$li, array<int|string, int|string|list<string>> &$a, string &$aContent):bool $callback z.B. myFunc oder myClass::myMethod
      * @param int|'' $depth "" wenn auf allen Ebenen, wenn definiert, dann wird der Filter nur auf dieser Ebene angewendet
      *
      * @return $this
@@ -338,24 +338,7 @@ class rex_navigation
     {
         foreach ($this->callbacks as $c) {
             if ('' == $c['depth'] || $c['depth'] == $depth) {
-                $callback = $c['callback'];
-                if (is_string($callback)) {
-                    $callback = explode('::', $callback, 2);
-                    if (count($callback) < 2) {
-                        $callback = $callback[0];
-                    }
-                }
-                if (is_array($callback) && count($callback) > 1) {
-                    [$class, $method] = $callback;
-                    if (is_object($class)) {
-                        $result = $class->$method($category, $depth, $li, $a, $aContent);
-                    } else {
-                        $result = $class::$method($category, $depth, $li, $a, $aContent);
-                    }
-                } else {
-                    $result = $callback($category, $depth, $li, $a, $aContent);
-                }
-                if (!$result) {
+                if (!$c['callback']($category, $depth, $li, $a, $aContent)) {
                     return false;
                 }
             }
@@ -386,6 +369,12 @@ class rex_navigation
             $a['href'] = [$nav->getUrl()];
             $aContent = rex_escape($nav->getName());
             if ($this->checkFilter($nav, $depth) && $this->checkCallbacks($nav, $depth, $li, $a, $aContent)) {
+                // callbacks can set the class as string, or remove it
+                $li['class'] ??= [];
+                $li['class'] = is_array($li['class']) ? $li['class'] : [(string) $li['class']];
+                $a['class'] ??= [];
+                $a['class'] = is_array($a['class']) ? $a['class'] : [(string) $a['class']];
+
                 $li['class'][] = 'rex-article-' . $nav->getId();
                 // classes abhaengig vom pfad
                 if ($nav->getId() == $this->currentCategoryId) {

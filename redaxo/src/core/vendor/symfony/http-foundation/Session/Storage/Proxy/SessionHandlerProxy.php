@@ -18,11 +18,19 @@ use Symfony\Component\HttpFoundation\Session\Storage\Handler\StrictSessionHandle
  */
 class SessionHandlerProxy extends AbstractProxy implements \SessionHandlerInterface, \SessionUpdateTimestampHandlerInterface
 {
+    private static ?string $nativeSaveHandlerName = null;
+
     public function __construct(
         protected \SessionHandlerInterface $handler,
     ) {
         $this->wrapper = $handler instanceof \SessionHandler;
-        $this->saveHandlerName = $this->wrapper || ($handler instanceof StrictSessionHandler && $handler->isWrapper()) ? \ini_get('session.save_handler') : 'user';
+
+        // session_set_save_handler() changes the ini setting to "user", while \SessionHandler keeps using the previous handler
+        if ('user' !== $saveHandlerName = \ini_get('session.save_handler')) {
+            self::$nativeSaveHandlerName = $saveHandlerName;
+        }
+
+        $this->saveHandlerName = $this->wrapper || ($handler instanceof StrictSessionHandler && $handler->isWrapper()) ? self::$nativeSaveHandlerName ?? $saveHandlerName : 'user';
     }
 
     public function getHandler(): \SessionHandlerInterface
@@ -60,6 +68,14 @@ class SessionHandlerProxy extends AbstractProxy implements \SessionHandlerInterf
     public function gc(int $maxlifetime): int|false
     {
         return $this->handler->gc($maxlifetime);
+    }
+
+    /**
+     * @return string
+     */
+    public function create_sid()
+    {
+        return session_create_id() ?: throw new \RuntimeException('Unable to create a session ID.');
     }
 
     public function validateId(#[\SensitiveParameter] string $sessionId): bool

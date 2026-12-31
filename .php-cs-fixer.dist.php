@@ -38,6 +38,7 @@ $finder = Finder::create()
 ;
 
 return Config::redaxo5()
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setFinder($finder)
     ->setCacheFile(__DIR__ . '/.tools/.cache/php-cs-fixer.cache')
 ;

@@ -56,7 +56,11 @@ class File extends \SplFileInfo
             throw new \LogicException('You cannot guess the extension as the Mime component is not installed. Try running "composer require symfony/mime".');
         }
 
-        return MimeTypes::getDefault()->getExtensions($this->getMimeType())[0] ?? null;
+        if (null === $mimeType = $this->getMimeType()) {
+            return null;
+        }
+
+        return MimeTypes::getDefault()->getExtensions($mimeType)[0] ?? null;
     }
 
     /**
@@ -93,7 +97,7 @@ class File extends \SplFileInfo
             restore_error_handler();
         }
         if (!$renamed) {
-            throw new FileException(\sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error)));
+            throw new FileException(\sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error ?? 'unknown error')));
         }
 
         @chmod($target, 0o666 & ~umask());

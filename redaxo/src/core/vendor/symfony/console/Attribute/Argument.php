@@ -123,10 +123,56 @@ class Argument
         $value = $input->getArgument($this->name);
 
         if (is_subclass_of($this->typeName, \BackedEnum::class) && (\is_string($value) || \is_int($value))) {
-            return $this->typeName::tryFrom($value) ?? throw InvalidArgumentException::fromEnumValue($this->name, $value, $this->suggestedValues);
+            return self::resolveBackedEnum($this->typeName, $value) ?? throw InvalidArgumentException::fromEnumValue($this->name, $value, $this->suggestedValues);
+        }
+
+        if ('bool' === $this->typeName && \is_string($value)) {
+            return filter_var($value, \FILTER_VALIDATE_BOOL, \FILTER_NULL_ON_FAILURE) ?? throw InvalidArgumentException::fromInvalidType($this->name, $value, 'bool');
+        }
+
+        if (\is_string($value) && (('int' === $this->typeName && null === self::toInt($value)) || ('float' === $this->typeName && !is_numeric($value)))) {
+            throw InvalidArgumentException::fromInvalidType($this->name, $value, $this->typeName);
         }
 
         return $value;
+    }
+
+    /**
+     * @internal
+     */
+    public static function toInt(string $value): ?int
+    {
+        if (!is_numeric($value)) {
+            return null;
+        }
+
+        $number = $value + 0;
+
+        if (\is_int($number)) {
+            return $number;
+        }
+
+        return false !== strpbrk($value, '.eE') && \PHP_INT_MIN <= $number && $number < \PHP_INT_MAX && floor($number) === $number ? (int) $number : null;
+    }
+
+    /**
+     * @internal
+     *
+     * @param class-string<\BackedEnum> $typeName
+     */
+    public static function resolveBackedEnum(string $typeName, string|int $value): ?\BackedEnum
+    {
+        if (\is_string($value) && is_numeric($value) && ($backingType = (new \ReflectionEnum($typeName))->getBackingType()) instanceof \ReflectionNamedType && 'int' === $backingType->getName()) {
+            if (null === $value = self::toInt($value)) {
+                return null;
+            }
+        }
+
+        try {
+            return $typeName::tryFrom($value);
+        } catch (\TypeError) {
+            return null;
+        }
     }
 
     /**

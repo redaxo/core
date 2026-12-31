@@ -55,8 +55,12 @@ class rex_command_config_get extends rex_console_command implements rex_command_
         }
 
         if ('octal' === $type) {
+            if (!is_numeric($config)) {
+                $io->getErrorStyle()->error('Config value is not a number');
+                return 1;
+            }
             // turn fileperm/dirperm into the expected values like e.g. 755
-            $output->writeln(decoct($config));
+            $output->writeln(decoct((int) $config));
         } else {
             $output->writeln(json_encode($config));
         }

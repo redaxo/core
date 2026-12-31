@@ -44,16 +44,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method rex_effect_mirror::imagereflection() has parameter $reflectionHeight with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method rex_effect_mirror::imagereflection() has parameter $reflectionOpacity with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method rex_effect_mirror::imagereflection() has parameter $transparent with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/addons/media_manager/lib/effects/effect_mirror.php',
@@ -487,11 +477,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method rex_form_container_element::addGroupedField() has parameter $value with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/core/lib/form/elements/container.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method rex_form_control_element::submitted() has parameter $element with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/core/lib/form/elements/control.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method rex_form_prio_element::setWhereCondition() has parameter $whereCondition with no type specified.',

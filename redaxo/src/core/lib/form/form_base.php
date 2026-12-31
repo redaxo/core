@@ -581,7 +581,10 @@ abstract class rex_form_base
 
         $class = rex_form_element::class;
         if (isset($attributes['internal::fieldClass'])) {
-            /** @var class-string<rex_form_element> $class */
+            /**
+             * @var class-string<rex_form_element> $class
+             * @psalm-taint-escape callable
+             */
             $class = $attributes['internal::fieldClass'];
             unset($attributes['internal::fieldClass']);
         }
@@ -1131,8 +1134,7 @@ abstract class rex_form_base
             exit;
         }
 
-        header('Location: ' . $this->applyUrl . $paramString);
-        exit;
+        rex_response::sendRedirect($this->applyUrl . $paramString);
     }
 
     /** @return string */

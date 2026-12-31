@@ -32,6 +32,7 @@ function rex_mediapool_filename($mediaName, $doSubindexing = true): string
  *
  * @return array
  * @deprecated since 2.11, use `rex_media_service::addMedia` instead
+ * @phpstan-ignore function.unusedParameter
  */
 function rex_mediapool_saveMedia($FILE, $rexFileCategory, $FILEINFOS, $userlogin = null, $doSubindexing = true)
 {
@@ -80,6 +81,7 @@ function rex_mediapool_saveMedia($FILE, $rexFileCategory, $FILEINFOS, $userlogin
  *
  * @return array
  * @deprecated since 2.11, use `rex_media_service::updateMedia` instead
+ * @phpstan-ignore function.unusedParameter
  */
 function rex_mediapool_updateMedia($FILE, &$FILEINFOS, $userlogin = null)
 {
@@ -115,6 +117,7 @@ function rex_mediapool_updateMedia($FILE, &$FILEINFOS, $userlogin = null)
  *
  * @return array
  * @deprecated since 2.11, use `rex_media_service::addMedia` instead
+ * @phpstan-ignore function.unusedParameter, function.unusedParameter, function.unusedParameter
  */
 function rex_mediapool_syncFile($physicalFilename, $categoryId, $title, $filesize = null, $filetype = null, $userlogin = null)
 {
@@ -190,12 +193,15 @@ function rex_mediapool_Mediaform($formTitle, $buttonTitle, $rexFileCategory, $fi
     }
 
     if (isset($warning)) {
-        if (is_array($warning)) {
-            if (count($warning) > 0) {
-                $s .= rex_view::error(implode('<br />', $warning));
-            }
-        } elseif ('' != $warning) {
-            $s .= rex_view::error($warning);
+        /**
+         * The global variable is set by the upload page and already contains html.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $message = is_array($warning) ? implode('<br />', $warning) : (string) $warning;
+        if ('' !== $message) {
+            $s .= rex_view::error($message);
         }
         $warning = '';
     }
@@ -257,7 +263,7 @@ function rex_mediapool_Mediaform($formTitle, $buttonTitle, $rexFileCategory, $fi
         $e['after'] = '<h3>' . rex_i18n::msg('phpini_settings') . '</h3>
                         <dl class="dl-horizontal text-left">
                         ' . ((0 == rex_ini_get('file_uploads')) ? '<dt><span class="text-warning">' . rex_i18n::msg('pool_upload') . '</span></dt><dd><span class="text-warning">' . rex_i18n::msg('pool_upload_disabled') . '</span></dd>' : '') . '
-                            <dt>' . rex_i18n::msg('pool_max_uploadsize') . ':</dt><dd>' . rex_formatter::bytes(rex_ini_get('upload_max_filesize')) . '</dd>
+                            <dt>' . rex_i18n::msg('pool_max_uploadsize') . ':</dt><dd>' . rex_formatter::bytes(rex_request::getMaxUploadSize()) . '</dd>
                             <dt>' . rex_i18n::msg('pool_max_uploadtime') . ':</dt><dd>' . rex_ini_get('max_input_time') . 's</dd>
                         </dl>';
 

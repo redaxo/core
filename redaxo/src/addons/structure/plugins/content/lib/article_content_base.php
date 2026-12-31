@@ -313,7 +313,15 @@ class rex_article_content_base
         $output = $this->replaceVars($artDataSql, $output);
         $moduleId = (int) $artDataSql->getValue(rex::getTablePrefix() . 'module.id');
 
-        return $this->getStreamOutput('module/' . $moduleId . '/output', $output);
+        /**
+         * Slices contain html.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $output = $this->getStreamOutput('module/' . $moduleId . '/output', $output);
+
+        return $output;
     }
 
     public function getCurrentSlice(): rex_article_slice

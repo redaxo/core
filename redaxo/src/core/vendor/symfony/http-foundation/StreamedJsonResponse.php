@@ -44,7 +44,8 @@ namespace Symfony\Component\HttpFoundation;
  */
 class StreamedJsonResponse extends StreamedResponse
 {
-    private const PLACEHOLDER = '__symfony_json__';
+    private readonly string $placeholder;
+    private array $activeIterables = [];
 
     /**
      * @param mixed[]                        $data            JSON Data containing PHP generators which will be streamed as list of data or a Generator
@@ -59,6 +60,9 @@ class StreamedJsonResponse extends StreamedResponse
         private int $encodingOptions = JsonResponse::DEFAULT_ENCODING_OPTIONS,
     ) {
         parent::__construct($this->stream(...), $status, $headers);
+
+        // random, so that no string of the data can be mistaken for a placeholder
+        $this->placeholder = '__symfony_json_'.bin2hex(random_bytes(16)).'__';
 
         if (!$this->headers->get('Content-Type')) {
             $this->headers->set('Content-Type', 'application/json');
@@ -82,7 +86,17 @@ class StreamedJsonResponse extends StreamedResponse
         }
 
         if (is_iterable($data) && !$data instanceof \JsonSerializable) {
-            $this->streamIterable($data, $jsonEncodingOptions, $keyEncodingOptions);
+            $id = spl_object_id($data);
+            if (isset($this->activeIterables[$id])) {
+                throw new \JsonException('Recursion detected', \JSON_ERROR_RECURSION);
+            }
+
+            $this->activeIterables[$id] = true;
+            try {
+                $this->streamIterable($data, $jsonEncodingOptions, $keyEncodingOptions);
+            } finally {
+                unset($this->activeIterables[$id]);
+            }
 
             return;
         }
@@ -94,25 +108,9 @@ class StreamedJsonResponse extends StreamedResponse
     {
         $generators = [];
 
-        array_walk_recursive($data, static function (&$item, $key) use (&$generators) {
-            if (self::PLACEHOLDER === $key) {
-                // if the placeholder is already in the structure it should be replaced with a new one that explode
-                // works like expected for the structure
-                $generators[] = $key;
-            }
+        $data = $this->prepareArray($data, $generators);
 
-            // generators should be used but for better DX all kind of Traversable and objects are supported
-            if (\is_object($item)) {
-                $generators[] = $item;
-                $item = self::PLACEHOLDER;
-            } elseif (self::PLACEHOLDER === $item) {
-                // if the placeholder is already in the structure it should be replaced with a new one that explode
-                // works like expected for the structure
-                $generators[] = $item;
-            }
-        });
-
-        $jsonParts = explode('"'.self::PLACEHOLDER.'"', json_encode($data, $jsonEncodingOptions));
+        $jsonParts = explode('"'.$this->placeholder.'"', json_encode($data, $jsonEncodingOptions));
 
         foreach ($generators as $index => $generator) {
             // send first and between parts of the structure
@@ -125,10 +123,32 @@ class StreamedJsonResponse extends StreamedResponse
         echo $jsonParts[array_key_last($jsonParts)];
     }
 
+    private function prepareArray(array $data, array &$generators, int $depth = 1): array
+    {
+        if (512 < $depth) {
+            throw new \JsonException('Maximum stack depth exceeded.', \JSON_ERROR_DEPTH);
+        }
+
+        // Build a separate array so replacing an object never writes through a reference in the input.
+        $result = [];
+        foreach ($data as $key => $item) {
+            if (\is_array($item)) {
+                $item = $this->prepareArray($item, $generators, $depth + 1);
+            } elseif (\is_object($item)) {
+                $generators[] = $item;
+                $item = $this->placeholder;
+            }
+
+            $result[$key] = $item;
+        }
+
+        return $result;
+    }
+
     private function streamIterable(iterable $iterable, int $jsonEncodingOptions, int $keyEncodingOptions): void
     {
         $isFirstItem = true;
-        $startTag = '[';
+        $startTag = $jsonEncodingOptions & \JSON_FORCE_OBJECT ? '{' : '[';
 
         foreach ($iterable as $key => $item) {
             if ($isFirstItem) {
@@ -154,7 +174,7 @@ class StreamedJsonResponse extends StreamedResponse
         }
 
         if ($isFirstItem) { // indicates that the generator was empty
-            echo '[';
+            echo $startTag;
         }
 
         echo '[' === $startTag ? ']' : '}';

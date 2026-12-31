@@ -231,8 +231,8 @@ abstract class rex_error_handler
                 </style>';
 
         $saveModeLink = '';
-        if (!rex::isSetup() && rex::isBackend() && !rex::isSafeMode()) {
-            $saveModeLink = '<a class="rex-safemode" href="' . rex_url::backendPage('packages', ['safemode' => 1]) . '">activate safe mode</a>';
+        if (!rex::isSetup() && rex::isBackend() && !rex::isSafeMode() && PHP_SESSION_ACTIVE === session_status()) {
+            $saveModeLink = '<a class="rex-safemode" href="' . rex_url::backendPage('packages', ['safemode' => 1] + rex_csrf_token::factory('safemode')->getUrlParams()) . '">activate safe mode</a>';
         }
 
         try {
@@ -427,7 +427,7 @@ abstract class rex_error_handler
         foreach ($exception->getTrace() as $frame) {
             $function = $frame['function'];
             if (isset($frame['class'])) {
-                $function = $frame['class'] . $frame['type'] . $function;
+                $function = $frame['class'] . ($frame['type'] ?? '::') . $function;
             }
 
             $file = isset($frame['file']) ? rex_path::relative($frame['file']) : '';

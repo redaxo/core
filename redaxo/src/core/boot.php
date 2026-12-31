@@ -67,6 +67,7 @@ rex_autoload::addDirectory(rex_path::core('lib'));
 
 // must be called after `rex_autoload::register()` to support symfony/polyfill-mbstring
 mb_internal_encoding('UTF-8');
+ini_set('default_charset', 'UTF-8');
 
 if (isset($REX['URL_PROVIDER']) && is_object($REX['URL_PROVIDER'])) {
     /** @var rex_path_default_provider */
@@ -92,7 +93,7 @@ require_once rex_path::core('functions/function_rex_globals.php');
 require_once rex_path::core('functions/function_rex_other.php');
 
 // ----------------- VERSION
-rex::setProperty('version', '5.21.4');
+rex::setProperty('version', '5.21.7');
 
 rex_error_handler::register();
 

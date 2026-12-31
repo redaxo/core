@@ -81,6 +81,8 @@ class rex
      * @throws InvalidArgumentException on invalid parameters
      *
      * @return bool TRUE when an existing value was overridden, otherwise FALSE
+     *
+     * @psalm-flow ($value) -> rex::$properties[$key]
      */
     public static function setProperty($key, $value)
     {
@@ -100,13 +102,13 @@ class rex
                 if (!isset($value['throw_always_exception']) || !$value['throw_always_exception']) {
                     $value['throw_always_exception'] = false;
                 } elseif (is_array($value['throw_always_exception'])) {
-                    $value['throw_always_exception'] = array_reduce($value['throw_always_exception'], static function ($result, $item) {
+                    $value['throw_always_exception'] = array_reduce($value['throw_always_exception'], static function (int $result, $item): int {
                         if (is_string($item)) {
                             // $item is string, e.g. "E_WARNING"
                             $item = constant($item);
                         }
 
-                        return $result | $item;
+                        return $result | rex_type::int($item);
                     }, 0);
                 }
                 break;
@@ -133,6 +135,7 @@ class rex
                 break;
         }
         $exists = isset(self::$properties[$key]);
+        /** @psalm-suppress TaintedInput */ // tracked per key by @psalm-flow
         self::$properties[$key] = $value;
         return $exists;
     }
@@ -152,6 +155,7 @@ class rex
      *     ($key is 'debug' ? array{enabled: bool, throw_always_exception: bool|int} :
      *     ($key is 'lang_fallback' ? string[] :
      *     ($key is 'use_accesskeys' ? bool :
+     *     ($key is 'use_directory_protection_check' ? bool :
      *     ($key is 'accesskeys' ? array<string, string> :
      *     ($key is 'editor' ? string|null :
      *     ($key is 'editor_basepath' ? string|null :
@@ -175,16 +179,18 @@ class rex
      *     ($key is 'system_addons' ? non-empty-string[] :
      *     ($key is 'setup_addons' ? non-empty-string[] :
      *     mixed|null
-     *     )))))))))))))))))))))))))))
+     *     ))))))))))))))))))))))))))))
      * ) The value for $key or $default if $key cannot be found
+     *
+     * @psalm-flow rex::$properties[$key] -> return
+     * @psalm-flow ($default) -> return
      */
     public static function getProperty($key, $default = null)
     {
-        /** @psalm-suppress TypeDoesNotContainType */
         if (!is_string($key)) {
             throw new InvalidArgumentException('Expecting $key to be string, but ' . gettype($key) . ' given!');
         }
-        /** @psalm-suppress MixedReturnStatement */
+        /** @psalm-suppress MixedReturnStatement, TaintedInput */ // tracked per key by @psalm-flow
         return self::$properties[$key] ?? $default;
     }
 
@@ -378,6 +384,7 @@ class rex
     {
         $user = self::getProperty('user');
 
+        /** @psalm-suppress TypeDoesNotContainType */ // .phpstorm.meta.php types the property as non-nullable
         if (!$user instanceof rex_user) {
             throw new rex_exception('User object does not exist');
         }
@@ -481,7 +488,7 @@ class rex
      */
     public static function getVersion($format = null)
     {
-        /** @psalm-taint-escape file */
+        /** @psalm-taint-escape input */ // format is checked in setProperty()
         $version = self::getProperty('version');
 
         if ($format) {
@@ -647,6 +654,7 @@ class rex
             return array_map(static fn (mixed $value) => self::convertEnvVariables($value), $value);
         }
 
+        /** @psalm-taint-escape input */ // the variable name comes from config.yml, so it is an environment variable, not request input
         $value = $_SERVER[$var] ?? $_ENV[$var] ?? null;
 
         if (null === $value) {

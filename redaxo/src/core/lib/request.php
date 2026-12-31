@@ -16,7 +16,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function get($varname, $vartype = '', $default = '')
     {
@@ -32,7 +32,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function post($varname, $vartype = '', $default = '')
     {
@@ -48,7 +48,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function request($varname, $vartype = '', $default = '')
     {
@@ -155,7 +155,7 @@ class rex_request
      *
      * @return mixed
      *
-     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'html' : null)
+     * @psalm-taint-escape ($vartype is 'bool'|'boolean'|'int'|'integer'|'double'|'float'|'real' ? 'input' : null)
      */
     public static function cookie($varname, $vartype = '', $default = '')
     {
@@ -232,6 +232,34 @@ class rex_request
     public static function requestMethod()
     {
         return strtolower(rex::getRequest()->getMethod());
+    }
+
+    /**
+     * Returns the effective upload size limit in bytes, considering both `upload_max_filesize` and `post_max_size`.
+     *
+     * @internal
+     */
+    public static function getMaxUploadSize(): int
+    {
+        $limits = array_filter([rex_ini_get('upload_max_filesize'), rex_ini_get('post_max_size')], static fn (int $limit) => $limit > 0);
+
+        return $limits ? min($limits) : 0;
+    }
+
+    /**
+     * Returns whether PHP discarded the request body ($_POST and $_FILES) because it exceeded `post_max_size`.
+     *
+     * @internal
+     */
+    public static function isPostMaxSizeExceeded(): bool
+    {
+        if ('post' !== self::requestMethod() || $_POST || $_FILES) {
+            return false;
+        }
+
+        $postMaxSize = rex_ini_get('post_max_size');
+
+        return $postMaxSize > 0 && self::server('CONTENT_LENGTH', 'int', 0) > $postMaxSize;
     }
 
     /**

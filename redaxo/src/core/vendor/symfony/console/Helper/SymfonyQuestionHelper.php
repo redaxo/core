@@ -50,16 +50,16 @@ class SymfonyQuestionHelper extends QuestionHelper
                 $default = explode(',', $default);
 
                 foreach ($default as $key => $value) {
-                    $default[$key] = $choices[trim($value)];
+                    $default[$key] = $this->getDefaultChoice($choices, trim($value));
                 }
 
-                $text = \sprintf(' <info>%s</info> [<comment>%s</comment>]:', $text, implode(', ', $default));
+                $text = \sprintf(' <info>%s</info> [<comment>%s</comment>]:', $text, OutputFormatter::escapeTrailingBackslash(implode(', ', $default)));
 
                 break;
 
             case $question instanceof ChoiceQuestion:
                 $choices = $question->getChoices();
-                $text = \sprintf(' <info>%s</info> [<comment>%s</comment>]:', $text, $choices[$default] ?? $default);
+                $text = \sprintf(' <info>%s</info> [<comment>%s</comment>]:', $text, OutputFormatter::escapeTrailingBackslash($this->getDefaultChoice($choices, $default)));
 
                 break;
 
@@ -90,6 +90,15 @@ class SymfonyQuestionHelper extends QuestionHelper
         }
 
         parent::writeError($output, $error);
+    }
+
+    private function getDefaultChoice(array $choices, string|bool|int|float $default): string
+    {
+        if (\in_array((string) $default, \array_map('strval', $choices), true)) {
+            return $default;
+        }
+
+        return $choices[$default] ?? $default;
     }
 
     private function getEofShortcut(OutputInterface $output): string

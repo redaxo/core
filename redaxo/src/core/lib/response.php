@@ -1,6 +1,7 @@
 <?php
 
 use Ramsey\Http\Range\Exception\HttpRangeException;
+use Ramsey\Http\Range\Unit\UnitRangeInterface;
 use Ramsey\Http\Range\UnitFactory;
 
 /**
@@ -167,6 +168,7 @@ class rex_response
         session_write_close();
 
         if (!$filename) {
+            /** @psalm-taint-escape header */ // name of an existing file
             $filename = rex_path::basename($file);
         }
 
@@ -191,44 +193,74 @@ class rex_response
         header('Accept-Ranges: bytes');
         $rangeHeader = rex_request::server('HTTP_RANGE', 'string', null);
         if ($rangeHeader) {
+            $filesize = rex_type::int(filesize($file));
+
             try {
-                $filesize = rex_type::int(filesize($file));
-                $unitFactory = new UnitFactory();
-                $ranges = $unitFactory->getUnit(trim($rangeHeader), $filesize)->getRanges();
-                $handle = fopen($file, 'r');
-                if (is_resource($handle)) {
-                    foreach ($ranges as $range) {
-                        header('HTTP/1.1 ' . self::HTTP_PARTIAL_CONTENT);
-                        header('Content-Length: ' . (string) $range->getLength());
-                        header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
-
-                        // Don't output more bytes as requested
-                        // default chunk size is usually 8192 bytes
-                        $chunkSize = $range->getLength() > 8192 ? 8192 : (int) $range->getLength();
-
-                        fseek($handle, (int) $range->getStart());
-                        while (ftell($handle) < $range->getEnd()) {
-                            // Abort on client disconnect.
-                            // With ignore_user_abort(true), the script is not aborted on client disconnect.
-                            // To avoid reading the entire stream and dismissing the data afterward, check between the chunks if the client is still there.
-                            if (1 === ignore_user_abort() && 1 === connection_aborted()) {
-                                break 2;
-                            }
-                            echo fread($handle, $chunkSize);
-                        }
-                    }
-                    fclose($handle);
-                } else {
-                    // Send Error if file couldn't be read
-                    header('HTTP/1.1 ' . self::HTTP_INTERNAL_ERROR);
-                }
+                $range = self::parseRange($rangeHeader, $filesize);
             } catch (HttpRangeException) {
                 header('HTTP/1.1 ' . self::HTTP_RANGE_NOT_SATISFIABLE);
+                header('Content-Length: 0');
+                header('Content-Range: bytes */' . $filesize);
+                return;
             }
-            return;
+
+            if ($range) {
+                $handle = fopen($file, 'r');
+                if (!is_resource($handle)) {
+                    // Send Error if file couldn't be read
+                    header('HTTP/1.1 ' . self::HTTP_INTERNAL_ERROR);
+                    header('Content-Length: 0');
+                    return;
+                }
+
+                header('HTTP/1.1 ' . self::HTTP_PARTIAL_CONTENT);
+                header('Content-Length: ' . (string) $range->getLength());
+                header('Content-Range: bytes ' . (string) $range->getStart() . '-' . (string) $range->getEnd() . '/' . $filesize);
+
+                self::outputRange($handle, (int) $range->getStart(), (int) $range->getLength());
+                fclose($handle);
+                return;
+            }
         }
 
         readfile($file);
+    }
+
+    /**
+     * @throws HttpRangeException
+     * @return UnitRangeInterface|null The requested range, or `null` if the whole file should be sent
+     */
+    private static function parseRange(string $rangeHeader, int $filesize): ?UnitRangeInterface
+    {
+        // Multiple ranges would require a multipart response, but servers are allowed to ignore the range header
+        if (str_contains($rangeHeader, ',')) {
+            return null;
+        }
+
+        return (new UnitFactory())->getUnit(trim($rangeHeader), $filesize)->getRanges()[0];
+    }
+
+    /** @param resource $handle */
+    private static function outputRange($handle, int $start, int $length): void
+    {
+        fseek($handle, $start);
+
+        while ($length > 0) {
+            // Abort on client disconnect.
+            // With ignore_user_abort(true), the script is not aborted on client disconnect.
+            // To avoid reading the entire stream and dismissing the data afterward, check between the chunks if the client is still there.
+            if (1 === ignore_user_abort() && 1 === connection_aborted()) {
+                return;
+            }
+
+            $chunk = fread($handle, min(8192, $length));
+            if (false === $chunk || '' === $chunk) {
+                return;
+            }
+
+            echo $chunk;
+            $length -= strlen($chunk);
+        }
     }
 
     /**
@@ -445,13 +477,30 @@ class rex_response
 
         // CacheKey gefunden
         // => den Browser anweisen, den Cache zu verwenden
-        if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && $_SERVER['HTTP_IF_NONE_MATCH'] == $cacheKey) {
+        if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && self::etagMatches($_SERVER['HTTP_IF_NONE_MATCH'], $cacheKey)) {
             self::cleanOutputBuffers();
 
             header('HTTP/1.1 ' . self::HTTP_NOT_MODIFIED);
             exit;
         }
         self::$sentEtag = true;
+    }
+
+    /**
+     * Checks an If-None-Match header against an etag (weak comparison, RFC 9110 section 13.1.2).
+     *
+     * The header may contain a list of etags or "*", and etags may be weak (`W/"…"`), e.g. when a web server
+     * compresses the response and marks the etag as weak.
+     */
+    private static function etagMatches(string $ifNoneMatch, string $etag): bool
+    {
+        if ('*' === trim($ifNoneMatch)) {
+            return true;
+        }
+
+        preg_match_all('~(?:W/)?("[^"]*")~', $ifNoneMatch, $matches);
+
+        return in_array($etag, $matches[1], true);
     }
 
     /**
@@ -571,6 +620,7 @@ class rex_response
             $str .= '; samesite=' . $sameSite;
         }
 
+        /** @psalm-suppress TaintedHeader */ // the value is rawurlencoded unless the caller requests a raw cookie
         header($str, false);
     }
 
@@ -615,7 +665,17 @@ class rex_response
     {
         if (!rex_request::isHttps()) {
             self::setStatus(self::HTTP_MOVED_PERMANENTLY);
-            self::sendRedirect('https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+            // the target is built from the Host header, so shared caches must not serve it to other clients
+            self::sendCacheControl('private');
+            /**
+             * Redirects to the same URL via https.
+             *
+             * @psalm-taint-escape redirect
+             * @psalm-taint-escape url_path
+             * @psalm-taint-escape url_component
+             */
+            $url = 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+            self::sendRedirect($url);
         }
     }
 }

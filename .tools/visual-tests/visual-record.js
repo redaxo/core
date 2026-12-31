@@ -1,11 +1,12 @@
 /**
  * REDAXO Visual Regression testing
  *
- * 1. Start a local php-server with `php -S localhost:80` from within the project root
- * 2. Make sure a database server is running
- * 3. Make sure a admin-user with login `myusername` and password `mypassword` exists
- * 4. Make sure the REDAXO instance running at START_URL is accessible and login screen appears on the url
- * 5. Start the visual recording with `node .tools/visual-tests/visual-record.js`
+ * 1. Install the npm dependencies with `npm install`
+ * 2. Start a local web server, see `apache.conf` and `php-fpm.conf` (`php -S` rejects too large uploads itself since PHP 8.6)
+ * 3. Make sure a database server is running
+ * 4. Make sure a admin-user with login `myusername` and password `mypassword` exists
+ * 5. Make sure the REDAXO instance running at START_URL is accessible and login screen appears on the url
+ * 6. Start the visual recording with `node .tools/visual-tests/visual-record.js`
  */
 
 import playwright from 'playwright';
@@ -58,7 +59,6 @@ const allPages = {
 
     'mediapool_media.png': START_URL + '?page=mediapool/media',
     'mediapool_media_file.png': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
-    'mediapool_upload.png': START_URL + '?page=mediapool/upload',
     'mediapool_structure.png': START_URL + '?page=mediapool/structure',
     'mediapool_sync.png': START_URL + '?page=mediapool/sync',
 
@@ -118,7 +118,8 @@ function countDiffPixels(img1path, img2path ) {
         return MIN_DIFF_PIXELS;
     }
 
-    return pixelmatch(img1.data, img2.data, null, img1.width, img1.height, {threshold: 0.1});
+    // tolerates the ±1 color jitter of the rasterization at rounded corners, but catches even subtle color changes
+    return pixelmatch(img1.data, img2.data, null, img1.width, img1.height, {threshold: 0.01});
 }
 
 async function processScreenshot(page, screenshotName) {
@@ -165,6 +166,17 @@ async function processScreenshot(page, screenshotName) {
             });
         });
     });
+
+    // images with `loading="lazy"` do not delay the load event, and `fullPage` screenshots don't scroll them into
+    // view either. Load them eagerly and wait until every image is decoded, otherwise slow ones (media manager
+    // thumbnails) randomly end up missing in the screenshot.
+    await page.evaluate(() => {
+        for (const img of document.images) {
+            img.loading = 'eager';
+        }
+    });
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete), null, { timeout: 30000 });
+    await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => {}))));
 
     await page.screenshot({ path: WORKING_DIR + screenshotName, fullPage: true, animations: 'disabled' });
 
@@ -346,6 +358,20 @@ async function main() {
 
             await goToUrlOrThrow(page, START_URL + '?page=users/users&user_id=1', { waitUntil: 'load' });
             await createScreenshots(page, 'users_edit.png');
+
+            // upload exceeding post_max_size (8M, see php-fpm.conf), so PHP discards the whole request body
+            await goToUrlOrThrow(page, START_URL + '?page=mediapool/upload', { waitUntil: 'load' });
+            await page.setInputFiles('#rex-mediapool-choose-file', {
+                name: 'too-large.jpg',
+                mimeType: 'image/jpeg',
+                buffer: Buffer.alloc(10 * 1024 * 1024),
+            });
+            await Promise.all([
+                page.waitForNavigation({ waitUntil: 'load' }),
+                page.click('button[name="save"]'),
+            ]);
+            await page.waitForSelector('.alert-danger');
+            await createScreenshots(page, 'mediapool_upload.png');
 
             // test safe mode
             await goToUrlOrThrow(page, START_URL + '?page=system/settings', { waitUntil: 'load' });

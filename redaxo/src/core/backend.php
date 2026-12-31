@@ -7,7 +7,14 @@ header("Content-Security-Policy: frame-ancestors 'self'");
 // assets which are passed with a cachebuster will be cached very long,
 // as we assume their url will change when the underlying content changes
 if (rex_get('asset') && rex_get('buster')) {
-    /** @psalm-taint-escape file */ // it is not escaped here, but it is validated below via the realpath
+    /**
+     * Not escaped here, but validated below via realpath.
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     */
     $assetFile = rex_get('asset', 'string');
 
     // relative to the assets-root
@@ -47,6 +54,12 @@ if (rex_get('asset') && rex_get('buster')) {
         $pubroot = dirname($_SERVER['PHP_SELF']) . '/' . $relativeroot;
 
         $prefix = $pubroot . dirname($assetFile) . '/';
+        /**
+         * Served as text/css.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
         $styles = preg_replace('/(url\(["\']?)([^\/"\'])([^\:\)]+["\']?\))/i', '$1' . $prefix . '$2$3', $content);
 
         rex_response::sendCacheControl('max-age=31536000, immutable');
@@ -158,7 +171,7 @@ if (rex::isSetup()) {
         rex::setProperty('user', $user);
 
         // Safe Mode
-        if (!rex::isLiveMode() && $user->isAdmin() && null !== ($safeMode = rex_get('safemode', 'boolean', null))) {
+        if (!rex::isLiveMode() && $user->isAdmin() && null !== ($safeMode = rex_get('safemode', 'boolean', null)) && rex_csrf_token::factory('safemode')->isValid()) {
             if ($safeMode) {
                 rex_set_session('safemode', true);
             } else {
@@ -191,6 +204,12 @@ if (rex::getUser()) {
     if ('profile' !== rex_be_controller::getCurrentPage() && rex::getProperty('login')->requiresPasswordChange()) {
         rex_response::sendRedirect(rex_url::backendPage('profile'));
     }
+
+    if (rex_request::isPostMaxSizeExceeded()) {
+        rex_extension::register('PAGE_TITLE_SHOWN', static function (rex_extension_point $ep) {
+            return rex_view::error(rex_i18n::msg('post_max_size_exceeded', rex_formatter::bytes(rex_ini_get('post_max_size')))) . rex_type::string($ep->getSubject());
+        });
+    }
 }
 
 rex_view::addJsFile(rex_url::coreAssets('jquery.min.js'), [rex_view::JS_IMMUTABLE => true]);
@@ -202,6 +221,7 @@ rex_view::addJsFile(rex_url::coreAssets('clipboard-copy-element.js'), [rex_view:
 
 rex_view::setJsProperty('backend', true);
 rex_view::setJsProperty('accesskeys', rex::getProperty('use_accesskeys'));
+rex_view::setJsProperty('directory_protection_check', rex::getProperty('use_directory_protection_check'));
 
 if (rex::getUser()) {
     rex_view::addJsFile(rex_url::coreAssets('session-timeout.js'), [rex_view::JS_IMMUTABLE => true]);

@@ -12,8 +12,8 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
     /**
      * Extension to check whether the given media is still in use.
      *
+     * @param rex_extension_point<list<string>> $ep
      * @throws rex_exception
-     *
      * @return list<string>
      */
     public static function isMediaInUse(rex_extension_point $ep)
@@ -61,7 +61,6 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
             foreach ($items as $artArr) {
                 $aid = (int) $artArr['id'];
                 $clang = (int) $artArr['clang_id'];
-                $parentId = (int) $artArr['parent_id'];
                 $articles .= '<li><a href="javascript:openPage(\'' . rex_url::backendPage('content', ['article_id' => $aid, 'mode' => 'meta', 'clang' => $clang]) . '\')">' . rex_escape((string) $artArr['name']) . '</a></li>';
             }
             if ('' != $articles) {
@@ -124,6 +123,9 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
         $catId = rex_session('media[rex_file_category]', 'int');
         if (isset($params['activeItem'])) {
             $catId = $params['activeItem']->getValue('category_id');
+        } elseif (isset($params['category_id'])) {
+            // MEDIA_ADDED/UPDATED: the session category is unrelated when media is saved outside the mediapool
+            $catId = (int) $params['category_id'];
         }
 
         if ('' !== $catId) {
@@ -140,7 +142,7 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
             }
 
             // Auch die Kategorie selbst kann Metafelder haben
-            $s .= ' OR `p`.`restrictions` LIKE "%|' . $catId . '|%"';
+            $s .= ' OR `p`.`restrictions` LIKE "%|' . (int) $catId . '|%"';
 
             $restrictionsCondition = 'AND (`p`.`restrictions` = "" OR `p`.`restrictions` IS NULL ' . $s . ')';
         }
@@ -175,6 +177,7 @@ class rex_metainfo_media_handler extends rex_metainfo_handler
         return $field;
     }
 
+    /** @param rex_extension_point<*> $ep */
     public function extendForm(rex_extension_point $ep)
     {
         $params = $ep->getParams();

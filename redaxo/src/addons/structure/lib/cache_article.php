@@ -143,7 +143,7 @@ class rex_article_cache
         $sql->setQuery($qry);
         $fieldnames = $sql->getFieldnames();
         foreach ($sql as $row) {
-            $clang = $row->getValue('clang_id');
+            $clang = (int) $row->getValue('clang_id');
 
             // --------------------------------------------------- Artikelparameter speichern
             $params = ['last_update_stamp' => time()];

@@ -13,7 +13,7 @@ final class rex_stream_test extends TestCase
         require $streamUrl;
         $result = ob_get_clean();
 
-        self::assertEquals('foo bar', $result);
+        self::assertSame('foo bar', $result);
     }
 
     public function testStreamIncludeWithRealFile(): void
@@ -27,7 +27,7 @@ final class rex_stream_test extends TestCase
         require $streamUrl;
         $result = ob_get_clean();
 
-        self::assertEquals('foo bar', $result);
+        self::assertSame('foo bar', $result);
 
         $class->setStaticPropertyValue('useRealFiles', null);
     }

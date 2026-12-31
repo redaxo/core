@@ -43,6 +43,12 @@ class FileBag extends ParameterBag
             throw new \InvalidArgumentException('An uploaded file must be an array or an instance of UploadedFile.');
         }
 
+        if (\is_array($value) && self::isIncompletePhpFileEntry($value)) {
+            parent::set($key, null);
+
+            return;
+        }
+
         parent::set($key, $this->convertFileInformation($value));
     }
 
@@ -51,6 +57,28 @@ class FileBag extends ParameterBag
         foreach ($files as $key => $file) {
             $this->set($key, $file);
         }
+    }
+
+    /**
+     * Tells whether PHP built an entry with only some of the file keys.
+     *
+     * The values found under the other keys then come from the client, like file names
+     * or content types, and must not be read as file information.
+     */
+    private static function isIncompletePhpFileEntry(array $entry): bool
+    {
+        $requiredKeys = ['error' => 0, 'name' => 0, 'size' => 0, 'tmp_name' => 0, 'type' => 0];
+
+        if (!$entry || array_diff_key($entry, $requiredKeys + ['full_path' => 0]) || !array_diff_key($requiredKeys, $entry)) {
+            return false;
+        }
+
+        $hasUploadedFile = false;
+        array_walk_recursive($entry, static function ($value) use (&$hasUploadedFile) {
+            $hasUploadedFile = $hasUploadedFile || $value instanceof UploadedFile;
+        });
+
+        return !$hasUploadedFile;
     }
 
     /**
@@ -75,7 +103,7 @@ class FileBag extends ParameterBag
                 $file = new UploadedFile($file['tmp_name'], $file['full_path'] ?? $file['name'], $file['type'], $file['error'], false);
             }
         } else {
-            $file = array_map(fn ($v) => $v instanceof UploadedFile || \is_array($v) ? $this->convertFileInformation($v) : $v, $file);
+            $file = \array_map(fn ($v) => $v instanceof UploadedFile || \is_array($v) ? $this->convertFileInformation($v) : $v, $file);
             if (array_is_list($file)) {
                 $file = array_filter($file);
             }

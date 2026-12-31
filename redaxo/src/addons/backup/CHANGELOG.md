@@ -1,6 +1,34 @@
 Changelog
 =========
 
+Version 2.10.6 – 07.12.2026
+---------------------------
+
+### Bugfixes
+
+* Vendor-Update `splitbrain/php-archive` 1.6.1 (@gharlan)
+
+
+Version 2.10.5 – 25.10.2026
+---------------------------
+
+### Bugfixes
+
+* Import: Die angezeigte maximale Upload-Größe berücksichtigt auch `post_max_size` (@gharlan)
+
+
+Version 2.10.4 – 06.10.2026
+---------------------------
+
+### Security
+
+* Benutzer mit der Berechtigung `backup[export]`, aber ohne Admin-Rechte, können nur noch die REDAXO-Tabellen (mit Tabellenprefix) exportieren, ausgenommen `rex_user`, `rex_user_passkey` und `rex_user_session`; vorher waren alle Tabellen der Datenbank exportierbar, inklusive Passwort-Hashes und Eingeloggt-bleiben-Keys ([GHSA-phjc-vx3j-58r3](https://github.com/redaxo/core/security/advisories/GHSA-phjc-vx3j-58r3)) (gemeldet von @alham-rizvi, @AlpetGexha) (@gharlan)
+
+### Bugfixes
+
+* Dateinamen in der Import-Liste werden escaped ausgegeben (@gharlan)
+
+
 Version 2.10.0 – 09.04.2026
 ---------------------------
 

@@ -109,6 +109,8 @@ $configFile = rex_path::coreData('config.yml');
  *         ssl_cert?: string|null,
  *         ssl_verify_server_cert?: bool
  *     }},
+ *     fileperm?: string,
+ *     dirperm?: string,
  * } $config
  */
 $config = array_merge(
@@ -165,6 +167,9 @@ if ($step > 3) {
             $config['use_https'] = false;
         }
     }
+
+    /** @psalm-taint-escape input */ // the setup is run by whoever installs redaxo, who controls the installation anyway
+    $config = $config;
 
     $redaxoDbCreate = rex_post('redaxo_db_create', 'boolean');
 

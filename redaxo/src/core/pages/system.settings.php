@@ -16,8 +16,7 @@ if ($func && !$csrfToken->isValid()) {
 } elseif ('setup' == $func && !rex::isLiveMode()) {
     // REACTIVATE SETUP
     if (false !== $url = rex_setup::startWithToken()) {
-        header('Location:' . $url);
-        exit;
+        rex_response::sendRedirect($url);
     }
     $error[] = rex_i18n::msg('setup_error2');
 } elseif ('generate' == $func) {
@@ -177,10 +176,7 @@ if (!rex::isLiveMode()) {
         <h3>' . rex_i18n::msg('safemode') . '</h3>
         <p>' . rex_i18n::msg('safemode_text') . '</p>';
 
-    $safemodeUrl = rex_url::currentBackendPage(['safemode' => '1'] + $csrfToken->getUrlParams());
-    if (rex::isSafeMode()) {
-        $safemodeUrl = rex_url::currentBackendPage(['safemode' => '0'] + $csrfToken->getUrlParams());
-    }
+    $safemodeUrl = rex_url::currentBackendPage(['safemode' => rex::isSafeMode() ? '0' : '1'] + rex_csrf_token::factory('safemode')->getUrlParams());
 
     $content .= '
         <p><a class="btn btn-safemode-activate" href="' . $safemodeUrl . '" data-pjax="false">' . (rex::isSafeMode() ? rex_i18n::msg('safemode_deactivate') : rex_i18n::msg('safemode_activate')) . '</a></p>
@@ -285,7 +281,7 @@ $configYml = rex_path::coreData('config.yml');
 if ($url = $editor->getUrl($configYml, 0)) {
     $n = [];
     $n['label'] = '';
-    $n['field'] = $n['field'] = '<a class="btn btn-sm btn-primary" href="' . $url . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($configYml)) . '</a>';
+    $n['field'] = $n['field'] = '<a class="btn btn-sm btn-primary" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($configYml)) . '</a>';
     $n['note'] = rex_i18n::msg('system_edit_config_note');
     $formElements[] = $n;
 }

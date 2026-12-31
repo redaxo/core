@@ -33,6 +33,8 @@ class rex_string
      * @param string $string Input string
      *
      * @return string
+     *
+     * @psalm-taint-specialize
      */
     public static function normalizeEncoding($string)
     {
@@ -50,6 +52,12 @@ class rex_string
      * @param string $allowedChars Allowed character list
      *
      * @return string
+     *
+     * @psalm-taint-escape ($allowedChars is '' ? 'file' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'ssrf' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'url_path' : null)
+     * @psalm-taint-escape ($allowedChars is '' ? 'url_component' : null)
+     * @psalm-taint-specialize
      */
     public static function normalize($string, $replaceChar = '_', $allowedChars = '')
     {
@@ -92,6 +100,7 @@ class rex_string
         $string = preg_replace_callback($pattern, $callback, $string);
 
         $parts = preg_split('@\s+@', $string);
+        rex_type::array($parts);
         $i = 0;
         foreach ($parts as $part) {
             $part = explode('=', $part, 2);
@@ -181,6 +190,11 @@ class rex_string
      * @param string $argSeparator
      *
      * @return string
+     *
+     * @psalm-taint-escape redirect
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_scheme
+     * @psalm-taint-specialize
      */
     public static function buildQuery(array $params, $argSeparator = '&')
     {

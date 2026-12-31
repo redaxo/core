@@ -106,6 +106,15 @@ class rex_user_session
             ->update();
     }
 
+    public static function updateCookieKey(string $sessionId, string $cookieKey): void
+    {
+        rex_sql::factory()
+            ->setTable(rex::getTable('user_session'))
+            ->setWhere(['session_id' => $sessionId])
+            ->setValue('cookie_key', $cookieKey)
+            ->update();
+    }
+
     public static function clearExpiredSessions(): void
     {
         rex_sql::factory()
@@ -127,16 +136,41 @@ class rex_user_session
         return $sql->getRows() > 0;
     }
 
+    /** Session ids must not be exposed (e.g. in the session list or in URLs), the hash is used to identify them instead. */
+    public static function hashSessionId(string $sessionId): string
+    {
+        return hash('sha256', $sessionId);
+    }
+
+    public function removeSessionByHash(string $hash, int $userId): bool
+    {
+        $sessionIds = rex_sql::factory()->getArray('SELECT session_id FROM ' . rex::getTable('user_session') . ' WHERE user_id = ?', [$userId]);
+
+        foreach ($sessionIds as $row) {
+            $sessionId = (string) $row['session_id'];
+            if (hash_equals(self::hashSessionId($sessionId), $hash)) {
+                return $this->removeSession($sessionId, $userId);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Removes the sessions of the user, including their stay-logged-in cookies, except the current session.
+     *
+     * Without a current session (e.g. in the console) all sessions of the user are removed.
+     */
     public function removeSessionsExceptCurrent(int $userId): void
     {
         $sessionId = session_id();
-        if (false === $sessionId || '' === $sessionId) {
-            return;
-        }
 
-        rex_sql::factory()
-            ->setTable(rex::getTable('user_session'))
-            ->setWhere('session_id != ? and user_id = ?', [$sessionId, $userId])
-            ->delete();
+        $sql = rex_sql::factory()->setTable(rex::getTable('user_session'));
+        if (false === $sessionId || '' === $sessionId) {
+            $sql->setWhere(['user_id' => $userId]);
+        } else {
+            $sql->setWhere('session_id != ? and user_id = ?', [$sessionId, $userId]);
+        }
+        $sql->delete();
     }
 }

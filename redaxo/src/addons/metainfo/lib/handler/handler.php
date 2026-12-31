@@ -367,7 +367,6 @@ abstract class rex_metainfo_handler
                     break;
                 case 'legend':
                     $tag = '';
-                    $tagAttr = '';
                     $labelIt = false;
 
                     // tabindex entfernen, macht bei einer legend wenig sinn
@@ -387,7 +386,7 @@ abstract class rex_metainfo_handler
                     $rexInput->addAttributes($attrArray);
                     $rexInput->setButtonId($mediaId);
                     $rexInput->setAttribute('name', $name);
-                    $rexInput->setValue($dbvalues[0]);
+                    $rexInput->setValue(rex_type::string($dbvalues[0]));
 
                     if (isset($paramArray['category'])) {
                         $rexInput->setCategoryId((int) $paramArray['category']);
@@ -423,7 +422,7 @@ abstract class rex_metainfo_handler
                     $rexInput->addAttributes($attrArray);
                     $rexInput->setButtonId($mlistId);
                     $rexInput->setAttribute('name', $name);
-                    $rexInput->setValue($dbvalues[0]);
+                    $rexInput->setValue(rex_type::string($dbvalues[0]));
 
                     if (isset($paramArray['category'])) {
                         $rexInput->setCategoryId((int) $paramArray['category']);
@@ -745,6 +744,7 @@ abstract class rex_metainfo_handler
      * Retrieves the activeItem from the current context.
      * Afterwards the actual metaForm extension will be rendered.
      *
+     * @param rex_extension_point<*> $ep
      * @return string
      */
     abstract public function extendForm(rex_extension_point $ep);

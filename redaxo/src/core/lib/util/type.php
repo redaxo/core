@@ -108,6 +108,7 @@ class rex_type
         }
 
         if (is_callable($vartype)) {
+            /** @psalm-suppress TaintedCallable */ // $vartype is given by the calling code, not by user input
             return call_user_func($vartype, $var);
         }
         if (is_string($vartype)) {
@@ -179,7 +180,7 @@ class rex_type
     public static function notNull(mixed $value): mixed
     {
         if (null === $value) {
-            throw new InvalidArgumentException('Exptected a value other than null');
+            throw new InvalidArgumentException('Expected a value other than null');
         }
 
         return $value;
@@ -192,7 +193,7 @@ class rex_type
     public static function bool(mixed $value): bool
     {
         if (!is_bool($value)) {
-            throw new InvalidArgumentException('Exptected a boolean, but got ' . get_debug_type($value));
+            throw new InvalidArgumentException('Expected a boolean, but got ' . get_debug_type($value));
         }
 
         return $value;
@@ -215,7 +216,7 @@ class rex_type
     public static function string($value): string
     {
         if (!is_string($value)) {
-            throw new InvalidArgumentException('Exptected a string, but got ' . get_debug_type($value));
+            throw new InvalidArgumentException('Expected a string, but got ' . get_debug_type($value));
         }
 
         return $value;
@@ -239,7 +240,7 @@ class rex_type
     public static function int($value): int
     {
         if (!is_int($value)) {
-            throw new InvalidArgumentException('Exptected an integer, but got ' . get_debug_type($value));
+            throw new InvalidArgumentException('Expected an integer, but got ' . get_debug_type($value));
         }
 
         return $value;
@@ -263,7 +264,7 @@ class rex_type
     public static function array($value): array
     {
         if (!is_array($value)) {
-            throw new InvalidArgumentException('Exptected an array, but got ' . get_debug_type($value));
+            throw new InvalidArgumentException('Expected an array, but got ' . get_debug_type($value));
         }
 
         return $value;
@@ -280,7 +281,7 @@ class rex_type
     public static function instanceOf($value, string $class): object
     {
         if (!$value instanceof $class) {
-            throw new InvalidArgumentException('Exptected a ' . $class . ', but got ' . get_debug_type($value));
+            throw new InvalidArgumentException('Expected a ' . $class . ', but got ' . get_debug_type($value));
         }
 
         return $value;

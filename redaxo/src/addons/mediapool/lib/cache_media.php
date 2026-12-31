@@ -13,7 +13,9 @@ class rex_media_cache
      */
     public static function delete($filename)
     {
-        rex_file::delete(rex_path::addonCache('mediapool', $filename . '.media'));
+        /** @psalm-taint-escape file */ // limited to `.media` files
+        $mediaFile = rex_path::addonCache('mediapool', $filename . '.media');
+        rex_file::delete($mediaFile);
         rex_media::clearInstance($filename);
         self::deleteLists();
     }
@@ -45,6 +47,7 @@ class rex_media_cache
                 rex_file::delete($file);
             }
         }
+        rex_media::clearInstanceListPool();
         rex_media_category::clearInstanceListPool();
     }
 
@@ -58,6 +61,9 @@ class rex_media_cache
     {
         rex_file::delete(rex_path::addonCache('mediapool', $categoryId . '.mlist'));
         rex_media_category::clearInstanceList([$categoryId, 'media']);
+        if (0 == $categoryId) {
+            rex_media::clearInstanceList('root_media');
+        }
     }
 
     /**
@@ -115,6 +121,7 @@ class rex_media_cache
             };
         }
 
+        /** @psalm-taint-escape file */ // the filename exists in the media table
         $mediaFile = rex_path::addonCache('mediapool', $filename . '.media');
         return rex_file::putCache($mediaFile, $cacheArray);
     }

@@ -1,0 +1,17 @@
+name: Setup REDAXO
+description: Waits for the database server and installs REDAXO in debug mode
+
+runs:
+    using: composite
+    steps:
+        -   name: Wait for database server
+            shell: bash
+            run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
+
+        -   name: Setup REDAXO
+            shell: bash
+            run: |
+                mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
+                php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
+                php redaxo/bin/console config:set --type boolean debug.enabled true -v
+                php redaxo/bin/console config:set --type boolean debug.throw_always_exception true -v

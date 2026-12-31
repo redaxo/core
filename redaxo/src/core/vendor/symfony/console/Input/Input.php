@@ -65,7 +65,7 @@ abstract class Input implements InputInterface, StreamableInputInterface
 
         $missingArguments = array_filter(array_keys($definition->getArguments()), static fn ($argument) => !\array_key_exists($argument, $givenArguments) && $definition->getArgument($argument)->isRequired());
 
-        if (\count($missingArguments) > 0) {
+        if ($missingArguments) {
             throw new RuntimeException(\sprintf('Not enough arguments (missing: "%s").', implode(', ', $missingArguments)));
         }
     }
@@ -153,7 +153,7 @@ abstract class Input implements InputInterface, StreamableInputInterface
      */
     public function escapeToken(string $token): string
     {
-        return preg_match('{^[\w-]+$}', $token) ? $token : escapeshellarg($token);
+        return preg_match('{^[\w-]+$}D', $token) ? $token : escapeshellarg($token);
     }
 
     /**

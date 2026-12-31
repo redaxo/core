@@ -27,16 +27,16 @@ jobs:
                         db-image: 'mysql:5.6'
                     -   php-version: '8.4'
                         db-image: 'mysql:5.7'
-                    -   php-version: '8.4'
-                        db-image: 'mysql:8.0'
                     -   php-version: '8.5'
-                        db-image: 'mysql:8.4'
+                        db-image: 'mysql:8.0'
                     -   php-version: '8.6'
+                        db-image: 'mysql:8.4'
+                    -   php-version: '8.7'
                         db-image: 'mysql:latest'
-                        composer-flags: '--ignore-platform-req=php'
+                        composer-flags: '--ignore-platform-req=php*'
                     -   php-version: '8.3'
                         db-image: 'mariadb:10.1'
-                    -   php-version: '8.5'
+                    -   php-version: '8.6'
                         db-image: 'mariadb:latest'
 
         # https://docs.github.com/en/free-pro-team@latest/actions/guides/about-service-containers
@@ -57,7 +57,7 @@ jobs:
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             -   name: Setup PHP
-                uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+                uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
                     php-version: ${{ matrix.php-version }}
                     extensions: gd, intl, pdo_mysql
@@ -72,12 +72,10 @@ jobs:
                 run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
             -   name: Setup REDAXO
-                run: |
-                    mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
-                    php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
-                    php redaxo/bin/console config:set --type boolean debug.enabled true -v
-                    php redaxo/bin/console config:set --type boolean debug.throw_always_exception true -v
-                    redaxo/bin/console system:report -v
+                uses: ./.github/actions/setup-redaxo
+
+            -   name: Show system report
+                run: redaxo/bin/console system:report -v
 
             -   name: Run phpunit
                 run: vendor/bin/phpunit --colors=always

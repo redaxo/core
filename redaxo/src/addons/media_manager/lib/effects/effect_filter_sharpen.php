@@ -154,8 +154,8 @@ class rex_effect_filter_sharpen extends rex_effect_abstract
                     } elseif ($bNew < 0) {
                         $bNew = 0;
                     }
-                    $rgbNew = ($rNew << 16) + ($gNew << 8) + $bNew;
-                    imagesetpixel($gdimage, $x, $y, (int) $rgbNew);
+                    $rgbNew = ((int) $rNew << 16) + ((int) $gNew << 8) + (int) $bNew;
+                    imagesetpixel($gdimage, $x, $y, $rgbNew);
                 }
             }
         }

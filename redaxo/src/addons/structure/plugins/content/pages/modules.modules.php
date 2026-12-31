@@ -177,7 +177,7 @@ if ('add' == $function || 'edit' == $function) {
                 $error = rex_i18n::msg('module_key_exists');
                 $save = '0';
             } else {
-                $error = $e->getMessage();
+                $error = rex_escape($e->getMessage());
             }
         }
 

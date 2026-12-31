@@ -181,8 +181,8 @@ final class rex_sql_test extends TestCase
         self::assertTrue($sql->hasValue('col_str'), 'set value string exists');
         self::assertTrue($sql->hasValue('col_int'), 'set value int exists');
 
-        self::assertEquals('abc', $sql->getValue('col_str'), 'get a previous set string');
-        self::assertEquals(5, $sql->getValue('col_int'), 'get a previous set int ');
+        self::assertSame('abc', $sql->getValue('col_str'), 'get a previous set string');
+        self::assertSame(5, $sql->getValue('col_int'), 'get a previous set int ');
     }
 
     public function testSetGetArrayValue(): void
@@ -194,15 +194,15 @@ final class rex_sql_test extends TestCase
         self::assertTrue($sql->hasValue('col_empty_array'), 'set value exists');
         self::assertTrue($sql->hasValue('col_array'), 'set value exists');
 
-        self::assertEquals([], $sql->getArrayValue('col_empty_array'), 'get a previous set empty array');
-        self::assertEquals([1, 2, 3], $sql->getArrayValue('col_array'), 'get a previous set array');
+        self::assertSame([], $sql->getArrayValue('col_empty_array'), 'get a previous set empty array');
+        self::assertSame([1, 2, 3], $sql->getArrayValue('col_array'), 'get a previous set array');
     }
 
     public function testNullInSetGetArrayValue(): void
     {
         $sql = rex_sql::factory();
         $sql->setValue('col_array', null);
-        self::assertEquals([], $sql->getArrayValue('col_array'), 'get a previous set array');
+        self::assertSame([], $sql->getArrayValue('col_array'), 'get a previous set array');
     }
 
     public function testInvalidJsonInSetGetArrayValue(): void
@@ -216,6 +216,27 @@ final class rex_sql_test extends TestCase
         $sql->getArrayValue('col_array');
     }
 
+    #[DataProvider('provideGetDateTimeValue')]
+    public function testGetDateTimeValue(?int $expected, ?string $value): void
+    {
+        $sql = rex_sql::factory();
+        $sql->setValue('col_date', $value);
+
+        self::assertSame($expected, $sql->getDateTimeValue('col_date'));
+    }
+
+    /** @return array<string, array{int|null, string|null}> */
+    public static function provideGetDateTimeValue(): array
+    {
+        return [
+            'valid' => [1_377_644_822, '2013-08-27 23:07:02 UTC'],
+            'timestamp 0' => [0, '1970-01-01 00:00:00 UTC'],
+            'null' => [null, null],
+            'empty' => [null, ''],
+            'invalid' => [null, 'foo'],
+        ];
+    }
+
     public function testInsertRow(): void
     {
         $sql = rex_sql::factory();
@@ -225,7 +246,7 @@ final class rex_sql_test extends TestCase
         $sql->setValue('col_text', 'mytext');
 
         $sql->insert();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
         // failing at the moment
         // $this->assertEquals('abc', $sql->getValue('col_str'));
         // $this->assertEquals(5, $sql->getValue('col_int'));
@@ -238,7 +259,7 @@ final class rex_sql_test extends TestCase
         $sql->setRawValue('col_time', 'NOW()');
 
         $sql->insert();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testInsertWithoutValues(): void
@@ -247,7 +268,7 @@ final class rex_sql_test extends TestCase
         $sql->setTable(self::TABLE);
 
         $sql->insert();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testInsertRecords(): void
@@ -276,7 +297,7 @@ final class rex_sql_test extends TestCase
 
         self::assertSame('foo', $sql->getValue('col_str'));
         self::assertSame((new DateTime('now', new DateTimeZone('UTC')))->format('Y-m-d'), $sql->getValue('col_date'));
-        self::assertEquals(3, $sql->getValue('col_int'));
+        self::assertSame(3, $sql->getValue('col_int'));
 
         $sql->next();
 
@@ -294,11 +315,11 @@ final class rex_sql_test extends TestCase
         $sql->setValue('col_str', 'abc');
 
         $sql->insertOrUpdate();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
 
         $sql->setTable(self::TABLE)->select();
-        self::assertEquals(5, $sql->getValue('col_int'));
-        self::assertEquals('abc', $sql->getValue('col_str'));
+        self::assertSame(5, $sql->getValue('col_int'));
+        self::assertSame('abc', $sql->getValue('col_str'));
 
         $sql->setTable(self::TABLE);
         $sql->setValue('id', 1);
@@ -306,11 +327,11 @@ final class rex_sql_test extends TestCase
         $sql->setValue('col_str', 'foo');
 
         $sql->insertOrUpdate();
-        self::assertEquals(2, $sql->getRows());
+        self::assertSame(2, $sql->getRows());
 
         $sql->setTable(self::TABLE)->select();
-        self::assertEquals(3, $sql->getValue('col_int'));
-        self::assertEquals('foo', $sql->getValue('col_str'));
+        self::assertSame(3, $sql->getValue('col_int'));
+        self::assertSame('foo', $sql->getValue('col_str'));
     }
 
     public function testInsertOrUpdateRecords(): void
@@ -335,7 +356,7 @@ final class rex_sql_test extends TestCase
 
         self::assertSame(2, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('foo', $sql->getValue('col_str'));
 
         $sql = rex_sql::factory();
@@ -358,15 +379,15 @@ final class rex_sql_test extends TestCase
 
         self::assertSame(3, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('abc', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(2, $sql->getValue('id'));
+        self::assertSame(2, $sql->getValue('id'));
         self::assertSame('bar', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(3, $sql->getValue('id'));
+        self::assertSame(3, $sql->getValue('id'));
         self::assertSame('baz', $sql->getValue('col_str'));
     }
 
@@ -392,7 +413,7 @@ final class rex_sql_test extends TestCase
 
         self::assertSame(2, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('foo', $sql->getValue('col_str'));
 
         $sql = rex_sql::factory();
@@ -415,15 +436,15 @@ final class rex_sql_test extends TestCase
 
         self::assertSame(3, $sql->getRows());
 
-        self::assertEquals(1, $sql->getValue('id'));
+        self::assertSame(1, $sql->getValue('id'));
         self::assertSame('abc', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(2, $sql->getValue('id'));
+        self::assertSame(2, $sql->getValue('id'));
         self::assertSame('bar', $sql->getValue('col_str'));
 
         $sql->next();
-        self::assertEquals(3, $sql->getValue('id'));
+        self::assertSame(3, $sql->getValue('id'));
         self::assertSame('baz', $sql->getValue('col_str'));
     }
 
@@ -439,11 +460,11 @@ final class rex_sql_test extends TestCase
         $sql->setValue('col_int', 6);
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
 
         $sql->setQuery('SELECT * FROM ' . self::TABLE);
         self::assertSame('def', $sql->getValue('col_str'));
-        self::assertEquals(6, $sql->getValue('col_int'));
+        self::assertSame(6, $sql->getValue('col_int'));
     }
 
     public function testUpdateRowByNamedWhere(): void
@@ -457,7 +478,7 @@ final class rex_sql_test extends TestCase
         $sql->setWhere('col_int = :myint', ['myint' => 5]);
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testUpdateRowByStringWhere(): void
@@ -471,7 +492,7 @@ final class rex_sql_test extends TestCase
         $sql->setWhere('col_int = "5"');
 
         $sql->update();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testDeleteRow(): void
@@ -484,7 +505,7 @@ final class rex_sql_test extends TestCase
         $sql->setWhere(['col_int' => 5]);
 
         $sql->delete();
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testSelect(): void
@@ -499,7 +520,7 @@ final class rex_sql_test extends TestCase
         $sql->setWhere('col_str = ' . $sql->escape('abc'));
         $sql->select();
 
-        self::assertEquals(1, $sql->getRows());
+        self::assertSame(1, $sql->getRows());
     }
 
     public function testGetLastId(): void
@@ -615,5 +636,29 @@ final class rex_sql_test extends TestCase
             self::assertIsInt($v);
             self::assertIsString($k);
         }
+    }
+
+    /** @param 'getArray'|'getDBArray' $method */
+    #[DataProvider('provideGetArrayRestoresFetchTableNamesOnError')]
+    public function testGetArrayRestoresFetchTableNamesOnError(string $method): void
+    {
+        $this->testInsertRow();
+
+        $sql = rex_sql::factory();
+
+        try {
+            $sql->$method('SELECT * FROM rex_tests_table_that_does_not_exist');
+            self::fail('Expected rex_sql_exception');
+        } catch (rex_sql_exception) {
+        }
+
+        $sql->setQuery('SELECT * FROM ' . self::TABLE);
+        self::assertSame('abc', $sql->getValue(self::TABLE . '.col_str'));
+    }
+
+    /** @return list<array{'getArray'|'getDBArray'}> */
+    public static function provideGetArrayRestoresFetchTableNamesOnError(): array
+    {
+        return [['getArray'], ['getDBArray']];
     }
 }

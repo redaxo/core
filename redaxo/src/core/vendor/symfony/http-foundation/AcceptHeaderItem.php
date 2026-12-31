@@ -22,12 +22,19 @@ class AcceptHeaderItem
     private int $index = 0;
     private array $attributes = [];
 
+    /**
+     * @param array<string, string|true> $attributes
+     */
     public function __construct(
         private string $value,
         array $attributes = [],
     ) {
         foreach ($attributes as $name => $value) {
-            $this->setAttribute($name, $value);
+            if (true !== $value) {
+                $this->setAttribute($name, $value);
+            } elseif ('q' !== $name) {
+                $this->attributes[$name] = true;
+            }
         }
     }
 
@@ -41,7 +48,7 @@ class AcceptHeaderItem
         $part = array_shift($parts);
         $attributes = HeaderUtils::combine($parts);
 
-        return new self($part[0], $attributes);
+        return new self($part[0] ?? '', $attributes);
     }
 
     /**
@@ -50,7 +57,7 @@ class AcceptHeaderItem
     public function __toString(): string
     {
         $string = $this->value.($this->quality < 1 ? ';q='.$this->quality : '');
-        if (\count($this->attributes) > 0) {
+        if ($this->attributes) {
             $string .= '; '.HeaderUtils::toString($this->attributes, ';');
         }
 

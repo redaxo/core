@@ -30,6 +30,7 @@ no_rights_to_this_function = Sie haben keine Rechte für diese Funktion!
 check_rights_in_directory = Bitte überprüfen Sie die Rechte im Ordner
 error_undefined = Ein undefinierter Fehler ist aufgetreten
 csrf_token_invalid = Bitte das Formular erneut absenden, bzw. die Aktion erneut ausführen (Fehler: CSRF-Token ungültig).
+post_max_size_exceeded = Die übertragenen Daten überschreiten die maximal erlaubte Größe von {0} und wurden daher nicht verarbeitet.
 unstable_version = Entwicklungsversion
 copy_to_clipboard = In die Zwischenablage kopieren
 search_placeholder = Suchen...
@@ -60,6 +61,7 @@ login_user_not_found = Benutzer nicht gefunden!
 login_welcome = Bitte anmelden.
 login_logged_out = Abgemeldet.
 stay_logged_in = Eingeloggt bleiben
+login_passkey = Mit Passkey anmelden
 
 login_impersonate = Identität wechseln
 login_depersonate = zurückwechseln

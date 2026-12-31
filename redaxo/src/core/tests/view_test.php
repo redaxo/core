@@ -27,20 +27,14 @@ final class rex_view_test extends TestCase
     {
         rex_view::addJsFile('my.js');
         $files = rex_view::getJsFilesWithOptions();
-        [$file, $options] = end($files);
-        self::assertTrue('my.js' == $file);
-        self::assertTrue($options == [rex_view::JS_IMMUTABLE => false], 'options default to JS_IMMUTABLE=false');
+        self::assertSame(['my.js', [rex_view::JS_IMMUTABLE => false]], end($files), 'options default to JS_IMMUTABLE=false');
 
         rex_view::addJsFile('my.js', [rex_view::JS_IMMUTABLE => true]);
         $files = rex_view::getJsFilesWithOptions();
-        [$file, $options] = end($files);
-        self::assertTrue('my.js' == $file);
-        self::assertTrue($options == [rex_view::JS_IMMUTABLE => true], 'explicit JS_IMMUTABLE option');
+        self::assertSame(['my.js', [rex_view::JS_IMMUTABLE => true]], end($files), 'explicit JS_IMMUTABLE option');
 
         rex_view::addJsFile('my_async.js', [rex_view::JS_ASYNC => true, rex_view::JS_DEFERED => true]);
         $files = rex_view::getJsFilesWithOptions();
-        [$file, $options] = end($files);
-        self::assertTrue('my_async.js' == $file);
-        self::assertTrue($options == [rex_view::JS_ASYNC => true, rex_view::JS_DEFERED => true], 'multiple options');
+        self::assertSame(['my_async.js', [rex_view::JS_ASYNC => true, rex_view::JS_DEFERED => true]], end($files), 'multiple options');
     }
 }

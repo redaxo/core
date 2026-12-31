@@ -24,12 +24,12 @@ class rex_effect_resize extends rex_effect_abstract
 
         // relatives resizen
         if (isset($this->params['width']) && str_ends_with(trim($this->params['width']), '%')) {
-            $this->params['width'] = round($w * ((int) rtrim($this->params['width'], '%') / 100));
+            $this->params['width'] = max(1, round($w * ((int) rtrim($this->params['width'], '%') / 100)));
         } elseif ($this->params['width'] ?? false) {
             $this->params['width'] = (int) $this->params['width'];
         }
         if (isset($this->params['height']) && str_ends_with(trim($this->params['height']), '%')) {
-            $this->params['height'] = round($h * ((int) rtrim($this->params['height'], '%') / 100));
+            $this->params['height'] = max(1, round($h * ((int) rtrim($this->params['height'], '%') / 100)));
         } elseif ($this->params['height'] ?? false) {
             $this->params['height'] = (int) $this->params['height'];
         }
@@ -49,11 +49,11 @@ class rex_effect_resize extends rex_effect_abstract
             return;
         }
 
-        if (!isset($this->params['width']) || '' === $this->params['width']) {
+        if ((int) ($this->params['width'] ?? 0) < 1) {
             $this->params['width'] = $w;
         }
 
-        if (!isset($this->params['height']) || '' === $this->params['height']) {
+        if ((int) ($this->params['height'] ?? 0) < 1) {
             $this->params['height'] = $h;
         }
 

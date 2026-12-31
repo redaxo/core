@@ -85,6 +85,8 @@ class rex_version
      * Splits a version string into its parts.
      *
      * @return list<string>
+     *
+     * @psalm-pure
      */
     public static function split(string $version): array
     {

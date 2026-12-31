@@ -45,22 +45,44 @@ const authPasskeyVerify = function (form) {
     });
 }
 
-const authLogin = function (form) {
+const authLogin = function (form, autofill) {
     const passkey = form.querySelector('[data-auth-passkey]');
+    const button = form.querySelector('[data-auth-passkey-login]');
 
-    authVerify(passkey.dataset.authPasskey, 'conditional', value => {
+    const onSuccess = value => {
         passkey.value = value;
         form.submit();
+    };
+
+    let conditional;
+    const startConditional = function () {
+        if (!autofill) {
+            return;
+        }
+
+        conditional = new AbortController();
+        authVerify(passkey.dataset.authPasskey, 'conditional', onSuccess, conditional.signal).catch(() => {});
+    };
+
+    startConditional();
+
+    button.classList.remove('hidden');
+    button.addEventListener('click', () => {
+        // only one credential request may be pending, so the autofill request has to be aborted first
+        conditional?.abort();
+
+        authVerify(passkey.dataset.authPasskey, 'optional', onSuccess).catch(startConditional);
     });
 }
 
-const authVerify = function (options, mediation, onSuccess) {
+const authVerify = function (options, mediation, onSuccess, signal) {
     options = JSON.parse(options);
     recursiveBase64StrToArrayBuffer(options);
 
     options.mediation = mediation;
+    options.signal = signal;
 
-    navigator.credentials.get(options).then(data => {
+    return navigator.credentials.get(options).then(data => {
         data = {
             id: data.id,
             clientDataJSON: data.response.clientDataJSON  ? arrayBufferToBase64(data.response.clientDataJSON) : null,
@@ -109,26 +131,15 @@ const arrayBufferToBase64 = function (buffer) {
 }
 
 // Availability of `window.PublicKeyCredential` means WebAuthn is usable.
-// `isUserVerifyingPlatformAuthenticatorAvailable` means the feature detection is usable.
-// `isConditionalMediationAvailable` means the feature detection is usable.
-if (window.PublicKeyCredential &&
-    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable &&
-    PublicKeyCredential.isConditionalMediationAvailable) {
+if (window.PublicKeyCredential) {
 
     let ready = false;
     $(document).on('rex:ready', function () {
         ready = true;
     });
 
-    // Check if user verifying platform authenticator is available.
-    Promise.all([
-        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(),
-        PublicKeyCredential.isConditionalMediationAvailable(),
-    ]).then(results => {
-        if (!results.every(r => r === true)) {
-            return;
-        }
-
+    // The detection method is missing in older browsers.
+    Promise.resolve(PublicKeyCredential.isConditionalMediationAvailable?.()).then(autofill => {
         const init = function (container) {
             let form = container.querySelector('form[data-auth-add-passkey]');
             if (form) {
@@ -142,7 +153,7 @@ if (window.PublicKeyCredential &&
 
             form = container.querySelector('form[data-auth-login]');
             if (form) {
-                authLogin(form);
+                authLogin(form, autofill);
             }
         }
 

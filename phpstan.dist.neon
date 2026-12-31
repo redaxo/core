@@ -3,7 +3,7 @@ includes:
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon
 
 parameters:
-    level: 6
+    level: 7
     phpVersion: 80300 # PHP 8.3
     treatPhpDocTypesAsCertain: false
     editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
@@ -40,7 +40,7 @@ parameters:
         - '#^Unsafe usage of new static\(\)#'
         - '#^Constructor of class rex_form_.*_element has an unused parameter \$tag.#'
         - '#^Offset .* on .* always exists#'
-        -   identifiers: [possiblyImpure.functionCall, possiblyImpure.methodCall]
+        -   identifiers: [possiblyImpure.methodCall]
         -
             message: '#.*deprecated.*#'
             path: '*/update.php'

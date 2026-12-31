@@ -7,7 +7,12 @@
  */
 class rex_sql_util
 {
-    /** @psalm-taint-escape file */
+    /**
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     */
     public static function slowQueryLogPath(): ?string
     {
         $db = rex_sql::factory();
@@ -124,7 +129,7 @@ class rex_sql_util
             try {
                 $sql->setQuery(self::prepareQuery($query));
             } catch (rex_sql_exception $e) {
-                $error .= $e->getMessage() . "\n<br />";
+                $error .= $e->getMessage() . "\n";
             }
         }
         if ($error) {

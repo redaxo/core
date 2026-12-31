@@ -19,8 +19,15 @@ if ('' == $exportfilename) {
     $exportfilename = rex_string::normalize(rex::getServerName()) . '_' . date('Ymd_Hi') . '_rex' . rex::getVersion();
 }
 
-$tables = rex_sql::factory()->getTables();
-$EXPTABLES = array_intersect($EXPTABLES, $tables);
+$authTables = [rex::getTable('user'), rex::getTable('user_passkey'), rex::getTable('user_session')];
+
+if (rex::requireUser()->isAdmin()) {
+    $tables = rex_sql::factory()->getTables();
+} else {
+    // tables of other applications and tables containing credentials or session keys are reserved for admins
+    $tables = array_values(array_diff(rex_backup::getTables(), $authTables));
+}
+$EXPTABLES = array_intersect($tables, $EXPTABLES);
 
 $dir = rex_path::frontend();
 $folders = rex_finder::factory($dir)
@@ -30,7 +37,7 @@ $folders = rex_finder::factory($dir)
 ;
 $folders = array_keys(iterator_to_array($folders));
 $folders = array_map(rex_path::basename(...), $folders);
-$EXPDIR = array_intersect($EXPDIR, $folders);
+$EXPDIR = array_intersect($folders, $EXPDIR);
 
 $csrfToken = rex_csrf_token::factory('backup');
 $export = rex_post('export', 'bool');
@@ -46,6 +53,9 @@ if ($export && !$csrfToken->isValid()) {
      * @psalm-taint-escape has_quotes
      * @psalm-taint-escape html
      * @psalm-taint-escape shell
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
      */
     $filename = preg_replace('@[^\.a-z0-9_\-]@', '', $exportfilename);
 
@@ -156,7 +166,7 @@ $tableSelect->setName('EXPTABLES[]');
 $tableSelect->setAttribute('class', 'form-control');
 foreach ($tables as $table) {
     $tableSelect->addOption($table, $table);
-    if (in_array($table, [rex::getTable('user'), rex::getTable('user_passkey'), rex::getTable('user_session')], true)) {
+    if (in_array($table, $authTables, true)) {
         continue;
     }
     // skip non rex_ tables

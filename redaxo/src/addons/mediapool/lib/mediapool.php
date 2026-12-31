@@ -10,17 +10,20 @@ final class rex_mediapool
      *
      * @param string $mediaName Dateiname
      * @param bool $doSubindexing
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_path
+     * @psalm-taint-escape url_component
+     * @psalm-taint-specialize
      */
     public static function filename(string $mediaName, $doSubindexing = true): string
     {
         // ----- neuer filename und extension holen
-        $newMediaName = rex_string::normalize($mediaName, '_', '.-@');
+        $newMediaName = rex_string::normalize(mb_scrub($mediaName, 'UTF-8'), '_', '.-@');
 
-        if ('.' === $newMediaName[0]) {
-            $newMediaName[0] = '_';
-        }
-
-        if ($pos = strrpos($newMediaName, '.')) {
+        $pos = strrpos($newMediaName, '.');
+        if (false !== $pos) {
             $newMediaBaseName = substr($newMediaName, 0, strlen($newMediaName) - (strlen($newMediaName) - $pos));
             $newMediaExtension = substr($newMediaName, $pos, strlen($newMediaName) - $pos);
         } else {
@@ -34,6 +37,11 @@ final class rex_mediapool
             // because some webspaces execute files like file.php.txt as a php script
             $newMediaBaseName .= str_replace('.', '_', $newMediaExtension);
             $newMediaExtension = '.txt';
+        }
+
+        // no base name left, e.g. because it consisted of non-latin characters only
+        if ('' === $newMediaBaseName || str_starts_with($newMediaBaseName, '.')) {
+            $newMediaBaseName = '_' . $newMediaBaseName;
         }
 
         $newMediaName = $newMediaBaseName . $newMediaExtension;

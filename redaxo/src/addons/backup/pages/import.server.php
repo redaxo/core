@@ -6,6 +6,11 @@ $error = '';
 // ------------------------------ Requestvars
 $function = rex_request('function', 'string');
 $impname = rex_request('impname', 'string');
+/** @psalm-taint-escape file */ // the temporary path is set by PHP
+$upload = rex_files('FORM', [
+    ['size', [['importfile', 'int']]],
+    ['tmp_name', [['importfile', 'string']]],
+]);
 
 @set_time_limit(0);
 
@@ -44,7 +49,7 @@ if ($function && !$csrfToken->isValid()) {
 
     // noch checken das nicht alle tabellen geloescht werden
     // install/temp.sql aendern
-    if (isset($_FILES['FORM']) && $_FILES['FORM']['size']['importfile'] < 1 && '' == $impname) {
+    if ($upload['size']['importfile'] < 1 && '' == $impname) {
         $error = rex_i18n::msg('backup_no_import_file_chosen_or_wrong_version') . '<br>';
     } else {
         if ('' != $impname) {
@@ -53,7 +58,7 @@ if ($function && !$csrfToken->isValid()) {
             $fileTemp = rex_backup::getDir() . '/temp.sql';
         }
 
-        if ('' != $impname || @move_uploaded_file($_FILES['FORM']['tmp_name']['importfile'], $fileTemp)) {
+        if ('' != $impname || @move_uploaded_file($upload['tmp_name']['importfile'], $fileTemp)) {
             $state = rex_backup::importDb($fileTemp);
             if ($state['state']) {
                 $success = $state['message'];
@@ -72,7 +77,7 @@ if ($function && !$csrfToken->isValid()) {
 } elseif ('fileimport' == $function) {
     // ------------------------------ FUNC FILEIMPORT
 
-    if (isset($_FILES['FORM']) && $_FILES['FORM']['size']['importfile'] < 1 && '' == $impname) {
+    if ($upload['size']['importfile'] < 1 && '' == $impname) {
         $error = rex_i18n::msg('backup_no_import_file_chosen') . '<br/>';
     } else {
         if ('' == $impname) {
@@ -81,7 +86,7 @@ if ($function && !$csrfToken->isValid()) {
             $fileTemp = rex_backup::getDir() . '/' . $impname;
         }
 
-        if ('' != $impname || @move_uploaded_file($_FILES['FORM']['tmp_name']['importfile'], $fileTemp)) {
+        if ('' != $impname || @move_uploaded_file($upload['tmp_name']['importfile'], $fileTemp)) {
             $return = rex_backup::importFiles($fileTemp);
             if ($return['state']) {
                 $success = $return['message'];
@@ -137,7 +142,7 @@ foreach ($folder as $file) {
 
     $content .= '<tr>
                     <td class="rex-table-icon"><i class="rex-icon rex-icon-database"></i></td>
-                    <td data-title="' . rex_i18n::msg('backup_filename') . '">' . $file . '</td>
+                    <td data-title="' . rex_i18n::msg('backup_filename') . '">' . rex_escape($file) . '</td>
                     <td data-title="' . rex_i18n::msg('backup_filesize') . '">' . $filesize . '</td>
                     <td data-title="' . rex_i18n::msg('backup_createdate') . '">' . $filec . '</td>
                     <td class="rex-table-action"><a class="rex-link-expanded" href="' . rex_url::currentBackendPage(['function' => 'dbimport', 'impname' => $file] + $csrfToken->getUrlParams()) . '" title="' . rex_i18n::msg('backup_import_file') . '" data-confirm="' . rex_i18n::msg('backup_proceed_db_import') . '"><i class="rex-icon rex-icon-import"></i> ' . rex_i18n::msg('backup_to_import') . '</a></td>
@@ -180,7 +185,7 @@ foreach ($folder as $file) {
 
     $content .= '<tr>
                     <td class="rex-table-icon"><i class="rex-icon rex-icon-file-archive"></i></td>
-                    <td data-title="' . rex_i18n::msg('backup_filename') . '">' . $file . '</td>
+                    <td data-title="' . rex_i18n::msg('backup_filename') . '">' . rex_escape($file) . '</td>
                     <td data-title="' . rex_i18n::msg('backup_filesize') . '">' . $filesize . '</td>
                     <td data-title="' . rex_i18n::msg('backup_createdate') . '">' . $filec . '</td>
                     <td class="rex-table-action"><a class="rex-link-expanded" href="' . rex_url::currentBackendPage(['function' => 'fileimport', 'impname' => $file] + $csrfToken->getUrlParams()) . '" title="' . rex_i18n::msg('backup_import_file') . '" data-confirm="' . rex_i18n::msg('backup_proceed_file_import') . '"><i class="rex-icon rex-icon-import"></i> ' . rex_i18n::msg('backup_to_import') . '</a></td>

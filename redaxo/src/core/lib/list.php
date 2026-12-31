@@ -519,12 +519,20 @@ class rex_list implements rex_url_provider_interface
      */
     protected function getColumnValue($columnName, $columnFormat)
     {
-        return $this->formatValue(
+        /**
+         * Values are escaped, except for custom columns and formatters which return html.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
+        $value = $this->formatValue(
             $this->getValue($columnName),
             $columnFormat,
             !isset($this->customColumns[$columnName]),
             $columnName,
         );
+
+        return $value;
     }
 
     /**
@@ -1175,21 +1183,15 @@ class rex_list implements rex_url_provider_interface
 
     protected function formatRowAttributes(): string
     {
-        $rowAttributesCallable = null;
+        if (!$this->rowAttributes) {
+            return '';
+        }
+
         if (is_callable($this->rowAttributes)) {
-            $rowAttributesCallable = $this->rowAttributes;
-        } elseif ($this->rowAttributes) {
-            $rowAttributes = rex_string::buildAttributes($this->rowAttributes);
-            $rowAttributesCallable = function (self $list) use ($rowAttributes) {
-                return $this->replaceVariables($rowAttributes);
-            };
+            return ' ' . ($this->rowAttributes)($this);
         }
 
-        if ($rowAttributesCallable) {
-            return ' ' . $rowAttributesCallable($this);
-        }
-
-        return '';
+        return ' ' . $this->replaceVariables(rex_string::buildAttributes($this->rowAttributes));
     }
 
     /** @return string */
@@ -1204,7 +1206,11 @@ class rex_list implements rex_url_provider_interface
         return $s;
     }
 
-    /** @return string */
+    /**
+     * @return string
+     *
+     * @psalm-taint-specialize
+     */
     public function getColumnLink($columnName, $columnValue, $params = [])
     {
         $attributes = $this->getLinkAttributes($columnName, []);
@@ -1235,7 +1241,14 @@ class rex_list implements rex_url_provider_interface
      */
     public function getArrayValue($column)
     {
-        return json_decode($this->getValue($column), true);
+        $value = $this->getValue($column);
+
+        if (null === $value) {
+            return [];
+        }
+
+        /** @var array<mixed> */
+        return json_decode((string) $value, true);
     }
 
     /**
