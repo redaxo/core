@@ -1,0 +1,75 @@
+/*
+ Side navigation (`.rex-sidenav`, Redaxo\Core\View\Component\SideNav): a vertical list of subpages beside the content,
+ e.g. the settings of the addons in the system page. Below the tablet width the list sits above the content.
+ */
+
+@layer components {
+    .rex-sidenav-layout {
+        display: grid;
+        grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+
+        @media (width < 992px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    /* wide content such as tables stays within its column */
+    .rex-sidenav-content {
+        min-width: 0;
+    }
+
+    .rex-sidenav {
+        position: sticky;
+        top: 20px;
+        background: var(--rex-color-surface);
+        border: 1px solid var(--rex-color-border);
+    }
+
+    .rex-sidenav-headline {
+        margin: 0;
+        padding: 10px 15px;
+        background: var(--rex-color-surface-muted);
+        border-bottom: 1px solid var(--rex-color-border);
+        color: var(--rex-color-text-muted);
+        font-size: var(--rex-font-size-small);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .rex-sidenav-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .rex-sidenav-item + .rex-sidenav-item {
+        border-top: 1px solid var(--rex-color-border);
+    }
+
+    .rex-sidenav-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-left: 3px solid transparent;
+        color: var(--rex-color-link);
+        line-height: 22px;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--rex-color-surface-subtle);
+            color: var(--rex-color-text);
+            text-decoration: none;
+        }
+
+        &[aria-current="page"] {
+            background: var(--rex-color-surface-subtle);
+            border-left-color: var(--rex-color-accent);
+            color: var(--rex-color-text);
+            font-weight: 600;
+        }
+    }
+}

@@ -154,6 +154,8 @@ system_editor_success_cookie_deleted = The cookies containing editor settings ha
 dev_mode_marker = The dev mode is enabled
 
 system_report = System report
+system_addons = Addons
+system_addons_navigation = Settings & overviews
 system_report_markdown = As markdown
 
 setup_204 = The following directories are not writable:

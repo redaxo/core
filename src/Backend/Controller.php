@@ -35,6 +35,7 @@ final class Controller
     /** Page shown when neither the request nor the user defines a start page. */
     public static string $startPage = 'structure';
 
+    private static bool $inSideNavigation = false;
     private static ?string $page = null;
 
     /** @var list<string> */
@@ -212,6 +213,11 @@ final class Controller
                 ->addSubpage(new Page('html', I18n::msg('system_report'))->setSubPath(Path::core('pages/system/report.html.php')))
                 ->addSubpage(new Page('markdown', I18n::msg('system_report_markdown'))->setSubPath(Path::core('pages/system/report.markdown.php'))),
             )
+            // settings and overviews of the addons for admins, see SettingsPage
+            ->addSubpage(new Page('addons', I18n::msg('system_addons'))
+                ->setSubPath(Path::core('pages/system/addons.php'))
+                ->setSideNavigation(),
+            )
             ->addSubpage(new Page('phpinfo', 'phpinfo')
                 ->setHidden(true)
                 ->setHasLayout(false)
@@ -264,7 +270,11 @@ final class Controller
     {
         foreach (Addon::getAll() as $addon) {
             foreach ($addon->getPages() as $page) {
-                self::registerAddonPage($page, $addon);
+                if ($page instanceof SettingsPage) {
+                    self::registerSettingsPage($page, $addon);
+                } else {
+                    self::registerAddonPage($page, $addon);
+                }
             }
         }
     }
@@ -283,6 +293,23 @@ final class Controller
             $page->setPath($addon->getPath('pages/' . ($prefix ?: 'index.') . 'php'));
         }
         self::$pages[$page->getKey()] = $page;
+
+        self::pageSetSubPaths($page, $addon, $prefix);
+    }
+
+    /** Registers an addon page in the addon settings of the system page, with the same path convention. */
+    private static function registerSettingsPage(SettingsPage $page, Addon $addon): void
+    {
+        $settings = self::getPageObject('system/addons');
+        if (null === $settings) {
+            return;
+        }
+
+        $prefix = $page->getKey() === $addon->name ? '' : $page->getKey() . '.';
+        if (!$page->hasSubPath() && !$page->getSubpages()) {
+            $page->setSubPath($addon->getPath('pages/' . ($prefix ?: 'index.') . 'php'));
+        }
+        $settings->addSubpage($page);
 
         self::pageSetSubPaths($page, $addon, $prefix);
     }
@@ -319,6 +346,12 @@ final class Controller
             if (!$check($page)) {
                 unset(self::$pages[$key]);
             }
+        }
+
+        // the addon settings only show up when an addon has added a page the user may see
+        $system = self::$pages['system'] ?? null;
+        if ($system && [] === ($system->getSubpage('addons')?->getSubpages() ?? [])) {
+            $system->setSubpages(array_filter($system->getSubpages(), static fn (Page $page): bool => 'addons' !== $page->getKey()));
         }
         self::$pageObject = null;
 
@@ -370,6 +403,22 @@ final class Controller
     public static function includeCurrentPageSubPath(array $context = []): mixed
     {
         $page = self::requireCurrentPageObject();
+
+        // a parent with a side navigation renders the navigation and includes the subpage itself
+        if (!self::$inSideNavigation) {
+            for ($parent = $page->getParent(); null !== $parent; $parent = $parent->getParent()) {
+                $parentPath = $parent->getSubPath();
+                if ($parent->hasSideNavigation() && null !== $parentPath) {
+                    self::$inSideNavigation = true;
+                    try {
+                        return self::includePath($parentPath, $context);
+                    } finally {
+                        self::$inSideNavigation = false;
+                    }
+                }
+            }
+        }
+
         $path = $page->getSubPath();
         if (null === $path) {
             throw new LogicException(sprintf(

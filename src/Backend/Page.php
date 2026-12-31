@@ -5,6 +5,7 @@ namespace Redaxo\Core\Backend;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Util\Str;
+use Redaxo\Core\View\Component\SideNav;
 
 use function is_array;
 
@@ -36,6 +37,7 @@ class Page
     private bool $hidden = false;
     private bool $hasLayout = true;
     private bool $hasNavigation = true;
+    private bool $sideNavigation = false;
     private ?string $icon = null;
     /** @var list<string> */
     private array $requiredPermissions = [];
@@ -418,6 +420,26 @@ class Page
     public function hasLayout(): bool
     {
         return $this->hasLayout && (!$this->parent || $this->parent->hasLayout());
+    }
+
+    /**
+     * Shows the subpages as a vertical side navigation within the page instead of a second row of tabs.
+     *
+     * The page renders the navigation itself, e.g. with {@see SideNav::fromPage()}.
+     *
+     * @return $this
+     */
+    public function setSideNavigation(bool $sideNavigation = true): static
+    {
+        $this->sideNavigation = $sideNavigation;
+
+        return $this;
+    }
+
+    /** Returns whether the subpages are shown as a vertical side navigation. */
+    public function hasSideNavigation(): bool
+    {
+        return $this->sideNavigation;
     }
 
     /**

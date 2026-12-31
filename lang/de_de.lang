@@ -155,6 +155,8 @@ system_editor_success_cookie_deleted = Die Cookies für die Editor-Einstellungen
 dev_mode_marker = Der Dev-Modus ist aktiv
 
 system_report = Systembericht
+system_addons = AddOns
+system_addons_navigation = Einstellungen & Übersichten
 system_report_markdown = Als Markdown
 
 setup_204 = Die folgenden Verzeichnisse sind nicht beschreibbar:
