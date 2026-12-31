@@ -27,16 +27,11 @@ const COMMITS = [
         paths: PHP_FILES,
     },
     {
-        id: 'styles',
-        workflow: '.github/workflows/styles-compile.yml',
-        message: 'chore: compile be_style assets',
-        paths: /^redaxo\/src\/addons\/be_style\/.+\.css$/,
-    },
-    {
         id: 'assets',
         workflow: '.github/workflows/build-assets.yml',
         message: 'chore: rebuild assets',
-        paths: /^assets\/(?!(css|js)\/src\/).+$/,
+        // 5.x: redaxo/src/addons/be_style, 6.x: assets
+        paths: /^(redaxo\/src\/addons\/be_style\/.+\.css|assets\/(?!(css|js)\/src\/).+)$/,
     },
     {
         id: 'psalm-baseline',

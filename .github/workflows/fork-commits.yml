@@ -3,7 +3,7 @@ name: Fork Commits
 # Runs with secrets in the context of the default branch: never check out or execute anything from the pull request here.
 on:
     workflow_run:
-        workflows: [Build Assets, Code Style, Compile Styles, Static Analysis, Visual Regression Testing]
+        workflows: [Build Assets, Code Style, Static Analysis, Visual Regression Testing]
         types: [requested, completed] # requested: a new push makes the offered changes outdated
     issue_comment:
         types: [edited]
