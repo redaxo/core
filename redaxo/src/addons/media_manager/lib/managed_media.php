@@ -84,7 +84,11 @@ class rex_managed_media
         $this->sourcePath = $mediaPath;
     }
 
-    /** @return string */
+    /**
+     * @return string
+     *
+     * @psalm-taint-escape header
+     */
     public function getMediaFilename()
     {
         return $this->media;

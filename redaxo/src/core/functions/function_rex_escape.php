@@ -49,6 +49,7 @@ function rex_escape($value, $strategy = 'html')
         }
 
         if ($value instanceof Stringable) {
+            /** @psalm-suppress ImpureMethodCall */ // rex_escape() assumes a pure __toString()
             $value = (string) $value;
         } else {
             return $value;
@@ -78,6 +79,7 @@ function rex_escape($value, $strategy = 'html')
                 throw new InvalidArgumentException('The string to escape is not a valid UTF-8 string.');
             }
 
+            // @phpstan-ignore impure.functionCall (false positive for u-modifier patterns with callback in PHPStan 2.4)
             $string = preg_replace_callback('#[^a-zA-Z0-9,\._]#Su', static function ($matches) {
                 $char = $matches[0];
 
@@ -122,6 +124,7 @@ function rex_escape($value, $strategy = 'html')
                 throw new InvalidArgumentException('The string to escape is not a valid UTF-8 string.');
             }
 
+            // @phpstan-ignore impure.functionCall (false positive for u-modifier patterns with callback in PHPStan 2.4)
             $string = preg_replace_callback('#[^a-zA-Z0-9]#Su', static function ($matches) {
                 $char = $matches[0];
 
@@ -135,6 +138,7 @@ function rex_escape($value, $strategy = 'html')
                 throw new InvalidArgumentException('The string to escape is not a valid UTF-8 string.');
             }
 
+            // @phpstan-ignore impure.functionCall (false positive for u-modifier patterns with callback in PHPStan 2.4)
             $string = preg_replace_callback('#[^a-zA-Z0-9,\.\-_]#Su', static function ($matches) {
                 /**
                  * This function is adapted from code coming from Zend Framework.

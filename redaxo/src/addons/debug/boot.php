@@ -10,10 +10,10 @@ if (rex::isBackend() && 'debug' === rex_request::get('page') && rex::getUser()?-
     $index = file_get_contents(rex_addon::get('debug')->getAssetsPath('clockwork/index.html'));
 
     $editor = rex_editor::factory();
-    $curEditor = $editor->getName();
+    $curEditor = rex_escape($editor->getName(), 'js');
     $editorBasepath = $editor->getBasepath();
 
-    $siteKey = rex_debug_clockwork::getFullClockworkApiUrl();
+    $siteKey = rex_escape(rex_debug_clockwork::getFullClockworkApiUrl(), 'js');
     $localPath = null;
     $realPath = null;
 
@@ -23,11 +23,13 @@ if (rex::isBackend() && 'debug' === rex_request::get('page') && rex::getUser()?-
     }
 
     // prepend backend folder
-    $apiUrl = dirname($_SERVER['REQUEST_URI']) . '/' . rex_debug_clockwork::getClockworkApiUrl();
+    $apiUrl = rex_escape(dirname($_SERVER['REQUEST_URI']) . '/' . rex_debug_clockwork::getClockworkApiUrl(), 'js');
     $appearance = rex::getTheme();
     if (!$appearance) {
         $appearance = 'auto';
     }
+
+    $appearance = rex_escape($appearance, 'js');
 
     $nonce = rex_response::getNonce();
 
@@ -129,15 +131,18 @@ if ('cli' === PHP_SAPI) {
         // we need to make sure that the storage path exists after actions like cache:clear
         rex_debug_clockwork::ensureStoragePath();
 
+        $argumentDefaults = $command->getDefinition()->getArgumentDefaults();
+        $optionDefaults = $command->getDefinition()->getOptionDefaults();
+
         $clockwork = rex_debug_clockwork::getInstance();
         $clockwork
             ->resolveAsCommand(
                 $command->getName(),
                 $exitCode,
-                array_diff($input->getArguments(), $command->getDefinition()->getArgumentDefaults()),
-                array_diff($input->getOptions(), $command->getDefinition()->getOptionDefaults()),
-                $command->getDefinition()->getArgumentDefaults(),
-                $command->getDefinition()->getOptionDefaults(),
+                rex_debug_clockwork::getChangedInputValues($input->getArguments(), $argumentDefaults),
+                rex_debug_clockwork::getChangedInputValues($input->getOptions(), $optionDefaults),
+                $argumentDefaults,
+                $optionDefaults,
                 // $output->fetch()
             )
         ->storeRequest();
@@ -155,6 +160,15 @@ if ('cli' === PHP_SAPI) {
         rex_debug_clockwork::ensureStoragePath();
 
         $clockwork = rex_debug_clockwork::getInstance();
-        $clockwork->resolveRequest()->storeRequest();
+
+        // https://github.com/itsgoingd/clockwork/pull/765
+        $errorReporting = error_reporting(error_reporting() & ~E_DEPRECATED);
+        try {
+            $clockwork->resolveRequest();
+        } finally {
+            error_reporting($errorReporting);
+        }
+
+        $clockwork->storeRequest();
     });
 }

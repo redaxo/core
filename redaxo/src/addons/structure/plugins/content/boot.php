@@ -36,6 +36,12 @@ if (rex::isBackend()) {
             rex_redirect(rex_article::getNotfoundArticleId(), rex_clang::getStartId());
         }
 
+        /**
+         * The subject is complete page markup.
+         *
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         */
         $content = $ep->getSubject();
 
         $article = new rex_article_content();
@@ -83,7 +89,7 @@ rex_extension::register('EDITOR_URL', static function (rex_extension_point $ep) 
     ];
 
     if (preg_match('@^rex:///(template|module|action)/(\d+)@', $ep->getParam('file'), $match)) {
-        return rex_url::backendPage($urls[$match[1]][0], ['function' => 'edit', $urls[$match[1]][1] => $match[2]]);
+        return rex_url::backendPage($urls[$match[1]][0], ['function' => 'edit', $urls[$match[1]][1] => $match[2]], false);
     }
 
     return null;

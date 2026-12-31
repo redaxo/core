@@ -35,7 +35,6 @@ trait rex_factory_trait
      * Sets the class for the factory.
      *
      * @param class-string<static> $subclass Classname
-     * @psalm-param class-string<self> $subclass https://github.com/vimeo/psalm/issues/5535
      *
      * @throws InvalidArgumentException
      * @return void
@@ -57,6 +56,7 @@ trait rex_factory_trait
      * Returns the class for the factory. In case no factory is defined the late static binding class is returned.
      *
      * @return class-string<static>
+     * @phpstan-impure
      */
     public static function getFactoryClass()
     {
@@ -68,6 +68,7 @@ trait rex_factory_trait
      * Returns the explicitly set factory class, otherwise null.
      *
      * @return class-string<static>|null
+     * @phpstan-impure
      */
     public static function getExplicitFactoryClass(): ?string
     {
@@ -79,6 +80,7 @@ trait rex_factory_trait
      * Returns if the class has a custom factory class.
      *
      * @return bool
+     * @phpstan-impure
      */
     public static function hasFactoryClass()
     {
@@ -99,6 +101,6 @@ trait rex_factory_trait
     protected static function callFactoryClass($method, array $arguments)
     {
         $class = static::getFactoryClass();
-        return call_user_func_array([$class, $method], $arguments);
+        return call_user_func_array([$class, $method], $arguments); // @phpstan-ignore argument.type
     }
 }

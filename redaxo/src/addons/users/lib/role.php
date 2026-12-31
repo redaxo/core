@@ -99,7 +99,10 @@ class rex_user_role implements rex_user_role_interface
         return new static($roles);
     }
 
-    /** @return void */
+    /**
+     * @param rex_extension_point<*> $ep
+     * @return void
+     */
     public static function removeOrReplaceItem(rex_extension_point $ep)
     {
         $params = $ep->getParams();

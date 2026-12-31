@@ -38,13 +38,13 @@ final class rex_instance_pool_trait_test extends TestCase
         self::assertNull(rex_test_instance_pool_1::getInstance(2), 'getInstance returns null for non-existing key');
         $instance1 = new rex_test_instance_pool_1();
         self::assertSame($instance1, rex_test_instance_pool_1::getInstance(2, function ($id) use ($instance1) {
-            $this->assertEquals(2, $id);
+            $this->assertSame(2, $id);
             return $instance1;
         }), 'getInstance returns the instance that is returned by the callback');
 
         $instance2 = new rex_test_instance_pool_2();
         self::assertSame($instance2, rex_test_instance_pool_2::getInstance(2, function ($id) use ($instance2) {
-            $this->assertEquals(2, $id);
+            $this->assertSame(2, $id);
             return $instance2;
         }), 'getInstance uses LSB, so other instance is returned for subclass 2');
 
@@ -55,8 +55,8 @@ final class rex_instance_pool_trait_test extends TestCase
         });
 
         rex_test_instance_pool_1::getInstance([3, 'test'], function ($key1, $key2) {
-            $this->assertEquals(3, $key1, 'getInstance passes key array as arguments to callback');
-            $this->assertEquals('test', $key2, 'getInstance passes key array as arguments to callback');
+            $this->assertSame(3, $key1, 'getInstance passes key array as arguments to callback');
+            $this->assertSame('test', $key2, 'getInstance passes key array as arguments to callback');
         });
     }
 
@@ -99,7 +99,7 @@ final class rex_instance_pool_trait_test extends TestCase
 
     public function testGetInstancePoolKey(): void
     {
-        self::assertEquals('1', rex_test_instance_pool_1::getInstancePoolKey(1));
-        self::assertEquals('2###test', rex_test_instance_pool_1::getInstancePoolKey([2, 'test']));
+        self::assertSame('1', rex_test_instance_pool_1::getInstancePoolKey(1));
+        self::assertSame('2###test', rex_test_instance_pool_1::getInstancePoolKey([2, 'test']));
     }
 }

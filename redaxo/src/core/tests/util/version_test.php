@@ -36,7 +36,7 @@ final class rex_version_test extends TestCase
     #[DataProvider('splitProvider')]
     public function testSplit(string $version, array $expected): void
     {
-        self::assertEquals($expected, rex_version::split($version));
+        self::assertSame($expected, rex_version::split($version));
     }
 
     /** @return list<array{bool, string, string, '='|'=='|'!='|'<>'|'<'|'<='|'>'|'>='|null}> */

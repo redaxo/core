@@ -63,17 +63,27 @@ if (rex_post('btn_update', 'string')) {
         } elseif (!$perm->hasCategoryPerm($gf->getValue('category_id')) || !$perm->hasCategoryPerm($rexFileCategory)) {
             $error = rex_i18n::msg('no_rights_to_this_function');
         } else {
+            /** @psalm-taint-escape file */ // normalized by rex_mediapool::filename()
             $filename = (string) $gf->getValue('filename');
             $data = [];
             $data['category_id'] = $rexFileCategory;
             $data['title'] = rex_request('ftitle', 'string');
 
             if ($_FILES['file_new'] ?? null) {
-                $data['file'] = rex_files('file_new', [
+                /**
+                 * The temporary path is set by PHP, the client filename is only used for its extension.
+                 *
+                 * @psalm-taint-escape file
+                 * @psalm-taint-escape ssrf
+                 * @psalm-taint-escape url_path
+                 * @psalm-taint-escape url_component
+                 */
+                $file = rex_files('file_new', [
                     ['name', 'string'],
                     ['tmp_name', 'string'],
                     ['error', 'int'],
                 ]);
+                $data['file'] = $file;
             }
 
             try {
@@ -137,23 +147,23 @@ if ($isImage) {
     $fragment->setVar('elements', [$e], false);
     $addExtInfo = $fragment->parse('core/form/form.php');
 
-    $imgn = rex_url::media($fname) . '?buster=' . $gf->getDateTimeValue('updatedate');
+    $imgn = rex_escape(rex_url::media($fname)) . '?buster=' . $gf->getDateTimeValue('updatedate');
     $width = '';
 
     if ($rfwidth > 0) {
         $width = ' width="' . $rfwidth . '"';
     }
-    $imgMax = rex_url::media($fname);
+    $imgMax = rex_escape(rex_url::media($fname));
 
     if (rex_addon::get('media_manager')->isAvailable() && 'svg' != rex_file::extension($fname)) {
-        $imgn = rex_media_manager::getUrl('rex_media_medium', $encodedFname, $gf->getDateTimeValue('updatedate'));
-        $imgMax = rex_media_manager::getUrl('rex_media_large', $encodedFname, $gf->getDateTimeValue('updatedate'));
+        $imgn = rex_media_manager::getUrl('rex_media_medium', $fname, $gf->getDateTimeValue('updatedate'));
+        $imgMax = rex_media_manager::getUrl('rex_media_large', $fname, $gf->getDateTimeValue('updatedate'));
 
         $width = '';
     }
 
     if (!is_file(rex_path::media($fname))) {
-        $sidebar = '<i class="rex-mime rex-mime-error"></i><span class="sr-only">' . $fname . '</span>';
+        $sidebar = '<i class="rex-mime rex-mime-error"></i><span class="sr-only">' . rex_escape($fname) . '</span>';
     } else {
         $sidebar = '
                 <a href="' . $imgMax . '">
@@ -173,9 +183,9 @@ if ('' != $success) {
 
 $openerLink = '';
 if ('' != $openerInputField) {
-    $openerLink = '<a class="btn btn-xs btn-select" onclick="selectMedia(\'' . $encodedFname . '\', \'' . rex_escape($gf->getValue('title'), 'js') . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
+    $openerLink = '<a class="btn btn-xs btn-select" onclick="selectMedia(\'' . rex_escape($fname, 'js') . '\', \'' . rex_escape($gf->getValue('title'), 'js') . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
     if (str_starts_with($openerInputField, 'REX_MEDIALIST_')) {
-        $openerLink = '<a class="btn btn-xs btn-select btn-highlight" onclick="selectMedialist(\'' . $encodedFname . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
+        $openerLink = '<a class="btn btn-xs btn-select btn-highlight" onclick="selectMedialist(\'' . rex_escape($fname, 'js') . '\'); return false;">' . rex_i18n::msg('pool_file_get') . '</a>';
     }
 
     $openerLink = ' | ' . $openerLink;

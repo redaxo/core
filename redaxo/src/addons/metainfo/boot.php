@@ -87,5 +87,5 @@ rex_extension::register('EDITOR_URL', static function (rex_extension_point $ep) 
         default => throw new LogicException('Unknown metainfo prefix "' . $prefix . '"'),
     };
 
-    return rex_url::backendPage('metainfo/' . $page, ['func' => 'edit', 'field_id' => $id]);
+    return rex_url::backendPage('metainfo/' . $page, ['func' => 'edit', 'field_id' => $id], false);
 });

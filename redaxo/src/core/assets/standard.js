@@ -3,7 +3,7 @@
  */
 
 // -------------------------------------------------------------------------------------------------------------------
-window.addEventListener("unload", (event) => {
+window.addEventListener('pagehide', () => {
     closeAll();
 });
 

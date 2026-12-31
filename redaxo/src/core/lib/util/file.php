@@ -67,12 +67,19 @@ class rex_file
      * @template T
      * @param string $file Path to the file
      * @param T $default Default value
-     * @return array<mixed>|T Content of the file or default value if the file isn't readable
+     * @return array<mixed>|T Content of the file or default value if the file isn't readable or doesn't contain valid json
      */
     public static function getCache($file, $default = [])
     {
         $content = self::get($file);
-        return null === $content ? $default : json_decode($content, true);
+        if (null === $content) {
+            return $default;
+        }
+
+        /** @var array<mixed>|null $data */
+        $data = json_decode($content, true);
+
+        return $data ?? $default;
     }
 
     /**
@@ -168,7 +175,9 @@ class rex_file
      */
     public static function putCache($file, $content)
     {
-        return self::put($file, json_encode($content));
+        $content = json_encode($content);
+
+        return false !== $content && self::put($file, $content);
     }
 
     /**
@@ -257,7 +266,7 @@ class rex_file
      *
      * @return string Extension of $filename
      *
-     * @psalm-assert-if-true =non-empty-string $filename
+     * @psalm-taint-specialize
      */
     public static function extension($filename)
     {
@@ -273,6 +282,8 @@ class rex_file
      *     the original file extension)
      *
      * @return string|null Mime type or `null` if the type could not be detected
+     *
+     * @psalm-taint-specialize
      */
     public static function mimeType($file, ?string $filename = null): ?string
     {

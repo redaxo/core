@@ -14,8 +14,8 @@ final class rex_command_config_get_test extends TestCase
         $commandTester->execute([
             'config-key' => $key,
         ]);
-        self::assertEquals($expectedValue, $commandTester->getDisplay(true));
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame($expectedValue, $commandTester->getDisplay(true));
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 
     /** @return list<array{string, string}> */
@@ -33,7 +33,36 @@ final class rex_command_config_get_test extends TestCase
         $commandTester->execute([
             'config-key' => 'foo.bar',
         ]);
-        self::assertEquals(1, $commandTester->getStatusCode());
+        self::assertSame(1, $commandTester->getStatusCode());
+    }
+
+    public function testOctal(): void
+    {
+        $commandTester = new CommandTester(new rex_command_config_get());
+        $commandTester->execute([
+            'config-key' => 'fileperm',
+            '--type' => 'octal',
+        ]);
+        self::assertSame(decoct(rex::getFilePerm()) . "\n", $commandTester->getDisplay(true));
+        self::assertSame(0, $commandTester->getStatusCode());
+    }
+
+    #[DataProvider('provideOctalNotNumeric')]
+    public function testOctalNotNumeric(string $key): void
+    {
+        $commandTester = new CommandTester(new rex_command_config_get());
+        $commandTester->execute([
+            'config-key' => $key,
+            '--type' => 'octal',
+        ]);
+        self::assertSame(1, $commandTester->getStatusCode());
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function provideOctalNotNumeric(): iterable
+    {
+        yield 'array' => ['db'];
+        yield 'string' => ['db.1.login'];
     }
 
     public function testPackageKeyFound(): void
@@ -43,7 +72,7 @@ final class rex_command_config_get_test extends TestCase
             'config-key' => 'author',
             '--package' => 'backup', ],
         );
-        self::assertEquals("\"Jan Kristinus, Markus Staab\"\n", $commandTester->getDisplay(true));
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame("\"Jan Kristinus, Markus Staab\"\n", $commandTester->getDisplay(true));
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 }

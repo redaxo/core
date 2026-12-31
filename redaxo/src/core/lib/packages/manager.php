@@ -38,7 +38,7 @@ abstract class rex_package_manager
      *
      * @template TS as rex_package
      * @param TS $package Package
-     * @return (TS is rex_plugin ? rex_plugin_manager : (TS is rex_addon ? rex_addon_manager : self))
+     * @return self<TS>
      */
     public static function factory(rex_package $package)
     {
@@ -46,6 +46,7 @@ abstract class rex_package_manager
             $class = $package instanceof rex_plugin ? rex_plugin_manager::class : rex_addon_manager::class;
             return $class::factory($package);
         }
+        /** @var class-string<self<TS>> $class */
         $class = static::getFactoryClass();
         return new $class($package);
     }
@@ -86,7 +87,7 @@ abstract class rex_package_manager
             try {
                 rex_file::getConfig($packageFile);
             } catch (rex_yaml_parse_exception $e) {
-                throw new rex_functional_exception($this->i18n('invalid_yml_file') . ' ' . $e->getMessage());
+                throw new rex_functional_exception($this->i18n('invalid_yml_file') . ' ' . rex_escape($e->getMessage()));
             }
             $packageId = $this->package->getProperty('package');
             if (null === $packageId) {
@@ -176,7 +177,7 @@ abstract class rex_package_manager
         } catch (rex_functional_exception $e) {
             $this->message = $e->getMessage();
         } catch (rex_sql_exception $e) {
-            $this->message = 'SQL error: ' . $e->getMessage();
+            $this->message = 'SQL error: ' . nl2br(rex_escape($e->getMessage()));
         }
 
         $this->package->setProperty('install', false);
@@ -246,7 +247,7 @@ abstract class rex_package_manager
         } catch (rex_functional_exception $e) {
             $this->message = $e->getMessage();
         } catch (rex_sql_exception $e) {
-            $this->message = 'SQL error: ' . $e->getMessage();
+            $this->message = 'SQL error: ' . nl2br(rex_escape($e->getMessage()));
         }
 
         $this->package->setProperty('install', true);

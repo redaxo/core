@@ -10,7 +10,10 @@ class rex_metainfo_clang_handler extends rex_metainfo_handler
     public const PREFIX = 'clang_';
     public const CONTAINER = 'rex-clang-metainfo';
 
-    /** @return string */
+    /**
+     * @param rex_extension_point<*> $ep
+     * @return string
+     */
     public function renderToggleButton(rex_extension_point $ep)
     {
         $fields = parent::getSqlFields(self::PREFIX);
@@ -60,6 +63,7 @@ class rex_metainfo_clang_handler extends rex_metainfo_handler
         return $field;
     }
 
+    /** @param rex_extension_point<*> $ep */
     public function extendForm(rex_extension_point $ep)
     {
         $params = $ep->getParams();

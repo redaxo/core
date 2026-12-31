@@ -49,7 +49,9 @@ class rex_editor
      * @param string $filePath
      * @param int|numeric-string $line
      *
-     * @return string|null
+     * @return string|null Unescaped url
+     *
+     * @psalm-taint-escape url_scheme
      */
     public function getUrl($filePath, $line)
     {
@@ -78,10 +80,13 @@ class rex_editor
             $editorUrl = str_replace('%f', $filePath, $editorUrl);
         }
 
-        return rex_extension::registerPoint(new rex_extension_point('EDITOR_URL', $editorUrl, [
+        $editorUrl = rex_extension::registerPoint(new rex_extension_point('EDITOR_URL', $editorUrl, [
             'file' => $filePath,
             'line' => $line,
         ]));
+
+        // listeners may return already escaped urls, e.g. by `rex_url::backendPage()`
+        return null === $editorUrl ? null : str_replace('&amp;', '&', $editorUrl);
     }
 
     /** @return array<self::EDITOR_*, string> */
@@ -109,7 +114,7 @@ class rex_editor
     {
         $supportedEditors = $this->getSupportedEditors();
 
-        $editor = array_key_exists('editor', $_COOKIE) ? $_COOKIE['editor'] : rex::getProperty('editor');
+        $editor = is_string($_COOKIE['editor'] ?? null) ? $_COOKIE['editor'] : rex::getProperty('editor');
 
         if (null !== $editor && array_key_exists($editor, $supportedEditors)) {
             return $editor;
@@ -120,7 +125,7 @@ class rex_editor
 
     public function getBasepath(): ?string
     {
-        $path = array_key_exists('editor_basepath', $_COOKIE) ? $_COOKIE['editor_basepath'] : rex::getProperty('editor_basepath');
+        $path = is_string($_COOKIE['editor_basepath'] ?? null) ? $_COOKIE['editor_basepath'] : rex::getProperty('editor_basepath');
 
         return $path ? rtrim($path, '\\/') . DIRECTORY_SEPARATOR : null;
     }

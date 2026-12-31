@@ -84,7 +84,7 @@ class rex_sql implements Iterator
     /** @var list<self> */
     protected $records;
 
-    /** @var PDOStatement|null */
+    /** @var PDOStatement<*>|null */
     protected $stmt;
 
     /** @var array<positive-int, PDO> */
@@ -338,7 +338,7 @@ class rex_sql implements Iterator
      *
      * @throws rex_sql_exception
      *
-     * @return PDOStatement The prepared statement
+     * @return PDOStatement<*> The prepared statement
      *
      * @psalm-taint-sink sql $query
      */
@@ -373,6 +373,7 @@ class rex_sql implements Iterator
         $buffered = null;
         $pdo = $this->getConnection();
         if (isset($options[self::OPT_BUFFERED])) {
+            /** @psalm-suppress DeprecatedConstant */
             $bufferedAttr = PHP_VERSION_ID >= 8_04_00 ? Mysql::ATTR_USE_BUFFERED_QUERY : PDO::MYSQL_ATTR_USE_BUFFERED_QUERY;
             $buffered = $pdo->getAttribute($bufferedAttr);
             $pdo->setAttribute($bufferedAttr, $options[self::OPT_BUFFERED]);
@@ -401,6 +402,7 @@ class rex_sql implements Iterator
             throw new rex_sql_exception('Error while executing statement "' . $this->query . '" using params ' . json_encode($params) . '! ' . $e->getMessage(), $e, $this);
         } finally {
             if (null !== $buffered) {
+                /** @psalm-suppress DeprecatedConstant */
                 $pdo->setAttribute(PHP_VERSION_ID >= 8_04_00 ? Mysql::ATTR_USE_BUFFERED_QUERY : PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, $buffered);
             }
 
@@ -771,7 +773,9 @@ class rex_sql implements Iterator
     public function getDateTimeValue($column)
     {
         $value = $this->getValue($column);
-        return $value ? strtotime($value) : null;
+        $timestamp = $value ? strtotime($value) : false;
+
+        return false === $timestamp ? null : $timestamp;
     }
 
     /**
@@ -827,11 +831,8 @@ class rex_sql implements Iterator
     /**
      * Prueft, ob eine Spalte im Resultset vorhanden ist.
      *
-     * @template T as string
-     * @param T $column Name der Spalte
+     * @param string $column Name der Spalte
      * @return bool
-     *
-     * @psalm-assert-if-true !null $this->isNull(T)
      */
     public function hasValue($column)
     {
@@ -1200,8 +1201,11 @@ class rex_sql implements Iterator
         $pdo = $this->getConnection();
 
         $pdo->setAttribute(PDO::ATTR_FETCH_TABLE_NAMES, false);
-        $this->setDBQuery($query, $params);
-        $pdo->setAttribute(PDO::ATTR_FETCH_TABLE_NAMES, true);
+        try {
+            $this->setDBQuery($query, $params);
+        } finally {
+            $pdo->setAttribute(PDO::ATTR_FETCH_TABLE_NAMES, true);
+        }
 
         return $this->stmt->fetchAll($fetchType);
     }
@@ -1237,8 +1241,11 @@ class rex_sql implements Iterator
         $pdo = $this->getConnection();
 
         $pdo->setAttribute(PDO::ATTR_FETCH_TABLE_NAMES, false);
-        $this->setQuery($query, $params);
-        $pdo->setAttribute(PDO::ATTR_FETCH_TABLE_NAMES, true);
+        try {
+            $this->setQuery($query, $params);
+        } finally {
+            $pdo->setAttribute(PDO::ATTR_FETCH_TABLE_NAMES, true);
+        }
 
         return $this->stmt->fetchAll($fetchType);
     }
@@ -1401,20 +1408,25 @@ class rex_sql implements Iterator
             $stripTableName = null;
             for ($i = 0; $i < $this->getFields(); ++$i) {
                 $metadata = $this->stmt->getColumnMeta($i);
+                if (false === $metadata) {
+                    throw new rex_sql_exception('Unable to fetch meta data for column ' . $i . '!', null, $this);
+                }
+
+                $table = rex_type::string($metadata['table'] ?? null);
 
                 $this->rawFieldnames[] = $metadata['name'];
 
                 if (null === $stripTableName) {
-                    $stripTableName = str_starts_with($metadata['name'], $metadata['table'] . '.');
+                    $stripTableName = str_starts_with($metadata['name'], $table . '.');
                 }
                 if ($stripTableName) {
-                    $metadata['name'] = substr($metadata['name'], strlen($metadata['table'] . '.'));
+                    $metadata['name'] = substr($metadata['name'], strlen($table . '.'));
                 }
 
                 $this->fieldnames[] = $metadata['name'];
 
-                if (!in_array($metadata['table'], $this->tablenames)) {
-                    $this->tablenames[] = $metadata['table'];
+                if (!in_array($table, $this->tablenames)) {
+                    $this->tablenames[] = $table;
                 }
             }
         }
@@ -1871,7 +1883,7 @@ class rex_sql implements Iterator
      */
     public function getDbType(): string
     {
-        $version = $this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = rex_type::string($this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION));
 
         return false === stripos($version, 'mariadb') ? self::MYSQL : self::MARIADB;
     }
@@ -1883,7 +1895,7 @@ class rex_sql implements Iterator
      */
     public function getDbVersion(): string
     {
-        $version = $this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = rex_type::string($this->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION));
 
         if (preg_match('/^(\d+\.\d+\.\d+)(?:-(\d+\.\d+\.\d+)-mariadb)?/i', $version, $match)) {
             return $match[2] ?? $match[1];
@@ -2037,6 +2049,7 @@ class rex_sql implements Iterator
         $mysqlClass = PHP_VERSION_ID >= 8_04_00;
 
         if ($dbConfig->sslKey && $dbConfig->sslCert) {
+            /** @psalm-suppress DeprecatedConstant */
             $options = [
                 $mysqlClass ? Mysql::ATTR_SSL_KEY : PDO::MYSQL_ATTR_SSL_KEY => $dbConfig->sslKey,
                 $mysqlClass ? Mysql::ATTR_SSL_CERT : PDO::MYSQL_ATTR_SSL_CERT => $dbConfig->sslCert,
@@ -2044,9 +2057,11 @@ class rex_sql implements Iterator
         }
         if (true === $dbConfig->sslCa) {
             // ssl_ca = true enables SSL CA verification without specific file
+            /** @psalm-suppress DeprecatedConstant */
             $options[$mysqlClass ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA] = true;
         } elseif ($dbConfig->sslCa) {
             // ssl_ca = string path to CA file
+            /** @psalm-suppress DeprecatedConstant */
             $options[$mysqlClass ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA] = $dbConfig->sslCa;
         }
 

@@ -219,10 +219,16 @@ class rex_mailer extends PHPMailer
     private function archive(string $archivedata = '', string $status = ''): void
     {
         $dir = self::logFolder() . '/' . date('Y') . '/' . date('m');
-        $count = 1;
-        $archiveFile = $dir . '/' . $status . date('Y-m-d_H_i_s') . '.eml';
-        while (is_file($archiveFile)) {
-            $archiveFile = $dir . '/' . $status . date('Y-m-d_H_i_s') . '_' . (++$count) . '.eml';
+        rex_dir::create($dir);
+        $count = 0;
+        do {
+            $suffix = ++$count > 1 ? '_' . $count : '';
+            $archiveFile = $dir . '/' . $status . date('Y-m-d_H_i_s') . $suffix . '.eml';
+            // mode "x" reserves the name atomically, so parallel requests can't overwrite each other's mails
+            $handle = @fopen($archiveFile, 'x');
+        } while (false === $handle && is_file($archiveFile));
+        if (false !== $handle) {
+            fclose($handle);
         }
 
         rex_file::put($archiveFile, $archivedata);
@@ -244,13 +250,18 @@ class rex_mailer extends PHPMailer
     public static function errorMail(): void
     {
         $addon = rex_addon::get('phpmailer');
-        $logFile = rex_path::log('system.log');
+        $logFile = rex_logger::getPath();
         $lastSendTime = (int) $addon->getConfig('last_log_file_send_time', 0);
         $lastErrors = (string) $addon->getConfig('last_errors', '');
         $currentErrors = '';
 
-        // Check if the log file has content
-        if (!filesize($logFile)) {
+        // At most one mail per interval: return before the log file is read
+        if (time() - $lastSendTime < (int) $addon->getConfig('errormail')) {
+            return;
+        }
+
+        // Check if the log file has content and was changed since the last mail
+        if (!is_file($logFile) || !filesize($logFile) || filemtime($logFile) < $lastSendTime) {
             return;
         }
 
@@ -258,8 +269,9 @@ class rex_mailer extends PHPMailer
         $logevent = false;
 
         // Start - generate mail body
-        $mailBody = '<h2>Error protocol for: ' . rex::getServerName() . '</h2>';
-        $mailBody .= '<style nonce="' . rex_response::getNonce() . '"> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
+        // the styles are added to the html body only, so they don't end up in the plain text body
+        $mailStyle = '<style nonce="' . rex_response::getNonce() . '"> .errorbg {background: #F6C4AF; } .eventbg {background: #E1E1E1; } td, th {padding: 5px;} table {width: 100%; border: 1px solid #ccc; } th {background: #b00; color: #fff;} td { border: 0; border-bottom: 1px solid #b00;} </style> ';
+        $mailBody = '<h2>Error protocol for: ' . rex_escape(rex::getServerName()) . '</h2>' . "\n";
         $mailBody .= '<table>';
         $mailBody .= '    <thead>';
         $mailBody .= '        <tr>';
@@ -269,7 +281,7 @@ class rex_mailer extends PHPMailer
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_file') . '</th>';
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_line') . '</th>';
         $mailBody .= '            <th>' . rex_i18n::msg('syslog_url') . '</th>';
-        $mailBody .= '        </tr>';
+        $mailBody .= '        </tr>' . "\n";
         $mailBody .= '    </thead>';
         $mailBody .= '    <tbody>';
 
@@ -295,13 +307,13 @@ class rex_mailer extends PHPMailer
             }
 
             $mailBody .= '        <tr' . $style . '>';
-            $mailBody .= '            <td>' . $time . '</td>';
-            $mailBody .= '            <td>' . $type . '</td>';
-            $mailBody .= '            <td>' . substr($message, 0, 128) . '</td>';
-            $mailBody .= '            <td>' . $file . '</td>';
-            $mailBody .= '            <td>' . $line . '</td>';
-            $mailBody .= '            <td>' . $url . '</td>';
-            $mailBody .= '        </tr>';
+            $mailBody .= '            <td>' . rex_escape($time) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($type) . '</td>';
+            $mailBody .= '            <td>' . rex_escape(mb_substr($message, 0, 128)) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($file) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($line) . '</td>';
+            $mailBody .= '            <td>' . rex_escape($url) . '</td>';
+            $mailBody .= '        </tr>' . "\n";
 
             if ($errorCount >= $maxErrors) {
                 break;
@@ -319,19 +331,17 @@ class rex_mailer extends PHPMailer
         // Create hash of current errors
         $currentErrorsHash = md5($currentErrors);
 
-        // Combine time-based and content-based checks
-        $timeSinceLastSend = time() - $lastSendTime;
-        $errorMailInterval = (int) $addon->getConfig('errormail');
-
-        if ($timeSinceLastSend < $errorMailInterval && $currentErrorsHash === $lastErrors) {
+        // Errors already sent with the last mail
+        /** @psalm-suppress TaintedTimingComparison, TaintedHardcodedSecret */ // the hash is no secret
+        if ($currentErrorsHash === $lastErrors) {
             return;
         }
 
         // Send email
         $mail = new self();
         $mail->Subject = rex::getServerName() . ' - Error Report';
-        $mail->Body = $mailBody;
-        $mail->AltBody = strip_tags($mailBody);
+        $mail->Body = $mailStyle . $mailBody;
+        $mail->AltBody = html_entity_decode(strip_tags($mailBody), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $mail->FromName = 'REDAXO Error Report';
         $mail->addAddress(rex::getErrorEmail());
 
@@ -433,6 +443,7 @@ class rex_mailer extends PHPMailer
         $token = rex_config::get('phpmailer', 'msgraph_token');
         if (!isset($token['access_token']) || $token['expires'] - 300 < time()) {
             // Token abgelaufen oder nicht vorhanden, neues Token holen
+            /** @psalm-taint-escape ssrf */ // the host is fixed
             $tokenUrl = "https://login.microsoftonline.com/$this->graphTenantId/oauth2/v2.0/token";
             $tokenSocket = rex_socket::factoryUrl($tokenUrl);
             $tokenSocket->addHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -461,6 +472,7 @@ class rex_mailer extends PHPMailer
         }
 
         // Mail senden via rex_socket
+        /** @psalm-taint-escape ssrf */ // the host is fixed
         $mailUrl = "https://graph.microsoft.com/v1.0/users/$from/sendMail";
         $mailSocket = rex_socket::factoryUrl($mailUrl);
         $mailSocket->addHeader('Authorization', 'Bearer ' . $token['access_token']);

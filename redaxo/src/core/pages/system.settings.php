@@ -16,8 +16,7 @@ if ($func && !$csrfToken->isValid()) {
 } elseif ('setup' == $func && !rex::isLiveMode()) {
     // REACTIVATE SETUP
     if (false !== $url = rex_setup::startWithToken()) {
-        header('Location:' . $url);
-        exit;
+        rex_response::sendRedirect($url);
     }
     $error[] = rex_i18n::msg('setup_error2');
 } elseif ('generate' == $func) {
@@ -282,7 +281,7 @@ $configYml = rex_path::coreData('config.yml');
 if ($url = $editor->getUrl($configYml, 0)) {
     $n = [];
     $n['label'] = '';
-    $n['field'] = $n['field'] = '<a class="btn btn-sm btn-primary" href="' . $url . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($configYml)) . '</a>';
+    $n['field'] = $n['field'] = '<a class="btn btn-sm btn-primary" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($configYml)) . '</a>';
     $n['note'] = rex_i18n::msg('system_edit_config_note');
     $formElements[] = $n;
 }

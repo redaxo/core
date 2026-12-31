@@ -305,9 +305,9 @@ foreach ($items as $media) {
         $thumbnail = '<i class="rex-mime' . $iconClass . '" title="' . $alt . '" data-extension="' . $fileExt . '"></i><span class="sr-only">' . $media->getFileName() . '</span>';
 
         if (rex_media::isImageType(rex_file::extension($media->getFileName()))) {
-            $thumbnail = '<img class="thumbnail" src="' . rex_url::media($media->getFileName()) . '?buster=' . $media->getValue('updatedate') . '" width="80" height="80" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
+            $thumbnail = '<img class="thumbnail" src="' . rex_escape(rex_url::media($media->getFileName())) . '?buster=' . $media->getValue('updatedate') . '" width="80" height="80" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
             if ($mediaManagerUrl && 'svg' != rex_file::extension($media->getFileName())) {
-                $thumbnail = '<img class="thumbnail" src="' . $mediaManagerUrl('rex_media_small', urlencode($media->getFileName()), $media->getValue('updatedate')) . '" width="100" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
+                $thumbnail = '<img class="thumbnail" src="' . $mediaManagerUrl('rex_media_small', $media->getFileName(), $media->getValue('updatedate')) . '" width="100" alt="' . $alt . '" title="' . $alt . '" loading="lazy" />';
             }
         }
     }

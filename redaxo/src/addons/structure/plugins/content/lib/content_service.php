@@ -58,7 +58,7 @@ class rex_content_service
             rex::getTable('article_slice'),
             'priority',
             $where,
-            'priority, updatedate DESC',
+            'priority, id = ' . (int) $sliceId . ' DESC, id',
         );
 
         rex_article_cache::delete($articleId, $clangId);
@@ -144,7 +144,7 @@ class rex_content_service
                     rex::getTable('article_slice'),
                     'priority',
                     'article_id=' . (int) $articleId . ' AND clang_id=' . (int) $clang . ' AND ctype_id=' . (int) $ctype . ' AND revision=' . (int) $sliceRevision,
-                    'priority, updatedate ' . $updSort,
+                    'priority, id = ' . (int) $sliceId . ' ' . $updSort . ', id',
                 );
 
                 // check if the slice moved at all (first cannot be moved up, last not down)
@@ -154,7 +154,7 @@ class rex_content_service
                     throw new rex_api_exception(rex_i18n::msg('slice_moved_error'));
                 }
 
-                rex_article_cache::deleteContent($articleId, $clang);
+                rex_article_cache::deleteContent((int) $articleId, $clang);
 
                 $info = rex_i18n::msg('slice_moved');
                 $article = rex_article::get($articleId, $clang);
@@ -250,9 +250,9 @@ class rex_content_service
 
         $gc = rex_sql::factory();
         if (null === $revision) {
-            $gc->setQuery('select * from ' . rex::getTablePrefix() . 'article_slice where article_id=? and clang_id=?', [$fromId, $fromClang]);
+            $gc->setQuery('select * from ' . rex::getTablePrefix() . 'article_slice where article_id=? and clang_id=? order by priority, id', [$fromId, $fromClang]);
         } else {
-            $gc->setQuery('select * from ' . rex::getTablePrefix() . 'article_slice where article_id=? and clang_id=? and revision=?', [$fromId, $fromClang, $revision]);
+            $gc->setQuery('select * from ' . rex::getTablePrefix() . 'article_slice where article_id=? and clang_id=? and revision=? order by priority, id', [$fromId, $fromClang, $revision]);
         }
 
         rex_extension::registerPoint(new rex_extension_point('ART_SLICES_COPY', '', [
@@ -307,7 +307,7 @@ class rex_content_service
 
                 // collect all affected ctypes
                 if ('ctype_id' == $colname) {
-                    $ctypes[$value][(int) $slice->getValue('revision')] = true;
+                    $ctypes[(int) $value][(int) $slice->getValue('revision')] = true;
                 }
 
                 if ('id' != $colname) {
@@ -327,8 +327,8 @@ class rex_content_service
                 rex_sql_util::organizePriorities(
                     rex::getTable('article_slice'),
                     'priority',
-                    'article_id=' . (int) $toId . ' AND clang_id=' . (int) $toClang . ' AND ctype_id=' . (int) $ctype . ' AND revision=' . $revision,
-                    'priority, updatedate',
+                    'article_id=' . (int) $toId . ' AND clang_id=' . (int) $toClang . ' AND ctype_id=' . $ctype . ' AND revision=' . $revision,
+                    'priority, id',
                 );
             }
         }

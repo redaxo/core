@@ -99,7 +99,7 @@ $plugin = rex_plugin::get('be_style', 'customizer');
 $curDir = $plugin->getAssetsUrl('vendor/');
 
 $themes = [];
-foreach (glob($curDir . '/codemirror/theme/*.css') as $filename) {
+foreach (glob($curDir . '/codemirror/theme/*.css') ?: [] as $filename) {
     $themes[] = substr(rex_path::basename($filename), 0, -4);
 }
 

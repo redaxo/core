@@ -2,7 +2,7 @@
  * REDAXO Visual Regression testing
  *
  * 1. Install the npm dependencies with `npm install`
- * 2. Start a local php-server with `php -S localhost:80` from within the project root
+ * 2. Start a local web server, see `apache.conf` and `php-fpm.conf` (`php -S` rejects too large uploads itself since PHP 8.6)
  * 3. Make sure a database server is running
  * 4. Make sure a admin-user with login `myusername` and password `mypassword` exists
  * 5. Make sure the REDAXO instance running at START_URL is accessible and login screen appears on the url
@@ -118,7 +118,8 @@ function countDiffPixels(img1path, img2path ) {
         return MIN_DIFF_PIXELS;
     }
 
-    return pixelmatch(img1.data, img2.data, null, img1.width, img1.height, {threshold: 0.1});
+    // tolerates the ±1 color jitter of the rasterization at rounded corners, but catches even subtle color changes
+    return pixelmatch(img1.data, img2.data, null, img1.width, img1.height, {threshold: 0.01});
 }
 
 async function processScreenshot(page, screenshotName) {
@@ -358,7 +359,7 @@ async function main() {
             await goToUrlOrThrow(page, START_URL + '?page=users/users&user_id=1', { waitUntil: 'load' });
             await createScreenshots(page, 'users_edit.png');
 
-            // upload exceeding post_max_size (8M by default), so PHP discards the whole request body
+            // upload exceeding post_max_size (8M, see php-fpm.conf), so PHP discards the whole request body
             await goToUrlOrThrow(page, START_URL + '?page=mediapool/upload', { waitUntil: 'load' });
             await page.setInputFiles('#rex-mediapool-choose-file', {
                 name: 'too-large.jpg',

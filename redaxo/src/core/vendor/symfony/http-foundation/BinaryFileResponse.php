@@ -145,7 +145,24 @@ class BinaryFileResponse extends Response
      */
     public function setAutoEtag(): static
     {
-        $this->setEtag(base64_encode(hash_file('xxh128', $this->file->getPathname(), true)));
+        if (!$this->tempFileObject) {
+            return $this->setEtag(base64_encode(hash_file('xxh128', $this->file->getPathname(), true)));
+        }
+
+        $position = $this->tempFileObject->ftell();
+        $hash = hash_init('xxh128');
+        try {
+            $this->tempFileObject->rewind();
+            while (!$this->tempFileObject->eof()) {
+                if (false === $chunk = $this->tempFileObject->fread($this->chunkSize)) {
+                    throw new FileException('Unable to read the temporary file.');
+                }
+                hash_update($hash, $chunk);
+            }
+        } finally {
+            $this->tempFileObject->fseek($position);
+        }
+        $this->setEtag(base64_encode(hash_final($hash, true)));
 
         return $this;
     }
@@ -165,18 +182,9 @@ class BinaryFileResponse extends Response
             $filename = $this->file->getFilename();
         }
 
-        if ('' === $filenameFallback && (!preg_match('/^[\x20-\x7e]*$/', $filename) || str_contains($filename, '%'))) {
-            $encoding = mb_detect_encoding($filename, null, true) ?: '8bit';
-
-            for ($i = 0, $filenameLength = mb_strlen($filename, $encoding); $i < $filenameLength; ++$i) {
-                $char = mb_substr($filename, $i, 1, $encoding);
-
-                if ('%' === $char || \ord($char[0]) < 32 || \ord($char[0]) > 126) {
-                    $filenameFallback .= '_';
-                } else {
-                    $filenameFallback .= $char;
-                }
-            }
+        if ('' === $filenameFallback && (!preg_match('/^[\x20-\x7e]*$/D', $filename) || str_contains($filename, '%'))) {
+            // one "_" per character of a UTF-8 name, per byte of a name in another encoding
+            $filenameFallback = (string) preg_replace('/[^\x20-\x7e]|%/'.(preg_match('//u', $filename) ? 'u' : ''), '_', $filename);
         }
 
         $dispositionHeader = $this->headers->makeDisposition($disposition, $filename, $filenameFallback);
@@ -187,7 +195,7 @@ class BinaryFileResponse extends Response
 
     public function prepare(Request $request): static
     {
-        if ($this->isInformational() || $this->isEmpty()) {
+        if (!$this->isSuccessful() || $this->isEmpty()) {
             parent::prepare($request);
 
             $this->maxlen = 0;
@@ -225,7 +233,7 @@ class BinaryFileResponse extends Response
         $sendfileType = self::$trustXSendfileTypeHeader ? $request->headers->get('X-Sendfile-Type') : null;
         $type = self::SENDFILE_TYPES[strtolower($sendfileType ?? '')] ?? null;
 
-        if (null !== $type) {
+        if (null !== $type && !$this->tempFileObject) {
             // Use X-Sendfile, do not send any content.
             $path = $this->file->getRealPath();
             // Fall back to scheme://path for stream wrapped locations.
@@ -248,34 +256,41 @@ class BinaryFileResponse extends Response
                         // as nginx does not serve arbitrary file paths.
                         $this->headers->set($type, rawurlencode($path));
                         $this->maxlen = 0;
+                        $this->deleteFileAfterSend = false;
                         break;
                     }
                 }
             } else {
-                $this->headers->set($type, $path);
+                // mod_xsendfile and lighttpd URL-decode the path
+                $this->headers->set($type, strtr(rawurlencode($path), ['%2F' => '/', '%5C' => '\\']));
                 $this->maxlen = 0;
+                $this->deleteFileAfterSend = false;
             }
-        } elseif ($request->headers->has('Range') && $request->isMethod('GET')) {
+        } elseif (0 < $fileSize && $request->headers->has('Range') && $request->isMethod('GET')) {
             // Process the range headers.
             if (!$request->headers->has('If-Range') || $this->hasValidIfRangeHeader($request->headers->get('If-Range'))) {
                 $range = $request->headers->get('Range');
 
-                if (str_starts_with($range, 'bytes=')) {
-                    [$start, $end] = explode('-', substr($range, 6), 2) + [1 => 0];
+                if (preg_match('/^bytes=(\d*)-(\d*)$/i', $range, $matches) && ('' !== $matches[1] || '' !== $matches[2])) {
+                    $start = $matches[1];
+                    $end = $matches[2];
 
                     $end = ('' === $end) ? $fileSize - 1 : (int) $end;
 
                     if ('' === $start) {
-                        $start = $fileSize - $end;
+                        // a suffix longer than the file selects the whole file, see RFC 9110 section 14.1.2
+                        $start = max(0, $fileSize - $end);
                         $end = $fileSize - 1;
                     } else {
                         $start = (int) $start;
                     }
 
-                    if ($start <= $end) {
+                    // Only an explicit end before the start makes the range invalid (RFC 9110, section 14.1.1).
+                    if ('' === $matches[1] || '' === $matches[2] || $start <= $end) {
                         $end = min($end, $fileSize - 1);
                         if ($start < 0 || $start > $end) {
                             $this->setStatusCode(416);
+                            $this->headers->set('Content-Length', '0');
                             $this->headers->set('Content-Range', \sprintf('bytes */%s', $fileSize));
                         } else {
                             $this->maxlen = $end < $fileSize ? $end - $start + 1 : -1;
@@ -332,20 +347,26 @@ class BinaryFileResponse extends Response
 
             ignore_user_abort(true);
 
-            if (0 !== $this->offset) {
-                $file->fseek($this->offset);
+            if (0 !== $this->offset && 0 !== @$file->fseek($this->offset)) {
+                // the stream can't seek: read and drop the content before the range
+                for ($skip = $this->offset; 0 < $skip; $skip -= \strlen($data)) {
+                    if ('' === $data = (string) $file->fread(min($skip, $this->chunkSize))) {
+                        return $this;
+                    }
+                }
             }
 
             $length = $this->maxlen;
             while ($length && !$file->eof()) {
                 $read = $length > $this->chunkSize || 0 > $length ? $this->chunkSize : $length;
 
-                if (false === $data = $file->fread($read)) {
+                $data = $file->fread($read);
+                if (false === $data || '' === $data) {
                     break;
                 }
                 while ('' !== $data) {
                     $read = fwrite($out, $data);
-                    if (false === $read || connection_aborted()) {
+                    if (false === $read || 0 === $read || connection_aborted()) {
                         break 2;
                     }
                     if (0 < $length) {

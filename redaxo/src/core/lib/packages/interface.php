@@ -42,6 +42,8 @@ interface rex_package_interface
      *
      * @param string $file File
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function getPath($file = '');
 
@@ -50,6 +52,8 @@ interface rex_package_interface
      *
      * @param string $file File
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function getAssetsPath($file = '');
 
@@ -58,6 +62,8 @@ interface rex_package_interface
      *
      * @param string $file File
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function getAssetsUrl($file = '');
 
@@ -66,6 +72,8 @@ interface rex_package_interface
      *
      * @param string $file File
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function getDataPath($file = '');
 
@@ -74,6 +82,8 @@ interface rex_package_interface
      *
      * @param string $file File
      * @return non-empty-string
+     *
+     * @psalm-taint-specialize
      */
     public function getCachePath($file = '');
 

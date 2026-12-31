@@ -20,6 +20,10 @@ class rex_effect_mirror extends rex_effect_abstract
         if ($this->params['height'] < 1) {
             $this->params['height'] = (int) round($h / 2);
         }
+        // the reflection can not be higher than the image itself
+        $this->params['height'] = min($this->params['height'], $h);
+
+        $opacity = is_numeric($this->params['opacity'] ?? null) ? max(0, (int) $this->params['opacity']) : 100;
 
         $this->params['bg_r'] = (int) $this->params['bg_r'];
         if ($this->params['bg_r'] > 255 || $this->params['bg_r'] < 0) {
@@ -42,7 +46,7 @@ class rex_effect_mirror extends rex_effect_abstract
 
         $trans = $this->media->formatSupportsTransparency();
 
-        $gdimage = $this->imagereflection($gdimage, $this->params['height'], $this->params['opacity'] ?? 100, $trans, [$this->params['bg_r'], $this->params['bg_g'], $this->params['bg_b']]);
+        $gdimage = $this->imagereflection($gdimage, $this->params['height'], $opacity, $trans, [$this->params['bg_r'], $this->params['bg_g'], $this->params['bg_b']]);
         $this->media->setImage($gdimage);
         $this->media->refreshImageDimensions();
     }
@@ -122,7 +126,7 @@ class rex_effect_mirror extends rex_effect_abstract
     }
 
     /** @return GdImage */
-    private function imagereflection(&$image, $reflectionHeight, $reflectionOpacity, $transparent, $bgColor)
+    private function imagereflection(&$image, int $reflectionHeight, int $reflectionOpacity, $transparent, $bgColor)
     {
         $srcHeight = imagesy($image);
         $srcWidth = imagesx($image);
@@ -144,15 +148,13 @@ class rex_effect_mirror extends rex_effect_abstract
         imagecopy($reflected, $image, 0, 0, 0, 0, $srcWidth, $srcHeight);
 
         if ($reflectionOpacity < 100) {
-            $transparency = 1 - $reflectionOpacity / 100;
-            imagefilter($image, IMG_FILTER_COLORIZE, 0, 0, 0, 127 * $transparency);
+            imagefilter($image, IMG_FILTER_COLORIZE, 0, 0, 0, intdiv(127 * (100 - $reflectionOpacity), 100));
         }
-        $alphaStep = 80 / $reflectionHeight;
         for ($y = 1; $y <= $reflectionHeight; ++$y) {
             for ($x = 0; $x < $destWidth; ++$x) {
                 $rgba = imagecolorat($image, $x, $srcHeight - $y);
                 $alpha = ($rgba & 0x7F_00_00_00) >> 24;
-                $alpha = max($alpha, 47 + ($y * $alphaStep));
+                $alpha = max($alpha, 47 + intdiv(80 * $y, $reflectionHeight));
                 $rgba = imagecolorsforindex($image, $rgba);
                 $rgba = imagecolorallocatealpha($reflected, $rgba['red'], $rgba['green'], $rgba['blue'], $alpha);
                 imagesetpixel($reflected, $x, $srcHeight + $y - 1, $rgba);

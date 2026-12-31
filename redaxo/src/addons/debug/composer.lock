@@ -80,7 +80,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-09-14T15:34:49+00:00"
+            "time": "2025-09-14T15:34:49+00:00",
+            "published-time": "2025-09-14T15:35:06+00:00"
         }
     ],
     "packages-dev": [],
@@ -94,5 +95,5 @@
     "platform-overrides": {
         "php": "8.3.5"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

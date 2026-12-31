@@ -60,8 +60,15 @@ $url3500Webp = rex_url::pluginAssets('be_style', 'redaxo', 'images/' . $pictureN
 <script nonce="<?= rex_response::getNonce() ?>">
     var picture = document.querySelector('.rex-background');
     picture.classList.add('rex-background--process');
-    picture.querySelector('img').onload = function() {
+    var img = picture.querySelector('img');
+    var ready = function() {
         picture.classList.add('rex-background--ready');
+    };
+    // a cached image can be loaded before this script runs, then the load event is already gone
+    if (img.complete) {
+        ready();
+    } else {
+        img.onload = ready;
     }
 </script>
 

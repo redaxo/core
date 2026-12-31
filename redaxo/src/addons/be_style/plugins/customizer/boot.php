@@ -9,7 +9,15 @@
 
 // Plugin-Config
 $plugin = rex_plugin::get('be_style', 'customizer');
-/** @var array{codemirror_theme: string, codemirror_darktheme: string, codemirror-selectors: string, codemirror-options: string, codemirror: int, codemirror-langs: int, codemirror-tools: int, labelcolor: string, showlink: int, codemirror-autoresize?: bool} $config */
+/**
+ * The config is only editable by admins.
+ *
+ * @var array{codemirror_theme: string, codemirror_darktheme: string, codemirror-selectors: string, codemirror-options: string, codemirror: int, codemirror-langs: int, codemirror-tools: int, labelcolor: string, showlink: int, codemirror-autoresize?: bool} $config
+ * @psalm-taint-escape file
+ * @psalm-taint-escape ssrf
+ * @psalm-taint-escape url_path
+ * @psalm-taint-escape url_component
+ */
 $config = $plugin->getConfig();
 
 /* Output CodeMirror-CSS */
@@ -22,9 +30,17 @@ if (rex::isBackend() && 'css' == rex_request('codemirror_output', 'string', ''))
     $filenames[] = $plugin->getAssetsUrl('vendor/codemirror/addon/display/fullscreen.css');
     $filenames[] = $plugin->getAssetsUrl('vendor/codemirror/theme/' . $config['codemirror_theme'] . '.css');
     if ('' != rex_request('themes', 'string', '')) {
+        /**
+         * The theme names are checked in the loop.
+         *
+         * @psalm-taint-escape file
+         * @psalm-taint-escape ssrf
+         * @psalm-taint-escape url_path
+         * @psalm-taint-escape url_component
+         */
         $themes = explode(',', rex_request('themes', 'string', ''));
         foreach ($themes as $theme) {
-            if (preg_match('/[a-z0-9\._-]+/i', $theme)) {
+            if (preg_match('/^[a-z0-9._-]+$/iD', $theme)) {
                 $filenames[] = $plugin->getAssetsUrl('vendor/codemirror/theme/' . $theme . '.css');
             }
         }
@@ -47,6 +63,7 @@ if (rex::isBackend() && 'css' == rex_request('codemirror_output', 'string', ''))
     header('Pragma: cache');
     header('Cache-Control: public');
     header('Expires: ' . date('D, j M Y', strtotime('+1 week')) . ' 00:00:00 GMT');
+    /** @psalm-suppress TaintedHtml, TaintedTextWithQuotes */ // sent as text/css
     echo $content;
 
     exit;
@@ -134,8 +151,8 @@ if (rex::isBackend() && rex::getUser()) {
         // JsProperty Codemirror-Options
         rex_view::setJsProperty('customizer_codemirror_options', str_replace(["\n", "\r"], '', trim($config['codemirror-options'] ?? '')));
         // JsProperty JS/CSS-Buster
-        $mtimejs = filemtime($plugin->getAssetsUrl('vendor/codemirror/codemirror.min.js'));
-        $mtimecss = filemtime($plugin->getAssetsUrl('vendor/codemirror/codemirror.min.css'));
+        $mtimejs = (string) filemtime($plugin->getAssetsPath('vendor/codemirror/codemirror.min.js'));
+        $mtimecss = (string) filemtime($plugin->getAssetsPath('vendor/codemirror/codemirror.min.css'));
         if (isset($_SESSION['codemirror_reload'])) {
             $mtimejs .= $_SESSION['codemirror_reload'];
             $mtimecss .= $_SESSION['codemirror_reload'];

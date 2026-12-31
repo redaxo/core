@@ -147,10 +147,7 @@ class ArgvInput extends Input
         $name = substr($token, 2);
 
         if (false !== $pos = strpos($name, '=')) {
-            if ('' === $value = substr($name, $pos + 1)) {
-                array_unshift($this->parsed, $value);
-            }
-            $this->addLongOption(substr($name, 0, $pos), $value);
+            $this->addLongOption(substr($name, 0, $pos), substr($name, $pos + 1));
         } else {
             $this->addLongOption($name, null);
         }
@@ -241,7 +238,7 @@ class ArgvInput extends Input
             throw new RuntimeException(\sprintf('The "--%s" option does not accept a value.', $name));
         }
 
-        if (\in_array($value, ['', null], true) && $option->acceptValue() && $this->parsed) {
+        if (null === $value && $option->acceptValue() && $this->parsed) {
             // if option accepts an optional or mandatory argument
             // let's see if there is one provided
             $next = array_shift($this->parsed);
@@ -271,31 +268,42 @@ class ArgvInput extends Input
 
     public function getFirstArgument(): ?string
     {
-        $isOption = false;
-        foreach ($this->tokens as $i => $token) {
-            if ($token && '-' === $token[0]) {
-                if (str_contains($token, '=') || !isset($this->tokens[$i + 1])) {
-                    continue;
-                }
+        $position = $this->getFirstArgumentPosition();
 
-                // If it's a long option, consider that everything after "--" is the option name.
-                // Otherwise, use the last char (if it's a short option set, only the last one can take a value with space separator)
-                $name = '-' === $token[1] ? substr($token, 2) : substr($token, -1);
-                if (!isset($this->options[$name]) && !$this->definition->hasShortcut($name)) {
-                    // noop
-                } elseif ((isset($this->options[$name]) || isset($this->options[$name = $this->definition->shortcutToName($name)])) && $this->tokens[$i + 1] === $this->options[$name]) {
-                    $isOption = true;
-                }
+        return null === $position ? null : $this->tokens[$position];
+    }
 
+    private function getFirstArgumentPosition(): ?int
+    {
+        for ($i = 0; isset($this->tokens[$i]); ++$i) {
+            $token = $this->tokens[$i];
+            if ('--' === $token) {
+                return isset($this->tokens[$i + 1]) ? $i + 1 : null;
+            }
+            if ('-' === $token || !str_starts_with($token, '-')) {
+                return $i;
+            }
+
+            if (!isset($this->tokens[$i + 1]) || str_starts_with($this->tokens[$i + 1], '-') || str_contains($token, '=')) {
                 continue;
             }
 
-            if ($isOption) {
-                $isOption = false;
-                continue;
-            }
+            if (str_starts_with($token, '--')) {
+                $name = substr($token, 2);
+                if ($this->definition->hasOption($name) && $this->definition->getOption($name)->acceptValue()) {
+                    ++$i;
+                }
+            } else {
+                for ($j = 1; isset($token[$j]); ++$j) {
+                    if ($this->definition->hasShortcut($token[$j]) && $this->definition->getOptionForShortcut($token[$j])->acceptValue()) {
+                        if (!isset($token[$j + 1])) {
+                            ++$i;
+                        }
 
-            return $token;
+                        break;
+                    }
+                }
+            }
         }
 
         return null;
@@ -364,20 +372,9 @@ class ArgvInput extends Input
             return $this->tokens;
         }
 
-        $parameters = [];
-        $keep = false;
-        foreach ($this->tokens as $value) {
-            if (!$keep && $value === $this->getFirstArgument()) {
-                $keep = true;
+        $position = $this->getFirstArgumentPosition();
 
-                continue;
-            }
-            if ($keep) {
-                $parameters[] = $value;
-            }
-        }
-
-        return $parameters;
+        return null === $position ? [] : \array_slice($this->tokens, $position + 1);
     }
 
     /**
@@ -385,12 +382,12 @@ class ArgvInput extends Input
      */
     public function __toString(): string
     {
-        $tokens = array_map(function ($token) {
-            if (preg_match('{^(-[^=]+=)(.+)}', $token, $match)) {
+        $tokens = \array_map(function ($token) {
+            if (preg_match('{^(-[^=]+=)(.+)}s', $token, $match)) {
                 return $match[1].$this->escapeToken($match[2]);
             }
 
-            if ($token && '-' !== $token[0]) {
+            if ('' === $token || '-' !== $token[0]) {
                 return $this->escapeToken($token);
             }
 

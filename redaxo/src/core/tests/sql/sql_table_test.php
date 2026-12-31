@@ -270,9 +270,9 @@ final class rex_sql_table_test extends TestCase
         $sql = rex_sql::factory();
         if (rex_sql::MYSQL === $sql->getDbType() && 8 <= (int) $sql->getDbVersion()) {
             // In MySQL 8 the display width of integers is simulated by rex_sql_table to the max width.
-            self::assertEquals('int(11)', $table->getColumn('amount')?->getType());
+            self::assertSame('int(11)', $table->getColumn('amount')?->getType());
         } else {
-            self::assertEquals('int(5)', $table->getColumn('amount')?->getType());
+            self::assertSame('int(5)', $table->getColumn('amount')?->getType());
         }
     }
 
@@ -616,8 +616,8 @@ final class rex_sql_table_test extends TestCase
         self::assertTrue($table->hasColumn('name'));
         self::assertTrue($table->hasIndex('i_name'));
         self::assertSame('int(10) unsigned', $table->getColumn('id')?->getType());
-        self::assertEquals(['id', 'name'], $table->getPrimaryKey());
-        self::assertEquals(['name'], $table->getIndex('i_name')?->getColumns());
+        self::assertSame(['id', 'name'], $table->getPrimaryKey());
+        self::assertSame(['name'], $table->getIndex('i_name')?->getColumns());
     }
 
     public function testEnsure(): void

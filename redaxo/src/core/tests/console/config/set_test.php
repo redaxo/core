@@ -33,8 +33,8 @@ final class rex_command_config_set_test extends TestCase
         $config = rex_file::getConfig(rex_path::coreData('config.yml'));
         self::assertArrayHasKey('test', $config);
         self::assertIsBool($config['test']);
-        self::assertEquals($expectedValue, $config['test']);
-        self::assertEquals(0, $commandTester->getStatusCode());
+        self::assertSame($expectedValue, $config['test']);
+        self::assertSame(0, $commandTester->getStatusCode());
     }
 
     /** @return list<array{bool, string}> */

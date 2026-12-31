@@ -50,6 +50,7 @@ class rex_api_install_core_update extends rex_api_function
         $updateAddons = [];
         $updateAddonsConfig = [];
         try {
+            /** @psalm-suppress TaintedTimingComparison */ // the checksum is not a secret
             if ($version['checksum'] != md5_file($archivefile)) {
                 throw new rex_functional_exception($installAddon->i18n('warning_zip_wrong_checksum'));
             }
@@ -116,7 +117,7 @@ class rex_api_install_core_update extends rex_api_function
                     } catch (rex_functional_exception $e) {
                         throw new rex_functional_exception($addonkey . ': ' . $e->getMessage(), $e);
                     } catch (rex_sql_exception $e) {
-                        throw new rex_functional_exception($addonkey . ': SQL error: ' . $e->getMessage(), $e);
+                        throw new rex_functional_exception($addonkey . ': SQL error: ' . rex_escape($e->getMessage()), $e);
                     }
                 }
 
@@ -168,7 +169,7 @@ class rex_api_install_core_update extends rex_api_function
             if (!@rename($pathCore, $pathOld)) {
                 $message = $pathCore . ' could not be moved to ' . $pathOld;
                 $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-                throw new rex_functional_exception($message);
+                throw new rex_functional_exception(rex_escape($message));
             }
             // move new core to main core path
             if (@rename($temppath . 'core', $pathCore)) {
@@ -180,7 +181,7 @@ class rex_api_install_core_update extends rex_api_function
 
                 $message = $temppath . 'core could not be moved to ' . $pathCore;
                 $message .= ($error = error_get_last()) ? ': ' . $error['message'] : '.';
-                throw new rex_functional_exception($message);
+                throw new rex_functional_exception(rex_escape($message));
             }
 
             if (is_dir(rex_path::core('assets'))) {
@@ -202,7 +203,7 @@ class rex_api_install_core_update extends rex_api_function
         } catch (rex_functional_exception $e) {
             $message = $e->getMessage();
         } catch (rex_sql_exception $e) {
-            $message = 'SQL error: ' . $e->getMessage();
+            $message = 'SQL error: ' . nl2br(rex_escape($e->getMessage()));
         } finally {
             rex_file::delete($archivefile);
         }
@@ -327,6 +328,11 @@ class rex_api_install_core_update extends rex_api_function
         }
     }
 
+    /**
+     * @template T of rex_package
+     * @param T $package
+     * @param rex_package_manager<T> $manager
+     */
     private function messageFromPackage(rex_package $package, rex_package_manager $manager): string
     {
         return rex_i18n::msg('install_warning_message_from_' . $package->getType(), $package->getPackageId()) . ' ' . $manager->getMessage();

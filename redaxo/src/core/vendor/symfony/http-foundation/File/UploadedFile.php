@@ -194,7 +194,7 @@ class UploadedFile extends File
                 restore_error_handler();
             }
             if (!$moved) {
-                throw new FileException(\sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error)));
+                throw new FileException(\sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error ?? 'unknown error')));
             }
 
             @chmod($target, 0o666 & ~umask());
@@ -240,7 +240,8 @@ class UploadedFile extends File
         $sizePostMax = self::parseFilesize(\ini_get('post_max_size'));
         $sizeUploadMax = self::parseFilesize(\ini_get('upload_max_filesize'));
 
-        return min($sizePostMax ?: \PHP_INT_MAX, $sizeUploadMax ?: \PHP_INT_MAX);
+        // PHP does not limit the size when a setting is 0 or negative, e.g. "-1"
+        return min($sizePostMax > 0 ? $sizePostMax : \PHP_INT_MAX, $sizeUploadMax > 0 ? $sizeUploadMax : \PHP_INT_MAX);
     }
 
     private static function parseFilesize(string $size): int|float

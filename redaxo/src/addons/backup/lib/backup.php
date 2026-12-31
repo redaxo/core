@@ -111,7 +111,7 @@ class rex_backup
 
         // Prefix prüfen
         // ## Prefix xxx_
-        if (preg_match('/^## Prefix ([a-zA-Z0-9\_]*)/', $conts, $matches) && isset($matches[1])) {
+        if (preg_match('/^## Prefix ([a-zA-Z0-9\_]*)/', $conts, $matches)) {
             // prefix entfernen
             $prefix = $matches[1];
             $conts = trim(str_replace('## Prefix ' . $prefix, '', $conts));
@@ -122,7 +122,7 @@ class rex_backup
 
         // Charset prüfen
         // ## charset xxx_
-        if (preg_match('/^## charset ([a-zA-Z0-9\_\-]*)/', $conts, $matches) && isset($matches[1])) {
+        if (preg_match('/^## charset ([a-zA-Z0-9\_\-]*)/', $conts, $matches)) {
             // charset entfernen
             $charset = $matches[1];
             $conts = trim(str_replace('## charset ' . $charset, '', $conts));

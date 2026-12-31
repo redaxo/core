@@ -258,7 +258,9 @@ final class rex_media_service
         $sql = rex_sql::factory();
         $sql->setQuery('DELETE FROM ' . rex::getTable('media') . ' WHERE filename = ? LIMIT 1', [$filename]);
 
-        rex_file::delete(rex_path::media($filename));
+        /** @psalm-taint-escape file */ // the medium exists
+        $path = rex_path::media($filename);
+        rex_file::delete($path);
         rex_media_cache::delete($filename);
 
         rex_extension::registerPoint(new rex_extension_point('MEDIA_DELETED', '', [
@@ -330,15 +332,15 @@ final class rex_media_service
         $query = 'SELECT m.filename FROM ' . implode(',', $tables) . ' ' . $where;
 
         $orderbys = [];
-        foreach ($orderBy as $index => $orderByItem) {
+        foreach ($orderBy as $orderByItem) {
             if (!is_array($orderByItem)) {
                 continue;
             }
             if (!in_array($orderByItem[0], self::ORDER_BY, true)) {
                 continue;
             }
-            $orderbys[] = ':orderby_' . $index . ' ' . ('ASC' == $orderByItem[1] ? 'ASC' : 'DESC');
-            $queryParams['orderby_' . $index] = 'm.' . $orderByItem[0];
+            // column names can't be bound as parameters; they come from the allow list self::ORDER_BY
+            $orderbys[] = 'm.' . $orderByItem[0] . ' ' . ('ASC' == $orderByItem[1] ? 'ASC' : 'DESC');
         }
 
         if (0 == count($orderbys)) {
@@ -430,11 +432,15 @@ final class rex_media_service
             return null;
         }
 
+        // https://github.com/darylldoyle/svg-sanitizer/pull/132
+        $errorReporting = error_reporting(error_reporting() & ~E_DEPRECATED);
         try {
             $content = (new Sanitizer())->sanitize(rex_type::notNull(rex_file::get($path)));
         } catch (ValueError) {
             // svg-sanitize 1.1.0 throws instead of returning `false` for some malformed input
             $content = false;
+        } finally {
+            error_reporting($errorReporting);
         }
 
         if (false === $content) {
