@@ -13,6 +13,7 @@ use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
+use Redaxo\Core\Security\UserSession;
 use Redaxo\Core\Translation\I18n;
 
 /**
@@ -63,6 +64,9 @@ final class UserRemoveAuthMethod extends ApiFunction
         $login = BackendLogin::requireCurrent();
         if ($userId === Core::requireUser()->id && !$login->getImpersonator()) {
             $login->changedPassword(null);
+        } else {
+            // like a password change on the users page: the user has to log in again
+            UserSession::getInstance()->removeSessionsExceptCurrent($userId);
         }
 
         Extension::dispatch(new UserUpdated(User::require($userId), $previous));
