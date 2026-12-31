@@ -45,9 +45,11 @@ jobs:
                     ref: ${{ github.head_ref }}
                     token: ${{ secrets.BOT_TOKEN }}
                     fetch-depth: 3 # for the screenshot commit limit
-            -   name: Checkout fork
+            -   name: Checkout read-only
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: env.writable == 0
+                with:
+                    ref: ${{ github.event.pull_request.head.sha }}
             -   name: Checkout on chat command
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
                 if: github.event_name == 'repository_dispatch'
@@ -166,6 +168,13 @@ jobs:
                     commit_user_email: rex-bot@users.noreply.github.com
                     file_pattern: .tools/visual-tests/screenshots/
                     branch: ${{ github.head_ref }} # repo dispatch needs the target branch
+
+            -   name: Offer commit
+                if: failure() && env.writable == 0 && github.event_name == 'pull_request'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: visual-tests
+                    paths: .tools/visual-tests/screenshots/
 
             -   name: Disable auto-merge
                 if: failure() && env.writable == 1 && (github.event.pull_request.number || github.event.client_payload.pull_request.number)
