@@ -40,23 +40,9 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1 && github.event_name != 'repository_dispatch'
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-                    fetch-depth: 3 # for the screenshot commit limit
-            -   name: Checkout read-only
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
-                with:
-                    ref: ${{ github.event.pull_request.head.sha }}
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
-                with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
-                    ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
                     fetch-depth: 3 # for the screenshot commit limit
 
             # Started without waiting, it comes up while the dependencies install
@@ -95,17 +81,9 @@ jobs:
                     coverage: none # disable xdebug, pcov
                     tools: cs2pr
 
-            -   name: Wait for MySQL
+            -   name: Setup REDAXO
                 if: env.warm_cache_only == 0
-                run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
-
-            -   name: Init database
-                if: env.warm_cache_only == 0
-                run: |
-                    mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
-                    php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
-                    php redaxo/bin/console config:set --type boolean debug.enabled true -v
-                    php redaxo/bin/console config:set --type boolean debug.throw_always_exception true -v
+                uses: ./.github/actions/setup-redaxo
 
             -   name: Import mock data
                 if: env.warm_cache_only == 0

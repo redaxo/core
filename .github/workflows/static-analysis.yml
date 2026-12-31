@@ -41,22 +41,9 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1 && github.event_name != 'repository_dispatch'
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout read-only
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
-                with:
-                    ref: ${{ github.event.pull_request.head.sha }}
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
-                with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
-                    ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -120,14 +107,9 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name != 'repository_dispatch'
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
                 with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
                     ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    token: ${{ github.event_name == 'repository_dispatch' && secrets.BOT_TOKEN || github.token }}
 
             # Started without waiting, it comes up while the dependencies install
             -   name: Start MySQL
@@ -143,15 +125,8 @@ jobs:
             -   name: Composer install
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
-            -   name: Wait for MySQL
-                run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
-
             -   name: Setup REDAXO
-                run: |
-                    mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo5;'
-                    php redaxo/bin/console setup:run -n --lang=de_de --db-host=127.0.0.1 --db-name=redaxo5 --db-password=root --db-createdb=no --db-setup=normal --admin-username=admin --admin-password=adminpassword --error-email=test@redaxo.invalid --ansi -v
-                    php redaxo/bin/console config:set --type boolean debug.enabled true -v
-                    php redaxo/bin/console config:set --type boolean debug.throw_always_exception true -v
+                uses: ./.github/actions/setup-redaxo
 
             -   name: Run phpstan analysis
                 if: github.event_name != 'repository_dispatch'
