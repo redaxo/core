@@ -125,6 +125,48 @@ final class rex_article_slice_history_test extends TestCase
         self::assertSame($this->articleId, $events[0]->getArticle()->getId());
     }
 
+    public function testRestoreSnapshotToWorkingVersion(): void
+    {
+        $live = $this->addSlice();
+        $this->addSlice(revision: 1);
+        $this->addSlice(2, revision: 1);
+
+        rex_article_slice_history::makeSnapshot($this->articleId, 1, 'slice_update');
+        $snapshot = rex_type::array(rex_article_slice_history::getSnapshots($this->articleId, 1)[0]);
+        $historyDate = rex_type::string($snapshot['history_date']);
+
+        $extensions = new ReflectionProperty(rex_extension::class, 'extensions');
+        $registered = rex_type::array($extensions->getValue());
+
+        $events = 0;
+        rex_extension::register(
+            rex_extension_point_art_content_updated::NAME,
+            static function () use (&$events): void {
+                ++$events;
+            },
+        );
+
+        try {
+            self::assertTrue(rex_article_slice_history::restoreSnapshot($historyDate, $this->articleId, 1, 1));
+        } finally {
+            $extensions->setValue(null, $registered);
+        }
+
+        $rows = rex_sql::factory()->getArray(
+            'SELECT id, revision FROM ' . rex::getTable('article_slice') . ' WHERE article_id = ? ORDER BY revision',
+            [$this->articleId],
+        );
+        self::assertSame([0, 1], array_map(static fn (array $row): int => (int) $row['revision'], $rows));
+        self::assertSame($live, (int) $rows[0]['id']);
+
+        self::assertSame(0, $events);
+        $history = rex_sql::factory()->getArray(
+            'SELECT id FROM ' . rex_article_slice_history::getTable() . ' WHERE article_id = ?',
+            [$this->articleId],
+        );
+        self::assertCount(1, $history);
+    }
+
     public function testRestoreSnapshotOfMissingArticle(): void
     {
         $sliceId = $this->addSlice();
@@ -145,7 +187,7 @@ final class rex_article_slice_history_test extends TestCase
         self::assertSame([$sliceId], array_map(static fn (array $row): int => (int) $row['id'], $rows));
     }
 
-    private function addSlice(int $priority = 1, int $status = 1): int
+    private function addSlice(int $priority = 1, int $status = 1, int $revision = 0): int
     {
         return (int) rex_sql::factory()
             ->setTable(rex::getTable('article_slice'))
@@ -156,7 +198,7 @@ final class rex_article_slice_history_test extends TestCase
                 'module_id' => 1,
                 'priority' => $priority,
                 'status' => $status,
-                'revision' => 0,
+                'revision' => $revision,
             ])
             ->addGlobalCreateFields()
             ->addGlobalUpdateFields()

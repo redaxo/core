@@ -12,7 +12,6 @@ structure_history_info_content = <p>Un plug-in de la historia con la que puede r
 
 perm_options_history[read] = Ver historial del artículo
 perm_options_history[article_rollback] = Restaurar instantáneas anteriores del artículo (Historia)
-perm_options_history[article_draft_rollback] = Restaurar instantáneas anteriores del artículo en versión de trabajo (Historia)
 
 structure_history_button_delete_history = Borrar por completo la historia
 structure_history_deleted = La historia ha sido completamente borrada.

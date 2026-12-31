@@ -12,7 +12,6 @@ structure_history_info_content = <p>Плагин History PlugIn записыва
 
 perm_options_history[read] = Просмотр истории статьи
 perm_options_history[article_rollback] = Восстановить предыдущие снэпшоты статьи (История)
-perm_options_history[article_draft_rollback] = Восстановить предыдущие снэпшоты статьи в рабочую версию (История)
 
 structure_history_button_delete_history = Удаление всех снэпшотов из истории
 structure_history_deleted = Все снэпшоты были удалены

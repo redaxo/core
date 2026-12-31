@@ -12,7 +12,6 @@ structure_history_info_content = <p> O PlugIn história grava todas as alteraç�
 
 perm_options_history[read] = Ver histórico do artigo
 perm_options_history[article_rollback] = Restaurar snapshots anteriores do artigo (história)
-perm_options_history[article_draft_rollback] = Restaurar snapshots anteriores do artigo para versão de rascunho (história)
 
 structure_history_button_delete_history = Deletar todos os snapshots do História
 structure_history_deleted = Todos os snapshots foram deletados

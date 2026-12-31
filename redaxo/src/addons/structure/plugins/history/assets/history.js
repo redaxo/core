@@ -305,16 +305,7 @@
          * on submit button toggle
          */
         onSubmit: function () {
-            var that = this;
-            var historyDate = that.dates.getCurrent().historyDate;
-            debug.log('submit: ' + historyDate);
-            $.when(this.snapVersion(historyDate).then(function () {
-                that.remove();
-
-                // reload redaxo page
-                var url = 'index.php?page=content/edit&article_id=' + that.articleId + '&clang_id=' + that.clangId + '&ctype=' + that.ctypeId;
-                $.pjax({url: url, container: '#rex-js-page-main-content', fragment: '#rex-js-page-main-content'})
-            }));
+            this.restore(0);
         },
 
         /**
@@ -334,12 +325,23 @@
                 $.pjax({url: url, container: '#rex-js-page-main-content', fragment: '#rex-js-page-main-content'});
                 return;
             }
-            debug.log('submit draft: ' + historyDate);
-            $.when(this.snapDraftVersion(historyDate).then(function () {
+            this.restore(1);
+        },
+
+        /**
+         * restore the selected version and reload the page
+         *
+         * @param targetRevision 0: live version, 1: working version
+         */
+        restore: function (targetRevision) {
+            var that = this;
+            var historyDate = that.dates.getCurrent().historyDate;
+            debug.log('restore: ' + historyDate + ' to revision ' + targetRevision);
+            $.when(this.snapVersion(historyDate, targetRevision).then(function () {
                 that.remove();
 
                 // reload redaxo page
-                var url = 'index.php?page=content/edit&article_id=' + that.articleId + '&clang_id=' + that.clangId + '&ctype=' + that.ctypeId;
+                var url = 'index.php?page=content/edit&article_id=' + that.articleId + '&clang=' + that.clangId + '&ctype=' + that.ctypeId;
                 $.pjax({url: url, container: '#rex-js-page-main-content', fragment: '#rex-js-page-main-content'})
             }));
         },
@@ -466,10 +468,11 @@
          * snap history to new version
          *
          * @param date
+         * @param targetRevision
          * @returns {*}
          */
-        snapVersion: function (date) {
-            var url = 'index.php?rex_history_function=snap&history_article_id=' + this.articleId + '&history_clang_id=' + this.clangId + '&history_date=' + date + '&_csrf_token=' + encodeURIComponent(history_csrf_token);
+        snapVersion: function (date, targetRevision) {
+            var url = 'index.php?rex_history_function=snap&history_article_id=' + this.articleId + '&history_clang_id=' + this.clangId + '&history_date=' + date + '&history_target_revision=' + targetRevision + '&_csrf_token=' + encodeURIComponent(history_csrf_token);
             debug.info('snap version: ' + url);
             return $.ajax({
                 url: url,
@@ -478,25 +481,6 @@
                 debug.info('snap success');
             }).fail(function (jqXHR, textStatus) {
                 debug.error('snap failure: ' + textStatus);
-            });
-        },
-
-        /**
-         * snap history to draft version
-         *
-         * @param date
-         * @returns {*}
-         */
-        snapDraftVersion: function (date) {
-            var url = 'index.php?rex_history_function=snap_draft&history_article_id=' + this.articleId + '&history_clang_id=' + this.clangId + '&history_date=' + date + '&_csrf_token=' + encodeURIComponent(history_csrf_token);
-            debug.info('snap draft version: ' + url);
-            return $.ajax({
-                url: url,
-                context: document.body
-            }).done(function () {
-                debug.info('snap draft success');
-            }).fail(function (jqXHR, textStatus) {
-                debug.error('snap draft failure: ' + textStatus);
             });
         }
     };

@@ -12,7 +12,6 @@ structure_history_info_content = <p>Ein History PlugIn mit welchem man Änderung
 
 perm_options_history[read] = Artikel-Historie anzeigen
 perm_options_history[article_rollback] = Frühere Artikel-Snapshots wiederherstellen (Historie)
-perm_options_history[article_draft_rollback] = Frühere Artikel-Snapshots in Arbeitsversion wiederherstellen (Historie)
 
 structure_history_button_delete_history = Historie komplett löschen
 structure_history_deleted = Historie wurde komplett gelöscht.

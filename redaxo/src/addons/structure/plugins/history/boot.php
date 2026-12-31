@@ -12,9 +12,6 @@ $historyDate = rex_request('rex_history_date', 'string');
 
 rex_perm::register('history[read]', null, rex_perm::OPTIONS);
 rex_perm::register('history[article_rollback]', null, rex_perm::OPTIONS);
-if (rex_plugin::get('structure', 'version')->isAvailable()) {
-    rex_perm::register('history[article_draft_rollback]', null, rex_perm::OPTIONS);
-}
 
 if ('' != $historyDate) {
     $historySession = rex_request('rex_history_session', 'string');
@@ -112,17 +109,22 @@ if (rex::isBackend() && rex::getUser()?->hasPerm('history[read]')) {
     $historyFunction = rex_request('rex_history_function', 'string');
     $articleId = rex_request('history_article_id', 'int');
     $clangId = rex_request('history_clang_id', 'int');
+    $targetRevision = rex_request('history_target_revision', 'int', 0);
 
-    if (in_array($historyFunction, ['snap', 'snap_draft', 'layer'], true)) {
+    $user = rex::requireUser();
+    $versionAvailable = rex_plugin::get('structure', 'version')->isAvailable();
+    $canRestore = static fn (int $revision): bool => $user->hasPerm('history[article_rollback]')
+        && (0 === $revision || 1 === $revision && $versionAvailable)
+        && rex_content_service::hasRevisionPerm($user, $revision);
+
+    if (in_array($historyFunction, ['snap', 'layer'], true)) {
         $historyArticle = rex_article::get($articleId, $clangId);
-        $user = rex::requireUser();
 
         if (
             !$historyArticle instanceof rex_article
             || !$user->getComplexPerm('clang')->hasPerm($clangId)
             || !$user->getComplexPerm('structure')->hasCategoryPerm($historyArticle->getCategoryId())
-            // restoring a snapshot replaces the live revision
-            || 'snap' === $historyFunction && !rex_content_service::hasRevisionPerm($user, 0)
+            || 'snap' === $historyFunction && !$canRestore($targetRevision)
         ) {
             rex_response::setStatus(rex_response::HTTP_FORBIDDEN);
             rex_response::sendContent(rex_i18n::msg('no_rights_to_this_function'), 'text/plain');
@@ -138,27 +140,12 @@ if (rex::isBackend() && rex::getUser()?->hasPerm('history[read]')) {
                 exit;
             }
 
-            if (!rex::requireUser()->hasPerm('history[article_rollback]')) {
-                throw new rex_http_exception(new rex_exception('no permission for article rollback'), rex_response::HTTP_FORBIDDEN);
-            }
-
             $historyDate = rex_request('history_date', 'string');
-            rex_article_slice_history::restoreSnapshot($historyDate, $articleId, $clangId);
+            $restored = rex_article_slice_history::restoreSnapshot($historyDate, $articleId, $clangId, $targetRevision);
 
-            // no break
-        case 'snap_draft':
-            if ('snap_draft' === $historyFunction) {
-                if (!rex_csrf_token::factory('structure_history')->isValid()) {
-                    rex_response::setStatus(rex_response::HTTP_FORBIDDEN);
-                    rex_response::sendContent(rex_i18n::msg('csrf_token_invalid'), 'text/plain');
-                    exit;
-                }
-
-                if (!rex::requireUser()->hasPerm('history[article_draft_rollback]')) {
-                    throw new rex_http_exception(new rex_exception('no permission for draft rollback'), rex_response::HTTP_FORBIDDEN);
-                }
-                $historyDate = rex_request('history_date', 'string');
-                rex_article_slice_history::restoreDraftSnapshot($historyDate, $articleId, $clangId);
+            if ($restored && $versionAvailable) {
+                // show the restored revision after the reload of the content page
+                rex_article_revision::setSessionArticleRevision($articleId, 1 === $targetRevision ? rex_article_revision::WORK : rex_article_revision::LIVE);
             }
 
             // no break
@@ -166,7 +153,6 @@ if (rex::isBackend() && rex::getUser()?->hasPerm('history[read]')) {
             $versions = rex_article_slice_history::getSnapshots($articleId, $clangId);
 
             $select1 = [];
-            $versionAvailable = rex_plugin::get('structure', 'version')->isAvailable();
             $currentVersionLabel = $versionAvailable ? $plugin->i18n('current_live_version') : $plugin->i18n('current_version');
             $select1[] = '<option value="0" selected="selected" data-revision="0">' . $currentVersionLabel . '</option>';
             if ($versionAvailable) {
@@ -195,8 +181,8 @@ if (rex::isBackend() && rex::getUser()?->hasPerm('history[read]')) {
             $fragment->setVar('content1iframe', $content1iframe, false);
             $fragment->setVar('content2select', $content2select, false);
             $fragment->setVar('content2iframe', $content2iframe, false);
-            $fragment->setVar('allow_rollback', rex::requireUser()->hasPerm('history[article_rollback]'));
-            $fragment->setVar('allow_draft_rollback', $versionAvailable && rex::requireUser()->hasPerm('history[article_draft_rollback]'));
+            $fragment->setVar('allow_rollback', $canRestore(0));
+            $fragment->setVar('allow_draft_rollback', $canRestore(1));
             $fragment->setVar('version_available', $versionAvailable);
 
             echo $fragment->parse('history/layer.php');

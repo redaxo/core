@@ -88,10 +88,11 @@ class rex_article_slice_history
      * @param string $historyDate
      * @param int $articleId
      * @param int $clangId
+     * @param int $targetRevision Revision to be replaced by the snapshot (0: live version, 1: working version)
      *
      * @return bool
      */
-    public static function restoreSnapshot($historyDate, $articleId, $clangId)
+    public static function restoreSnapshot($historyDate, $articleId, $clangId, int $targetRevision = 0)
     {
         self::checkTables();
 
@@ -107,12 +108,15 @@ class rex_article_slice_history
             return false;
         }
 
-        self::makeSnapshot($articleId, $clangId, 'version set ' . $historyDate);
+        // the history contains the live version only
+        if (0 === $targetRevision) {
+            self::makeSnapshot($articleId, $clangId, 'version set ' . $historyDate);
+        }
 
         $articleSlicesTable = rex_sql_table::get(rex::getTable('article_slice'));
 
         $sql = rex_sql::factory();
-        $sql->setQuery('delete from ' . $sql->escapeIdentifier(rex::getTable('article_slice')) . ' where article_id=? and clang_id=? and revision=?', [$articleId, $clangId, 0]);
+        $sql->setQuery('delete from ' . $sql->escapeIdentifier(rex::getTable('article_slice')) . ' where article_id=? and clang_id=? and revision=?', [$articleId, $clangId, $targetRevision]);
 
         $slices = rex_sql::factory();
         $slices = $slices->getArray('select * from ' . $slices->escapeIdentifier(self::getTable()) . ' where article_id=? and clang_id=? and revision=? and history_date=?', [$articleId, $clangId, 0, $historyDate]);
@@ -128,59 +132,16 @@ class rex_article_slice_history
                     $sql->setValue($columnName, $slice[$columnName]);
                 }
             }
+            $sql->setValue('revision', $targetRevision);
 
             $sql->insert();
         }
         rex_article_cache::delete($articleId, $clangId);
 
-        rex_extension::registerPoint(new rex_extension_point_art_content_updated($article, 'snapshot_restored'));
-
-        return true;
-    }
-
-    /**
-     * Restore a snapshot from history into the draft revision (revision=1) if the 'version' addon is enabled.
-     *
-     * @param string $historyDate
-     * @param int $articleId
-     * @param int $clangId
-     *
-     * @return bool
-     */
-    public static function restoreDraftSnapshot($historyDate, $articleId, $clangId)
-    {
-        self::checkTables();
-
-        $sql = rex_sql::factory();
-        $slices = $sql->getArray('select id from ' . $sql->escapeIdentifier(self::getTable()) . ' where article_id=? and clang_id=? and revision=? and history_date=?', [$articleId, $clangId, 0, $historyDate]);
-
-        if (0 == count($slices)) {
-            return false;
+        if (0 === $targetRevision) {
+            rex_extension::registerPoint(new rex_extension_point_art_content_updated($article, 'snapshot_restored'));
         }
 
-        $articleSlicesTable = rex_sql_table::get(rex::getTable('article_slice'));
-
-        $sql = rex_sql::factory();
-        $sql->setQuery('delete from ' . $sql->escapeIdentifier(rex::getTable('article_slice')) . ' where article_id=? and clang_id=? and revision=?', [$articleId, $clangId, 1]);
-
-        $slices = rex_sql::factory();
-        $slices = $slices->getArray('select * from ' . $slices->escapeIdentifier(self::getTable()) . ' where article_id=? and clang_id=? and revision=? and history_date=?', [$articleId, $clangId, 0, $historyDate]);
-
-        foreach ($slices as $slice) {
-            $sql = rex_sql::factory();
-            $sql->setTable(rex::getTable('article_slice'));
-
-            $ignoreFields = ['id', 'slice_id', 'history_date', 'history_type', 'history_user'];
-            foreach ($articleSlicesTable->getColumns() as $column) {
-                $columnName = $column->getName();
-                if (!in_array($columnName, $ignoreFields)) {
-                    $sql->setValue($columnName, 'revision' === $columnName ? 1 : $slice[$columnName]);
-                }
-            }
-
-            $sql->insert();
-        }
-        rex_article_cache::delete($articleId, $clangId);
         return true;
     }
 
