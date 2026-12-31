@@ -9,9 +9,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const PHP_FILES = /^(.+\.php|\.tools\/bin\/[\w-]+)$/;
+const PHP_FILES = /^(.+\.php|(\.tools|project)\/bin\/[\w-]+)$/;
 
-// The ids are used by the offer-commit action
+// The ids are used by the offer-commit action.
+// Always the script of the default branch is used, so it has to contain the checks of all maintained branches.
 const COMMITS = [
     {
         id: 'rector',
@@ -26,10 +27,11 @@ const COMMITS = [
         paths: PHP_FILES,
     },
     {
-        id: 'styles',
-        workflow: '.github/workflows/styles-compile.yml',
-        message: 'chore: compile be_style assets',
-        paths: /^redaxo\/src\/addons\/be_style\/.+\.css$/,
+        id: 'assets',
+        workflow: '.github/workflows/build-assets.yml',
+        message: 'chore: rebuild assets',
+        // 5.x: redaxo/src/addons/be_style, 6.x: assets
+        paths: /^(redaxo\/src\/addons\/be_style\/.+\.css|assets\/(?!(css|js)\/src\/).+)$/,
     },
     {
         id: 'psalm-baseline',
