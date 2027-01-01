@@ -29,6 +29,7 @@ slice_deleted_error = Error. Slice not deleted.
 slice_saved_error = Error. Slice not saved.
 content_contentcopy = Content copied.
 content_errorcopy = You cannot copy article content to the same language.
+content_copy_missing_module_perms = The content cannot be copied because of missing permissions for the following modules: {0}
 content_contentoflang = from language
 content_to = to language
 content_overwrite = Overwrite existing content
