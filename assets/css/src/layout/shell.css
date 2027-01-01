@@ -46,7 +46,7 @@
         --rex-topbar-text-muted: color-mix(in srgb, var(--rex-topbar-text) 90%, var(--rex-topbar-bg));
         --rex-color-focus: var(--rex-topbar-text);
 
-        position: absolute;
+        position: fixed;
         inset: 0 0 auto;
         z-index: 1030;
         display: flex;
@@ -81,10 +81,6 @@
             min-height: var(--rex-topbar-height-mobile);
         }
 
-        &[data-variant="fixed"] {
-            position: fixed;
-        }
-
         &[data-instance-color] {
             border-bottom: 5px solid var(--rex-instance-color);
         }
@@ -96,13 +92,6 @@
 
         &[data-concealed] {
             transform: translateY(-100%);
-        }
-
-        &[data-variant="popup"] {
-            z-index: auto;
-            justify-content: flex-start;
-            min-height: var(--rex-topbar-height-mobile);
-            padding-right: 15px;
         }
 
         #rex-page-login & {
@@ -125,10 +114,6 @@
             @media (max-width: 991px) {
                 height: 22px;
             }
-        }
-
-        &[data-variant="popup"] .rex-redaxo-logo {
-            height: 22px;
         }
     }
 
@@ -213,10 +198,6 @@
             opacity: 1;
             transform: translateY(0);
             transition: opacity calc(var(--rex-duration) * 2) var(--rex-ease-in-out) calc(var(--rex-duration) * 2), transform 0ms linear 0ms;
-
-            .rex-topbar[data-variant="popup"] & {
-                margin-inline: 0;
-            }
 
             .rex-sidebar-open & {
                 opacity: 0;
@@ -528,10 +509,6 @@
             padding-top: var(--rex-topbar-height-mobile);
             padding-bottom: 0;
         }
-
-        .rex-is-popup & {
-            padding-top: var(--rex-topbar-height-mobile);
-        }
     }
 
     .rex-main-inner {
@@ -545,10 +522,6 @@
 
         @media (min-width: 1200px) {
             padding-inline: var(--rex-gutter);
-        }
-
-        .rex-is-popup & {
-            padding-inline: 15px;
         }
 
         /* space above the footer, whatever the page ends with: the margin collapses with the one of the last element */
@@ -581,10 +554,6 @@
 
         @media (min-width: 1200px) {
             padding-inline: var(--rex-gutter);
-        }
-
-        .rex-is-popup & {
-            display: none;
         }
 
         a {

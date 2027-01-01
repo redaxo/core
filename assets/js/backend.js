@@ -591,7 +591,7 @@ var topbar = {
   previous: 0,
   lastToggle: null,
   update() {
-    const bar = document.querySelector('.rex-topbar[data-variant="fixed"]');
+    const bar = document.querySelector(".rex-topbar");
     if (!bar) {
       return;
     }
@@ -611,7 +611,7 @@ var topbar = {
     this.previous = current3;
   },
   reset() {
-    const bar = document.querySelector('.rex-topbar[data-variant="fixed"]');
+    const bar = document.querySelector(".rex-topbar");
     if (bar) {
       delete bar.dataset.concealed;
     }

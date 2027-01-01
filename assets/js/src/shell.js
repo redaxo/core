@@ -26,7 +26,7 @@ const topbar = {
     lastToggle: null,
 
     update() {
-        const bar = document.querySelector('.rex-topbar[data-variant="fixed"]');
+        const bar = document.querySelector('.rex-topbar');
         if (!bar) {
             return;
         }
@@ -48,7 +48,7 @@ const topbar = {
     },
 
     reset() {
-        const bar = document.querySelector('.rex-topbar[data-variant="fixed"]');
+        const bar = document.querySelector('.rex-topbar');
         if (bar) {
             delete bar.dataset.concealed;
         }

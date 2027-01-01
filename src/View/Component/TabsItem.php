@@ -76,7 +76,7 @@ final readonly class TabsItem
 
         $itemAttributes = self::attributes($itemAttr);
         $itemAttributes['class'] = [...self::classes($item['itemClasses'] ?? []), ...self::classes(is_array($itemAttr) ? $itemAttr['class'] ?? [] : [])];
-        // empty link attributes stay, e.g. the valueless `data-rex-overlay` of popup pages
+        // empty link attributes stay, e.g. the valueless `data-rex-overlay` of links opening an overlay
         $linkAttributes = self::attributes($item['linkAttr'] ?? [], true);
         $linkAttributes['class'] = self::classes($item['linkClasses'] ?? []);
 
