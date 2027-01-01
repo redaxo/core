@@ -104,7 +104,12 @@ class rex_sql_schema_dumper
             $parameters[] = match ($type) {
                 rex_sql_index::UNIQUE => 'rex_sql_index::UNIQUE',
                 rex_sql_index::FULLTEXT => 'rex_sql_index::FULLTEXT',
+                rex_sql_index::VECTOR => 'rex_sql_index::VECTOR',
             };
+        }
+
+        if ($options = $index->getOptions()) {
+            $parameters[] = $this->map($options);
         }
 
         return 'new rex_sql_index(' . implode(', ', $parameters) . ')';
