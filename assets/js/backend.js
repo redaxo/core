@@ -1799,7 +1799,7 @@ document.addEventListener("change", (event) => {
   }
 });
 
-// ../../../redaxo_instances/redaxo6/project/node_modules/@github/clipboard-copy-element/dist/clipboard.js
+// node_modules/@github/clipboard-copy-element/dist/clipboard.js
 function createNode(text) {
   const node = document.createElement("pre");
   node.style.width = "1px";
@@ -1844,7 +1844,7 @@ function copyText(text) {
   return Promise.resolve();
 }
 
-// ../../../redaxo_instances/redaxo6/project/node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element.js
+// node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element.js
 async function copy(button) {
   const id = button.getAttribute("for");
   const text = button.getAttribute("value");
@@ -1927,7 +1927,7 @@ var ClipboardCopyElement = class extends HTMLElement {
   }
 };
 
-// ../../../redaxo_instances/redaxo6/project/node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element-define.js
+// node_modules/@github/clipboard-copy-element/dist/clipboard-copy-element-define.js
 var root = typeof globalThis !== "undefined" ? globalThis : window;
 try {
   root.ClipboardCopyElement = ClipboardCopyElement.define();
