@@ -20,9 +20,12 @@
 # VSCode setting
 .vscode
 
-# Claude Code (only the project memory pointer is tracked)
+# Claude Code (only the project memory pointer and the shared skills are tracked)
 /.claude/*
 !/.claude/CLAUDE.md
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/merge-5x/
 
 # Docker
 /.docker
