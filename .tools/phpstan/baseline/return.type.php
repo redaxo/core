@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Obsolete entry for testing the workflow.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../redaxo/src/addons/backup/lib/compressor.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method rex_cronjob_form_interval_element::getSaveValue() should return int|string|null but returns string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../../../redaxo/src/addons/cronjob/lib/form.php',
