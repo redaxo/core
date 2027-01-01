@@ -3,7 +3,11 @@
 namespace Redaxo\Core\MediaManager;
 
 use finfo;
+use Imagick;
+use ImagickException;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\Exceptions\ImageException;
+use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Redaxo\Core\Filesystem\File;
@@ -98,8 +102,45 @@ final class MediaContext
         $this->assertDecodable($source);
 
         try {
-            return $this->manager->decode($source);
+            return $this->manager->decode($this->readFirstPageOfDelegateFormat($source) ?? $source);
         } catch (ImageException $e) {
+            throw new MediaNotFoundException('Could not decode media source as an image.', $e);
+        }
+    }
+
+    /**
+     * Reads only the first page of a file in a delegate format (PDF, TIFF, PSD) when the Imagick driver is active.
+     *
+     * Imagick otherwise renders every page of a PDF (and every page or layer of a TIFF or PSD), although a media type only needs
+     * the first one. And `getimagesize()` cannot read PDF, so the size of the first page is checked here, before rendering.
+     *
+     * @throws MediaNotFoundException if the first page exceeds the maximum image size or cannot be read
+     */
+    private function readFirstPageOfDelegateFormat(string $source): ?Imagick
+    {
+        if (!$this->manager instanceof ImageManager || !$this->manager->driver instanceof ImagickDriver) {
+            return null;
+        }
+        if (str_contains($source, "\0") || !is_file($source)) {
+            return null;
+        }
+        if (!isset(ImageManagerFactory::$delegateFormats[strtolower(File::extension($source))])) {
+            return null;
+        }
+
+        try {
+            $ping = new Imagick();
+            $ping->pingImage($source . '[0]');
+            if ($ping->getImageWidth() * $ping->getImageHeight() > ImageManagerFactory::$maxPixels) {
+                throw new MediaNotFoundException('Media source exceeds the maximum image size.');
+            }
+            $ping->clear();
+
+            $imagick = new Imagick();
+            $imagick->readImage($source . '[0]');
+
+            return $imagick;
+        } catch (ImagickException $e) {
             throw new MediaNotFoundException('Could not decode media source as an image.', $e);
         }
     }
