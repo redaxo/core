@@ -28,6 +28,7 @@ class rex_sql_table
         'bigint' => [20, 20],
     ];
 
+    /** @var positive-int */
     private int $db;
     private rex_sql $sql;
     private bool $new;
@@ -141,13 +142,17 @@ class rex_sql_table
 
             if ('FULLTEXT' === $parts[0]['Index_type']) {
                 $type = rex_sql_index::FULLTEXT;
+            } elseif ('VECTOR' === $parts[0]['Index_type']) {
+                $type = rex_sql_index::VECTOR;
             } elseif (0 === (int) $parts[0]['Non_unique']) {
                 $type = rex_sql_index::UNIQUE;
             } else {
                 $type = rex_sql_index::INDEX;
             }
 
-            $this->indexes[$indexName] = new rex_sql_index($indexName, $columns, $type);
+            $options = rex_sql_index::VECTOR === $type ? $this->getIndexOptions($name, $indexName) : [];
+
+            $this->indexes[$indexName] = new rex_sql_index($indexName, $columns, $type, $options);
             $this->indexesExisting[$indexName] = $indexName;
         }
 
@@ -786,7 +791,7 @@ class rex_sql_table
         }
 
         $parts = [];
-        $dropForeignKeys = [];
+        $separateDrops = [];
 
         if ($this->name !== $this->originalName) {
             $parts[] = 'RENAME ' . $this->sql->escapeIdentifier($this->name);
@@ -797,14 +802,24 @@ class rex_sql_table
         }
 
         foreach ($this->indexesExisting as $newName => $oldName) {
-            if (!isset($this->indexes[$newName]) || $this->indexes[$newName]->isModified()) {
-                $parts[] = 'DROP INDEX ' . $this->sql->escapeIdentifier($oldName);
+            if (isset($this->indexes[$newName]) && !$this->indexes[$newName]->isModified()) {
+                continue;
+            }
+
+            $drop = 'DROP INDEX ' . $this->sql->escapeIdentifier($oldName);
+
+            // If only options equal to the server defaults are added or removed, MariaDB treats the re-added vector index
+            // as unchanged and keeps the old definition, so `ensure()` would detect a difference every time.
+            if (isset($this->indexes[$newName]) && rex_sql_index::VECTOR === $this->indexes[$newName]->getType()) {
+                $separateDrops[] = $drop;
+            } else {
+                $parts[] = $drop;
             }
         }
 
         foreach ($this->foreignKeysExisting as $newName => $oldName) {
             if (!isset($this->foreignKeys[$newName]) || $this->foreignKeys[$newName]->isModified()) {
-                $dropForeignKeys[] = 'DROP FOREIGN KEY ' . $this->sql->escapeIdentifier($oldName);
+                $separateDrops[] = 'DROP FOREIGN KEY ' . $this->sql->escapeIdentifier($oldName);
             }
         }
 
@@ -896,13 +911,13 @@ class rex_sql_table
             }
         }
 
-        if (!$parts && !$dropForeignKeys) {
+        if (!$parts && !$separateDrops) {
             $this->resetModified();
 
             return;
         }
 
-        foreach ([$dropForeignKeys, $parts] as $stepParts) {
+        foreach ([$separateDrops, $parts] as $stepParts) {
             if ($stepParts) {
                 $query = 'ALTER TABLE ' . $this->sql->escapeIdentifier($this->originalName) . "\n    ";
                 $query .= implode(",\n    ", $stepParts);
@@ -966,12 +981,38 @@ class rex_sql_table
 
     private function getIndexDefinition(rex_sql_index $index): string
     {
-        return sprintf(
+        $definition = sprintf(
             '%s %s %s',
             $index->getType(),
             $this->sql->escapeIdentifier($index->getName()),
             $this->getKeyColumnsDefintion($index->getColumns()),
         );
+
+        foreach ($index->getOptions() as $key => $value) {
+            $definition .= ' ' . $this->sql->escapeIdentifier($key) . '=' . $value;
+        }
+
+        return $definition;
+    }
+
+    /**
+     * Before MariaDB 13.0 (`INFORMATION_SCHEMA.STATISTICS.CREATE_OPTIONS`), the engine-defined index attributes
+     * (like `M` and `DISTANCE` of vector indexes) are only available in the `CREATE TABLE` statement.
+     *
+     * @return array<string, string>
+     */
+    private function getIndexOptions(string $table, string $indexName): array
+    {
+        $createTable = rex_sql::showCreateTable($table, $this->db);
+
+        $pattern = '/^\s*\w+ KEY ' . preg_quote($this->sql->escapeIdentifier($indexName), '/') . ' \(.*?\)(.*?),?$/m';
+        if (!preg_match($pattern, $createTable, $match)) {
+            return [];
+        }
+
+        preg_match_all('/`(\w+)`=\'?([\w.-]+)/', $match[1], $matches);
+
+        return array_combine($matches[1], $matches[2]);
     }
 
     private function getForeignKeyDefinition(rex_sql_foreign_key $foreignKey): string

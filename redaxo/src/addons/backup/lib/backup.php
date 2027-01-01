@@ -306,6 +306,8 @@ class rex_backup
                 } elseif (preg_match('#^(date|datetime|time|timestamp|year)#', $type)) {
                     // types which can be passed tru 1:1 as escaping isn't necessary, because we know the mysql internal format.
                     $type = 'raw';
+                } elseif (preg_match('#^vector#i', $type)) {
+                    $type = 'binary';
                 } else {
                     $type = 'unknown';
                 }
@@ -531,6 +533,10 @@ class rex_backup
                             break;
                         case 'double':
                             $record[] = sprintf('%.10F', (float) $column);
+                            break;
+                        case 'binary':
+                            // MariaDB rejects string literals with a character set as vector values
+                            $record[] = "x'" . bin2hex((string) $column) . "'";
                             break;
                         case 'string':
                             // fast-exit for very frequent used harmless values
