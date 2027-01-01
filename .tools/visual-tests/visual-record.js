@@ -58,6 +58,8 @@ const allPages = {
     'structure_article_functions.webp': START_URL + '?page=content/functions&article_id=1&category_id=1&clang=1&ctype=1',
     'structure_slice_edit.webp': START_URL + '?page=content/edit&article_id=1&slice_id=3&clang=1&ctype=1&function=edit#slice3',
 
+    'linkmap.webp': START_URL + '?page=linkmap&category_id=1&clang=1',
+
     'mediapool_media.webp': START_URL + '?page=mediapool/media',
     'mediapool_media_file.webp': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
     'mediapool_structure.webp': START_URL + '?page=mediapool/structure',
