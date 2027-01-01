@@ -209,6 +209,7 @@ theme = Backend theme
 password_change_required = The password has expired. To continue, please enter a new password!
 password_not_changed = The new password must be different than the previous one!
 password_already_used = This password has been used before and cannot be used again!
+password_compromised = This password appears in known data breaches and is therefore insecure. Please choose a different one!
 password_invalid = The password does not match the required rules ({0})!
 password_admin_notice = The password rules can be changed in the project via BackendLogin::$passwordPolicy.
 password_rule_min = min. {0}

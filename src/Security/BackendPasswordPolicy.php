@@ -5,6 +5,7 @@ namespace Redaxo\Core\Security;
 use DateInterval;
 use DateTimeImmutable;
 use Override;
+use Redaxo\Core\Core;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Type;
 use SensitiveParameter;
@@ -19,6 +20,8 @@ class BackendPasswordPolicy extends PasswordPolicy
      * @param DateInterval|null $noReuseWithin Forbid to reuse the previous passwords used in the given interval
      * @param DateInterval|null $forceRenewAfter Force to renew the password after the given interval
      * @param DateInterval|null $blockAccountAfter Block account if the password wasn't changed in the given interval
+     * @param bool $rejectCompromised Reject passwords known from data breaches, sends the first 5 characters of the
+     *     SHA-1 hash to the external service haveibeenpwned.com
      */
     public function __construct(
         array $rules = ['length' => ['min' => 8, 'max' => 4096]],
@@ -26,6 +29,7 @@ class BackendPasswordPolicy extends PasswordPolicy
         public readonly ?DateInterval $noReuseWithin = null,
         public readonly ?DateInterval $forceRenewAfter = null,
         public readonly ?DateInterval $blockAccountAfter = null,
+        public readonly bool $rejectCompromised = false,
     ) {
         parent::__construct($rules);
     }
@@ -37,15 +41,28 @@ class BackendPasswordPolicy extends PasswordPolicy
             return $msg;
         }
 
-        if (null === $id || !isset($this->noReuseOfLast) && !isset($this->noReuseWithin)) {
-            return true;
+        if (null !== $id && $this->isAlreadyUsed($password, $id)) {
+            return I18n::rawMsg('password_already_used');
+        }
+
+        if ($this->rejectCompromised && new CompromisedPasswords(Core::getHttpClient())->contains($password)) {
+            return I18n::rawMsg('password_compromised');
+        }
+
+        return true;
+    }
+
+    private function isAlreadyUsed(#[SensitiveParameter] string $password, int $id): bool
+    {
+        if (!isset($this->noReuseOfLast) && !isset($this->noReuseWithin)) {
+            return false;
         }
 
         $user = User::require($id);
         $previousPasswords = $user->getValue('previous_passwords');
 
         if (!$previousPasswords) {
-            return true;
+            return false;
         }
 
         $previousPasswords = Type::array(json_decode((string) $previousPasswords, true));
@@ -53,11 +70,11 @@ class BackendPasswordPolicy extends PasswordPolicy
 
         foreach ($previousPasswords as $previousPassword) {
             if (BackendLogin::passwordVerify($password, $previousPassword[0])) {
-                return I18n::rawMsg('password_already_used');
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     /**
