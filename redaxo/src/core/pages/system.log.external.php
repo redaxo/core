@@ -8,7 +8,7 @@ $content = '
             <table class="table table-hover">
                 <tbody>';
 
-$buttons = '';
+$options = '';
 if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
     $content .= '<tr><td>' . rex_i18n::msg('syslog_empty') . '</td></tr>';
 } else {
@@ -37,15 +37,7 @@ if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
     }
 
     if ($url = rex_editor::factory()->getUrl($logFile, $lastLine)) {
-        $formElements = [];
-
-        $n = [];
-        $n['field'] = '<a class="btn btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
-        $formElements[] = $n;
-
-        $fragment = new rex_fragment();
-        $fragment->setVar('elements', $formElements, false);
-        $buttons = $fragment->parse('core/form/submit.php');
+        $options = '<a class="btn btn-xs btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
     }
 }
 
@@ -55,8 +47,8 @@ $content .= '
 
 $fragment = new rex_fragment();
 $fragment->setVar('title', rex_i18n::msg('syslog_title', $logFile), false);
+$fragment->setVar('options', $options, false);
 $fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
 $content = $fragment->parse('core/page/section.php');
 
 echo $content;

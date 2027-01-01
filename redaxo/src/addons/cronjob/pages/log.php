@@ -44,8 +44,6 @@ $content .= '
                 </thead>
                 <tbody>';
 
-$formElements = [];
-
 $file = rex_log_file::factory($logFile);
 
 /** @var rex_log_entry $entry */
@@ -67,28 +65,22 @@ foreach (new LimitIterator($file, 0, 100) as $entry) {
         </tr>';
 }
 
+$buttons = [];
+$buttons[] = '<button class="btn btn-xs btn-delete" type="submit" name="del_btn" data-confirm="' . rex_i18n::msg('cronjob_delete_log_msg') . '?">' . rex_i18n::msg('syslog_delete') . '</button>';
+
 // XXX calc last line and use it instead
 if ($url = rex_editor::factory()->getUrl($logFile, 1)) {
-    $n = [];
-    $n['field'] = '<a class="btn btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
-    $formElements[] = $n;
+    $buttons[] = '<a class="btn btn-xs btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
 }
-
-$n = [];
-$n['field'] = '<button class="btn btn-delete" type="submit" name="del_btn" data-confirm="' . rex_i18n::msg('cronjob_delete_log_msg') . '?">' . rex_i18n::msg('syslog_delete') . '</button>';
-$formElements[] = $n;
-
-$fragment = new rex_fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
 
 $content .= '
                 </tbody>
             </table>';
 
 $fragment = new rex_fragment();
+$fragment->setVar('title', rex_i18n::msg('syslog_title', $logFile), false);
+$fragment->setVar('options', implode(' ', $buttons), false);
 $fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
 $content = $fragment->parse('core/page/section.php');
 
 $content = '

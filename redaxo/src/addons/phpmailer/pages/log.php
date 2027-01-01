@@ -57,19 +57,12 @@ $content .= '
                 </tbody>
             </table>';
 
-$formElements = [];
-$n = [];
-$n['field'] = '<button class="btn btn-delete" type="submit" name="del_btn" data-confirm="' . rex_i18n::msg('phpmailer_delete_log_msg') . '">' . rex_i18n::msg('syslog_delete') . '</button>';
-$formElements[] = $n;
-
-$fragment = new rex_fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
+$button = '<button class="btn btn-xs btn-delete" type="submit" name="del_btn" data-confirm="' . rex_i18n::msg('phpmailer_delete_log_msg') . '">' . rex_i18n::msg('syslog_delete') . '</button>';
 
 $fragment = new rex_fragment();
 $fragment->setVar('title', rex_i18n::msg('phpmailer_log_title', $logFile), false);
+$fragment->setVar('options', $button, false);
 $fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
 $content = $fragment->parse('core/page/section.php');
 $content = '
     <form action="' . rex_url::currentBackendPage() . '" method="post">
