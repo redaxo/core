@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Content;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Content\ArticleSlice;
 use Redaxo\Core\Database\Sql;
@@ -11,6 +12,7 @@ final class ArticleSliceTest extends TestCase
 {
     private int $articleId;
 
+    #[Override]
     protected function setUp(): void
     {
         // the slices need an article to hang off, see the foreign key of `rex_article_slice`
@@ -28,6 +30,7 @@ final class ArticleSliceTest extends TestCase
             ->insert();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         // the translation and the slices are removed by the foreign keys

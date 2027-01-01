@@ -5,6 +5,7 @@ namespace Redaxo\Core\Tests\MediaManager;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\MediaManager\ImageManagerFactory;
@@ -16,11 +17,13 @@ final class ImageManagerFactoryTest extends TestCase
     /** @var array<string, list<string>> */
     private array $delegateFormats;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->delegateFormats = ImageManagerFactory::$delegateFormats;
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         ImageManagerFactory::$delegateFormats = $this->delegateFormats;

@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Content;
 
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
@@ -17,6 +18,7 @@ final class CategoryNavigationTest extends TestCase
     /** @var list<int> */
     private array $createdCategories = [];
 
+    #[Override]
     protected function tearDown(): void
     {
         // On an empty database the first created category gets id 1, which is the default start/notfound article

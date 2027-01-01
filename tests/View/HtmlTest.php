@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\View;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\Renderable;
@@ -24,6 +25,7 @@ final class HtmlTest extends TestCase
     public function testFromRendersARenderable(): void
     {
         $renderable = new class implements Renderable {
+            #[Override]
             public function render(): Html
             {
                 return Html::raw('<i>rendered</i>');

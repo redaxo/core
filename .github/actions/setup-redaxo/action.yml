@@ -1,0 +1,15 @@
+name: Setup REDAXO
+description: Waits for the database server and installs REDAXO
+
+runs:
+    using: composite
+    steps:
+        -   name: Wait for database server
+            shell: bash
+            run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
+
+        -   name: Setup REDAXO
+            shell: bash
+            run: |
+                mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo6;'
+                php project/bin/console setup -n --lang=de_de --db-host=127.0.0.1 --db-login=root --db-password=root --db-name=redaxo6 --db-createdb=no --admin-username=admin --admin-password=adminpassword --ansi -v

@@ -6,6 +6,7 @@ use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageManagerInterface;
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 use Redaxo\Core\MediaManager\MediaContext;
@@ -30,6 +31,7 @@ final class MediaProcessorTest extends TestCase
     private ImageManagerInterface $manager;
     private string $tmpDir;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->manager = new ImageManager(new Driver());
@@ -37,6 +39,7 @@ final class MediaProcessorTest extends TestCase
         mkdir($this->tmpDir);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         foreach (glob($this->tmpDir . '/*') ?: [] as $file) {
@@ -53,6 +56,7 @@ final class MediaProcessorTest extends TestCase
         $this->manager->createImage(400, 300)->save($source);
 
         $type = new class implements MediaType {
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->image->scaleDown(200, 200);
@@ -79,6 +83,7 @@ final class MediaProcessorTest extends TestCase
 
         // type asks for WEBP, but the engine forces AVIF (e.g. negotiated)
         $type = new class implements MediaType {
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->image->scaleDown(50, 50);
@@ -97,6 +102,7 @@ final class MediaProcessorTest extends TestCase
         file_put_contents($source, 'hello');
 
         $type = new class implements MediaType {
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->response->forceDownload();
@@ -113,6 +119,7 @@ final class MediaProcessorTest extends TestCase
     public function testThrowsWhenRawSourceMissing(): void
     {
         $type = new class implements MediaType {
+            #[Override]
             public function process(MediaContext $context): void {}
         };
 
@@ -130,6 +137,7 @@ final class MediaProcessorTest extends TestCase
         file_put_contents($source, (string) $this->manager->createImage(80, 60)->encodeUsingFormat(Format::PNG));
 
         $type = new class implements MediaType {
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->image->scaleDown(40, 40);
@@ -149,6 +157,7 @@ final class MediaProcessorTest extends TestCase
 
         // a type forcing TIFF, which the GD driver cannot encode -> clean 404, not a silent switch
         $type = new class implements MediaType {
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->image->scaleDown(50, 50);
@@ -188,6 +197,7 @@ final class MediaProcessorTest extends TestCase
                 private readonly int $quality,
             ) {}
 
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->image->scaleDown(150, 150);
@@ -228,6 +238,7 @@ final class MediaProcessorTest extends TestCase
                 private readonly ?bool $interlaced,
             ) {}
 
+            #[Override]
             public function process(MediaContext $context): void
             {
                 $context->image->scaleDown(60, 60);

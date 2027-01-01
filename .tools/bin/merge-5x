@@ -1,70 +1,639 @@
-#!/usr/bin/env bash
+#!/usr/bin/env php
+<?php
 
-# This script merges the 5.x branch into 6.x and auto resolves some conflicts
+/**
+ * Merges the 5.x branch into 6.x. The whole process is described in .claude/skills/merge-5x/SKILL.md.
+ *
+ * Git can't follow the restructuring between the branches by file similarity. So instead of merging 5.x directly, its
+ * changes are translated first: only the files changed since the last merge are taken, moved to their 6.x path, and the
+ * class names are replaced (by the map in rector.php). The translated change is then applied as a regular 3-way merge.
+ */
 
-set -e
+declare(strict_types=1);
 
-find_renames=15%
+const SOURCE = 'origin/5.x';
+const TARGET = 'origin/6.x';
+const BRANCH = 'merge-5x';
+const CI_BRANCH = 'temp';
+const MESSAGE = "Merge branch '5.x' into 6.x";
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --find-renames=*)
-            find_renames="${1#*=}"
-            ;;
-        --find-renames)
-            find_renames="$2"
-            shift
-            ;;
-        *)
-            echo "Unknown option: $1" >&2
-            exit 1
-            ;;
-    esac
-    shift
-done
+/** Changes in these 5.x files are never relevant for 6.x. */
+const IGNORED = [
+    '{/vendor/}',
+    '{^redaxo/.*(CHANGELOG\.md|composer\.lock)$}',
+    '{^redaxo/src/addons/(backup|install)/}',
+    '{^redaxo/.*/lang/(?!de_de|en_gb)\w+\.lang$}',
+    '{^redaxo/src/addons/be_style/.*assets/css/styles\.css$}', // compiled, the scss sources are reported
+    '{^\.tools/visual-tests/screenshots/}',
+    '{^\.tools/phpstan/baseline/}',
+    '{^\.tools/psalm/baseline\.xml$}',
+];
 
-git fetch origin
-git checkout 6.x
-git pull
+/** Paths of files without a class, the first match wins. Classes and tests are located by the class map. */
+const PATHS = [
+    '{^redaxo/src/core/\.phpstorm\.meta\.php$}' => '.phpstorm.meta.php',
+    '{^redaxo/src/core/boot\.php$}' => 'boot/core.php',
+    '{^redaxo/src/core/packages\.php$}' => 'boot/addons.php',
+    '{^redaxo/src/core/(backend|frontend|console)\.php$}' => 'boot/$1.php',
+    '{^redaxo/src/core/install\.php$}' => 'setup/install.php',
+    '{^redaxo/src/core/functions/function_rex_escape\.php$}' => 'src/View/escape.php',
+    '{^redaxo/src/core/assets/(\w[\w-]*\.js)$}' => 'assets/js/src/$1',
+    '{^redaxo/src/core/layout/}' => 'pages/layout/',
+    '{^redaxo/src/core/fragments/}' => 'fragments/',
+    '{^redaxo/src/core/schemas/}' => 'schemas/',
+    '{^redaxo/src/core/pages/(profile|system)\.php$}' => 'pages/$1/index.php',
+    '{^redaxo/src/core/pages/system\.clangs\.php$}' => 'pages/system/languages.php',
+    '{^redaxo/src/core/pages/system\.log\.slow-queries\.php$}' => 'pages/system/log.slow_queries.php',
+    '{^redaxo/src/core/pages/(profile|system)\.}' => 'pages/$1/',
+    '{^redaxo/src/core/pages/}' => 'pages/',
+    '{^redaxo/src/addons/cronjob/pages/log\.php$}' => 'pages/system/log.cronjob.php',
+    '{^redaxo/src/addons/phpmailer/pages/log\.php$}' => 'pages/system/log.mailer.php',
+    '{^redaxo/src/addons/phpmailer/pages/archive\.php$}' => 'pages/system/log.mailer_archive.php',
+    '{^redaxo/src/addons/mediapool/pages/}' => 'pages/mediapool/',
+    '{^redaxo/src/addons/users/pages/}' => 'pages/user/',
+    '{^redaxo/src/addons/metainfo/pages/content\.}' => 'pages/structure/content.',
+    '{^redaxo/src/addons/structure/pages/}' => 'pages/structure/',
+    '{^redaxo/src/addons/structure/plugins/content/pages/}' => 'pages/structure/',
+    '{^redaxo/src/addons/structure/plugins/content/fragments/}' => 'fragments/core/structure/content/',
+    '{^redaxo/src/addons/structure/plugins/history/pages/system\.history\.php$}' => 'pages/system/history.php',
+    '{^redaxo/src/addons/debug/}' => 'addons/debug/',
+];
 
-git merge origin/5.x --no-commit -X "find-renames=$find_renames" || [[ $? -le 1 ]]
+const ACTION_PIN = '{(uses:\s+)([\w.-]+/[\w./-]+)@([0-9a-f]{40}) # (v?[\d.]+)}';
 
-# Auto-resolve conflicts in visual test screenshots and phpstan/psalm baselines (keep 6.x version)
-git diff --name-only --diff-filter=U | grep -E '\.tools/(visual-tests/screenshots/|phpstan/baseline/|psalm/baseline)' | while read -r file; do
-    if git ls-files -u -- "$file" | grep -q '^[0-7]* [0-9a-f]* 2'; then
-        # 6.x has its own version -> keep it
-        git checkout --ours "$file"
-        git add "$file"
-    else
-        # 6.x deleted the file (e.g. baseline entry removed) -> keep it deleted
-        git rm -f --ignore-unmatch "$file"
-    fi
-done
+/**
+ * @param list<string> $command
+ * @param array<string, string> $env
+ */
+function run(array $command, string $input = '', array $env = [], ?int &$exitCode = null): string
+{
+    $allowFailure = func_num_args() > 3;
+    $stdin = tmpfile();
+    $stdout = tmpfile();
+    $stderr = tmpfile();
+    fwrite($stdin, $input);
+    rewind($stdin);
+    $process = proc_open($command, [$stdin, $stdout, $stderr], $pipes, null, $env + getenv());
+    $exitCode = proc_close($process);
+    rewind($stdout);
+    rewind($stderr);
+    $output = (string) stream_get_contents($stdout);
+    if ($exitCode && !$allowFailure) {
+        fail(implode(' ', $command) . "\n" . $output . stream_get_contents($stderr));
+    }
+    return $output;
+}
 
-for dir in core addons/be_style addons/cronjob addons/media_manager addons/mediapool addons/metainfo addons/phpmailer addons/structure addons/users; do
-    git rm -f --ignore-unmatch -r "redaxo/src/$dir/vendor/"
-    git rm -f --ignore-unmatch "redaxo/src/$dir/CHANGELOG.md"
-    git rm -f --ignore-unmatch "redaxo/src/$dir/composer.lock"
-done
+function git(string ...$args): string
+{
+    return rtrim(run(['git', ...array_values($args)]), "\n");
+}
 
-git rm -f --ignore-unmatch -r "redaxo/src/addons/backup/"
-git rm -f --ignore-unmatch -r "redaxo/src/addons/install/"
+/**
+ * @return list<string>
+ */
+function gitLines(string ...$args): array
+{
+    $output = git(...$args);
+    return '' === $output ? [] : explode("\n", $output);
+}
 
-echo ""
-echo "Please resolve all remaining conflicts manually."
-echo ""
-read -r -p "All conflicts resolved? (y/n) " answer
+function fail(string $message): never
+{
+    fwrite(STDERR, $message . "\n");
+    exit(1);
+}
 
-if [[ "$answer" != "y" ]]; then
-    echo "Aborted."
-    exit 1
-fi
+/**
+ * @param list<string> $lines
+ */
+function section(string $title, array $lines): void
+{
+    if ($lines) {
+        echo "\n## ", $title, ' (', count($lines), ")\n", implode("\n", $lines), "\n";
+    }
+}
 
-git commit --no-edit -m "Merge branch '5.x' into 6.x"
+/**
+ * Content of a file in a commit, null if it doesn't exist there.
+ */
+function show(string $commit, string $path): ?string
+{
+    // One process for all files, starting git for each of them would take most of the runtime
+    static $pipes = null;
+    if (null === $pipes) {
+        static $process;
+        $process = proc_open(['git', 'cat-file', '--batch'], [['pipe', 'r'], ['pipe', 'w']], $pipes);
+    }
+    fwrite($pipes[0], "$commit:$path\n");
+    $header = (string) fgets($pipes[1]);
+    if (!preg_match('{^[0-9a-f]+ blob (\d+)$}', $header, $match)) {
+        return null;
+    }
+    return substr((string) stream_get_contents($pipes[1], (int) $match[1] + 1), 0, -1);
+}
 
-npm install
-npm run build
-composer cs-fixer
-composer sa
+/**
+ * @return array<string, string> Lowercase 5.x class name => 6.x class name
+ */
+function classMap(): array
+{
+    $rector = (string) file_get_contents('rector.php');
+    preg_match_all('{^use (Redaxo\\\\Core\\\\(?:\w+\\\\)*(\w+));}m', $rector, $matches);
+    $imports = array_combine($matches[2], $matches[1]);
 
-# git push --force origin HEAD:temp
+    if (!preg_match('{RenameClassRector::class, \[(.*?)^    \]\)}ms', $rector, $match)) {
+        fail('The class map was not found in rector.php');
+    }
+    preg_match_all('{^\s*\'(rex\w*)\' => ([\w\\\\]+)::class}m', $match[1], $matches, PREG_SET_ORDER);
+
+    $map = [];
+    foreach ($matches as [, $old, $new]) {
+        [$first, $rest] = explode('\\', $new, 2) + [1 => null];
+        $map[strtolower($old)] = ($imports[$first] ?? fail("Unknown import $first in rector.php")) . (null === $rest ? '' : '\\' . $rest);
+    }
+    return $map;
+}
+
+function declaredClass(string $content, string $path = ''): ?string
+{
+    // Tests often declare helper classes first
+    if (str_ends_with($path, '_test.php') && preg_match('{^(?:final )?class (rex_' . preg_quote(basename($path, '.php')) . ')\b}mi', $content, $match)) {
+        return strtolower($match[1]);
+    }
+    return preg_match('{^(?:(?:abstract|final|readonly) )*(?:class|interface|trait|enum) (rex\w*)}mi', $content, $match) ? strtolower($match[1]) : null;
+}
+
+function classPath(string $class): string
+{
+    return 'src/' . str_replace('\\', '/', substr($class, strlen('Redaxo\\Core\\'))) . '.php';
+}
+
+function camelize(string $name): string
+{
+    return str_replace('_', '', ucwords((string) preg_replace('{^rex_}', '', $name), '_'));
+}
+
+function shortName(string $class): string
+{
+    return substr($class, (int) strrpos('\\' . $class, '\\'));
+}
+
+/**
+ * @param array<string, string> $classes
+ */
+function translatePhp(string $content, array $classes): string
+{
+    $translate = static fn (string $name): ?string => isset($classes[strtolower($name)]) ? shortName($classes[strtolower($name)]) : null;
+
+    $content = (string) preg_replace('{(\n \*)?\n \* @(package redaxo|author ).*}', '', $content);
+
+    $result = '';
+    foreach (PhpToken::tokenize($content) as $token) {
+        $result .= match ($token->id) {
+            T_STRING, T_NAME_FULLY_QUALIFIED => match ($name = ltrim($token->text, '\\')) {
+                'rex_escape' => 'escape',
+                default => $translate($name) ?? $token->text,
+            },
+            T_DOC_COMMENT, T_COMMENT => preg_replace_callback(
+                '{(?<![\w$\'"-])\\\\?(rex_\w+|rex(?=::))(?![\w-])}',
+                static fn (array $match) => $translate($match[1]) ?? $match[0],
+                $token->text,
+            ),
+            default => $token->text,
+        };
+    }
+    return $result;
+}
+
+/**
+ * @return array<string, array{string, string}> Action => [hash, version], the highest version if there are several
+ */
+function actionPins(string $commit): array
+{
+    $pins = [];
+    foreach (gitLines('ls-tree', '-r', '--name-only', $commit, '.github') as $path) {
+        preg_match_all(ACTION_PIN, (string) show($commit, $path), $matches, PREG_SET_ORDER);
+        foreach ($matches as [, , $action, $hash, $version]) {
+            if (!isset($pins[$action]) || version_compare(ltrim($version, 'v'), ltrim($pins[$action][1], 'v'), '>')) {
+                $pins[$action] = [$hash, $version];
+            }
+        }
+    }
+    return $pins;
+}
+
+/**
+ * @param array<string, array{string, string}> $pins
+ */
+function replacePins(string $content, array $pins, bool $onlyUpgrade): string
+{
+    return (string) preg_replace_callback(ACTION_PIN, static function (array $match) use ($pins, $onlyUpgrade) {
+        [$all, $prefix, $action, , $version] = $match;
+        $pin = $pins[$action] ?? null;
+        if (!$pin || $onlyUpgrade && version_compare(ltrim($pin[1], 'v'), ltrim($version, 'v'), '<=')) {
+            return $all;
+        }
+        return "$prefix$action@$pin[0] # $pin[1]";
+    }, $content);
+}
+
+/**
+ * @return array<string, string>
+ */
+function parseLang(?string $content): array
+{
+    preg_match_all('{^([^=#\s]+)[ \t]*=[ \t]*(.*)$}m', (string) $content, $matches);
+    return array_combine($matches[1], $matches[2]);
+}
+
+/**
+ * Builds a tree from HEAD with the given files replaced.
+ *
+ * @param array<string, array{string, string|null}> $files Path => [mode, content], null for not existing files
+ */
+function writeTree(array $files): string
+{
+    $index = ['GIT_INDEX_FILE' => git('rev-parse', '--absolute-git-dir') . '/merge-5x-index'];
+    run(['git', 'read-tree', 'HEAD'], env: $index);
+    $info = '';
+    foreach ($files as $path => [$mode, $content]) {
+        $hash = null === $content ? str_repeat('0', 40) : trim(run(['git', 'hash-object', '-w', '--stdin'], $content));
+        $info .= (null === $content ? '0' : $mode) . " $hash\t$path\n";
+    }
+    run(['git', 'update-index', '--index-info'], $info, $index);
+    $tree = trim(run(['git', 'write-tree'], env: $index));
+    unlink($index['GIT_INDEX_FILE']);
+    return $tree;
+}
+
+/**
+ * @return list<string>
+ */
+function unmergedFiles(): array
+{
+    return gitLines('diff', '--name-only', '--diff-filter=U');
+}
+
+/**
+ * Starts a merge commit of the given source, without taking over any of its changes.
+ */
+function startMerge(string $source): void
+{
+    git('merge', '--quiet', '--no-commit', '--no-ff', '--strategy=ours', $source);
+}
+
+/**
+ * Applies the change of a commit to the working tree and index, conflicts are left there.
+ */
+function applyCommit(string ...$args): void
+{
+    $exitCode = null;
+    run(['git', '-c', 'merge.conflictStyle=zdiff3', 'cherry-pick', '--no-commit', '--strategy-option=no-renames', ...array_values($args)], exitCode: $exitCode);
+    if ($exitCode && !unmergedFiles()) {
+        fail('Could not apply ' . implode(' ', $args));
+    }
+}
+
+function createBranch(bool $force): void
+{
+    if (git('status', '--porcelain', '--untracked-files=no')) {
+        fail('The working tree is not clean.');
+    }
+    $exitCode = null;
+    run(['git', 'rev-parse', '--verify', '--quiet', 'refs/heads/' . BRANCH], exitCode: $exitCode);
+    if (!$exitCode && !$force && git('rev-list', '--count', BRANCH, '^' . TARGET)) {
+        fail('The branch ' . BRANCH . ' contains an unfinished merge, use --force to discard it.');
+    }
+    git('checkout', '--quiet', '--no-track', '-B', BRANCH, TARGET);
+}
+
+function start(bool $force): void
+{
+    git('fetch', '--quiet', 'origin');
+    $base = git('merge-base', TARGET, SOURCE);
+    if ($base === git('rev-parse', SOURCE)) {
+        echo "Nothing to merge.\n";
+        return;
+    }
+    createBranch($force);
+
+    $classes = classMap();
+    $existing = array_flip(gitLines('ls-tree', '-r', '--name-only', 'HEAD'));
+    $headPins = actionPins('HEAD');
+    $sourcePins = actionPins(SOURCE);
+
+    // Find the 6.x directories of the classes of each 5.x directory, to suggest a location for new classes
+    $directories = [];
+    foreach (gitLines('grep', '-oiE', '-e', '^((abstract|final|readonly) )*(class|interface|trait|enum) rex[a-z0-9_]*', $base, '--', 'redaxo/src/core/lib', 'redaxo/src/addons/*/lib', 'redaxo/src/addons/*/plugins/*/lib') as $line) {
+        [, $path, $declaration] = explode(':', $line, 3);
+        $class = $classes[(string) declaredClass($declaration)] ?? null;
+        if ($class && isset($existing[classPath($class)])) {
+            $directories[dirname($path)][] = dirname(classPath($class));
+        }
+    }
+
+    // Collect the changed files
+    $files = [];
+    $newClasses = [];
+    $languageFiles = [];
+    $ignored = [];
+    foreach (gitLines('diff', '--raw', '--no-renames', '--abbrev=40', $base, SOURCE) as $line) {
+        [$meta, $path] = explode("\t", $line, 2);
+        [$oldMode, $newMode] = explode(' ', substr($meta, 1));
+        if (array_any(IGNORED, static fn (string $pattern) => (bool) preg_match($pattern, $path))) {
+            $group = (string) preg_replace('{^(redaxo/src/(?:addons/)?[^/]+|\.tools/[^/]+/[^/]+).*}', '$1', $path);
+            $ignored[$group] = ($ignored[$group] ?? 0) + 1;
+            continue;
+        }
+        if (preg_match('{^redaxo/.*/lang/(\w+\.lang)$}', $path, $match)) {
+            $languageFiles[$path] = 'lang/' . $match[1];
+            continue;
+        }
+        $old = show($base, $path);
+        $new = show(SOURCE, $path);
+        $files[$path] = ['000000' === $oldMode ? $newMode : $oldMode, $newMode, $old, $new];
+
+        $class = str_ends_with($path, '.php') && str_starts_with($path, 'redaxo/') ? declaredClass($new ?? (string) $old, $path) : null;
+        if (null === $old && $class && !isset($classes[$class]) && !str_ends_with($class, '_test') && isset($directories[dirname($path)])) {
+            $counts = array_count_values($directories[dirname($path)]);
+            arsort($counts);
+            $classes[$class] = 'Redaxo\\Core' . str_replace('/', '\\', substr((string) array_key_first($counts), 3)) . '\\' . camelize($class);
+            $newClasses[] = "$class => $classes[$class]";
+        }
+    }
+
+    // Only used as a hint, the similarity is often misleading
+    $similar = [];
+    foreach (gitLines('diff', '--name-status', '--find-renames=15%', '-l0', '--diff-filter=R', $base, 'HEAD', '--', '.', ':!**/vendor/**', ':!.tools') as $line) {
+        [$score, $from, $to] = explode("\t", $line);
+        $similar[$from] = $to . ', ' . (int) substr($score, 1) . '%';
+    }
+
+    // Translate paths and contents
+    $before = [];
+    $after = [];
+    $unmapped = [];
+    $newFiles = [];
+    $moved = [];
+    foreach ($files as $path => [$oldMode, $newMode, $old, $new]) {
+        $target = $path;
+        $fileClasses = $classes;
+        if (str_starts_with($path, 'redaxo/')) {
+            $target = null;
+            $class = str_ends_with($path, '.php') ? declaredClass($new ?? (string) $old, $path) : null;
+            if ($class && isset($classes[$class])) {
+                $target = classPath($classes[$class]);
+            } elseif ($class && str_ends_with($class, '_test') && isset($classes[$tested = substr($class, 0, -5)])) {
+                $target = (string) preg_replace(['{^src/}', '{\.php$}'], ['tests/', 'Test.php'], classPath($classes[$tested]));
+                $fileClasses[$class] = $classes[$tested] . 'Test';
+            } elseif (!$class) {
+                foreach (PATHS as $pattern => $replacement) {
+                    if (preg_match($pattern, $path)) {
+                        $target = (string) preg_replace($pattern, $replacement, $path);
+                        break;
+                    }
+                }
+            }
+            if (null === $target || isset($moved[$target]) || !isset($existing[$target]) && null !== $old) {
+                $unmapped[] = $path . (isset($similar[$path]) ? " (similar: $similar[$path])" : '');
+                continue;
+            }
+            $moved[$target] = $path;
+            if (null === $old) {
+                $newFiles[] = "$path => $target" . (isset($existing[$target]) ? ' (exists already)' : '');
+            }
+            if (str_ends_with($path, '.php')) {
+                $old = null === $old ? null : translatePhp($old, $fileClasses);
+                $new = null === $new ? null : translatePhp($new, $fileClasses);
+            }
+        } elseif (str_starts_with($path, '.github/')) {
+            // Updates of the actions are applied to all workflows afterwards
+            $old = null === $old ? null : replacePins($old, $headPins, false);
+            $new = null === $new ? null : replacePins($new, $headPins, false);
+        }
+        if ($old !== $new || $oldMode !== $newMode) {
+            $before[$target] = [$oldMode, $old];
+            $after[$target] = [$newMode, $new];
+        }
+    }
+
+    $beforeCommit = git('commit-tree', writeTree($before), '-p', 'HEAD', '-m', '5.x before (translated)');
+    $afterCommit = git('commit-tree', writeTree($after), '-p', $beforeCommit, '-m', '5.x (translated)');
+    startMerge(SOURCE);
+    applyCommit($afterCommit);
+    $unmerged = unmergedFiles();
+
+    // Language files: take over new texts by key, as long as the text is the same in both branches
+    $openKeys = [];
+    $missingKeys = [];
+    $changedKeys = [];
+    foreach ($languageFiles as $path => $target) {
+        $old = parseLang(show($base, $path));
+        $new = parseLang(show(SOURCE, $path));
+        $content = (string) file_get_contents($target);
+        $current = parseLang($content);
+        foreach ($old + $new as $key => $_) {
+            $oldText = $old[$key] ?? null;
+            $newText = $new[$key] ?? null;
+            $currentText = $current[$key] ?? null;
+            if (null === $currentText && null !== $oldText && $oldText !== $newText) {
+                // The key was renamed or removed in 6.x
+                $sameText = array_keys($current, $oldText, true);
+                if (1 !== count($sameText)) {
+                    $missingKeys[$path][] = $key;
+                    continue;
+                }
+                $key = $sameText[0];
+                $currentText = $oldText;
+            }
+            if ($oldText === $newText || $newText === $currentText) {
+                continue;
+            }
+            if (null !== $oldText && null !== $newText && $oldText === $currentText) {
+                $content = (string) preg_replace_callback(
+                    '{^(' . preg_quote((string) $key) . '[ \t]*=[ \t]*).*$}m',
+                    static fn (array $match) => $match[1] . $newText,
+                    $content,
+                );
+                $changedKeys[] = "$target: $key";
+            } else {
+                $state = null === $oldText ? 'new' : (null === $newText ? 'removed' : 'changed');
+                $openKeys[] = "$path: $key ($state, " . (null === $currentText ? 'missing in 6.x' : "6.x: $currentText") . ')'
+                    . (null === $newText ? '' : "\n    5.x: $newText");
+            }
+        }
+        file_put_contents($target, $content);
+        git('add', $target);
+    }
+
+    // Action updates, also for workflows existing in 6.x only
+    $pinned = [];
+    $ownActions = [];
+    foreach (glob('.github/{workflows,actions/*}/*.yml', GLOB_BRACE) ?: [] as $path) {
+        $content = (string) file_get_contents($path);
+        $updated = replacePins($content, $sourcePins, true);
+        preg_match_all(ACTION_PIN, $content, $matches, PREG_SET_ORDER);
+        foreach ($matches as [, , $action, , $version]) {
+            if (!isset($sourcePins[$action])) {
+                $ownActions["$action $version ($path)"] = true;
+            }
+        }
+        if ($content !== $updated) {
+            file_put_contents($path, $updated);
+            $pinned[] = $path;
+            if (!in_array($path, $unmerged, true)) {
+                git('add', $path);
+            }
+        }
+    }
+
+    echo '# Merge of ', git('rev-parse', '--short', SOURCE), ' into ', git('rev-parse', '--short', TARGET), ', previous merge base ', git('rev-parse', '--short', $base), "\n";
+    section('Commits', gitLines('log', '--no-merges', '--reverse', '--format=%h %s', $base . '..' . SOURCE));
+    section('Conflicts', $unmerged);
+    section('Applied without conflict', array_values(array_diff(gitLines('diff', '--cached', '--name-only', 'HEAD'), $unmerged)));
+    section('Not applied, 5.x files without 6.x counterpart', $unmapped);
+    section('New files, check location and adapt the content', $newFiles);
+    section('New classes, names are suggestions', $newClasses);
+    section('Language keys changed', $changedKeys);
+    section('Language keys to decide', $openKeys);
+    section('Language keys changed or removed in 5.x, but missing in 6.x', array_map(
+        static fn (string $path, array $keys) => "$path: " . implode(', ', $keys),
+        array_keys($missingKeys),
+        $missingKeys,
+    ));
+    section('Updated actions', $pinned);
+    section('Actions used in 6.x only, not updated by dependabot', array_keys($ownActions));
+    section('Ignored', array_map(static fn (string $group, int $count) => "$group: $count files", array_keys($ignored), $ignored));
+    echo "\nDiff of a 5.x file: git diff $base ", SOURCE, " -- <path>\n";
+}
+
+function commit(): void
+{
+    $exitCode = null;
+    run(['git', 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD'], exitCode: $exitCode);
+    if ($exitCode) {
+        fail('There is no merge in progress.');
+    }
+    if ($unmerged = unmergedFiles()) {
+        fail("Unresolved conflicts:\n" . implode("\n", $unmerged));
+    }
+    $problems = gitLines('ls-files', 'redaxo');
+    $classes = classMap();
+    foreach (gitLines('diff', '--cached', '--name-only', '--diff-filter=d', 'HEAD') as $path) {
+        $content = (string) show('', $path);
+        if (preg_match('{^(<{7}|>{7}|\|{7})( |$)}m', $content)) {
+            $problems[] = "$path: conflict marker";
+        }
+        if (!str_ends_with($path, '.php') || 'rector.php' === $path) {
+            continue;
+        }
+        if (preg_match('{^(src|tests)/}', $path) && !preg_match('{^namespace Redaxo\\\\Core\b}m', $content)) {
+            $problems[] = "$path: namespace missing";
+        }
+        foreach (PhpToken::tokenize($content) as $token) {
+            $name = strtolower(ltrim($token->text, '\\'));
+            if ($token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) && (isset($classes[$name]) || str_starts_with($name, 'rex_'))) {
+                $problems[] = "$path:$token->line: $token->text";
+            }
+        }
+    }
+    if ($problems) {
+        fail("Remains of 5.x:\n" . implode("\n", $problems));
+    }
+    git('commit', '--quiet', '-m', MESSAGE);
+    echo git('log', '-1', '--format=%h %s (parents: %p)'), "\n";
+}
+
+/**
+ * Pushes HEAD to the CI branch and waits for the workflows.
+ */
+function ci(): void
+{
+    if (git('status', '--porcelain', '--untracked-files=no')) {
+        fail('The working tree is not clean.');
+    }
+    $head = git('rev-parse', 'HEAD');
+    git('push', '--quiet', '--force', 'origin', 'HEAD:refs/heads/' . CI_BRANCH);
+    echo 'Pushed ', $head, ' to ', CI_BRANCH, "\n";
+
+    $expected = count(array_filter(
+        glob('.github/workflows/*.yml') ?: [],
+        static fn (string $path) => (bool) preg_match('{^    push:\n        branches: \[[^]]*\btemp\b}m', (string) file_get_contents($path)),
+    ));
+    $deadline = time() + 45 * 60;
+    do {
+        if (time() > $deadline) {
+            fail('Timeout while waiting for the workflows.');
+        }
+        sleep(15);
+        $json = run(['gh', 'run', 'list', '--commit', $head, '--branch', CI_BRANCH, '--event', 'push', '--json', 'databaseId,workflowName,status,conclusion']);
+        /** @var list<array{databaseId: int, workflowName: string, status: string, conclusion: string}> $runs */
+        $runs = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+    } while (count($runs) < $expected || array_any($runs, static fn (array $run) => 'completed' !== $run['status']));
+
+    $success = true;
+    foreach ($runs as $run) {
+        $success = $success && 'success' === $run['conclusion'];
+        echo $run['conclusion'], '  ', $run['workflowName'], '  ', $run['databaseId'], "\n";
+    }
+    git('fetch', '--quiet', 'origin', CI_BRANCH);
+    section('Commits added by the workflows', gitLines('log', '--reverse', '--format=%h %s', $head . '..FETCH_HEAD'));
+    section('Files changed by them', gitLines('diff', '--name-status', $head, 'FETCH_HEAD'));
+    exit($success ? 0 : 1);
+}
+
+/**
+ * Takes over the commits added by the workflows into the last commit.
+ */
+function amend(): void
+{
+    if (git('status', '--porcelain', '--untracked-files=no')) {
+        fail('The working tree is not clean.');
+    }
+    $head = git('rev-parse', 'HEAD');
+    git('fetch', '--quiet', 'origin', CI_BRANCH);
+    git('merge', '--quiet', '--ff-only', 'FETCH_HEAD');
+    git('reset', '--quiet', '--soft', $head);
+    git('commit', '--quiet', '--amend', '--no-edit');
+    echo git('log', '-1', '--format=%h %s (parents: %p)'), "\n";
+}
+
+/**
+ * Repeats the finished merge including its follow-up commits on the current 6.x.
+ */
+function update(): void
+{
+    git('fetch', '--quiet', 'origin');
+    $head = git('rev-parse', BRANCH);
+    $merge = gitLines('rev-list', '--merges', '--first-parent', BRANCH, '^' . TARGET)[0] ?? fail('There is no finished merge.');
+    if (git('merge-base', $head, TARGET) === git('rev-parse', TARGET)) {
+        echo "6.x has not moved.\n";
+        return;
+    }
+    createBranch(true);
+    startMerge($merge . '^2');
+    applyCommit('--mainline=1', $merge);
+    echo "Previous state: $head\n";
+    section('Conflicts', unmergedFiles());
+    section('Follow-up commits to cherry-pick after the commit', gitLines('log', '--reverse', '--format=%h %s', $merge . '..' . $head));
+}
+
+chdir(git('rev-parse', '--show-toplevel'));
+
+match ($argv[1] ?? null) {
+    'start' => start(in_array('--force', $argv, true)),
+    'commit' => commit(),
+    'ci' => ci(),
+    'amend' => amend(),
+    'update' => update(),
+    default => fail(<<<'USAGE'
+        Usage: .tools/bin/merge-5x <command>
+
+          start [--force]  Start the merge on the branch "merge-5x" and report what is left to do
+          commit           Check for remains of 5.x and create the merge commit
+          ci               Force-push to origin/temp and wait for the workflows
+          amend            Take over the commits added by the workflows into the last commit
+          update           Repeat the finished merge if 6.x has moved in the meantime
+        USAGE),
+};

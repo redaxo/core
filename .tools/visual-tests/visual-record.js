@@ -15,7 +15,6 @@
 import playwright from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import pixelmatch from 'pixelmatch';
-import {PNG} from 'pngjs';
 import fs from 'fs';
 import {mkdirp} from 'mkdirp';
 
@@ -42,6 +41,8 @@ let minDiffPixels = 1;
 //  overall exit-code
 let exitCode = 0;
 const expectedFiles = new Set();
+// blank page whose browser decodes the screenshots
+let decoderPage;
 
 if (myArgs.includes('regenerate-all')) {
     // force sample-regeneration, even if pixelmatch() thinks nothing changed
@@ -57,38 +58,56 @@ function isRecordedByThisRun(file) {
 
 // all pages
 const allPages = {
-    'structure_category_edit.png': START_URL + '?page=structure&category_id=0&article_id=0&language=1&edit_id=1&function=edit_cat&catstart=0',
-    'structure_article_edit.png': START_URL + '?page=content/edit&category_id=1&article_id=1&language=1&mode=edit',
-    'structure_article_functions.png': START_URL + '?page=content/functions&article_id=1&category_id=1&language=1&content_section_id=1',
-    'structure_slice_edit.png': START_URL + '?page=content/edit&article_id=1&slice_id=3&language=1&content_section_id=1&function=edit#slice3',
+    'structure_category_edit.webp': START_URL + '?page=structure&category_id=0&article_id=0&language=1&edit_id=1&function=edit_cat&catstart=0',
+    'structure_article_edit.webp': START_URL + '?page=content/edit&category_id=1&article_id=1&language=1&mode=edit',
+    'structure_article_functions.webp': START_URL + '?page=content/functions&article_id=1&category_id=1&language=1&content_section_id=1',
+    'structure_slice_edit.webp': START_URL + '?page=content/edit&article_id=1&slice_id=3&language=1&content_section_id=1&function=edit#slice3',
 
-    'mediapool_media.png': START_URL + '?page=mediapool/media',
-    'mediapool_media_file.png': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
-    'mediapool_structure.png': START_URL + '?page=mediapool/structure',
+    'linkmap.webp': START_URL + '?page=linkmap&category_id=1&language=1',
 
-    'users_users.png': START_URL + '?page=users/users',
-    'users_roles.png': START_URL + '?page=users/roles',
-    'users_role_add.png': START_URL + '?page=users/roles&func=add',
+    'mediapool_media.webp': START_URL + '?page=mediapool/media',
+    'mediapool_media_file.webp': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
+    'mediapool_structure.webp': START_URL + '?page=mediapool/structure',
 
-    'markdown.png': START_URL + '?page=system/markdown',
-    'form.png': START_URL + '?page=system/form',
+    'users_users.webp': START_URL + '?page=users/users',
+    'users_roles.webp': START_URL + '?page=users/roles',
+    'users_role_add.webp': START_URL + '?page=users/roles&func=add',
 
-    'system_settings.png': START_URL + '?page=system/settings',
-    'system_lang.png': START_URL + '?page=system/lang',
-    'system_log.png': START_URL + '?page=system/log/redaxo',
-    'system_log_cronjob.png': START_URL + '?page=system/log/cronjob',
-    'system_report.png': START_URL + '?page=system/report/html',
+    'markdown.webp': START_URL + '?page=system/markdown',
+    'form.webp': START_URL + '?page=system/form',
+
+    'system_settings.webp': START_URL + '?page=system/settings',
+    'system_lang.webp': START_URL + '?page=system/lang',
+    'system_log.webp': START_URL + '?page=system/log/redaxo',
+    'system_log_cronjob.webp': START_URL + '?page=system/log/cronjob',
+    'system_report.webp': START_URL + '?page=system/report/html',
 };
 
-function countDiffPixels(img1path, img2path ) {
+async function decodeImage(path) {
+    return decoderPage.evaluate(async (base64) => {
+        const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }));
+        const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+
+        return { data: new Uint8Array(data.buffer), width, height };
+    }, fs.readFileSync(path, 'base64'));
+}
+
+async function countDiffPixels(img1path, img2path) {
     if (!fs.existsSync(img2path)) {
         // no reference image
         // we assume a new reference screenshot will be added
         return MIN_DIFF_PIXELS;
     }
 
-    const img1 = PNG.sync.read(fs.readFileSync(img1path));
-    const img2 = PNG.sync.read(fs.readFileSync(img2path));
+    if (fs.readFileSync(img1path).equals(fs.readFileSync(img2path))) {
+        return 0;
+    }
+
+    const img1 = await decodeImage(img1path);
+    const img2 = await decodeImage(img2path);
 
     if (img1.width !== img2.width || img1.height !== img2.height) {
         // different image sizes
@@ -137,9 +156,8 @@ async function processScreenshot(page, screenshotName) {
             '#rex-page-system-report-html .rex-grid td',
             'td[data-title="Version"]',
             'td[data-title="Erstellt am"]',
+            'td[data-title="Zuletzt verwendet"]',
             'td[data-title="Zeit"] small:first-child', // system log items
-            'td[data-title="Sitzungs-ID"]',
-            'td[data-title="User-Agent"]',
             'td[data-title="Startzeit"]',
             'td[data-title="Letzte Aktivität"]'
         ];
@@ -167,11 +185,12 @@ async function processScreenshot(page, screenshotName) {
     await page.waitForFunction(() => [...document.images].every((img) => img.complete), null, { timeout: 30000 });
     await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => {}))));
 
+    // webp is lossless with the default quality of 100
     await page.screenshot({ path: WORKING_DIR + screenshotName, fullPage: true, animations: 'disabled' });
 
     // make sure we only create changes in .tools/visual-tests/screenshots/ on substential screenshot changes.
     // this makes sure to prevent endless loops within the github action
-    let diffPixels = countDiffPixels(WORKING_DIR + screenshotName, GOLDEN_SAMPLES_DIR + screenshotName);
+    let diffPixels = await countDiffPixels(WORKING_DIR + screenshotName, GOLDEN_SAMPLES_DIR + screenshotName);
     console.log("DIFF-PIXELS: "+ screenshotName + ":" +diffPixels);
     if (diffPixels >= MIN_DIFF_PIXELS) {
         fs.renameSync(WORKING_DIR + screenshotName, GOLDEN_SAMPLES_DIR + screenshotName);
@@ -205,7 +224,7 @@ async function checkAccessibility(page, name) {
 }
 
 async function createScreenshots(page, screenshotName) {
-    const darkName = screenshotName.replace('.png', '--dark.png');
+    const darkName = screenshotName.replace('.webp', '--dark.webp');
     expectedFiles.add(screenshotName);
     expectedFiles.add(darkName);
 
@@ -321,6 +340,7 @@ async function main() {
     const browser = await playwright.chromium.launch(
         DEBUGGING ? { headless: false } : {}
     );
+    decoderPage = await browser.newPage();
     const context = await browser.newContext();
 
     let page = await context.newPage();
@@ -340,11 +360,11 @@ async function main() {
 
     // login page
     await goToUrlOrThrow(page, START_URL, { waitUntil: 'load' });
-    await createScreenshots(page, 'login.png');
+    await createScreenshots(page, 'login.webp');
 
     // login successful
     await logIntoBackend(page);
-    await createScreenshots(page, 'index.png');
+    await createScreenshots(page, 'index.webp');
 
     // run through all pages in parallel
     await processAllPagesParallel(browser);
@@ -353,8 +373,8 @@ async function main() {
     for (const width of [800, 1024]) {
         await page.setViewportSize({ width, height: viewportHeight });
         for (const name of ['system_settings', 'mediapool_media_file', 'structure_article_edit']) {
-            await goToUrlOrThrow(page, allPages[name + '.png'], { waitUntil: 'load' });
-            await createScreenshots(page, `${name}--${width}.png`);
+            await goToUrlOrThrow(page, allPages[name + '.webp'], { waitUntil: 'load' });
+            await createScreenshots(page, `${name}--${width}.webp`);
         }
     }
     await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
@@ -365,13 +385,17 @@ async function main() {
     const serveGridFixture = route => route.fulfill({ contentType: 'text/html', body: fs.readFileSync('.tools/visual-tests/fixtures/grid.html', 'utf8') });
     await page.route(gridFixtureUrl, serveGridFixture);
     await goToUrlOrThrow(page, gridFixtureUrl, { waitUntil: 'load' });
-    await createScreenshots(page, 'grid.png');
+    await createScreenshots(page, 'grid.webp');
     await page.unroute(gridFixtureUrl, serveGridFixture);
 
     // the following steps have side effects and must run sequentially on a single page
 
     await goToUrlOrThrow(page, START_URL + '?page=users/users&user_id=1', { waitUntil: 'load' });
-    await createScreenshots(page, 'users_edit.png');
+    await createScreenshots(page, 'users_edit.webp');
+
+    await goToUrlOrThrow(page, START_URL + '?page=profile', { waitUntil: 'load' });
+    await page.waitForSelector('form[data-auth-add-passkey]:not(.rex-u-hidden)'); // shown asynchronously
+    await createScreenshots(page, 'profile.webp');
 
     // upload exceeding post_max_size (8M, see php-fpm.conf), so PHP discards the whole request body; the drop zone would keep
     // the form from being sent, so its validation is bypassed to reach the message of the server
@@ -387,14 +411,14 @@ async function main() {
         page.click('button[name="save"]'),
     ]);
     await page.waitForSelector('.rex-alert[data-variant="danger"]');
-    await createScreenshots(page, 'mediapool_upload.png');
+    await createScreenshots(page, 'mediapool_upload.webp');
 
     // test debug
     const debugApiPattern = /rex-api-call=debug/;
     const abortDebugApi = route => route.abort();
     await page.route(debugApiPattern, abortDebugApi);
     await goToUrlOrThrow(page, START_URL + '?page=debug', { waitUntil: 'load' });
-    await createScreenshots(page, 'debug_clockwork.png');
+    await createScreenshots(page, 'debug_clockwork.webp');
     await page.unroute(debugApiPattern, abortDebugApi);
 
     // the debug page is the bare clockwork ui, so get back to a page that has the backend chrome
@@ -403,7 +427,7 @@ async function main() {
     // logout
     await page.click('a[href*="rex_logout=1"]');
     await page.waitForSelector('#rex-form-login');
-    await createScreenshots(page, 'logout.png');
+    await createScreenshots(page, 'logout.webp');
 
     await page.close();
 
@@ -420,7 +444,7 @@ function cleanUpStaleScreenshots() {
     }
 
     for (const file of fs.readdirSync(GOLDEN_SAMPLES_DIR)) {
-        if (!file.endsWith('.png') || expectedFiles.has(file) || !isRecordedByThisRun(file)) {
+        if (expectedFiles.has(file) || !isRecordedByThisRun(file)) {
             continue;
         }
         console.log('DELETING STALE SCREENSHOT: ' + file);
@@ -438,24 +462,24 @@ async function recordMigrationPages(page) {
     if ('migrate-install' === scope) {
         // this run works against an empty database, so the backend shows the way instead of a login
         await goToUrlOrThrow(page, START_URL, { waitUntil: 'load' });
-        await createScreenshots(page, 'migrate_install_notice.png');
+        await createScreenshots(page, 'migrate_install_notice.webp');
 
         await goToUrlOrThrow(page, endpointUrl, { waitUntil: 'load' });
-        await createScreenshots(page, 'migrate_install_form.png');
+        await createScreenshots(page, 'migrate_install_form.webp');
 
         await page.fill('#login', 'myusername');
         await page.fill('#password', 'mypassword');
         await submitForm(page);
-        await createScreenshots(page, 'migrate_install_result.png');
+        await createScreenshots(page, 'migrate_install_result.webp');
 
         return;
     }
 
     await goToUrlOrThrow(page, endpointUrl, { waitUntil: 'load' });
-    await createScreenshots(page, 'migrate_update_form.png');
+    await createScreenshots(page, 'migrate_update_form.webp');
 
     await submitForm(page);
-    await createScreenshots(page, 'migrate_update_result.png');
+    await createScreenshots(page, 'migrate_update_result.webp');
 }
 
 async function submitForm(page) {

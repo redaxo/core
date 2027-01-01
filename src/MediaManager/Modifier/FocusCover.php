@@ -4,6 +4,7 @@ namespace Redaxo\Core\MediaManager\Modifier;
 
 use Intervention\Image\Interfaces\ImageInterface;
 use Intervention\Image\Interfaces\ModifierInterface;
+use Override;
 use Redaxo\Core\MediaPool\FocusPoint;
 use Redaxo\Core\MediaPool\Media;
 
@@ -52,6 +53,7 @@ final readonly class FocusCover implements ModifierInterface
         return null === $focus ? new self($width, $height) : new self($width, $height, $focus, $placement);
     }
 
+    #[Override]
     public function apply(ImageInterface $image): ImageInterface
     {
         $cutout = $this->cutout($image->width(), $image->height());

@@ -2,6 +2,7 @@
 
 namespace Redaxo\ComposerPlugin\Tests;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\ComposerPlugin\ProjectInitializer;
 
@@ -14,6 +15,7 @@ final class ProjectInitializerTest extends TestCase
 {
     private string $dir;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/redaxo-composer-plugin-' . bin2hex(random_bytes(4)) . '/My Site';
@@ -24,6 +26,7 @@ final class ProjectInitializerTest extends TestCase
         copy($skeleton . '/.env', $this->dir . '/.env');
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         foreach (['composer.json', '.env', 'README.md'] as $file) {

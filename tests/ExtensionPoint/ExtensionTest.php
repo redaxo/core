@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\ExtensionPoint;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
@@ -15,11 +16,13 @@ final class ExtensionTest extends TestCase
 {
     private const INSTANCE_EP = 'TEST_INSTANCE_EXTENSION_EP';
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         // Reset the static instance registry so instance-method tests don't leak into each other.

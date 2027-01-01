@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Content;
 
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Content\Article;
@@ -15,6 +16,7 @@ final class ArticleTest extends TestCase
 {
     private static int $nextId = 20000;
 
+    #[Override]
     public static function tearDownAfterClass(): void
     {
         Article::clearInstancePool();

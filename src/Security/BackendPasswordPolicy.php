@@ -4,6 +4,7 @@ namespace Redaxo\Core\Security;
 
 use DateInterval;
 use DateTimeImmutable;
+use Override;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Type;
 use SensitiveParameter;
@@ -29,6 +30,7 @@ class BackendPasswordPolicy extends PasswordPolicy
         parent::__construct($rules);
     }
 
+    #[Override]
     public function check(#[SensitiveParameter] string $password, ?int $id = null): true|string
     {
         if (true !== $msg = parent::check($password, $id)) {

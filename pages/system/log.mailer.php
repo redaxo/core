@@ -11,6 +11,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
@@ -77,11 +78,12 @@ $content = (string) new Table([
 $content = (string) new Section(
     new Translatable('mailer_log_title', $logFile),
     content: Html::raw($content),
-    footer: new ButtonToolbar([
+    options: new ButtonToolbar([
         new Button(
             new Translatable('syslog_delete'),
             icon: IconName::Delete,
             variant: ButtonVariant::Danger,
+            size: ButtonSize::Small,
             confirm: I18n::rawMsg('mailer_delete_log_msg'),
             type: 'submit',
             attributes: new HtmlAttributes(['name' => 'del_btn']),

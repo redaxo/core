@@ -220,7 +220,7 @@ final class Controller
 
         if (Core::getConfig('article_history', false)) {
             self::$pages['content']->addSubpage(new Page('history', '')
-                ->setRequiredPermissions('history[article_rollback]')
+                ->setRequiredPermissions('history[read]')
                 ->setSubPath(Path::core('pages/structure/content.history.php'))
                 ->setIcon('rex-icon rex-icon-history')
                 ->setItemAttr('left', 'true')

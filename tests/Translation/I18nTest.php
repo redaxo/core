@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Translation;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\File;
@@ -22,6 +23,7 @@ final class I18nTest extends TestCase
 {
     private string $previousLocale;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->previousLocale = I18n::setLocale('de_de', false);
@@ -42,6 +44,7 @@ final class I18nTest extends TestCase
         File::put($this->getPath() . '/en_gb.lang', $content . "\nmy=EN");
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         Dir::delete($this->getPath());

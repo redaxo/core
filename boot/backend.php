@@ -407,6 +407,7 @@ Permission::register('publishSlice[]', null, Permission::OPTIONS);
 Permission::register('linkmap[all_categories]', null, Permission::OPTIONS);
 
 if (Core::getConfig('article_history', false)) {
+    Permission::register('history[read]', null, Permission::OPTIONS);
     Permission::register('history[article_rollback]', null, Permission::OPTIONS);
 }
 if (Core::getConfig('article_work_version', false)) {

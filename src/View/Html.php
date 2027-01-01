@@ -3,6 +3,7 @@
 namespace Redaxo\Core\View;
 
 use Closure;
+use Override;
 use Stringable;
 
 /**
@@ -63,11 +64,13 @@ final readonly class Html implements Renderable, Stringable
         return new self(Renderer::capture($closure));
     }
 
+    #[Override]
     public function render(): self
     {
         return $this;
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->html;

@@ -8,6 +8,7 @@ use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
+use Redaxo\Core\Util\UserAgent;
 use Redaxo\Core\View\Component\Action;
 use Redaxo\Core\View\Component\Actions;
 use Redaxo\Core\View\Component\Badge;
@@ -27,7 +28,7 @@ if (!isset($userId) || 1 > $userId) {
 Type::int($userId);
 
 $list = new DataList('
-    SELECT session_id, cookie_key, ip, useragent, starttime, last_activity
+    SELECT session_id, cookie_key, useragent, ip, starttime, last_activity
     FROM rex_user_session
     WHERE user_id = ' . $userId . '
     ORDER BY session_id = ' . Sql::factory()->escape((string) session_id()) . ' DESC, last_activity DESC
@@ -35,14 +36,24 @@ $list = new DataList('
 $list->attributes = new HtmlAttributes(['data-hover' => true]);
 
 $isCurrent = static fn (array $row): bool => $row['session_id'] === session_id();
-// the session id itself must not be exposed, a short hash is enough to tell the sessions apart
+// the session id itself must not be exposed
 $hash = static fn (array $row): string => UserSession::hashSessionId((string) $row['session_id']);
 
-$list->column('session_id', new Translatable('session_id'), static fn (array $row): Html => Html::raw(
-    escape(substr($hash($row), 0, 12)) . ($row['cookie_key'] ? ' ' . (string) new Badge(I18n::rawMsg('stay_logged_in'), BadgeVariant::Warning)->render() : ''),
-));
+$list->column('useragent', new Translatable('session_device'), static function (array $row): Html {
+    $raw = (string) $row['useragent'];
+    $userAgent = new UserAgent($raw);
+
+    $label = match (true) {
+        '' === $raw => '-',
+        null === $userAgent->browser => $raw,
+        null === $userAgent->os => $userAgent->browser,
+        default => I18n::rawMsg('session_browser_on_os', $userAgent->browser, $userAgent->os),
+    };
+
+    return Html::raw('<span title="' . escape($raw) . '">' . escape($label) . '</span>'
+        . ($row['cookie_key'] ? ' ' . (string) new Badge(I18n::rawMsg('stay_logged_in'), BadgeVariant::Warning)->render() : ''));
+});
 $list->column('ip', new Translatable('ip'));
-$list->column('useragent', new Translatable('user_agent'));
 $list->column('starttime', new Translatable('starttime'), static fn (array $row): string => Formatter::intlDateTime((string) $row['starttime'], IntlDateFormatter::SHORT));
 $list->column('last_activity', new Translatable('last_activity'), static fn (array $row): string|Badge => $isCurrent($row)
     ? new Badge(I18n::rawMsg('active_session'), BadgeVariant::Info)

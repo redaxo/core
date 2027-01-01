@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\MediaPool;
 
+use Override;
 use Redaxo\Core\MediaManager\Modifier\FocusCover;
 use Stringable;
 
@@ -50,6 +51,7 @@ final readonly class FocusPoint implements Stringable
     }
 
     /** The stored form `x,y` with one decimal place, e.g. `52.3,35.5`. */
+    #[Override]
     public function __toString(): string
     {
         return self::number($this->x) . ',' . self::number($this->y);

@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\MediaManager;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\MediaManager\MediaManager;
@@ -16,12 +17,14 @@ final class MediaManagerCacheTest extends TestCase
 {
     private string $dir;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/rex-mm-cache-' . uniqid();
         MediaManager::setCacheDirectory($this->dir);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         Dir::delete($this->dir);
