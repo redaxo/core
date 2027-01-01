@@ -26,4 +26,5 @@ jobs:
                         baseline
                         build-assets
                         code-style
+                        update
                         visual-tests
