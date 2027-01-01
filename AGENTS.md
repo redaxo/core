@@ -74,7 +74,7 @@ All core classes use the `rex_` prefix (e.g., `rex_sql`, `rex_addon`, `rex_file`
 - PHPUnit strict mode: warnings, notices, deprecations all fail the build
 - In tests, prefer data providers over repeating similar test methods; name providers with a `provide` prefix and place each one directly after its test method
 - In YAML files, prefer single quotes when quoting is needed
-- In German UI texts (`de_de.lang`), avoid addressing the user directly (neither "Du" nor "Sie", including imperatives like "Prüfe …"): "Bitte einen Namen eingeben." instead of "Bitte geben Sie einen Namen ein." If a neutral wording would be awkward, use "Sie"
+- In German UI texts (`de_de.lang`), avoid addressing the user directly (neither "Du" nor "Sie", including imperatives like "Prüfe …"): "Für diese Funktion fehlen die nötigen Rechte." instead of "Sie haben keine Rechte für diese Funktion!" If a neutral wording would be awkward, use "Sie"
 - Comments and commit messages in English; commits use conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `style:`, `ci:`). The same rules (English + conventional commit prefix) apply to PR titles, since they become the commit message on squash merge
 - Don't write bare `@name` tokens in commit messages (e.g. annotations like `@internal`/`@deprecated`, or anything that looks like a username): GitHub autolinks them into user mentions and pings a random account. Wrap them in backticks (`` `@internal` ``) — GitHub renders code spans in commit messages and doesn't link mentions inside them
 - Don't put issue references (`Fixes #123`, `Closes #123`) in commit messages — they belong in the PR description instead
