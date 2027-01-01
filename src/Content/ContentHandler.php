@@ -219,8 +219,11 @@ final class ContentHandler
      *
      * Permissions are not checked, neither whether the revision may be edited directly.
      *
+     * All fields have to be valid, not only the given ones: a stored value that no longer fits its field (e.g. after
+     * lowering its maximum) is an error, too.
+     *
      * @param array<string, mixed> $values the values to change in their stored representation, keyed by storage key;
-     *     the other fields keep their value
+     *     the other fields keep their value, so pass the empty value to clear a field
      *
      * @throws UserMessageException if the slice or its module does not exist
      * @throws InvalidModuleValuesException
