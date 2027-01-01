@@ -22,6 +22,10 @@ class rex_metainfo_article_handler extends rex_metainfo_handler
             return $params;
         }
 
+        if (!rex::requireUser()->hasPerm('editArticle[]')) {
+            return $params;
+        }
+
         $article = rex_sql::factory();
         // $article->setDebug();
         $article->setTable(rex::getTablePrefix() . 'article');
@@ -81,7 +85,7 @@ class rex_metainfo_article_handler extends rex_metainfo_handler
         // Hier die category_id setzen, damit beim klick auf den REX_LINK_BUTTON der Medienpool in der aktuellen Kategorie startet
         $params['activeItem']->setValue('category_id', $OOArt->getCategoryId());
 
-        return parent::renderFormAndSave(self::PREFIX, $params);
+        return parent::renderFormAndSave(self::PREFIX, $params, rex::requireUser()->hasPerm('editArticle[]'));
     }
 
     /** @param rex_extension_point<*> $ep */

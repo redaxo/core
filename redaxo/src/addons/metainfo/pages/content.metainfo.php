@@ -97,6 +97,8 @@ if (1 == $article->getRows()) {
         'ctype' => $ctype,
     ]);
 
+    $canEdit = rex::requireUser()->hasPerm('editArticle[]');
+
     $metainfoHandler = new rex_metainfo_article_handler();
     $form = $metainfoHandler->getForm([
         'id' => $articleId,
@@ -117,21 +119,27 @@ if (1 == $article->getRows()) {
 
     $message = '';
     if (rex_post('savemeta', 'boolean')) {
-        $message = $csrfToken->isValid()
-            ? rex_view::success(rex_i18n::msg('minfo_metadata_saved'))
-            : rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+        $message = match (true) {
+            !$csrfToken->isValid() => rex_view::error(rex_i18n::msg('csrf_token_invalid')),
+            !$canEdit => rex_view::error(rex_i18n::msg('no_rights_to_this_function')),
+            default => rex_view::success(rex_i18n::msg('minfo_metadata_saved')),
+        };
     }
+
+    $submitButton = $canEdit
+        ? '<button class="btn btn-primary pull-left" type="submit" name="savemeta"' . rex::getAccesskey(rex_i18n::msg('update_metadata'), 'save') . ' value="1">' . rex_i18n::msg('update_metadata') . '</button>'
+        : '';
 
     $content[] = '
               <div id="rex-page-sidebar-metainfo" data-pjax-container="#rex-page-sidebar-metainfo">
                 <form class="metainfo-sidebar" action="' . $context->getUrl() . '" method="post" enctype="multipart/form-data">
                     ' . $message . '
-                    <fieldset>
+                    <fieldset' . ($canEdit ? '' : ' disabled') . '>
                         <input type="hidden" name="save" value="1" />
                         <input type="hidden" name="ctype" value="' . $ctype . '" />
                         ' . $csrfToken->getHiddenField() . '
                         ' . $form . '
-                        <button class="btn btn-primary pull-left" type="submit" name="savemeta"' . rex::getAccesskey(rex_i18n::msg('update_metadata'), 'save') . ' value="1">' . rex_i18n::msg('update_metadata') . '</button>
+                        ' . $submitButton . '
                     </fieldset>
                 </form>
               </div>
