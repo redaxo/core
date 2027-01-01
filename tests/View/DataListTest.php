@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\View;
 
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Backend\Controller;
@@ -16,6 +17,7 @@ final class DataListTest extends TestCase
 {
     private const TABLE = 'rex_tests_list';
 
+    #[Override]
     protected function setUp(): void
     {
         // the console environment counts as backend, so DataList expects a current backend page
@@ -31,6 +33,7 @@ final class DataListTest extends TestCase
         $sql->setQuery('INSERT INTO `' . self::TABLE . '` (`name`) VALUES ("aaa"), ("zzz"), ("<b>bold</b>")');
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         unset($_REQUEST['list'], $_REQUEST['sort'], $_REQUEST['sorttype']);

@@ -3,6 +3,7 @@
 namespace Redaxo\Core\Log;
 
 use Iterator;
+use Override;
 use Redaxo\Core\Base\FactoryTrait;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Filesystem\File;
@@ -67,6 +68,7 @@ class LogFile implements Iterator
         fwrite($this->file, new LogEntry(time(), $data) . "\n");
     }
 
+    #[Override]
     public function current(): LogEntry
     {
         if (null === $this->currentLine) {
@@ -77,6 +79,7 @@ class LogFile implements Iterator
     }
 
     /** Reads the log file backwards line by line (each call reads one line). */
+    #[Override]
     public function next(): void
     {
         $bufferSize = 500;
@@ -155,16 +158,19 @@ class LogFile implements Iterator
         $this->currentLine = $line;
     }
 
+    #[Override]
     public function key(): ?int
     {
         return $this->key;
     }
 
+    #[Override]
     public function valid(): bool
     {
         return !empty($this->currentLine);
     }
 
+    #[Override]
     public function rewind(): void
     {
         $this->second = false;

@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\MediaManager\Type;
 
+use Override;
 use Redaxo\Core\MediaManager\AsMediaType;
 use Redaxo\Core\MediaManager\MediaContext;
 use Redaxo\Core\MediaManager\MediaType;
@@ -28,6 +29,7 @@ final readonly class ResizedImage implements MediaType, NegotiatesFormat
         private int $maxSize,
     ) {}
 
+    #[Override]
     public function process(MediaContext $context): void
     {
         $context->image->scaleDown($this->maxSize, $this->maxSize);

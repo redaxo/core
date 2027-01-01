@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\MediaPool;
 
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Database\Sql;
@@ -42,6 +43,7 @@ final class MediaHandlerTest extends TestCase
 {
     private const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><circle r="1" onclick="alert(2)"/></svg>';
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -49,6 +51,7 @@ final class MediaHandlerTest extends TestCase
         Dir::create(self::getPath());
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         parent::tearDown();

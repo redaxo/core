@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\View;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\View\Asset;
@@ -9,11 +10,13 @@ use Redaxo\Core\View\Asset;
 /** @internal */
 final class AssetTest extends TestCase
 {
+    #[Override]
     protected function setUp(): void
     {
         Asset::reset();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         Asset::reset();

@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Mailer;
 
+use Override;
 use Redaxo\Core\Core;
 use Redaxo\Core\Env;
 use Redaxo\Core\Exception\ConfigurationException;
@@ -115,6 +116,7 @@ final readonly class Mailer implements MailerInterface
      *
      * @param bool|null $archive Overrides the `REX_MAILER_ARCHIVE` setting for this message
      */
+    #[Override]
     public function send(RawMessage $message, ?Envelope $envelope = null, ?bool $archive = null): void
     {
         Timer::measure(__METHOD__, function () use ($message, $envelope, $archive): void {

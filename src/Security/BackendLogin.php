@@ -103,6 +103,7 @@ class BackendLogin extends Login
         $this->stayLoggedIn = $stayLoggedIn;
     }
 
+    #[Override]
     public function checkLogin(): bool
     {
         $sql = Sql::factory();
@@ -261,6 +262,7 @@ class BackendLogin extends Login
         return (bool) $this->getSessionVar(self::SESSION_PASSWORD_CHANGE_REQUIRED, false);
     }
 
+    #[Override]
     public function changedPassword(#[SensitiveParameter] ?string $passwordHash = null): void
     {
         $this->setSessionVar(self::SESSION_PASSWORD_CHANGE_REQUIRED, false);
@@ -413,6 +415,7 @@ class BackendLogin extends Login
     }
 
     /** The backend login uses the backend attributes also in the frontend, to detect a logged in backend user. */
+    #[Override]
     protected static function getSessionAttributes(): AttributeBagInterface
     {
         return Session::getBackendAttributes();

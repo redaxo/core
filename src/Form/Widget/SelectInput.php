@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\RendersView;
@@ -31,9 +32,10 @@ final class SelectInput implements Widget
         public bool $disabled = false,
         /** Adds a search field to filter the choices. */
         public bool $search = false,
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return $this->id;

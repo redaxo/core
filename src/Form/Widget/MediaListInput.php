@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\RendersView;
 
@@ -26,9 +27,10 @@ final class MediaListInput implements Widget
         /** Whether to show a preview of the selected medium. */
         public bool $preview = false,
         public bool $disabled = false,
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
+    #[Override]
     public function labelTarget(): string
     {
         return $this->id;

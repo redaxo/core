@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\Form\Field\Collection;
 use Redaxo\Core\View\Html;
 use Redaxo\Core\View\HtmlAttributes;
@@ -26,9 +27,10 @@ final class CollectionInput implements Widget
         /** @var positive-int|null */
         public ?int $max = null,
         public bool $disabled = false,
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return null;

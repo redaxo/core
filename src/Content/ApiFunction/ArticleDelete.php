@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Content\ApiFunction;
 
+use Override;
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\ApiFunction\AsApiFunction;
 use Redaxo\Core\ApiFunction\Exception\ApiFunctionException;
@@ -18,6 +19,7 @@ use Redaxo\Core\Translation\I18n;
 #[AsApiFunction('article_delete')]
 final class ArticleDelete extends ApiFunction
 {
+    #[Override]
     public function execute(): Result
     {
         $user = Core::requireUser();

@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Content;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleContent;
@@ -14,6 +15,7 @@ use Redaxo\Core\Filesystem\Path;
 /** @internal */
 final class ArticleContentTest extends TestCase
 {
+    #[Override]
     protected function setUp(): void
     {
         // fake article
@@ -38,6 +40,7 @@ final class ArticleContentTest extends TestCase
         ]);
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         // delete all fake structure cache files

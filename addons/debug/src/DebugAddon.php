@@ -23,6 +23,7 @@ use const ARRAY_FILTER_USE_BOTH;
 
 final class DebugAddon extends Addon
 {
+    #[Override]
     public protected(set) LoadOrder $load = LoadOrder::Early;
 
     /** @internal */

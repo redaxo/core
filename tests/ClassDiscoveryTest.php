@@ -3,6 +3,7 @@
 namespace Redaxo\Core\Tests;
 
 use Composer\Autoload\ClassLoader;
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Filesystem\Dir;
@@ -23,11 +24,13 @@ final class ClassDiscoveryTest extends TestCase
 {
     private string $dir;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->dir = (string) realpath(sys_get_temp_dir()) . '/rex-class-discovery-' . uniqid();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         Dir::delete($this->dir);

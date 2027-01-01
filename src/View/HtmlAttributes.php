@@ -3,6 +3,7 @@
 namespace Redaxo\Core\View;
 
 use BackedEnum;
+use Override;
 use Redaxo\Core\Util\Type;
 use Stringable;
 
@@ -139,6 +140,7 @@ final readonly class HtmlAttributes implements Stringable
         return ltrim($attr);
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->toString();

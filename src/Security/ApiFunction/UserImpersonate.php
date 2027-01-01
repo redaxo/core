@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Security\ApiFunction;
 
+use Override;
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\ApiFunction\AsApiFunction;
 use Redaxo\Core\ApiFunction\Exception\ApiFunctionException;
@@ -20,6 +21,7 @@ use function sprintf;
 #[AsApiFunction('user_impersonate')]
 final class UserImpersonate extends ApiFunction
 {
+    #[Override]
     public function execute(): never
     {
         $impersonate = Request::get('_impersonate');
