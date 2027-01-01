@@ -226,6 +226,7 @@
             this.currentFrame = $('#content-history-iframe-1', this.el);
             this.targetFrame = $('#content-history-iframe-2', this.el);
             this.submit = $('[data-history-layer="snap"]', this.el);
+            this.submitDraft = $('[data-history-layer="snap_draft"]', this.el);
             this.cancel = $('[data-history-layer="cancel"]', this.el);
 
             // fix layout for browsers having flexbox issues (Safari < 11 most notably)
@@ -255,6 +256,7 @@
             this.selectPrev.on('click', $.proxy(this.onSelectPrev, this));
             this.selectNext.on('click', $.proxy(this.onSelectNext, this));
             this.submit.on('click', $.proxy(this.onSubmit, this));
+            this.submitDraft.on('click', $.proxy(this.onSubmitDraft, this));
             this.cancel.on('click', $.proxy(this.onCancel, this));
 
             if (this.sliderSelect) {
@@ -303,14 +305,43 @@
          * on submit button toggle
          */
         onSubmit: function () {
+            this.restore(0);
+        },
+
+        /**
+         * on submit draft button toggle
+         */
+        onSubmitDraft: function () {
             var that = this;
             var historyDate = that.dates.getCurrent().historyDate;
-            debug.log('submit: ' + historyDate);
-            $.when(this.snapVersion(historyDate).then(function () {
+            var confirmMsg = this.submitDraft.data('draft-warning');
+            if (confirmMsg && !window.confirm(confirmMsg)) {
+                return;
+            }
+            if (!historyDate) { // "Current live version" is selected: copy live → draft via version addon
+                that.remove();
+                var url = 'index.php?page=content/edit&article_id=' + that.articleId + '&clang=' + that.clangId + '&ctype=' + that.ctypeId + '&rex_version_func=copy_live_to_work' + '&_csrf_token=' + encodeURIComponent(version_csrf_token);
+                debug.log('copy live to draft: ' + url);
+                $.pjax({url: url, container: '#rex-js-page-main-content', fragment: '#rex-js-page-main-content'});
+                return;
+            }
+            this.restore(1);
+        },
+
+        /**
+         * restore the selected version and reload the page
+         *
+         * @param targetRevision 0: live version, 1: working version
+         */
+        restore: function (targetRevision) {
+            var that = this;
+            var historyDate = that.dates.getCurrent().historyDate;
+            debug.log('restore: ' + historyDate + ' to revision ' + targetRevision);
+            $.when(this.snapVersion(historyDate, targetRevision).then(function () {
                 that.remove();
 
                 // reload redaxo page
-                var url = 'index.php?page=content/edit&article_id=' + that.articleId + '&clang_id=' + that.clangId + '&ctype=' + that.ctypeId;
+                var url = 'index.php?page=content/edit&article_id=' + that.articleId + '&clang=' + that.clangId + '&ctype=' + that.ctypeId;
                 $.pjax({url: url, container: '#rex-js-page-main-content', fragment: '#rex-js-page-main-content'})
             }));
         },
@@ -437,10 +468,11 @@
          * snap history to new version
          *
          * @param date
+         * @param targetRevision
          * @returns {*}
          */
-        snapVersion: function (date) {
-            var url = 'index.php?rex_history_function=snap&history_article_id=' + this.articleId + '&history_clang_id=' + this.clangId + '&history_date=' + date + '&_csrf_token=' + encodeURIComponent(history_csrf_token);
+        snapVersion: function (date, targetRevision) {
+            var url = 'index.php?rex_history_function=snap&history_article_id=' + this.articleId + '&history_clang_id=' + this.clangId + '&history_date=' + date + '&history_target_revision=' + targetRevision + '&_csrf_token=' + encodeURIComponent(history_csrf_token);
             debug.info('snap version: ' + url);
             return $.ajax({
                 url: url,
