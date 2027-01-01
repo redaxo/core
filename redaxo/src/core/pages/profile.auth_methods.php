@@ -5,10 +5,11 @@ if (!isset($userId) || 1 > $userId) {
     $userId = rex::requireUser()->getId();
 }
 
+// the last use is only relevant for the current password, not for previous ones
 $list = rex_list::factory('
-    select null as id, password_changed as createdate from ' . rex::getTable('user') . ' where id = ' . (int) $userId . ' AND password IS NOT NULL
+    select null as id, null as aaguid, password_changed as createdate, if(password_last_used > password_changed, password_last_used, null) as last_used from ' . rex::getTable('user') . ' where id = ' . (int) $userId . ' AND password IS NOT NULL
     union
-    select id, createdate from ' . rex::getTable('user_passkey') . ' where user_id = ' . (int) $userId . '
+    select id, aaguid, createdate, last_used from ' . rex::getTable('user_passkey') . ' where user_id = ' . (int) $userId . '
 ');
 $list->addTableAttribute('class', 'table-hover');
 
@@ -33,8 +34,10 @@ $list->setColumnFormat('remove_auth', 'custom', static function () use ($list, $
 });
 $list->addLinkAttribute('remove_auth', 'data-confirm', rex_i18n::msg('confirm_remove_auth'));
 
+$list->removeColumn('aaguid');
 $list->setColumnLabel('id', rex_i18n::msg('auth_method'));
 $list->setColumnLabel('createdate', rex_i18n::msg('created_on'));
+$list->setColumnLabel('last_used', rex_i18n::msg('last_used'));
 
 $list->setColumnFormat('id', 'custom', static function () use ($list) {
     $id = $list->getValue('id');
@@ -43,10 +46,19 @@ $list->setColumnFormat('id', 'custom', static function () use ($list) {
         return '<span class="label label-default">' . rex_i18n::msg('password') . '</span>';
     }
 
-    return '<span class="label label-default">' . rex_i18n::msg('passkey') . '</span> ' . rex_escape($id);
+    $aaguid = $list->getValue('aaguid');
+    $provider = null === $aaguid ? null : rex_webauthn::getProviderName((string) $aaguid);
+
+    return '<span title="' . rex_escape($id) . '"><span class="label label-default">' . rex_i18n::msg('passkey') . '</span>'
+        . (null === $provider ? '' : ' ' . rex_escape($provider)) . '</span>';
 });
 $list->setColumnFormat('createdate', 'custom', static function () use ($list) {
     return rex_formatter::intlDateTime((string) $list->getValue('createdate'), IntlDateFormatter::SHORT);
+});
+$list->setColumnFormat('last_used', 'custom', static function () use ($list) {
+    $lastUsed = $list->getValue('last_used');
+
+    return null === $lastUsed ? '-' : rex_formatter::intlDateTime((string) $lastUsed, IntlDateFormatter::SHORT);
 });
 
 $content = $list->get();

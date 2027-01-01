@@ -448,6 +448,7 @@ theme = Backend theme
 auth_methods_caption = Authentication methods
 auth_method = Authentication
 passkey = Passkey
+last_used = Last used
 confirm_remove_auth = Really delete this authentication method?
 
 # src\core\pages\profile.sessions.php

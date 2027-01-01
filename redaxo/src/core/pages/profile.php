@@ -106,6 +106,12 @@ $verifyLogin = static function () use ($user, $login, $userpsw, $webauthn): bool
             return rex_i18n::msg('user_psw_verify_error');
         }
 
+        rex_sql::factory()
+            ->setTable(rex::getTable('user'))
+            ->setWhere(['id' => $user->getId()])
+            ->setDateTimeValue('password_last_used', time())
+            ->update();
+
         return true;
     }
 
@@ -168,13 +174,14 @@ if ('add_passkey' === rex_request('function', 'string')) {
     } elseif (true !== $msg = $verifyLogin()) {
         $error = $msg;
     } else {
-        [$passkeyId, $passkeyPublicKey] = $webauthn->processCreate($passkey);
+        $newPasskey = $webauthn->processCreate($passkey);
 
         $sql = rex_sql::factory();
         $sql->setTable(rex::getTable('user_passkey'));
-        $sql->setValue('id', $passkeyId);
+        $sql->setValue('id', $newPasskey['id']);
         $sql->setValue('user_id', $userId);
-        $sql->setValue('public_key', $passkeyPublicKey);
+        $sql->setValue('public_key', $newPasskey['publicKey']);
+        $sql->setValue('aaguid', $newPasskey['aaguid']);
         $sql->setDateTimeValue('createdate', time());
         $sql->insert();
 

@@ -448,6 +448,7 @@ theme = Backend-Theme
 auth_methods_caption = Authentifizierungsmethoden
 auth_method = Authentifizierung
 passkey = Passkey
+last_used = Zuletzt verwendet
 confirm_remove_auth = Authentifizierungsmethode wirklich löschen?
 
 # src\core\pages\profile.sessions.php
