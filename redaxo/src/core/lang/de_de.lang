@@ -26,8 +26,8 @@ description = Beschreibung
 email = E-Mail
 function = Funktion
 no_editing_rights = Keine Editiererlaubnis
-no_rights_to_this_function = Sie haben keine Rechte für diese Funktion!
-check_rights_in_directory = Bitte überprüfen Sie die Rechte im Ordner
+no_rights_to_this_function = Keine Rechte für diese Funktion!
+check_rights_in_directory = Bitte die Rechte überprüfen im Ordner
 error_undefined = Ein undefinierter Fehler ist aufgetreten
 csrf_token_invalid = Bitte das Formular erneut absenden, bzw. die Aktion erneut ausführen (Fehler: CSRF-Token ungültig).
 post_max_size_exceeded = Die übertragenen Daten überschreiten die maximal erlaubte Größe von {0} und wurden daher nicht verarbeitet.
@@ -94,7 +94,7 @@ language = Sprache
 languages = Sprachen
 languages_edit = Sprachen bearbeiten
 id_exists = ID existiert schon.
-enter_code = Bitte geben Sie einen Code ein.
+enter_code = Bitte einen Code eingeben.
 enter_name = Bitte einen Namen eingeben.
 clang_add = Sprache hinzufügen
 clang_edit = Sprache bearbeiten
@@ -173,8 +173,8 @@ system_report_markdown = Als Markdown
 setup = Setup
 setup_cancel = Setup abbrechen
 setup_restart = Setup neu starten
-setup_text = Hier können Sie das Setup erneut starten. Dies sollten Sie nur im Notfall machen. Unter normalen Umständen ist es nicht nötig.
-setup_error2 = Leider konnte die config.yml nicht gespeichert werden. Bitte tragen Sie dort in der \"setup: true\" ein
+setup_text = Hier kann das Setup erneut gestartet werden. Dies sollte nur im Notfall geschehen. Unter normalen Umständen ist es nicht nötig.
+setup_error2 = Leider konnte die config.yml nicht gespeichert werden. Bitte dort \"setup: true\" eintragen.
 
 
 
@@ -184,7 +184,7 @@ setup_110 = Weiter zu Schritt 2
 setup_199 = 1 / Sprache
 
 setup_200 = Setup: Schritt 2 von 6 / Systemcheck
-setup_201 = Die PHP-Version des Servers ist veraltet ({0}), bitte aktualisieren Sie auf eine höhere Version (mindestens {1}, neueste empfohlen)
+setup_201 = Die PHP-Version des Servers ist veraltet ({0}), bitte auf eine höhere Version aktualisieren (mindestens {1}, neueste empfohlen)
 setup_202 = Die benötigte PHP-Extension <b>{0}</b> wurde nicht gefunden!
 setup_203 = Benötigte System-AddOns fehlen
 setup_204 = Die folgenden Verzeichnisse sind nicht beschreibbar:
@@ -218,7 +218,7 @@ setup_399 = 3 / config.yml
 setup_database_ssl = SSL-Datenbankverbindung
 setup_database_ssl_optional = optional
 setup_database_ssl_title = SSL-Datenbankverbindung konfigurieren
-setup_database_ssl_info = Konfiguriere SSL-Einstellungen für sichere Datenbankverbindungen. Besonders wichtig für Cloud-Datenbanken und Unternehmensumgebungen.
+setup_database_ssl_info = SSL-Einstellungen für sichere Datenbankverbindungen. Besonders wichtig für Cloud-Datenbanken und Unternehmensumgebungen.
 setup_ssl_ca = SSL-Zertifikats-Autorität
 setup_ssl_ca_none = Keine SSL-Verifizierung
 setup_ssl_ca_system = System-CA verwenden (empfohlen für verwaltete Datenbanken)
@@ -231,7 +231,7 @@ setup_ssl_verify = SSL-Server-Zertifikat verifizieren
 setup_400 = Setup: Schritt 4 von 6 / Datenbank
 setup_401 = Datenbank einrichten
 setup_402 = Tabelle {0} wurde nicht gefunden!
-setup_403 = Bitte richten Sie die Datenbank erneut ein.
+setup_403 = Bitte die Datenbank erneut einrichten.
 setup_404 = Datenbank einrichten
 setup_405 = Datenbank einrichten und alte überschreiben falls vorhanden
 setup_405_note = Vorsicht - Alte Seite wird komplett gelöscht!
@@ -239,7 +239,7 @@ setup_406 = Datenbank existiert schon
 setup_406_note = Weiter ohne Datenbankimport
 setup_407 = Vorhandenen Export einspielen:
 setup_407_note = Demo einspielen
-setup_408 = Bitte wählen Sie einen Export aus!
+setup_408 = Bitte einen Export auswählen!
 setup_409 = Export-Dateien konnten nicht gefunden werden!
 setup_410 = Backup-AddOn wurde nicht gefunden!
 setup_411 = Weiter zu Schritt 5
@@ -254,11 +254,11 @@ setup_charset_utf8_note = Nicht-Standardkonformer UTF-8-Modus. Wird in späteren
 setup_499 = 4 / Datenbank
 
 setup_500 = Setup: Schritt 5 von 6 / Administrator
-setup_501 = Bitte geben Sie das Administratorlogin ein!
-setup_502 = Bitte geben Sie das Administratorpasswort ein!
+setup_501 = Bitte das Administratorlogin eingeben!
+setup_502 = Bitte das Administratorpasswort eingeben!
 setup_503 = Dieses Login existiert schon.
 setup_504 = Der Administrator konnte nicht angelegt werden.
-setup_505 = Es existiert noch kein User. Bitte legen Sie einen an.
+setup_505 = Es existiert noch kein User. Bitte einen anlegen.
 setup_506 = Administrator anlegen
 setup_507 = Login
 setup_508 = Passwort
@@ -268,7 +268,7 @@ setup_511 = Schritt 5 erneut durchführen
 setup_599 = 5 / Administrator
 
 setup_600 = Setup: Schritt 6 von 6 / Heureka
-setup_601 = Leider konnte die config.yml nicht gespeichert werden. Bitte ändern Sie die Datei manuell über FTP.
+setup_601 = Leider konnte die config.yml nicht gespeichert werden. Bitte die Datei manuell über FTP ändern.
 setup_602 = Herzlichen Glückwunsch zur REDAXO-Installation!
 setup_603 = Bitte noch dieses beachten:
 setup_604 = <ol><li>Mit dem {0}eingerichtetem Zugang einloggen{1}</li><li>Innerhalb der Community haben wir mehrere Website-Demos entwickelt, die typische Anwendungsfälle mit REDAXO zeigen. Sie können nach Login über das bereits enthaltene <strong>Install</strong>-AddOn runtergeladen werden. <a href="https://redaxo.org/download/website-demos/">Infos zu Website-Demos auf redaxo.org</a></li></ol>
@@ -277,7 +277,7 @@ setup_606 = zum Login
 setup_699 = 6 / Heureka
 
 setup_security_msg = Mindestens einer der Ordner <code>redaxo/bin</code>, <code>redaxo/cache</code>, <code>redaxo/data</code>, <code>redaxo/src</code> ist unsicher. Gründe hierfür sind häufig, dass die <code>.htaccess</code>-Dateien innerhalb der Ordner nicht übertragen wurden oder der Schutz z.B. für nginx-Server nicht erstellt wurde.
-setup_no_js_security_msg = Prüfe, ob Dateien aus den Ordnern <code>redaxo/bin</code>, <code>redaxo/cache</code>, <code>redaxo/data</code> und <code>redaxo/src</code> direkt aufrufbar sind. Dies darf aus Sicherheitsgründen nicht möglich sein!
+setup_no_js_security_msg = Bitte prüfen, ob Dateien aus den Ordnern <code>redaxo/bin</code>, <code>redaxo/cache</code>, <code>redaxo/data</code> und <code>redaxo/src</code> direkt aufrufbar sind. Dies darf aus Sicherheitsgründen nicht möglich sein!
 setup_security_no_https = Das Setup wird unverschlüsselt durchgeführt. Frontend und Backend sollten grundsätzlich durch HTTPS verschlüsselt aufgerufen werden, um die Privatsphäre zu schützen und den Datenschutz zu gewährleisten.
 setup_security_warn_mod_security = Das Apache Modul "mod_security" ist geladen. Dies kann bei falscher Konfiguration zu Problemen führen.
 setup_security_deprecated_php = Die verwendete PHP-Version {0} wird nicht mehr vom Hersteller gepflegt und sollte aktualisiert werden.
@@ -513,7 +513,7 @@ clang_error_idcanotbedeleted = Sprache (clang) mit der ID "{0}" existiert nicht
 
 
 # footer
-footer_joinforum = Besuche das Forum
+footer_joinforum = Forum besuchen
 footer_doku = Dokumentation lesen
 footer_datetime = {0}
 footer_scripttime = {0} Sek.

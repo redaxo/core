@@ -31,8 +31,8 @@ media_manager_yes = Ja
 media_manager_no = Nein
 media_manager_back = Zurück
 
-media_manager_error_name = Bitte geben Sie einen Namen ein.
-media_manager_error_settings = Bitte geben Sie Inhalte bei Einstellungen ein.
+media_manager_error_name = Bitte einen Namen eingeben.
+media_manager_error_settings = Bitte Inhalte bei Einstellungen eingeben.
 media_manager_error_type_name_not_unique = Ein Medientyp mit diesem Namen existiert bereits!
 media_manager_error_type_name_invalid = Der Name darf nicht die Zeichen "/" und "\" enthalten!
 

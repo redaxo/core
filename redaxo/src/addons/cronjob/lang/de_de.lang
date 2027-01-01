@@ -20,7 +20,7 @@ cronjob_description = Beschreibung
 cronjob_examples = Beispiele
 
 cronjob_type = Typ
-cronjob_type_not_found = Cronjob "{0}" kann nicht bearbeitet werden, da die Klasse "{1}" nicht gefunden wurde. Prüfen Sie, ob das zugehörige AddOn/PlugIn aktiviert ist!
+cronjob_type_not_found = Cronjob "{0}" kann nicht bearbeitet werden, da die Klasse "{1}" nicht gefunden wurde. Bitte prüfen, ob das zugehörige AddOn/PlugIn aktiviert ist!
 cronjob_type_phpcode = PHP-Code
 cronjob_type_phpcallback = PHP-Callback
 cronjob_type_urlrequest = URL-Aufruf
