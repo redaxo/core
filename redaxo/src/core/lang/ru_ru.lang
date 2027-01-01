@@ -436,12 +436,12 @@ confirm_remove_auth = Точно хотите удалить метод ауте
 
 # src\core\pages\profile.sessions.php
 session_caption = Список всех открытых сессий
-session_id = ID сессии
+session_device = Устройство
+session_browser_on_os = {0} на {1}
 ip = IP-адрес
-user_agent = User-Agent
 last_activity = Последняя активность
 starttime = Начало
-active_session = Активная сессия
+active_session = Текущая сессия
 confirm_remove_session = Действительно завершить сессию?
 session_removed = Сессия завершена
 session_remove_error = Сессия не может быть завершена

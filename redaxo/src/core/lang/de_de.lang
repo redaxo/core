@@ -452,12 +452,12 @@ confirm_remove_auth = Authentifizierungsmethode wirklich löschen?
 
 # src\core\pages\profile.sessions.php
 session_caption = Liste aller offenen Sitzungen
-session_id = Sitzungs-ID
+session_device = Gerät
+session_browser_on_os = {0} auf {1}
 ip = IP-Adresse
-user_agent = User-Agent
 last_activity = Letzte Aktivität
 starttime = Startzeit
-active_session = Aktive Sitzung
+active_session = Aktuelle Sitzung
 confirm_remove_session = Sitzung wirklich beenden?
 session_removed = Sitzung wurde beendet
 session_remove_error = Sitzung konnte nicht beendet werden

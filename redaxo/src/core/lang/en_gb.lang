@@ -127,6 +127,7 @@ syslog_type = Type
 syslog_message = Message
 syslog_file = File
 syslog_line = Row
+syslog_url = URL
 syslog_title = logfile "{0}"
 syslog_phperrors = PHP errorlog
 syslog_slowqueries = DB Slow-Query log
@@ -422,14 +423,44 @@ profile_title = My profile
 profile_save = Save profile
 invalid_email = The specified email address is invalid.
 user_psw_updated = Password has been updated
+user_psw_verify_error = The old password is incorrect.
+user_psw_new_error = The new password is empty or does not match the repeated password.
 profile_changepsw = Change password
+add_password = Add password
 current_password = Old password
 new_password = New password
 new_password_repeat = Repeat new password
 profile_save_psw = Save password
+password_removed = Password has been deleted.
+password_remove_error = Password could not be deleted.
+passkey_current = Current passkey
+passkey_current_verify = Verify current passkey
+passkey_verify_error = Verification of the current passkey failed.
+passkey_add = Add passkey
+passkey_added = Passkey has been added.
+passkey_removed = Passkey has been deleted.
+passkey_remove_error = Passkey could not be deleted.
 backend_language = Backend language
 user_data_updated = User data updated!
 theme = Backend theme
+
+# src\core\pages\profile.auth_methods.php
+auth_methods_caption = Authentication methods
+auth_method = Authentication
+passkey = Passkey
+confirm_remove_auth = Really delete this authentication method?
+
+# src\core\pages\profile.sessions.php
+session_caption = List of all open sessions
+session_device = Device
+session_browser_on_os = {0} on {1}
+ip = IP address
+last_activity = Last activity
+starttime = Start time
+active_session = Current session
+confirm_remove_session = Really end this session?
+session_removed = Session has been ended
+session_remove_error = Session could not be ended
 
 password_change_required = The password has expired. To continue, please enter a new password!
 password_not_changed = The new password must be different than the previous one!
