@@ -378,6 +378,10 @@ async function main() {
             await goToUrlOrThrow(page, START_URL + '?page=users/users&user_id=1', { waitUntil: 'load' });
             await createScreenshots(page, 'users_edit.webp');
 
+            await goToUrlOrThrow(page, START_URL + '?page=profile', { waitUntil: 'load' });
+            await page.waitForSelector('form[data-auth-add-passkey]:not(.hidden)'); // shown asynchronously
+            await createScreenshots(page, 'profile.webp');
+
             // upload exceeding post_max_size (8M, see php-fpm.conf), so PHP discards the whole request body
             await goToUrlOrThrow(page, START_URL + '?page=mediapool/upload', { waitUntil: 'load' });
             await page.setInputFiles('#rex-mediapool-choose-file', {
