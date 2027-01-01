@@ -496,6 +496,59 @@ final class rex_sql_table_test extends TestCase
         self::assertFalse($table->hasColumn('i_title'));
     }
 
+    public function testVectorIndex(): void
+    {
+        $sql = rex_sql::factory();
+        if (rex_sql::MARIADB !== $sql->getDbType() || version_compare($sql->getDbVersion(), '11.7', '<')) {
+            self::markTestSkipped('Vector indexes require MariaDB 11.7+.');
+        }
+
+        $index = new rex_sql_index('i_embedding', ['embedding'], rex_sql_index::VECTOR, ['distance' => 'cosine', 'm' => 8]);
+
+        $table = rex_sql_table::get(self::TABLE);
+        $table
+            ->ensurePrimaryIdColumn()
+            ->ensureColumn(new rex_sql_column('embedding', 'vector(4)'))
+            ->ensureIndex($index)
+            ->ensure();
+
+        rex_sql_table::clearInstance(self::TABLE);
+        $table = rex_sql_table::get(self::TABLE);
+
+        self::assertEquals($index, $table->getIndex('i_embedding'));
+        self::assertSame(['DISTANCE' => 'cosine', 'M' => '8'], $table->getIndex('i_embedding')?->getOptions());
+        self::assertStringContainsString(
+            "->ensureIndex(new rex_sql_index('i_embedding', ['embedding'], rex_sql_index::VECTOR, ['DISTANCE' => 'cosine', 'M' => '8']))",
+            (new rex_sql_schema_dumper())->dumpTable($table),
+        );
+
+        // same definition must be detected as unchanged
+        $table->ensureIndex(new rex_sql_index('i_embedding', ['embedding'], rex_sql_index::VECTOR, ['M' => '8', 'DISTANCE' => 'COSINE']));
+        self::assertFalse($table->getIndex('i_embedding')?->isModified());
+
+        $index = new rex_sql_index('i_embedding', ['embedding'], rex_sql_index::VECTOR, ['DISTANCE' => 'euclidean']);
+        $table
+            ->ensureIndex($index)
+            ->alter();
+
+        rex_sql_table::clearInstance(self::TABLE);
+        $table = rex_sql_table::get(self::TABLE);
+
+        self::assertEquals($index, $table->getIndex('i_embedding'));
+
+        // without options
+        $index = new rex_sql_index('i_embedding', ['embedding'], rex_sql_index::VECTOR);
+        $table
+            ->ensureIndex($index)
+            ->alter();
+
+        rex_sql_table::clearInstance(self::TABLE);
+        $table = rex_sql_table::get(self::TABLE);
+
+        self::assertEquals($index, $table->getIndex('i_embedding'));
+        self::assertSame([], $table->getIndex('i_embedding')?->getOptions());
+    }
+
     public function testAddForeignKey(): void
     {
         $table = $this->createTable();

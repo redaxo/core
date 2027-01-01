@@ -81,7 +81,7 @@ expectedArguments(\rex_sql_foreign_key::setOnDelete(), 0, argumentsSet('foreign_
 expectedReturnValues(\rex_sql_foreign_key::getOnUpdate(), argumentsSet('foreign_key_on_clause'));
 expectedReturnValues(\rex_sql_foreign_key::getOnDelete(), argumentsSet('foreign_key_on_clause'));
 
-registerArgumentsSet('index_type', \rex_sql_index::INDEX, \rex_sql_index::UNIQUE, \rex_sql_index::FULLTEXT);
+registerArgumentsSet('index_type', \rex_sql_index::INDEX, \rex_sql_index::UNIQUE, \rex_sql_index::FULLTEXT, \rex_sql_index::VECTOR);
 expectedArguments(\rex_sql_index::__construct(), 2, argumentsSet('index_type'));
 expectedArguments(\rex_sql_index::setType(), 0, argumentsSet('index_type'));
 expectedReturnValues(\rex_sql_index::getType(), argumentsSet('index_type'));
