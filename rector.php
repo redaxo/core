@@ -280,6 +280,7 @@ return RectorConfig::configure()
         'rex_password_policy' => Security\PasswordPolicy::class,
         'rex_perm' => Security\Permission::class,
         'rex_user' => Security\User::class,
+        'rex_user_agent' => Util\UserAgent::class,
         'rex_user_role' => Security\UserRole::class,
         'rex_user_role_interface' => Security\UserRole::class,
         'rex_user_session' => Security\UserSession::class,

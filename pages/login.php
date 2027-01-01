@@ -119,6 +119,12 @@ $content = (string) new Section(
     body: Html::raw($content),
     footer: new ButtonToolbar([
         new Button(new Translatable('login'), icon: IconName::SignIn, variant: ButtonVariant::Primary, type: 'submit', attributes: new HtmlAttributes(['data-width' => 'full'])),
+        // shown by webauthn.js if the browser supports passkeys
+        new Button(new Translatable('login_passkey'), icon: IconName::Passkey, attributes: new HtmlAttributes([
+            'class' => ['rex-u-hidden'],
+            'data-width' => 'full',
+            'data-auth-passkey-login' => true,
+        ])),
     ]),
 )->render();
 

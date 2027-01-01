@@ -29,7 +29,7 @@ jobs:
 
         steps:
             -   name: Add action run link to trigger comment
-                uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+                uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
                 if: github.event_name == 'repository_dispatch'
                 with:
                     token: ${{ secrets.BOT_TOKEN }}
@@ -39,37 +39,24 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1 && github.event_name != 'repository_dispatch'
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout fork
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
-                with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
-                    ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
                     php-version: '8.5'
                     coverage: none # disable xdebug, pcov
-                    tools: cs2pr
 
             -   name: Composer install
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
             -   name: Fix code style
-                if: env.writable == 1
                 run: vendor/bin/php-cs-fixer list-files --config=.php-cs-fixer.dist.php | xargs -n 250 -P 3 vendor/bin/php-cs-fixer fix --diff --config=.php-cs-fixer.dist.php
 
             -   name: Commit changed files
-                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+                uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
                 if: env.writable == 1
                 with:
                     commit_message: 'style: apply php-cs-fixer changes'
@@ -77,9 +64,16 @@ jobs:
                     commit_user_email: rex-bot@users.noreply.github.com
                     branch: ${{ github.head_ref }} # repo dispatch needs the target branch
 
-            -   name: Check code style
+            -   name: Check diff
+                id: check
                 if: env.writable == 0
-                run: vendor/bin/php-cs-fixer fix --ansi --diff --dry-run --format=checkstyle | cs2pr # check whether there are still errors left
+                run: git diff --exit-code
+
+            -   name: Offer commit
+                if: failure() && steps.check.conclusion == 'failure'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: code-style
 
     rector:
         permissions:
@@ -91,13 +85,9 @@ jobs:
         steps:
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout fork
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -109,16 +99,23 @@ jobs:
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
             -   name: Fix code style
-                if: env.writable == 1
-                run: vendor/bin/rector process --no-progress-bar
+                run: vendor/bin/rector process --ansi --no-progress-bar
 
             -   name: Commit changed files
-                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+                uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
                 if: env.writable == 1
                 with:
                     commit_message: 'refactor: apply rector changes'
                     commit_user_name: rex-bot
                     commit_user_email: rex-bot@users.noreply.github.com
 
-            -   name: Check code style
-                run: vendor/bin/rector process --ansi --no-progress-bar --dry-run
+            -   name: Check diff
+                id: check
+                if: env.writable == 0
+                run: git diff --exit-code
+
+            -   name: Offer commit
+                if: failure() && steps.check.conclusion == 'failure'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: rector

@@ -31,6 +31,7 @@ final class Table
 
     public const string FIRST = 'FIRST '; // The space is intended: column names cannot end with space
 
+    /** @var positive-int */
     private readonly int $db;
     private readonly Sql $sql;
     private bool $new;
@@ -140,13 +141,17 @@ final class Table
 
             if ('FULLTEXT' === $parts[0]['Index_type']) {
                 $type = Index::FULLTEXT;
+            } elseif ('VECTOR' === $parts[0]['Index_type']) {
+                $type = Index::VECTOR;
             } elseif (0 === (int) $parts[0]['Non_unique']) {
                 $type = Index::UNIQUE;
             } else {
                 $type = Index::INDEX;
             }
 
-            $this->indexes[$indexName] = new Index($indexName, $columns, $type);
+            $options = Index::VECTOR === $type ? $this->getIndexOptions($name, $indexName) : [];
+
+            $this->indexes[$indexName] = new Index($indexName, $columns, $type, $options);
             $this->indexesExisting[$indexName] = $indexName;
         }
 
@@ -712,7 +717,7 @@ final class Table
         }
 
         $parts = [];
-        $dropForeignKeys = [];
+        $separateDrops = [];
 
         if ($this->name !== $this->originalName) {
             $parts[] = 'RENAME ' . $this->sql->escapeIdentifier($this->name);
@@ -723,14 +728,24 @@ final class Table
         }
 
         foreach ($this->indexesExisting as $newName => $oldName) {
-            if (!isset($this->indexes[$newName]) || isset($this->modifiedIndexes[$newName])) {
-                $parts[] = 'DROP INDEX ' . $this->sql->escapeIdentifier($oldName);
+            if (isset($this->indexes[$newName]) && !isset($this->modifiedIndexes[$newName])) {
+                continue;
+            }
+
+            $drop = 'DROP INDEX ' . $this->sql->escapeIdentifier($oldName);
+
+            // If only options equal to the server defaults are added or removed, MariaDB treats the re-added vector index
+            // as unchanged and keeps the old definition, so `ensure()` would detect a difference every time.
+            if (isset($this->indexes[$newName]) && Index::VECTOR === $this->indexes[$newName]->type) {
+                $separateDrops[] = $drop;
+            } else {
+                $parts[] = $drop;
             }
         }
 
         foreach ($this->foreignKeysExisting as $newName => $oldName) {
             if (!isset($this->foreignKeys[$newName]) || isset($this->modifiedForeignKeys[$newName])) {
-                $dropForeignKeys[] = 'DROP FOREIGN KEY ' . $this->sql->escapeIdentifier($oldName);
+                $separateDrops[] = 'DROP FOREIGN KEY ' . $this->sql->escapeIdentifier($oldName);
             }
         }
 
@@ -822,13 +837,13 @@ final class Table
             }
         }
 
-        if (!$parts && !$dropForeignKeys) {
+        if (!$parts && !$separateDrops) {
             $this->resetModified();
 
             return;
         }
 
-        foreach ([$dropForeignKeys, $parts] as $stepParts) {
+        foreach ([$separateDrops, $parts] as $stepParts) {
             if ($stepParts) {
                 $query = 'ALTER TABLE ' . $this->sql->escapeIdentifier($this->originalName) . "\n    ";
                 $query .= implode(",\n    ", $stepParts);
@@ -892,12 +907,40 @@ final class Table
 
     private function getIndexDefinition(Index $index): string
     {
-        return sprintf(
+        $definition = sprintf(
             '%s %s %s',
             $index->type,
             $this->sql->escapeIdentifier($index->name),
             $this->getKeyColumnsDefintion($index->columns),
         );
+
+        foreach ($index->options as $key => $value) {
+            $definition .= ' ' . $this->sql->escapeIdentifier($key) . '=' . $value;
+        }
+
+        return $definition;
+    }
+
+    /**
+     * Before MariaDB 13.0 (`INFORMATION_SCHEMA.STATISTICS.CREATE_OPTIONS`), the engine-defined index attributes
+     * (like `M` and `DISTANCE` of vector indexes) are only available in the `CREATE TABLE` statement.
+     *
+     * @return array<string, string>
+     */
+    private function getIndexOptions(string $table, string $indexName): array
+    {
+        $createTable = Sql::factory($this->db)
+            ->setQuery('SHOW CREATE TABLE ' . $this->sql->escapeIdentifier($table))
+            ->getStringValue('Create Table');
+
+        $pattern = '/^\s*\w+ KEY ' . preg_quote($this->sql->escapeIdentifier($indexName), '/') . ' \(.*?\)(.*?),?$/m';
+        if (!preg_match($pattern, $createTable, $match)) {
+            return [];
+        }
+
+        preg_match_all('/`(\w+)`=\'?([\w.-]+)/', $match[1], $matches);
+
+        return array_combine($matches[1], $matches[2]);
     }
 
     private function getForeignKeyDefinition(ForeignKey $foreignKey): string

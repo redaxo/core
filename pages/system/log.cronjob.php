@@ -16,6 +16,7 @@ use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
@@ -80,24 +81,25 @@ $content .= (string) new Table([
 
 $buttons = [];
 
-// XXX calc last line and use it instead
-if ($url = Editor::factory()->getUrl($logFile, 1)) {
-    $buttons[] = new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit);
-}
-
 $buttons[] = new Button(
     new Translatable('syslog_delete'),
     icon: IconName::Delete,
     variant: ButtonVariant::Danger,
+    size: ButtonSize::Small,
     confirm: I18n::rawMsg('cronjob_delete_log_msg') . '?',
     type: 'submit',
     attributes: new HtmlAttributes(['name' => 'del_btn']),
 );
 
+// XXX calc last line and use it instead
+if ($url = Editor::factory()->getUrl($logFile, 1)) {
+    $buttons[] = new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit, size: ButtonSize::Small);
+}
+
 $content = (string) new Section(
     new Translatable('cronjob_log'),
     content: Html::raw($content),
-    footer: new ButtonToolbar($buttons),
+    options: new ButtonToolbar($buttons),
 )->render();
 
 $content = '

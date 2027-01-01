@@ -36,12 +36,14 @@ if (
     return;
 }
 
+$canRestore = $user->hasPerm('history[article_rollback]');
 $workVersion = true === Core::getConfig('article_work_version', false);
 
 // the restore form targets the whole window, so its result shows on the content page, the error as well
 if ('restore' === Request::post('func', 'string')) {
     $message = match (true) {
         !CsrfToken::factory('structure_history')->isValid() => ['warning' => I18n::rawMsg('csrf_token_invalid')],
+        !$canRestore => ['warning' => I18n::rawMsg('no_rights_to_this_function')],
         !ArticleSliceHistory::restoreSnapshot(
             Request::post('history_date', 'string'),
             $articleId,
@@ -74,5 +76,5 @@ echo new ArticleHistory(
     previewUrl: $previewUrl,
     snapshots: ArticleSliceHistory::getSnapshots($articleId, $languageId, $workVersion),
     workVersion: $workVersion,
-    restoreUrl: Url::currentBackendPage(['article_id' => $articleId, 'language' => $languageId]),
+    restoreUrl: $canRestore ? Url::currentBackendPage(['article_id' => $articleId, 'language' => $languageId]) : null,
 )->render();

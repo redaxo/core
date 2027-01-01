@@ -9,6 +9,7 @@ use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\ExtensionPoint\UserUpdated;
 use Redaxo\Core\Security\User;
+use Redaxo\Core\Security\UserSession;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -85,6 +86,9 @@ final class UserSetPasswordCommand extends AbstractCommand
             ->update();
 
         User::clearInstance($id);
+
+        // a stay-logged-in cookie would otherwise keep working with the new password
+        UserSession::getInstance()->removeSessionsExceptCurrent($id);
 
         Extension::dispatch(new UserUpdated(User::require($id), $user, $password));
 

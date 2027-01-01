@@ -580,6 +580,60 @@ final class TableTest extends TestCase
         self::assertSame(ForeignKey::RESTRICT, $foreignKey->onDelete);
     }
 
+    public function testVectorIndex(): void
+    {
+        $sql = Sql::factory();
+        if (Sql::MARIADB !== $sql->getDbType() || version_compare($sql->getDbVersion(), '11.7', '<')) {
+            self::markTestSkipped('Vector indexes require MariaDB 11.7+.');
+        }
+
+        $index = new Index('i_embedding', ['embedding'], Index::VECTOR, ['distance' => 'cosine', 'm' => 8]);
+
+        $table = Table::get(self::TABLE);
+        $table
+            ->ensurePrimaryIdColumn()
+            ->ensureColumn(new Column('embedding', 'vector(4)'))
+            ->ensureIndex($index)
+            ->ensure();
+
+        Table::clearInstance(self::TABLE);
+        $table = Table::get(self::TABLE);
+
+        self::assertEquals($index, $table->getIndex('i_embedding'));
+        self::assertSame(['DISTANCE' => 'cosine', 'M' => '8'], $table->getIndex('i_embedding')?->options);
+        self::assertStringContainsString(
+            "->ensureIndex(new \\Redaxo\\Core\\Database\\Index('i_embedding', ['embedding'], \\Redaxo\\Core\\Database\\Index::VECTOR, ['DISTANCE' => 'cosine', 'M' => '8']))",
+            new SchemaDumper()->dumpTable($table),
+        );
+
+        // same definition must be detected as unchanged
+        $existing = $table->getIndex('i_embedding');
+        $table->ensureIndex(new Index('i_embedding', ['embedding'], Index::VECTOR, ['M' => '8', 'DISTANCE' => 'COSINE']));
+        self::assertSame($existing, $table->getIndex('i_embedding'));
+
+        $index = new Index('i_embedding', ['embedding'], Index::VECTOR, ['DISTANCE' => 'euclidean']);
+        $table
+            ->ensureIndex($index)
+            ->alter();
+
+        Table::clearInstance(self::TABLE);
+        $table = Table::get(self::TABLE);
+
+        self::assertEquals($index, $table->getIndex('i_embedding'));
+
+        // without options
+        $index = new Index('i_embedding', ['embedding'], Index::VECTOR);
+        $table
+            ->ensureIndex($index)
+            ->alter();
+
+        Table::clearInstance(self::TABLE);
+        $table = Table::get(self::TABLE);
+
+        self::assertEquals($index, $table->getIndex('i_embedding'));
+        self::assertSame([], $table->getIndex('i_embedding')?->options);
+    }
+
     public function testAddForeignKey(): void
     {
         $table = $this->createTable();

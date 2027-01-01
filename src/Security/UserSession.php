@@ -177,16 +177,21 @@ final class UserSession
         return false;
     }
 
+    /**
+     * Removes the sessions of the user, including their stay-logged-in cookies, except the current session.
+     *
+     * Without a current session (e.g. in the console) all sessions of the user are removed.
+     */
     public function removeSessionsExceptCurrent(int $userId): void
     {
         $sessionId = session_id();
-        if (false === $sessionId || '' === $sessionId) {
-            return;
-        }
 
-        Sql::factory()
-            ->setTable('rex_user_session')
-            ->setWhere('session_id != ? and user_id = ?', [$sessionId, $userId])
-            ->delete();
+        $sql = Sql::factory()->setTable('rex_user_session');
+        if (false === $sessionId || '' === $sessionId) {
+            $sql->setWhere(['user_id' => $userId]);
+        } else {
+            $sql->setWhere('session_id != ? and user_id = ?', [$sessionId, $userId]);
+        }
+        $sql->delete();
     }
 }
