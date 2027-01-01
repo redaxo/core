@@ -43,7 +43,7 @@ const COMMITS = [
         id: 'visual-tests',
         workflow: '.github/workflows/visual-tests.yml',
         message: 'test: update screenshots',
-        paths: /^\.tools\/visual-tests\/screenshots\/[\w.-]+\.png$/,
+        paths: /^\.tools\/visual-tests\/screenshots\/[\w.-]+\.webp$/,
     },
 ];
 
