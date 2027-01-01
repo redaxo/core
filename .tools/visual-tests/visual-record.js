@@ -165,6 +165,7 @@ async function processScreenshot(page, screenshotName) {
             '#rex-page-system-report-html .row td',
             'td[data-title="Version"]',
             'td[data-title="Erstellt am"]',
+            'td[data-title="Zuletzt verwendet"]',
             'td[data-title="Zeit"] small:first-child', // system log items
             'td[data-title="Sitzungs-ID"]',
             'td[data-title="User-Agent"]',

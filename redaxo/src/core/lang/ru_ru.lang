@@ -432,6 +432,7 @@ theme = Тема бэкенда
 auth_methods_caption = Методы аутентификации
 auth_method = Аутентификация
 passkey = Passkey
+last_used = Последнее использование
 confirm_remove_auth = Точно хотите удалить метод аутентификации?
 
 # src\core\pages\profile.sessions.php

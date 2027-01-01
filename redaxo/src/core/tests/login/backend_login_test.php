@@ -31,6 +31,7 @@ final class rex_backend_login_test extends TestCase
         $login = new rex_backend_login();
         $login->setLogin(self::LOGIN, self::PASSWORD, false);
         self::assertTrue($login->checkLogin());
+        self::assertNotNull($this->getPasswordLastUsed());
     }
 
     public function testFailedLogin(): void
@@ -38,6 +39,7 @@ final class rex_backend_login_test extends TestCase
         $login = new rex_backend_login();
         $login->setLogin(self::LOGIN, 'somethingwhichisnotcorrect', false);
         self::assertFalse($login->checkLogin());
+        self::assertNull($this->getPasswordLastUsed());
     }
 
     /** Test if a login is allowed after one failure before. */
@@ -88,5 +90,14 @@ final class rex_backend_login_test extends TestCase
         self::assertTrue($login->checkLogin());
         $login->setLogout(true);
         self::assertFalse($login->checkLogin());
+    }
+
+    private function getPasswordLastUsed(): ?string
+    {
+        $sql = rex_sql::factory();
+        $sql->setQuery('SELECT password_last_used FROM ' . rex::getTable('user') . ' WHERE login = ?', [self::LOGIN]);
+        $value = $sql->getValue('password_last_used');
+
+        return null === $value ? null : (string) $value;
     }
 }
