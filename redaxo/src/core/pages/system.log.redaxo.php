@@ -101,33 +101,22 @@ $content .= '
                 </tbody>
             </table>';
 
-$formElements = [];
-
-$n = [];
-$n['field'] = '<button class="btn btn-delete" type="submit" name="del_btn" data-confirm="' . rex_i18n::msg('delete') . '?">' . rex_i18n::msg('syslog_delete') . '</button>';
-$formElements[] = $n;
+$buttons = [];
+$buttons[] = '<button class="btn btn-xs btn-delete" type="submit" name="del_btn" data-confirm="' . rex_i18n::msg('delete') . '?">' . rex_i18n::msg('syslog_delete') . '</button>';
 
 if ($url = $editor->getUrl($logFile, 0)) {
-    $n = [];
-    $n['field'] = '<a class="btn btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
-    $formElements[] = $n;
+    $buttons[] = '<a class="btn btn-xs btn-save" href="' . rex_escape($url) . '">' . rex_i18n::msg('system_editor_open_file', rex_path::basename($logFile)) . '</a>';
 }
 
 if (is_file($logFile)) {
     $url = rex_url::currentBackendPage(['func' => 'download'] + $csrfToken->getUrlParams());
-    $n = [];
-    $n['field'] = '<a class="btn btn-save" href="' . $url . '" download>' . rex_i18n::msg('syslog_download', rex_path::basename($logFile)) . '</a>';
-    $formElements[] = $n;
+    $buttons[] = '<a class="btn btn-xs btn-save" href="' . $url . '" download>' . rex_i18n::msg('syslog_download', rex_path::basename($logFile)) . '</a>';
 }
 
 $fragment = new rex_fragment();
-$fragment->setVar('elements', $formElements, false);
-$buttons = $fragment->parse('core/form/submit.php');
-
-$fragment = new rex_fragment();
 $fragment->setVar('title', rex_i18n::msg('syslog_title', $logFile), false);
+$fragment->setVar('options', implode(' ', $buttons), false);
 $fragment->setVar('content', $content, false);
-$fragment->setVar('buttons', $buttons, false);
 $content = $fragment->parse('core/page/section.php');
 
 $content = '
