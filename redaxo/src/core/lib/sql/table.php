@@ -996,8 +996,8 @@ class rex_sql_table
     }
 
     /**
-     * Engine-defined index attributes (like `M` and `DISTANCE` of vector indexes) are neither part of `SHOW INDEXES`
-     * nor of `INFORMATION_SCHEMA`, the only source is the `CREATE TABLE` statement.
+     * Before MariaDB 13.0 (`INFORMATION_SCHEMA.STATISTICS.CREATE_OPTIONS`), the engine-defined index attributes
+     * (like `M` and `DISTANCE` of vector indexes) are only available in the `CREATE TABLE` statement.
      *
      * @return array<string, string>
      */
