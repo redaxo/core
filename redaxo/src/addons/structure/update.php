@@ -38,7 +38,7 @@ if (rex_addon::get('users')->isInstalled() && $addon->getPlugin('content')->isIn
     });
 }
 
-if (rex_addon::get('users')->isInstalled() && rex_string::versionCompare($addon->getVersion(), '2.21.0-beta1', '<')) {
+if (rex_addon::get('users')->isInstalled() && rex_string::versionCompare($addon->getVersion(), '2.21.0-dev', '<')) {
     $sql = rex_sql::factory();
     $sql->transactional(static function () use ($sql) {
         $roles = rex_sql::factory()->setQuery('SELECT * FROM ' . rex::getTable('user_role'));
