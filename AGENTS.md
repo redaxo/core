@@ -95,6 +95,7 @@ All core classes live in the `Redaxo\Core\` namespace, mapped to `src/`. Tests l
 - PHPUnit strict mode: warnings, notices, deprecations all fail the build
 - In tests, prefer data providers over repeating similar test methods; name providers with a `provide` prefix and place each one directly after its test method
 - In YAML files, prefer single quotes when quoting is needed
+- In German UI texts (`de_de.lang`), avoid addressing the user directly (neither "Du" nor "Sie", including imperatives like "Prüfe …"): "Für diese Funktion fehlen die nötigen Rechte." instead of "Sie haben keine Rechte für diese Funktion!" If a neutral wording would be awkward, use "Sie"
 - Comments and commit messages in English; commits use conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `style:`, `ci:`). The same rules (English + conventional commit prefix) apply to PR titles, since they become the commit message on squash merge
 - Don't write bare `@name` tokens in commit messages (e.g. annotations like `@internal`/`@deprecated`, or anything that looks like a username): GitHub autolinks them into user mentions and pings a random account. Wrap them in backticks (`` `@internal` ``) — GitHub renders code spans in commit messages and doesn't link mentions inside them
 - **Properties**: prefer modern public properties (with `readonly`, asymmetric visibility, property hooks as appropriate) over getter/setter methods
@@ -133,4 +134,7 @@ Unless told otherwise, "merge the PR" means a squash merge with a message you wr
 - `@internal`-marked symbols may change without notice.
 - Mark new classes `@internal` by default. Only omit it when the class is deliberately part of the public API. In that case, review every public property, constant, and method individually and mark `@internal` each one that isn't meant to be a public contract — public visibility alone shouldn't lock you into supporting it.
 - DB schema changes belong in the relevant install/update path.
+- Don't add migrations to the core until 6.0 is released, neither for updates from `5.x` nor between states of `6.x`:
+  `setup/install.php` only describes the target state. How `5.x` projects are ported is still open, for now only the
+  rector rules are maintained for it. After the release, changes affecting existing `6.x` instances need a migration.
 - Behavior that needs to stay aligned with `5.x` (because changes are regularly merged up) should be kept structurally close to its `5.x` counterpart unless the divergence is intentional.

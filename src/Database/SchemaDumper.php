@@ -263,7 +263,12 @@ final readonly class SchemaDumper
             $parameters[] = match ($type) {
                 Index::UNIQUE => '\\' . Index::class . '::UNIQUE',
                 Index::FULLTEXT => '\\' . Index::class . '::FULLTEXT',
+                Index::VECTOR => '\\' . Index::class . '::VECTOR',
             };
+        }
+
+        if ($index->options) {
+            $parameters[] = $this->map($index->options);
         }
 
         return 'new \\' . Index::class . '(' . implode(', ', $parameters) . ')';

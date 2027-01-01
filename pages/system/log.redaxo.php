@@ -14,6 +14,7 @@ use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Formatter;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\IconName;
@@ -121,24 +122,25 @@ $buttons[] = new Button(
     new Translatable('syslog_delete'),
     icon: IconName::Delete,
     variant: ButtonVariant::Danger,
+    size: ButtonSize::Small,
     confirm: I18n::rawMsg('delete') . '?',
     type: 'submit',
     attributes: new HtmlAttributes(['name' => 'del_btn']),
 );
 
 if ($url = $editor->getUrl($logFile, 0)) {
-    $buttons[] = new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit);
+    $buttons[] = new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit, size: ButtonSize::Small);
 }
 
 if (is_file($logFile)) {
     $url = Url::currentBackendPage(['func' => 'download'] + $csrfToken->getUrlParams());
-    $buttons[] = new Button(new Translatable('syslog_download', Path::basename($logFile)), $url, IconName::Download, attributes: new HtmlAttributes(['download' => true]));
+    $buttons[] = new Button(new Translatable('syslog_download', Path::basename($logFile)), $url, IconName::Download, size: ButtonSize::Small, attributes: new HtmlAttributes(['download' => true]));
 }
 
 $content = (string) new Section(
     new Translatable('syslog_title', $logFile),
     content: Html::raw($content),
-    footer: new ButtonToolbar($buttons),
+    options: new ButtonToolbar($buttons),
 )->render();
 
 $content = '

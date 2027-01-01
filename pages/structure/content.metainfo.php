@@ -114,8 +114,8 @@ if (1 == $article->getRows()) {
     $meta = new MetaForm(new MetaContext(MetaEntity::Article, $editedArticle, $categoryId > 0 ? Category::get($categoryId, $languageId) : null));
     $articleName = $editedArticle->name;
 
-    // The template is changed with the same permission as in the structure table; other users only see it.
-    $canEditTemplate = Core::requireUser()->hasPerm('editArticle[]');
+    // The same permission as in the structure table; other users only see the data.
+    $canEdit = Core::requireUser()->hasPerm('editArticle[]');
     $templateKey = $editedArticle->templateKey ?? '';
     $templateChoices = array_map(static fn (Template $template) => $template->name, Template::getTemplatesForCategory($categoryId));
     new Collator(Locale::getDefault())->asort($templateChoices);
@@ -133,13 +133,15 @@ if (1 == $article->getRows()) {
     if (Request::post('savemeta', 'boolean')) {
         $articleName = Request::post('meta_article_name', 'string');
         $submittedTemplateKey = Request::post('meta_article_template', 'string', $templateKey);
-        if ($canEditTemplate && isset($templateChoices[$submittedTemplateKey])) {
+        if (isset($templateChoices[$submittedTemplateKey])) {
             $newTemplateKey = $submittedTemplateKey;
         }
         $templateChanged = $newTemplateKey !== $templateKey;
 
         if (!$csrfToken->isValid()) {
             $message = Message::error(I18n::msg('csrf_token_invalid'));
+        } elseif (!$canEdit) {
+            $message = Message::error(I18n::msg('no_rights_to_this_function'));
         } elseif (!$meta->submit()) {
             $message = Message::error(I18n::msg('minfo_metadata_invalid'));
         } else {
@@ -167,24 +169,26 @@ if (1 == $article->getRows()) {
     )->render();
     $form .= $meta->render();
     $form .= (string) new FieldRow(
-        new SelectInput('meta_article_template', $templateChoices, $newTemplateKey, 'rex-id-meta-article-template', disabled: !$canEditTemplate),
+        new SelectInput('meta_article_template', $templateChoices, $newTemplateKey, 'rex-id-meta-article-template'),
         new Translatable('header_template'),
     )->render();
+
+    $submitButton = $canEdit ? (string) new Button(new Translatable('update_metadata'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
+        'class' => ['rex-u-float-start'],
+        'name' => 'savemeta',
+        'value' => '1',
+    ]))->render() : '';
 
     $content[] = '
               <div id="rex-page-sidebar-metainfo">
                 <form action="' . $context->getUrl() . '" method="post" enctype="multipart/form-data">
                     ' . $message . '
-                    <fieldset>
+                    <fieldset' . ($canEdit ? '' : ' disabled') . '>
                         <input type="hidden" name="save" value="1" />
                         <input type="hidden" name="content_section_id" value="' . $ctype . '" />
                         ' . $csrfToken->getHiddenField() . '
                         ' . $form . '
-                        ' . (string) new Button(new Translatable('update_metadata'), variant: ButtonVariant::Primary, accesskey: 'save', type: 'submit', attributes: new HtmlAttributes([
-        'class' => ['rex-u-float-start'],
-        'name' => 'savemeta',
-        'value' => '1',
-    ]))->render() . '
+                        ' . $submitButton . '
                     </fieldset>
                 </form>
               </div>

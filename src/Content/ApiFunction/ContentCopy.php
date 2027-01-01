@@ -10,8 +10,11 @@ use Redaxo\Core\ApiFunction\Result;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleRevision;
 use Redaxo\Core\Content\ContentHandler;
+use Redaxo\Core\Content\Module;
 use Redaxo\Core\Core;
+use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Http\Request;
+use Redaxo\Core\Security\User;
 use Redaxo\Core\Translation\I18n;
 
 /**
@@ -54,8 +57,42 @@ final class ContentCopy extends ApiFunction
             ArticleRevision::prepare($articleId, $toLanguageId);
         }
 
+        $forbiddenModules = $this->getForbiddenModules($user, $articleId, $fromLanguageId, $revision);
+        if ($overwrite) {
+            $forbiddenModules += $this->getForbiddenModules($user, $articleId, $toLanguageId, $revision);
+        }
+        if ($forbiddenModules) {
+            throw new ApiFunctionException(I18n::msg('content_copy_missing_module_perms', implode(', ', $forbiddenModules)));
+        }
+
         ContentHandler::copyContent($articleId, $articleId, $fromLanguageId, $toLanguageId, $revision, $overwrite);
 
         return new Result(true, I18n::msg('content_contentcopy'));
+    }
+
+    /** @return array<string, string> names of the used modules the user has no permission for, indexed by module key */
+    private function getForbiddenModules(User $user, int $articleId, int $languageId, ?int $revision): array
+    {
+        $query = 'SELECT DISTINCT module FROM rex_article_slice WHERE article_id = ? AND language_id = ?';
+        $params = [$articleId, $languageId];
+        if (null !== $revision) {
+            $query .= ' AND revision = ?';
+            $params[] = $revision;
+        }
+
+        $modulePerm = $user->getComplexPerm('modules');
+
+        $modules = [];
+        foreach (Sql::factory()->setQuery($query, $params) as $row) {
+            $moduleKey = $row->getStringValue('module');
+            // slices of modules that don't exist anymore have no output and no permission to check
+            $module = Module::getClass($moduleKey);
+            if ($module && !$modulePerm->hasPerm($moduleKey)) {
+                $modules[$moduleKey] = $module::name();
+            }
+        }
+        asort($modules);
+
+        return $modules;
     }
 }

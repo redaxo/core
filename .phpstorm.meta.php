@@ -57,7 +57,7 @@ expectedArguments(\Redaxo\Core\Database\ForeignKey::setOnDelete(), 0, argumentsS
 expectedReturnValues(\Redaxo\Core\Database\ForeignKey::getOnUpdate(), argumentsSet('foreign_key_on_clause'));
 expectedReturnValues(\Redaxo\Core\Database\ForeignKey::getOnDelete(), argumentsSet('foreign_key_on_clause'));
 
-registerArgumentsSet('index_type', \Redaxo\Core\Database\Index::INDEX, \Redaxo\Core\Database\Index::UNIQUE, \Redaxo\Core\Database\Index::FULLTEXT);
+registerArgumentsSet('index_type', \Redaxo\Core\Database\Index::INDEX, \Redaxo\Core\Database\Index::UNIQUE, \Redaxo\Core\Database\Index::FULLTEXT, \Redaxo\Core\Database\Index::VECTOR);
 expectedArguments(\Redaxo\Core\Database\Index::__construct(), 2, argumentsSet('index_type'));
 expectedArguments(\Redaxo\Core\Database\Index::setType(), 0, argumentsSet('index_type'));
 expectedReturnValues(\Redaxo\Core\Database\Index::getType(), argumentsSet('index_type'));

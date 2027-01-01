@@ -3,8 +3,7 @@
 import {announce} from './announce.js';
 
 /**
- * Tells about a failed passkey request, unless the user canceled it or the browser aborted the conditional login
- * (both reject with `NotAllowedError` / `AbortError`).
+ * Tells about a failed passkey request, unless the user canceled it (`NotAllowedError` / `AbortError`).
  */
 function failed(form, error) {
     if (['NotAllowedError', 'AbortError'].includes(error?.name)) {
@@ -57,31 +56,57 @@ const authPasskeyVerify = function (form) {
     button.addEventListener('click', () => {
         const passkey = verify.querySelector('input[type=hidden]');
 
-        authVerify(verify.dataset.authPasskeyVerify, 'required', form, value => {
+        authVerify(verify.dataset.authPasskeyVerify, 'required', value => {
             passkey.value = value;
             button.disabled = true;
             verify.querySelector('i').classList.remove('rex-u-hidden');
             fields.forEach(field => field.disabled = false);
+        }).catch(error => failed(form, error));
+    });
+}
+
+const authLogin = function (form, autofill) {
+    const passkey = form.querySelector('[data-auth-passkey]');
+    const button = form.querySelector('[data-auth-passkey-login]');
+
+    const onSuccess = value => {
+        passkey.value = value;
+        form.submit();
+    };
+
+    let conditional;
+    const startConditional = function () {
+        if (!autofill) {
+            return;
+        }
+
+        conditional = new AbortController();
+        // nobody asked for the autofill request, so its failure is not reported; the button remains usable
+        authVerify(passkey.dataset.authPasskey, 'conditional', onSuccess, conditional.signal).catch(() => {});
+    };
+
+    startConditional();
+
+    button.classList.remove('rex-u-hidden');
+    button.addEventListener('click', () => {
+        // only one credential request may be pending, so the autofill request has to be aborted first
+        conditional?.abort();
+
+        authVerify(passkey.dataset.authPasskey, 'optional', onSuccess).catch(error => {
+            failed(form, error);
+            startConditional();
         });
     });
 }
 
-const authLogin = function (form) {
-    const passkey = form.querySelector('[data-auth-passkey]');
-
-    authVerify(passkey.dataset.authPasskey, 'conditional', form, value => {
-        passkey.value = value;
-        form.submit();
-    });
-}
-
-const authVerify = function (options, mediation, form, onSuccess) {
+const authVerify = function (options, mediation, onSuccess, signal) {
     options = JSON.parse(options);
     recursiveBase64StrToArrayBuffer(options);
 
     options.mediation = mediation;
+    options.signal = signal;
 
-    navigator.credentials.get(options).then(data => {
+    return navigator.credentials.get(options).then(data => {
         data = {
             id: data.id,
             clientDataJSON: data.response.clientDataJSON  ? arrayBufferToBase64(data.response.clientDataJSON) : null,
@@ -91,7 +116,7 @@ const authVerify = function (options, mediation, form, onSuccess) {
         }
 
         onSuccess(JSON.stringify(data));
-    }).catch(error => failed(form, error));
+    });
 }
 
 const recursiveBase64StrToArrayBuffer = function (obj) {
@@ -133,37 +158,16 @@ const arrayBufferToBase64 = function (buffer) {
 const initialized = new WeakSet();
 const once = form => form && !initialized.has(form) && initialized.add(form);
 
-// Availability of `window.PublicKeyCredential` means WebAuthn is usable. Confirming the password change with a passkey
-// works with any authenticator, so it needs nothing more.
+// Availability of `window.PublicKeyCredential` means WebAuthn is usable.
 if (window.PublicKeyCredential) {
-    document.addEventListener('rex:ready', event => {
-        const form = event.target.querySelector('form[data-auth-change-password]');
-        if (once(form)) {
-            authPasskeyVerify(form);
-        }
-    });
-}
-
-// Adding a passkey and the login with autofill need a user verifying platform authenticator and conditional mediation,
-// `isUserVerifyingPlatformAuthenticatorAvailable` and `isConditionalMediationAvailable` tell whether they are there.
-if (window.PublicKeyCredential &&
-    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable &&
-    PublicKeyCredential.isConditionalMediationAvailable) {
 
     let ready = false;
     document.addEventListener('rex:ready', function () {
         ready = true;
     });
 
-    // Check if user verifying platform authenticator is available.
-    Promise.all([
-        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(),
-        PublicKeyCredential.isConditionalMediationAvailable(),
-    ]).then(results => {
-        if (!results.every(r => r === true)) {
-            return;
-        }
-
+    // The detection method is missing in older browsers.
+    Promise.resolve(PublicKeyCredential.isConditionalMediationAvailable?.()).then(autofill => {
         const init = function (container) {
             let form = container.querySelector('form[data-auth-add-passkey]');
             if (once(form)) {
@@ -171,9 +175,14 @@ if (window.PublicKeyCredential &&
                 authPasskeyVerify(form);
             }
 
+            form = container.querySelector('form[data-auth-change-password]');
+            if (once(form)) {
+                authPasskeyVerify(form);
+            }
+
             form = container.querySelector('form[data-auth-login]');
             if (once(form)) {
-                authLogin(form);
+                authLogin(form, autofill);
             }
         }
 

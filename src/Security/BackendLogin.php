@@ -163,6 +163,10 @@ class BackendLogin extends Login
                     $add .= 'password = ?, ';
                     $params[] = $password = self::passwordHash($this->userPassword);
                 }
+                if ($this->userLogin) {
+                    $add .= 'password_last_used = ?, ';
+                    $params[] = Sql::datetime();
+                }
                 array_push($params, Sql::datetime(), Sql::datetime(), $this->getSessionVar(self::SESSION_USER_ID));
                 $sql->setQuery('UPDATE ' . $this->tableName . ' SET ' . $add . 'login_tries=0, lasttrydate=?, lastlogin=? WHERE id=? LIMIT 1', $params);
 

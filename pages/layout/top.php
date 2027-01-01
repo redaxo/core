@@ -39,7 +39,6 @@ $bodyAttributes = Extension::dispatch(new BackendBodyAttributes(new HtmlAttribut
     'class' => [
         $user ? 'rex-is-logged-in' : 'rex-is-logged-out',
         'rex-is-devmode' => Core::isDevMode(),
-        'rex-is-popup' => $curPage->isPopup(),
         'rex-is-impersonated' => null !== Core::getImpersonator(),
         ...null === $theme ? [] : ['rex-theme-' . $theme],
     ],
@@ -109,7 +108,6 @@ echo $fragment->parse('core/top.php');
 
 echo new TopBar(
     $metaItems,
-    popup: $curPage->isPopup(),
     login: 'login' === Controller::getCurrentPage(),
 )->render();
 

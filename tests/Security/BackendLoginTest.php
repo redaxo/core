@@ -43,6 +43,7 @@ final class BackendLoginTest extends TestCase
         $login = new BackendLogin();
         $login->setLogin(self::LOGIN, self::PASSWORD);
         self::assertTrue($login->checkLogin());
+        self::assertNotNull($this->getPasswordLastUsed());
     }
 
     public function testFailedLogin(): void
@@ -50,6 +51,7 @@ final class BackendLoginTest extends TestCase
         $login = new BackendLogin();
         $login->setLogin(self::LOGIN, 'somethingwhichisnotcorrect');
         self::assertFalse($login->checkLogin());
+        self::assertNull($this->getPasswordLastUsed());
     }
 
     /** Test if a login is allowed after one failure before. */
@@ -100,5 +102,13 @@ final class BackendLoginTest extends TestCase
         self::assertTrue($login->checkLogin());
         $login->setLogout(true);
         self::assertFalse($login->checkLogin());
+    }
+
+    private function getPasswordLastUsed(): ?string
+    {
+        $sql = Sql::factory();
+        $sql->setQuery('SELECT password_last_used FROM rex_user WHERE login = ?', [self::LOGIN]);
+
+        return $sql->getNullableStringValue('password_last_used');
     }
 }

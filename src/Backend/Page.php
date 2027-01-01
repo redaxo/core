@@ -17,7 +17,6 @@ class Page
     private string $fullKey;
     private string $title;
 
-    private ?bool $popup = null;
     private ?string $href = null;
     /** @var array<string, string> */
     private array $itemAttr = [];
@@ -75,40 +74,6 @@ class Page
     public function getTitle(): string
     {
         return $this->title;
-    }
-
-    /**
-     * Sets whether the page is a popup page, i.e. a page without navigation whose links open it in an overlay.
-     *
-     * @return $this
-     */
-    public function setPopup(bool $popup): static
-    {
-        if ($popup) {
-            $this->popup = true;
-            $this->setHasNavigation(false);
-            $this->addItemClass('rex-popup');
-            $this->addLinkClass('rex-popup');
-            $this->setLinkAttr('data-rex-overlay', '');
-        } else {
-            $this->popup = false;
-            $this->setHasNavigation(true);
-            $this->removeItemClass('rex-popup');
-            $this->removeLinkClass('rex-popup');
-            $this->removeLinkAttr('data-rex-overlay');
-        }
-
-        return $this;
-    }
-
-    /** Returns whether the page is a popup. */
-    public function isPopup(): bool
-    {
-        if (null !== $this->popup) {
-            return $this->popup;
-        }
-
-        return $this->parent && $this->parent->isPopup();
     }
 
     /**

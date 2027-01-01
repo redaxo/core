@@ -34,6 +34,8 @@ If a file is missing in the mapping or a decision is always the same, extend the
 
 Look at the commits first (`git show <hash>`, if unclear the PR): resolve by the intent of the change, not by its text.
 
+- **Work in groups** (CI and tooling, database, security, content, …): read, resolve and stage one group before reading the
+  next, instead of loading all conflicts at once.
 - **Conflicts**: The markers contain the base version (zdiff3): the difference between base and `5.x` is what has to be
   carried over into the `6.x` version. Don't take whole files with `--ours`/`--theirs` unless one side really wins
   completely.
@@ -50,7 +52,10 @@ Look at the commits first (`git show <hash>`, if unclear the PR): resolve by the
   `@internal` unless they are meant to be public. Add the class to the map in `rector.php`, otherwise neither the addon
   upgrade nor the next merge knows it (not needed if it is internal and unused by addons, but then later changes show up
   as "not applied").
-- **Schema changes** in `install.php`/`update.php` of `5.x` belong into `setup/install.php` or a migration (see AGENTS.md).
+- **Schema changes** of `5.x` belong into `setup/install.php`. Data updates in `update.php` of `5.x` are left out as long
+  as 6.0 isn't released, don't create migrations for them (see "Backwards Compatibility" in AGENTS.md). After the
+  release, a migration is needed if the merged change also affects existing `6.x` instances. Mention in the summary what
+  has been left out.
 - **Language keys**: add new ones in `de_de` and `en_gb` next to their neighbours, only if `6.x` uses them. Remove keys
   only if nothing in `6.x` uses them anymore.
 - **Actions used in 6.x only** are not updated by dependabot: check the latest release
