@@ -10,7 +10,7 @@ const { execFileSync } = require('node:child_process');
 // Always the script of the default branch is used, so it has to contain the generated files of all maintained branches.
 // Only files that are completely rebuilt by the checks, manual changes in them would get lost.
 const GENERATED_FILES = [
-    /^\.tools\/visual-tests\/screenshots\/[\w.-]+\.png$/,
+    /^\.tools\/visual-tests\/screenshots\/[\w.-]+\.webp$/,
     // 5.x
     /^redaxo\/src\/addons\/be_style\/(plugins\/redaxo\/)?assets\/css\/styles\.css$/,
     // 6.x

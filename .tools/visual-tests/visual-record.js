@@ -11,7 +11,6 @@
 
 import playwright from 'playwright';
 import pixelmatch from 'pixelmatch';
-import {PNG} from 'pngjs';
 import fs from 'fs';
 import {mkdirp} from 'mkdirp';
 
@@ -29,6 +28,8 @@ let isSetup = false;
 //  overall exit-code
 let exitCode = 0;
 const expectedFiles = new Set();
+// blank page whose browser decodes the screenshots
+let decoderPage;
 
 if (myArgs.includes('regenerate-all')) {
     // force sample-regeneration, even if pixelmatch() thinks nothing changed
@@ -52,65 +53,81 @@ const noHtaccessCheckCookie = {
 
 // all pages
 const allPages = {
-    'structure_category_edit.png': START_URL + '?page=structure&category_id=0&article_id=0&clang=1&edit_id=1&function=edit_cat&catstart=0',
-    'structure_article_edit.png': START_URL + '?page=content/edit&category_id=1&article_id=1&clang=1&mode=edit',
-    'structure_article_functions.png': START_URL + '?page=content/functions&article_id=1&category_id=1&clang=1&ctype=1',
-    'structure_slice_edit.png': START_URL + '?page=content/edit&article_id=1&slice_id=3&clang=1&ctype=1&function=edit#slice3',
+    'structure_category_edit.webp': START_URL + '?page=structure&category_id=0&article_id=0&clang=1&edit_id=1&function=edit_cat&catstart=0',
+    'structure_article_edit.webp': START_URL + '?page=content/edit&category_id=1&article_id=1&clang=1&mode=edit',
+    'structure_article_functions.webp': START_URL + '?page=content/functions&article_id=1&category_id=1&clang=1&ctype=1',
+    'structure_slice_edit.webp': START_URL + '?page=content/edit&article_id=1&slice_id=3&clang=1&ctype=1&function=edit#slice3',
 
-    'mediapool_media.png': START_URL + '?page=mediapool/media',
-    'mediapool_media_file.png': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
-    'mediapool_structure.png': START_URL + '?page=mediapool/structure',
-    'mediapool_sync.png': START_URL + '?page=mediapool/sync',
+    'mediapool_media.webp': START_URL + '?page=mediapool/media',
+    'mediapool_media_file.webp': START_URL + '?page=mediapool/media&file_id=1&rex_file_category=0',
+    'mediapool_structure.webp': START_URL + '?page=mediapool/structure',
+    'mediapool_sync.webp': START_URL + '?page=mediapool/sync',
 
-    'templates.png': START_URL + '?page=templates',
-    'templates_add.png': START_URL + '?page=templates&function=add',
-    'templates_edit.png': START_URL + '?page=templates&function=edit&template_id=1',
+    'templates.webp': START_URL + '?page=templates',
+    'templates_add.webp': START_URL + '?page=templates&function=add',
+    'templates_edit.webp': START_URL + '?page=templates&function=edit&template_id=1',
 
-    'modules_modules.png': START_URL + '?page=modules/modules',
-    'modules_modules_add.png': START_URL + '?page=modules/modules&function=add',
-    'modules_actions.png': START_URL + '?page=modules/actions',
-    'modules_actions_add.png': START_URL + '?page=modules/actions&function=add',
+    'modules_modules.webp': START_URL + '?page=modules/modules',
+    'modules_modules_add.webp': START_URL + '?page=modules/modules&function=add',
+    'modules_actions.webp': START_URL + '?page=modules/actions',
+    'modules_actions_add.webp': START_URL + '?page=modules/actions&function=add',
 
-    'users_users.png': START_URL + '?page=users/users',
-    'users_roles.png': START_URL + '?page=users/roles',
-    'users_role_add.png': START_URL + '?page=users/roles&func=add&default_value=1',
+    'users_users.webp': START_URL + '?page=users/users',
+    'users_roles.webp': START_URL + '?page=users/roles',
+    'users_role_add.webp': START_URL + '?page=users/roles&func=add&default_value=1',
 
-    'packages.png': START_URL + '?page=packages',
-    'packages_help.png': START_URL + '?page=packages&subpage=help&package=project',
+    'packages.webp': START_URL + '?page=packages',
+    'packages_help.webp': START_URL + '?page=packages&subpage=help&package=project',
 
-    'system_settings.png': START_URL + '?page=system/settings',
-    'system_lang.png': START_URL + '?page=system/lang',
-    'system_log.png': START_URL + '?page=system/log/redaxo',
-    'system_report.png': START_URL + '?page=system/report/html',
+    'system_settings.webp': START_URL + '?page=system/settings',
+    'system_lang.webp': START_URL + '?page=system/lang',
+    'system_log.webp': START_URL + '?page=system/log/redaxo',
+    'system_report.webp': START_URL + '?page=system/report/html',
 
-    'backup_export.png': START_URL + '?page=backup/export',
-    'backup_import.png': START_URL + '?page=backup/import',
-    'backup_import_server.png': START_URL + '?page=backup/import/server',
+    'backup_export.webp': START_URL + '?page=backup/export',
+    'backup_import.webp': START_URL + '?page=backup/import',
+    'backup_import_server.webp': START_URL + '?page=backup/import/server',
 
-    'cronjob_cronjobs.png': START_URL + '?page=cronjob/cronjobs',
-    'cronjob_cronjobs_add.png': START_URL + '?page=cronjob/cronjobs&func=add',
+    'cronjob_cronjobs.webp': START_URL + '?page=cronjob/cronjobs',
+    'cronjob_cronjobs_add.webp': START_URL + '?page=cronjob/cronjobs&func=add',
 
-    'media_manager_types.png': START_URL + '?page=media_manager/types',
-    'media_manager_types_add.png': START_URL + '?page=media_manager/types&func=add',
-    'media_manager_types_edit.png': START_URL + '?page=media_manager/types&type_id=4&effects=1',
-    'media_manager_settings.png': START_URL + '?page=media_manager/settings',
+    'media_manager_types.webp': START_URL + '?page=media_manager/types',
+    'media_manager_types_add.webp': START_URL + '?page=media_manager/types&func=add',
+    'media_manager_types_edit.webp': START_URL + '?page=media_manager/types&type_id=4&effects=1',
+    'media_manager_settings.webp': START_URL + '?page=media_manager/settings',
 
-    'metainfo_articles_add.png': START_URL + '?page=metainfo/articles&func=add',
-    'metainfo_categories.png': START_URL + '?page=metainfo/categories',
-    'metainfo_clangs.png': START_URL + '?page=metainfo/clangs',
+    'metainfo_articles_add.webp': START_URL + '?page=metainfo/articles&func=add',
+    'metainfo_categories.webp': START_URL + '?page=metainfo/categories',
+    'metainfo_clangs.webp': START_URL + '?page=metainfo/clangs',
 
-    'phpmailer_config.png': START_URL + '?page=phpmailer/config',
+    'phpmailer_config.webp': START_URL + '?page=phpmailer/config',
 };
 
-function countDiffPixels(img1path, img2path ) {
+async function decodeImage(path) {
+    return decoderPage.evaluate(async (base64) => {
+        const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }));
+        const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+
+        return { data: new Uint8Array(data.buffer), width, height };
+    }, fs.readFileSync(path, 'base64'));
+}
+
+async function countDiffPixels(img1path, img2path) {
     if (!fs.existsSync(img2path)) {
         // no reference image
         // we assume a new reference screenshot will be added
         return MIN_DIFF_PIXELS;
     }
 
-    const img1 = PNG.sync.read(fs.readFileSync(img1path));
-    const img2 = PNG.sync.read(fs.readFileSync(img2path));
+    if (fs.readFileSync(img1path).equals(fs.readFileSync(img2path))) {
+        return 0;
+    }
+
+    const img1 = await decodeImage(img1path);
+    const img2 = await decodeImage(img2path);
 
     if (img1.width !== img2.width || img1.height !== img2.height) {
         // different image sizes
@@ -178,11 +195,12 @@ async function processScreenshot(page, screenshotName) {
     await page.waitForFunction(() => [...document.images].every((img) => img.complete), null, { timeout: 30000 });
     await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => {}))));
 
+    // webp is lossless with the default quality of 100
     await page.screenshot({ path: WORKING_DIR + screenshotName, fullPage: true, animations: 'disabled' });
 
     // make sure we only create changes in .tools/visual-tests/screenshots/ on substential screenshot changes.
     // this makes sure to prevent endless loops within the github action
-    let diffPixels = countDiffPixels(WORKING_DIR + screenshotName, GOLDEN_SAMPLES_DIR + screenshotName);
+    let diffPixels = await countDiffPixels(WORKING_DIR + screenshotName, GOLDEN_SAMPLES_DIR + screenshotName);
     console.log("DIFF-PIXELS: "+ screenshotName + ":" +diffPixels);
     if (diffPixels >= MIN_DIFF_PIXELS) {
         fs.renameSync(WORKING_DIR + screenshotName, GOLDEN_SAMPLES_DIR + screenshotName);
@@ -190,7 +208,7 @@ async function processScreenshot(page, screenshotName) {
 }
 
 async function createScreenshots(page, screenshotName) {
-    const darkName = screenshotName.replace('.png', '--dark.png');
+    const darkName = screenshotName.replace('.webp', '--dark.webp');
     expectedFiles.add(screenshotName);
     expectedFiles.add(darkName);
 
@@ -305,6 +323,7 @@ async function main() {
     const browser = await playwright.chromium.launch(
         DEBUGGING ? { headless: false } : {}
     );
+    decoderPage = await browser.newPage();
     const context = await browser.newContext();
     await context.addCookies([noHtaccessCheckCookie]);
 
@@ -317,20 +336,20 @@ async function main() {
 
             // setup step 1
             await goToUrlOrThrow(page, START_URL, { waitUntil: 'load' });
-            await createScreenshots(page, 'setup.png');
+            await createScreenshots(page, 'setup.webp');
 
             // setup steps 2-5
             for (var step = 2; step <= 5; step++) {
                 // step 2: wait until `networkidle0` to finish AJAX requests, see https://github.com/puppeteer/puppeteer/blob/main/docs/api.md#pagegotourl-options
                 await goToUrlOrThrow(page, START_URL + '?page=setup&lang=de_de&step=' + step, { waitUntil: step === 2 ? 'networkidle0' : 'load'});
-                await createScreenshots(page, 'setup_' + step + '.png');
+                await createScreenshots(page, 'setup_' + step + '.webp');
             }
 
             // step 6
             // requires form in step 5 to be submitted
             await page.$eval('.rex-js-createadminform', form => form.submit());
             await page.waitForTimeout(200);
-            await createScreenshots(page, 'setup_6.png');
+            await createScreenshots(page, 'setup_6.webp');
 
             await page.close();
             break;
@@ -345,11 +364,11 @@ async function main() {
             await goToUrlOrThrow(page, START_URL, { waitUntil: 'load' });
             await page.waitForSelector('.rex-background--ready');
             await page.waitForTimeout(200); // wait for bg image to fade in
-            await createScreenshots(page, 'login.png');
+            await createScreenshots(page, 'login.webp');
 
             // login successful
             await logIntoBackend(page);
-            await createScreenshots(page, 'index.png');
+            await createScreenshots(page, 'index.webp');
 
             // run through all pages in parallel
             await processAllPagesParallel(browser);
@@ -357,7 +376,7 @@ async function main() {
             // the following steps have side effects and must run sequentially on a single page
 
             await goToUrlOrThrow(page, START_URL + '?page=users/users&user_id=1', { waitUntil: 'load' });
-            await createScreenshots(page, 'users_edit.png');
+            await createScreenshots(page, 'users_edit.webp');
 
             // upload exceeding post_max_size (8M, see php-fpm.conf), so PHP discards the whole request body
             await goToUrlOrThrow(page, START_URL + '?page=mediapool/upload', { waitUntil: 'load' });
@@ -371,7 +390,7 @@ async function main() {
                 page.click('button[name="save"]'),
             ]);
             await page.waitForSelector('.alert-danger');
-            await createScreenshots(page, 'mediapool_upload.png');
+            await createScreenshots(page, 'mediapool_upload.webp');
 
             // test safe mode
             await goToUrlOrThrow(page, START_URL + '?page=system/settings', { waitUntil: 'load' });
@@ -379,7 +398,7 @@ async function main() {
                 page.waitForNavigation({ waitUntil: 'load' }),
                 page.click('.btn-safemode-activate') // enable safe mode
             ]);
-            await createScreenshots(page, 'system_settings_safemode.png');
+            await createScreenshots(page, 'system_settings_safemode.webp');
             await Promise.all([
                 page.waitForNavigation({ waitUntil: 'load' }),
                 page.click('.btn-safemode-deactivate') // disable safe mode again
@@ -390,7 +409,7 @@ async function main() {
             const abortDebugApi = route => route.abort();
             await page.route(debugApiPattern, abortDebugApi);
             await goToUrlOrThrow(page, START_URL + '?page=debug', { waitUntil: 'load' });
-            await createScreenshots(page, 'debug_clockwork.png');
+            await createScreenshots(page, 'debug_clockwork.webp');
             await page.unroute(debugApiPattern, abortDebugApi);
 
             // test customizer
@@ -399,9 +418,9 @@ async function main() {
                 page.waitForNavigation({ waitUntil: 'networkidle0' }),
                 page.click('#package-be_style-customizer .rex-table-action > a:first-child') // install
             ]);
-            await createScreenshots(page, 'packages_customizer_installed.png');
+            await createScreenshots(page, 'packages_customizer_installed.webp');
             await goToUrlOrThrow(page, START_URL + '?page=system/customizer', { waitUntil: 'load' });
-            await createScreenshots(page, 'system_customizer.png');
+            await createScreenshots(page, 'system_customizer.webp');
 
             // metainfo
             for (const type of ['articles', 'media']) {
@@ -411,14 +430,14 @@ async function main() {
                     page.click('.btn[href*="rex-api-call=metainfo_default_fields_create"]') // install default fields
                 ]);
                 await page.waitForSelector('.alert-success');
-                await createScreenshots(page, 'metainfo_' + type + '.png');
+                await createScreenshots(page, 'metainfo_' + type + '.webp');
             }
 
             // logout
             await page.click('#rex-js-nav-top .rex-logout');
             await page.waitForSelector('.rex-background--ready');
             await page.waitForTimeout(200); // wait for bg image to fade in
-            await createScreenshots(page, 'logout.png');
+            await createScreenshots(page, 'logout.webp');
 
             await page.close();
             break;
@@ -431,7 +450,7 @@ async function main() {
     // delete stale screenshots that are no longer generated by this run
     if (fs.existsSync(GOLDEN_SAMPLES_DIR)) {
         for (const file of fs.readdirSync(GOLDEN_SAMPLES_DIR)) {
-            if (!file.endsWith('.png') || expectedFiles.has(file)) {
+            if (expectedFiles.has(file)) {
                 continue;
             }
             // setup and default run as separate processes,
