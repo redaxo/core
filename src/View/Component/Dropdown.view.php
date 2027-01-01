@@ -1,5 +1,6 @@
 <?php
 
+use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\View\Component\ButtonVariant;
 use Redaxo\Core\View\Component\Dropdown;
 use Redaxo\Core\View\Html;
@@ -23,6 +24,12 @@ return static function (Dropdown $dropdown): void {
     <ul <?= new HtmlAttributes(['class' => ['rex-dropdown-menu'], 'data-align' => $dropdown->alignEnd ? 'end' : null, 'data-width' => $dropdown->block ? 'full' : null]) ?>>
         <?php if ($filled($dropdown->header)): ?>
             <li class="rex-dropdown-header"><?= Html::from($dropdown->header) ?></li>
+        <?php endif ?>
+        <?php if ($dropdown->search): ?>
+            <li class="rex-dropdown-search">
+                <input <?= new HtmlAttributes(['class' => ['rex-input'], 'type' => 'search', 'autocomplete' => 'off', 'aria-label' => I18n::msg('select_search'), 'placeholder' => I18n::msg('select_search'), 'data-rex-dropdown-search' => true]) ?>>
+                <p class="rex-dropdown-empty" role="status"></p>
+            </li>
         <?php endif ?>
         <?php foreach ($dropdown->items as $item): ?>
             <li <?= $item['attributes'] ?? new HtmlAttributes() ?>>

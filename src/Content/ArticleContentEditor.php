@@ -46,6 +46,9 @@ use function uasort;
  */
 final class ArticleContentEditor extends ArticleContentBase
 {
+    /** From this number of modules on, the module selection gets a search field */
+    private const int MODULE_SEARCH_THRESHOLD = 5;
+
     /** @var array<int, list<array{name: string, key: string}>>|null */
     private ?array $moduleSelect = null;
 
@@ -274,7 +277,13 @@ final class ArticleContentEditor extends ArticleContentBase
             }
         }
 
-        $select = (string) new Dropdown($items, label: new Translatable('add_block'), block: true, variant: ButtonVariant::Insert)->render();
+        $select = (string) new Dropdown(
+            $items,
+            label: new Translatable('add_block'),
+            block: true,
+            variant: ButtonVariant::Insert,
+            search: count($items) >= self::MODULE_SEARCH_THRESHOLD,
+        )->render();
         $select = Extension::dispatch(new ContentPageModuleSelect($this->article, $this->contentSectionId, $sliceId, $select));
         $fragment = new Fragment();
         $fragment->setVar('attributes', ['class' => ['rex-slice', 'rex-slice-select'], 'id' => 'slice-add-pos-' . $position], false);
