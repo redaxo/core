@@ -40,6 +40,12 @@ const COMMITS = [
         paths: /^\.tools\/psalm\/baseline\.xml$/,
     },
     {
+        id: 'phpstan-baseline',
+        workflow: '.github/workflows/static-analysis.yml',
+        message: 'chore: update phpstan baseline',
+        paths: /^\.tools\/phpstan\/baseline\/[\w.-]+\.php$/,
+    },
+    {
         id: 'visual-tests',
         workflow: '.github/workflows/visual-tests.yml',
         message: 'test: update screenshots',
