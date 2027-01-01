@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\RendersView;
 
@@ -18,9 +19,11 @@ final class Textarea implements Widget
         public int $rows = 5,
         public bool $required = false,
         public bool $disabled = false,
+        #[Override]
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return $this->id;

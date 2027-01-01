@@ -2,6 +2,7 @@
 
 namespace Redaxo\Debug;
 
+use Override;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -23,6 +24,7 @@ final class DebugExtension extends Extension
     /** @var array<string, list<string>> */
     private static array $listeners = [];
 
+    #[Override]
     public static function dispatch(ExtensionPoint $extensionPoint): mixed
     {
         $absDur = Timer::sinceRequestStart()->getDelta();
@@ -63,6 +65,7 @@ final class DebugExtension extends Extension
         return $res;
     }
 
+    #[Override]
     public static function register(string|array $extensionPoint, callable $extension, ExtensionLevel $level = ExtensionLevel::Normal): void
     {
         parent::register($extensionPoint, $extension, $level);

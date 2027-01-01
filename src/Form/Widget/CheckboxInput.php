@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
 use Redaxo\Core\View\RendersView;
@@ -25,9 +26,11 @@ final class CheckboxInput implements Widget
         public bool $disabled = false,
         /** Shows the checkbox as a switch (`role="switch"`), for settings that are turned on or off. */
         public bool $switch = false,
+        #[Override]
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return null;

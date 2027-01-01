@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\RendersView;
@@ -30,6 +31,7 @@ final class ChoiceList implements Widget
         public bool $multiple = false,
         public bool $inline = false,
         public bool $disabled = false,
+        #[Override]
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
@@ -38,6 +40,7 @@ final class ChoiceList implements Widget
         return null === $this->id ? null : $this->id . '-' . (string) preg_replace('/[^\w-]/', '_', (string) $value);
     }
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return null;

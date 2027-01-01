@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Security;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Security\BackendLogin;
@@ -13,6 +14,7 @@ final class BackendLoginTest extends TestCase
     private const LOGIN = 'testusr';
     private const PASSWORD = 'test1234';
 
+    #[Override]
     protected function setUp(): void
     {
         $adduser = Sql::factory();
@@ -29,6 +31,7 @@ final class BackendLoginTest extends TestCase
         $adduser->insert();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         $deleteuser = Sql::factory();

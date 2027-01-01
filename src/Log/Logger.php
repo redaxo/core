@@ -4,6 +4,7 @@ namespace Redaxo\Core\Log;
 
 use ErrorException;
 use Exception;
+use Override;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
 use Redaxo\Core\Base\FactoryTrait;
@@ -91,6 +92,7 @@ class Logger extends AbstractLogger
      * @param mixed $level either one of LogLevel::* or also any other string
      * @param array<mixed> $context
      */
+    #[Override]
     public function log($level, string|Stringable $message, array $context = [], ?string $file = null, ?int $line = null, ?string $url = null): void
     {
         if ($factoryClass = static::getExplicitFactoryClass()) {

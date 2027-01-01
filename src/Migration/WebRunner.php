@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Migration;
 
+use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\ConnectionConfig;
@@ -281,6 +282,7 @@ final class WebRunner
 
         // written straight to the browser, so that a long migration reports progress instead of going silent
         $output = new class extends Output {
+            #[Override]
             protected function doWrite(string $message, bool $newline): void
             {
                 echo escape($message) . ($newline ? "\n" : '');

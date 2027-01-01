@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Form\Widget;
 
+use Override;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\RendersView;
@@ -25,9 +26,11 @@ final class FileInput implements Widget
         public bool $multiple = false,
         public bool $required = false,
         public bool $disabled = false,
+        #[Override]
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return $this->id;

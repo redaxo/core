@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Http;
 
+use Override;
 use Redaxo\Core\Exception\LogicException;
 use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
@@ -20,6 +21,7 @@ use const PHP_SESSION_ACTIVE;
  */
 final class SessionStorage extends NativeSessionStorage
 {
+    #[Override]
     public function getBag(string $name): SessionBagInterface
     {
         // `closed` means the session was started and closed again to release its lock, its data stays readable

@@ -3,6 +3,7 @@
 namespace Redaxo\Core\MediaManager;
 
 use Intervention\Image\Format;
+use Override;
 
 /**
  * Default {@see NegotiatesFormat} implementation for image types: offers AVIF and WebP to clients
@@ -23,6 +24,7 @@ use Intervention\Image\Format;
 trait NegotiatesImageFormats
 {
     /** @return list<Format> */
+    #[Override]
     public function negotiableFormats(): array
     {
         return [Format::AVIF, Format::WEBP];

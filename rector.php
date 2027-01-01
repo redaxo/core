@@ -12,6 +12,7 @@ use Rector\Php74\Rector as Php74;
 use Rector\Php80\Rector as Php80;
 use Rector\Php81\Rector as Php81;
 use Rector\Php82\Rector as Php82;
+use Rector\Php85\Rector as Php85;
 use Rector\Privatization\Rector as Privatization;
 use Rector\Removing\Rector\ClassMethod\ArgumentRemoverRector;
 use Rector\Removing\ValueObject\ArgumentRemover;
@@ -111,6 +112,7 @@ return RectorConfig::configure()
         Php81\Array_\ArrayToFirstClassCallableRector::class,
         Php81\Property\ReadOnlyPropertyRector::class,
         Php82\Class_\ReadOnlyClassRector::class,
+        Php85\Property\AddOverrideAttributeToOverriddenPropertiesRector::class,
         Privatization\Class_\FinalizeTestCaseClassRector::class,
 
         // Own rules

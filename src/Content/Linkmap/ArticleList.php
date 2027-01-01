@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Content\Linkmap;
 
+use Override;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\View\HtmlAttributes;
 
@@ -13,6 +14,7 @@ use function sprintf;
  */
 final class ArticleList extends ArticleListRenderer
 {
+    #[Override]
     protected function listItem(Article $article, int $categoryId): string
     {
         $linkClass = $article->isOnline() ? 'rex-u-online' : 'rex-u-offline';

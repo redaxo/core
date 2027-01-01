@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests;
 
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\AbstractProject;
@@ -54,6 +55,7 @@ final class AbstractProjectTest extends TestCase
             self::assertSame('REDAXO', $project->instanceName);
 
             $project = new class(Environment::Frontend) extends AbstractProject {
+                #[Override]
                 public string $instanceName = 'Configured';
             };
             $_SERVER['REX_INSTANCE_NAME'] = 'My Site';
