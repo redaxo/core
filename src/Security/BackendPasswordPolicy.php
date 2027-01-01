@@ -5,7 +5,6 @@ namespace Redaxo\Core\Security;
 use DateInterval;
 use DateTimeImmutable;
 use Override;
-use Redaxo\Core\Core;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Util\Type;
 use SensitiveParameter;
@@ -29,9 +28,9 @@ class BackendPasswordPolicy extends PasswordPolicy
         public readonly ?DateInterval $noReuseWithin = null,
         public readonly ?DateInterval $forceRenewAfter = null,
         public readonly ?DateInterval $blockAccountAfter = null,
-        public readonly bool $rejectCompromised = false,
+        bool $rejectCompromised = false,
     ) {
-        parent::__construct($rules);
+        parent::__construct($rules, $rejectCompromised);
     }
 
     #[Override]
@@ -41,28 +40,15 @@ class BackendPasswordPolicy extends PasswordPolicy
             return $msg;
         }
 
-        if (null !== $id && $this->isAlreadyUsed($password, $id)) {
-            return I18n::rawMsg('password_already_used');
-        }
-
-        if ($this->rejectCompromised && new CompromisedPasswords(Core::getHttpClient())->contains($password)) {
-            return I18n::rawMsg('password_compromised');
-        }
-
-        return true;
-    }
-
-    private function isAlreadyUsed(#[SensitiveParameter] string $password, int $id): bool
-    {
-        if (!isset($this->noReuseOfLast) && !isset($this->noReuseWithin)) {
-            return false;
+        if (null === $id || !isset($this->noReuseOfLast) && !isset($this->noReuseWithin)) {
+            return true;
         }
 
         $user = User::require($id);
         $previousPasswords = $user->getValue('previous_passwords');
 
         if (!$previousPasswords) {
-            return false;
+            return true;
         }
 
         $previousPasswords = Type::array(json_decode((string) $previousPasswords, true));
@@ -70,11 +56,11 @@ class BackendPasswordPolicy extends PasswordPolicy
 
         foreach ($previousPasswords as $previousPassword) {
             if (BackendLogin::passwordVerify($password, $previousPassword[0])) {
-                return true;
+                return I18n::rawMsg('password_already_used');
             }
         }
 
-        return false;
+        return true;
     }
 
     /**
