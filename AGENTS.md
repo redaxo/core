@@ -10,6 +10,7 @@ The default development branch is `6.x` — PRs target this branch unless stated
 
 Bugfixes for code that also exists in `5.x` target `5.x` only — `5.x` is merged up into `6.x` regularly, so no separate
 `6.x` PR is needed. PRs against `6.x` are for new features, changes and bugs that only exist in `6.x`.
+The merge is described in `.claude/skills/merge-5x/SKILL.md`, new classes of `5.x` get their `6.x` name there.
 
 ## Common Commands
 
