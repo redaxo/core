@@ -2,11 +2,14 @@
 
 namespace Redaxo\Core\Tests\MediaManager;
 
+use Imagick;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 use Redaxo\Core\MediaManager\ImageManagerFactory;
@@ -110,5 +113,52 @@ final class MediaContextTest extends TestCase
         $this->expectException(MediaNotFoundException::class);
 
         $_ = new MediaContext('image.png', $this->tmpDir . '/image.png', $this->manager)->image;
+    }
+
+    #[RequiresPhpExtension('imagick')]
+    public function testDecodesOnlyTheFirstPageOfDelegateFormats(): void
+    {
+        $path = $this->tmpDir . '/pages.tif';
+        $this->writeTiff($path, [20, 10], [30, 15]);
+
+        $image = new MediaContext('pages.tif', $path, new ImageManager(new ImagickDriver()))->image;
+
+        self::assertCount(1, $image);
+        self::assertSame(20, $image->width());
+    }
+
+    #[RequiresPhpExtension('imagick')]
+    public function testRejectsDelegateFormatsExceedingMaxPixels(): void
+    {
+        $path = $this->tmpDir . '/large.tif';
+        $this->writeTiff($path, [20, 10]);
+        ImageManagerFactory::$maxPixels = 199;
+
+        $this->expectException(MediaNotFoundException::class);
+
+        $_ = new MediaContext('large.tif', $path, new ImageManager(new ImagickDriver()))->image;
+    }
+
+    #[RequiresPhpExtension('imagick')]
+    public function testOtherDriversReceiveTheSourcePath(): void
+    {
+        $path = $this->tmpDir . '/pages.tif';
+        $this->writeTiff($path, [20, 10], [30, 15]);
+        $image = $this->manager->createImage(20, 10);
+
+        $manager = $this->createMock(ImageManagerInterface::class);
+        $manager->expects(self::once())->method('decode')->with($path)->willReturn($image);
+
+        self::assertSame($image, new MediaContext('pages.tif', $path, $manager)->image);
+    }
+
+    /** @param array{int, int} ...$pages width and height of each page */
+    private function writeTiff(string $path, array ...$pages): void
+    {
+        $tiff = new Imagick();
+        foreach ($pages as [$width, $height]) {
+            $tiff->newImage($width, $height, 'white', 'tiff');
+        }
+        $tiff->writeImages($path, true);
     }
 }
