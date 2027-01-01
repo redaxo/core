@@ -23,8 +23,7 @@ final class Input implements Widget
         public string $type = 'text',
         public bool $required = false,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

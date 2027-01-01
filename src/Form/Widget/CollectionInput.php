@@ -27,8 +27,7 @@ final class CollectionInput implements Widget
         /** @var positive-int|null */
         public ?int $max = null,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

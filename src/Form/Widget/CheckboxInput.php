@@ -26,8 +26,7 @@ final class CheckboxInput implements Widget
         public bool $disabled = false,
         /** Shows the checkbox as a switch (`role="switch"`), for settings that are turned on or off. */
         public bool $switch = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

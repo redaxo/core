@@ -27,8 +27,7 @@ final class MediaListInput implements Widget
         /** Whether to show a preview of the selected medium. */
         public bool $preview = false,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

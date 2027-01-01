@@ -23,8 +23,7 @@ final class ArticleListInput implements Widget
         /** Category the linkmap opens in; defaults to the current category. */
         public ?int $categoryId = null,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

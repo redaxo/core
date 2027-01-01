@@ -19,8 +19,7 @@ final class Textarea implements Widget
         public int $rows = 5,
         public bool $required = false,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

@@ -31,8 +31,7 @@ final class ChoiceList implements Widget
         public bool $multiple = false,
         public bool $inline = false,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     public function optionId(int|string $value): ?string

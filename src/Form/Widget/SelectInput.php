@@ -32,8 +32,7 @@ final class SelectInput implements Widget
         public bool $disabled = false,
         /** Adds a search field to filter the choices. */
         public bool $search = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]

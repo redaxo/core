@@ -26,8 +26,7 @@ final class FileInput implements Widget
         public bool $multiple = false,
         public bool $required = false,
         public bool $disabled = false,
-        #[Override]
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     #[Override]
