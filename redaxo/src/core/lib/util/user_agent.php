@@ -5,7 +5,7 @@
  *
  * Versions are left out on purpose: browsers report frozen or reduced os versions.
  *
- * @package redaxo\core\login
+ * @package redaxo\core
  *
  * @internal
  */
