@@ -8,7 +8,6 @@ use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleSlice;
 use Redaxo\Core\Content\ArticleSliceReference;
-use Redaxo\Core\Content\Category;
 use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ContentPageAfterSlices;
@@ -185,19 +184,8 @@ if (
         } else {
             // ------------- MODUL IST VORHANDEN
             $moduleKey = $module->slice->moduleKey;
-            $category = $categoryId > 0 ? Category::get($categoryId) : null;
 
-            if (!ContentHandler::canEditRevision($module->slice->revision)) {
-                $globalWarning = I18n::msg('no_rights_to_this_function');
-                $sliceId = 0;
-                $function = '';
-            } elseif ('delete' != $function && (!Template::checkModuleAllowed($templateKey, $ctype, $moduleKey) || !$module::isAllowedInCategory($category))) {
-                // ----- RECHTE AM MODUL ?
-                $globalWarning = I18n::msg('no_rights_to_this_function');
-                $sliceId = 0;
-                $function = '';
-            } elseif (!$user->getComplexPerm('modules')->hasPerm($moduleKey)) {
-                // ----- RECHTE AM MODUL: NEIN
+            if (!ContentHandler::canEditSlice($user, $module->slice, 'delete' === $function)) {
                 $globalWarning = I18n::msg('no_rights_to_this_function');
                 $sliceId = 0;
                 $function = '';
