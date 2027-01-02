@@ -18,6 +18,7 @@
 /assets/css/src/ export-ignore
 /assets/js/src/ export-ignore
 /tests/ export-ignore
+/AGENTS.md export-ignore
 /docker-compose.yml export-ignore
 /package.json export-ignore
 /phpstan.dist.neon export-ignore
