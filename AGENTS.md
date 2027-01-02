@@ -76,6 +76,11 @@ All core classes use the `rex_` prefix (e.g., `rex_sql`, `rex_addon`, `rex_file`
 - In YAML files, prefer single quotes when quoting is needed
 - In German UI texts (`de_de.lang`), avoid addressing the user directly (neither "Du" nor "Sie", including imperatives like "Prüfe …"): "Für diese Funktion fehlen die nötigen Rechte." instead of "Sie haben keine Rechte für diese Funktion!" If a neutral wording would be awkward, use "Sie"
 - Comments and commit messages in English; commits use conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `style:`, `ci:`). The same rules (English + conventional commit prefix) apply to PR titles, since they become the commit message on squash merge
+- Commit scopes are optional; the allowed ones are listed in `.github/workflows/lint-pr.yml` and shared by `5.x` and `6.x`:
+  - Use at most one scope, the area a REDAXO user or addon developer would recognize. Leave it out if no area clearly dominates or none fits, and don't write it as a prefix of the subject instead (`feat(media-pool): …`, not `feat: media pool: …`)
+  - The subject must be understandable without the scope
+  - `content`: structure, articles, slices, modules and templates; `users`: user management, roles, permissions and the profile; `auth`: login, sessions, 2FA/passkeys and password rules; `ui`: layout, navigation, components and styling across areas (a button in the media pool is `media-pool`)
+  - `debug-addon`, `composer-plugin` and `project-skeleton` are the separately published packages, not debugging or projects in general
 - Don't write bare `@name` tokens in commit messages (e.g. annotations like `@internal`/`@deprecated`, or anything that looks like a username): GitHub autolinks them into user mentions and pings a random account. Wrap them in backticks (`` `@internal` ``) — GitHub renders code spans in commit messages and doesn't link mentions inside them
 - Don't put issue references (`Fixes #123`, `Closes #123`) in commit messages — they belong in the PR description instead
 
