@@ -9,6 +9,10 @@
 *.json  text eol=lf whitespace=blank-at-eol,blank-at-eof,space-before-tab,tab-in-indent,tabwidth=4
 *.yml   text eol=lf whitespace=blank-at-eol,blank-at-eof,space-before-tab,tab-in-indent,tabwidth=4
 
+# Built files: no textual diff, collapsed on GitHub
+/assets/css/*.css -diff linguist-generated
+/assets/js/*.js   -diff linguist-generated
+
 # Exclude non-essential files from dist
 /.* export-ignore
 /.phpstorm.meta.php -export-ignore
@@ -18,6 +22,7 @@
 /assets/css/src/ export-ignore
 /assets/js/src/ export-ignore
 /tests/ export-ignore
+/AGENTS.md export-ignore
 /docker-compose.yml export-ignore
 /package.json export-ignore
 /phpstan.dist.neon export-ignore
