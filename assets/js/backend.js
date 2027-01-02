@@ -37,6 +37,47 @@ function pageOf(url) {
 function scopeOf(url) {
   return pageOf(url).split("/")[0];
 }
+var loadedAssets = /* @__PURE__ */ new Map();
+function assetKey(url) {
+  url = new URL(url);
+  url.searchParams.delete("buster");
+  return url.toString();
+}
+function assetsOf(root2, base, skip = null) {
+  return [...root2.querySelectorAll('link[rel~="stylesheet"][href], script[src]')].filter((element) => !skip?.contains(element)).map((element) => {
+    const url = new URL(element.getAttribute("href") ?? element.getAttribute("src"), base).toString();
+    return { element, url, key: assetKey(url) };
+  });
+}
+for (const { key: key2 } of assetsOf(document, location.href)) {
+  loadedAssets.set(key2, Promise.resolve());
+}
+function loadAssets(doc, main, base) {
+  const nonce = document.querySelector("script[nonce]")?.nonce ?? "";
+  return Promise.all(assetsOf(doc, base, main).map(({ element, url, key: key2 }) => {
+    if (!loadedAssets.has(key2)) {
+      const asset = "LINK" === element.tagName ? Object.assign(document.createElement("link"), { rel: "stylesheet", href: url, media: element.media || "all" }) : Object.assign(document.createElement("script"), { src: url, type: element.type || "text/javascript", async: element.hasAttribute("async") });
+      asset.nonce = nonce;
+      loadedAssets.set(key2, new Promise((resolve) => {
+        asset.addEventListener("load", resolve, { once: true });
+        asset.addEventListener("error", resolve, { once: true });
+      }));
+      document.head.append(asset);
+    }
+    return loadedAssets.get(key2);
+  }));
+}
+function adoptProperties(doc) {
+  const json = doc.getElementById("rex-js-properties")?.textContent;
+  if (!json) {
+    return;
+  }
+  for (const [key2, value] of Object.entries(JSON.parse(json))) {
+    if (!(key2 in window.rex)) {
+      window.rex[key2] = value;
+    }
+  }
+}
 var Overlay = class {
   /**
    * @param {string|URL} url
@@ -110,6 +151,11 @@ var Overlay = class {
       const done = main.querySelector("[data-rex-overlay-done]");
       if (done) {
         this.close(false, done.dataset.rexOverlayDone);
+        return;
+      }
+      adoptProperties(doc);
+      await loadAssets(doc, main, response.url);
+      if (loading.signal.aborted) {
         return;
       }
       this.changed ||= !initial;
