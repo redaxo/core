@@ -13,6 +13,7 @@ use Redaxo\Core\Content\Module;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Fixtures\TestModule1;
+use Redaxo\Core\Tests\Content\Fixtures\StoredSlice;
 use Redaxo\Core\Tests\Content\Fixtures\TestFieldsModule;
 use Redaxo\Core\Tests\Content\Fixtures\TestNoFieldsModule;
 use Redaxo\Core\Translation\I18n;
@@ -182,6 +183,6 @@ final class ModuleTest extends TestCase
     /** @param array<string, mixed> $values */
     private function createSlice(string $moduleKey, array $values = []): ArticleSlice
     {
-        return ContentHandler::addSlice($this->articleId, 1, 1, $moduleKey, $values);
+        return StoredSlice::create($this->articleId, $moduleKey, $values);
     }
 }

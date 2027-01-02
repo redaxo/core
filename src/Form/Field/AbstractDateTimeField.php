@@ -97,11 +97,25 @@ abstract class AbstractDateTimeField extends Field
             $date = DateTimeImmutable::createFromFormat('!' . $format, $raw);
 
             if (false !== $date && $date->format($format) === $raw) {
-                return $this->fromDateTime($this->checkRange($date), $type);
+                return $this->fromDateTime($date, $type);
             }
         }
 
         throw new InvalidValueException(new Translatable('form_invalid_value'));
+    }
+
+    #[Override]
+    public function validate(mixed $value): void
+    {
+        $date = Type::notNull($this->toDateTime($value));
+
+        if (null !== $this->min && $date < $limit = $this->limit($this->min)) {
+            throw new InvalidValueException(new Translatable('form_min_date', $this->display($limit)));
+        }
+
+        if (null !== $this->max && $date > $limit = $this->limit($this->max)) {
+            throw new InvalidValueException(new Translatable('form_max_date', $this->display($limit)));
+        }
     }
 
     #[Override]
@@ -119,20 +133,12 @@ abstract class AbstractDateTimeField extends Field
 
         $date = $this->toDateTime($stored);
 
-        return null === $date ? throw new InvalidValueException(new Translatable('form_invalid_value')) : $this->fromDateTime($date, $type);
-    }
-
-    private function checkRange(DateTimeImmutable $date): DateTimeImmutable
-    {
-        if (null !== $this->min && $date < $limit = $this->limit($this->min)) {
-            throw new InvalidValueException(new Translatable('form_min_date', $this->display($limit)));
+        // PHP would turn an impossible date like February 31st into another one
+        if (null === $date || (is_string($stored) && $date->format($this->storageFormat()) !== $stored)) {
+            throw new InvalidValueException(new Translatable('form_invalid_value'));
         }
 
-        if (null !== $this->max && $date > $limit = $this->limit($this->max)) {
-            throw new InvalidValueException(new Translatable('form_max_date', $this->display($limit)));
-        }
-
-        return $date;
+        return $this->fromDateTime($date, $type);
     }
 
     /** Resolves a limit, cut to the granularity of the field (e.g. the time of day for a time picker). */

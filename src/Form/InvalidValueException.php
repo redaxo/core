@@ -16,6 +16,8 @@ final class InvalidValueException extends RuntimeException implements Exception
 {
     public function __construct(
         public readonly string|Renderable $userMessage,
+        /** @var array<array-key, string> messages for the parts of a nested value, keyed by their path in it (e.g. `0.title`) */
+        public readonly array $nestedErrors = [],
     ) {
         parent::__construct(match (true) {
             $userMessage instanceof Translatable => $userMessage->translate(),

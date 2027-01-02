@@ -3,10 +3,12 @@
 namespace Redaxo\Core\Tests\Content;
 
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Content\ArticleCache;
 use Redaxo\Core\Content\ArticleSlice;
 use Redaxo\Core\Content\ContentHandler;
+use Redaxo\Core\Content\Exception\InvalidModuleValuesException;
 use Redaxo\Core\Content\ExtensionPoint\ArticleContentUpdated;
 use Redaxo\Core\Content\ExtensionPoint\ArticleSlicesCopying;
 use Redaxo\Core\Content\ExtensionPoint\SliceAdding;
@@ -17,6 +19,8 @@ use Redaxo\Core\Content\SliceMoveDirection;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\Tests\Content\Fixtures\TestFieldsModule;
+use Redaxo\Core\Tests\Content\Fixtures\TestHooksModule;
 use ReflectionProperty;
 
 use const PHP_INT_MAX;
@@ -60,12 +64,12 @@ final class ContentHandlerTest extends TestCase
 
     public function testSliceActionsDispatchArticleContentUpdatedWithSlice(): void
     {
-        ContentHandler::addSlice($this->articleId, 1, 1, 'test', ['text' => 'foo']);
-        ContentHandler::addSlice($this->articleId, 1, 1, 'test', ['text' => 'bar']);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo']);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'bar']);
 
         $first = $this->events[0]->slice;
         self::assertNotNull($first);
-        self::assertSame(['text' => 'foo'], $first->data);
+        self::assertSame('foo', $first->data['headline'] ?? null);
         self::assertSame(1, $first->priority);
 
         ContentHandler::moveSlice($first->id, 1, SliceMoveDirection::Down);
@@ -79,7 +83,7 @@ final class ContentHandlerTest extends TestCase
 
         [, $second, $moved, $status, $deleted] = array_map(static fn (ArticleContentUpdated $ep) => $ep->slice, $this->events);
 
-        self::assertSame(['text' => 'bar'], $second?->data);
+        self::assertSame('bar', $second->data['headline'] ?? null);
         self::assertNotNull($moved);
         self::assertSame(2, $moved->priority);
         self::assertSame(1, $moved->status);
@@ -96,8 +100,8 @@ final class ContentHandlerTest extends TestCase
         };
         Extension::register([SliceAdding::class, SliceMoving::class, SliceDeleting::class, ArticleSlicesCopying::class], $listener);
 
-        $first = ContentHandler::addSlice($this->articleId, 1, 1, 'test');
-        ContentHandler::addSlice($this->articleId, 1, 1, 'test');
+        $first = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo']);
+        ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo']);
 
         ContentHandler::moveSlice($first->id, 1, SliceMoveDirection::Down);
         ContentHandler::deleteSlice($first->id);
@@ -121,7 +125,7 @@ final class ContentHandlerTest extends TestCase
 
         self::assertInstanceOf(SliceAdding::class, $adding);
         self::assertSame($this->articleId, $adding->article->id);
-        self::assertSame('test', $adding->moduleKey);
+        self::assertSame('test_fields', $adding->moduleKey);
 
         // the slice is passed in its state before the move
         self::assertInstanceOf(SliceMoving::class, $moving);
@@ -140,10 +144,10 @@ final class ContentHandlerTest extends TestCase
 
     public function testSlicesAddedAndMovedWithinTheSameSecondKeepTheirOrder(): void
     {
-        $a = ContentHandler::addSlice($this->articleId, 1, 1, 'test')->id;
-        $b = ContentHandler::addSlice($this->articleId, 1, 1, 'test')->id;
-        $c = ContentHandler::addSlice($this->articleId, 1, 1, 'test', priority: 2)->id;
-        $d = ContentHandler::addSlice($this->articleId, 1, 1, 'test', priority: 1)->id;
+        $a = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo'])->id;
+        $b = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo'])->id;
+        $c = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo'], priority: 2)->id;
+        $d = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo'], priority: 1)->id;
         self::assertSame([$d, $a, $c, $b], $this->sliceIds());
 
         ContentHandler::moveSlice($b, 1, SliceMoveDirection::Up);
@@ -153,29 +157,96 @@ final class ContentHandlerTest extends TestCase
         self::assertSame([$a, $d, $b, $c], $this->sliceIds());
     }
 
+    public function testAddSliceWithInvalidValues(): void
+    {
+        try {
+            ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['item_count' => 'many']);
+            self::fail('Expected exception was not thrown.');
+        } catch (InvalidModuleValuesException $e) {
+            self::assertSame(['headline', 'item_count'], array_keys($e->fieldErrors));
+            self::assertNull($e->moduleError);
+        }
+
+        self::assertSame([], $this->sliceIds());
+        self::assertSame([], $this->events);
+    }
+
+    public function testAddSliceThrowsForUnknownModule(): void
+    {
+        $this->expectException(UserMessageException::class);
+
+        ContentHandler::addSlice($this->articleId, 1, 1, 'unknown');
+    }
+
     public function testEditSlice(): void
     {
-        $slice = ContentHandler::addSlice($this->articleId, 1, 1, 'test', ['text' => 'foo']);
+        $slice = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo', 'item_count' => 7, 'hl' => true, 'items' => [['title' => 'a']]]);
 
         $updating = [];
         Extension::register(SliceUpdating::class, static function (SliceUpdating $ep) use (&$updating): void {
-            $updating[] = $ep->slice;
+            $updating[] = TestFieldsModule::of($ep->slice)->headline;
         });
 
-        $edited = ContentHandler::editSlice($slice->id, ['text' => 'bar']);
+        $edited = ContentHandler::editSlice($slice->id, ['headline' => 'bar']);
 
         self::assertSame($slice->id, $edited->id);
-        self::assertSame(['text' => 'bar'], $edited->data);
-        self::assertSame(['text' => 'bar'], ArticleSlice::getArticleSliceById($slice->id, 1)?->data);
+        // the other fields keep their values; MySQL sorts the keys of JSON columns, MariaDB does not
+        self::assertArraysAreIdenticalIgnoringOrder(['headline' => 'bar'] + $slice->data, $edited->data);
+        self::assertSame(7, $edited->data['item_count'] ?? null);
+        self::assertSame($edited->data, ArticleSlice::getArticleSliceById($slice->id, 1)?->data);
 
         // the slice is passed in its state before the update
-        self::assertCount(1, $updating);
-        self::assertSame(['text' => 'foo'], $updating[0]->data);
+        self::assertSame(['foo'], $updating);
 
         $updated = $this->events[1] ?? null;
         self::assertNotNull($updated);
         self::assertSame('slice_updated', $updated->action);
-        self::assertSame(['text' => 'bar'], $updated->slice?->data);
+        self::assertSame('bar', $updated->slice->data['headline'] ?? null);
+    }
+
+    /**
+     * @param list<string> $expectedFieldErrors
+     * @param array<string, mixed> $values
+     */
+    #[DataProvider('provideEditSliceWithInvalidValues')]
+    public function testEditSliceWithInvalidValues(array $expectedFieldErrors, ?string $expectedModuleError, array $values): void
+    {
+        $slice = ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo']);
+
+        try {
+            ContentHandler::editSlice($slice->id, $values);
+            self::fail('Expected exception was not thrown.');
+        } catch (InvalidModuleValuesException $e) {
+            self::assertSame('test_fields', $e->moduleKey);
+            self::assertSame($expectedFieldErrors, array_keys($e->fieldErrors));
+            self::assertSame($expectedModuleError, $e->moduleError);
+        }
+
+        self::assertSame($slice->data, ArticleSlice::getArticleSliceById($slice->id, 1)?->data);
+        self::assertSame('foo', TestFieldsModule::of($slice)->headline);
+        self::assertCount(1, $this->events);
+    }
+
+    /** @return iterable<string, array{list<string>, ?string, array<string, mixed>}> */
+    public static function provideEditSliceWithInvalidValues(): iterable
+    {
+        yield 'invalid fields' => [['headline', 'item_count'], null, ['headline' => '', 'item_count' => 'many']];
+        yield 'unknown field' => [['itemCount'], null, ['itemCount' => 3]];
+        yield 'invalid item' => [['items.0.link'], null, ['items' => [['title' => 'a', 'link' => PHP_INT_MAX]]]];
+        yield 'rejected by validate()' => [[], 'Rejected', ['headline' => 'reject']];
+    }
+
+    public function testModuleHooks(): void
+    {
+        TestHooksModule::$saved = [];
+
+        $slice = ContentHandler::addSlice($this->articleId, 1, 1, 'test_hooks', ['title' => 'Foo']);
+        self::assertArraysAreIdenticalIgnoringOrder(['title' => 'Foo', 'slug' => 'foo'], $slice->data);
+
+        $slice = ContentHandler::editSlice($slice->id, ['title' => 'Bar']);
+        self::assertArraysAreIdenticalIgnoringOrder(['title' => 'Bar', 'slug' => 'bar'], $slice->data);
+
+        self::assertSame([[$slice->id, 'foo'], [$slice->id, 'bar']], TestHooksModule::savedSlices());
     }
 
     public function testEditSliceThrowsForUnknownSlice(): void

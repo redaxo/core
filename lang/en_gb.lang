@@ -289,6 +289,7 @@ form_saved = Data has been saved!
 form_save_error = Error saving data!
 form_required = The field must not be empty.
 form_invalid_value = The value is invalid.
+form_unknown_field = The field is unknown.
 form_invalid_choice = The selected option is invalid.
 form_invalid_email = The e-mail address is invalid.
 form_invalid_url = The URL is invalid (allowed: {0}).

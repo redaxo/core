@@ -5,10 +5,12 @@ namespace Redaxo\Core\Form;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Form\Field\Field;
 use Redaxo\Core\Form\Field\ReferencesItems;
+use Redaxo\Core\Translation\Translatable;
 use ReflectionAttribute;
 use ReflectionClass;
 
 use function array_key_exists;
+use function array_keys;
 use function array_values;
 use function count;
 use function sprintf;
@@ -59,6 +61,47 @@ final class FormSchema
 
             $definition->setValue($data, $value);
         }
+    }
+
+    /**
+     * Writes values that come from outside in the stored representation (an API, an import …) into the data object.
+     *
+     * Unlike {@see self::hydrate()} nothing is skipped: unknown keys and values not fitting the field are errors. Fields
+     * without a given value keep the one of the data object. As in a submitted {@see Form}, the values of all fields
+     * have to be valid, not only the given ones.
+     *
+     * @param array<array-key, mixed> $values keyed by storage key
+     * @return array<string, string> error messages keyed by storage key, for nested values by their path
+     *     (e.g. `slides.0.title`); with errors, the data object may be partially changed
+     */
+    public function assign(object $data, array $values): array
+    {
+        $errors = [];
+        $unknown = $values;
+        foreach ($this->fields as $definition) {
+            $key = $definition->key;
+            unset($unknown[$key]);
+
+            try {
+                if (array_key_exists($key, $values)) {
+                    $definition->setValue($data, $definition->field->decodeStrict($values[$key], $definition->type));
+                }
+                $definition->validate($definition->getValue($data));
+            } catch (InvalidValueException $e) {
+                if (!$e->nestedErrors) {
+                    $errors[$key] = $e->getMessage();
+                }
+                foreach ($e->nestedErrors as $path => $message) {
+                    $errors[$key . '.' . $path] = $message;
+                }
+            }
+        }
+
+        foreach (array_keys($unknown) as $key) {
+            $errors[(string) $key] = new Translatable('form_unknown_field')->translate();
+        }
+
+        return $errors;
     }
 
     /**

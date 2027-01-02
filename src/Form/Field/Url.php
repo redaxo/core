@@ -5,8 +5,8 @@ namespace Redaxo\Core\Form\Field;
 use Attribute;
 use Override;
 use Redaxo\Core\Form\InvalidValueException;
-use Redaxo\Core\Form\ValueType;
 use Redaxo\Core\Translation\Translatable;
+use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Renderable;
 
 use function filter_var;
@@ -44,20 +44,19 @@ class Url extends Text
     }
 
     #[Override]
-    public function fromRaw(string|array|null $raw, ValueType $type): ?string
+    public function validate(mixed $value): void
     {
-        $value = parent::fromRaw($raw, $type);
+        parent::validate($value);
 
-        if (null === $value || '' === $value) {
-            return $value;
+        $value = Type::string($value);
+        if ('' === $value) {
+            return;
         }
 
         $scheme = parse_url($value, PHP_URL_SCHEME);
         if (false === filter_var($value, FILTER_VALIDATE_URL) || !is_string($scheme) || !in_array(strtolower($scheme), $this->schemes, true)) {
             throw new InvalidValueException(new Translatable('form_invalid_url', implode(', ', $this->schemes)));
         }
-
-        return $value;
     }
 
     #[Override]
