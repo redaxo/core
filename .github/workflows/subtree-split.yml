@@ -31,7 +31,7 @@ jobs:
                     persist-credentials: false
 
             -   name: Configure Git credentials
-                uses: frankdejonge/use-github-token@15e6289d07c12b3b1603268a628bb74f2e9765f4 # 1.1.0
+                uses: frankdejonge/use-github-token@ae451b947d7d5975ca9aaadf04655bbd75dfbd85 # 1.1.1
                 with:
                     authentication: x-access-token:${{ secrets.BOT_TOKEN }}
                     user_name: rex-bot
@@ -44,7 +44,7 @@ jobs:
                     key: ${{ runner.os }}-splitsh-v1.0.1
 
             -   name: Publish sub-splits
-                uses: frankdejonge/use-subsplit-publish@0001015147267203898034927e8cccad3a7a9aa7 # 1.1.0
+                uses: frankdejonge/use-subsplit-publish@c684a115a5935b251fc32834daee02fc4b6988b7 # 1.1.1
                 with:
                     source-branch: 6.x
                     config-path: ./.github/subtree-splits.json
