@@ -81,7 +81,6 @@ All core classes use the `rex_` prefix (e.g., `rex_sql`, `rex_addon`, `rex_file`
   - The subject must be understandable without the scope
   - `content`: structure, articles, slices, modules and templates; `users`: user management, roles, permissions and the profile; `auth`: login, sessions, 2FA/passkeys and password rules; `ui`: layout, navigation, components and styling across areas (a button in the media pool is `media-pool`)
   - `debug-addon`, `composer-plugin` and `project-skeleton` are the separately published packages, not debugging or projects in general
-  - In `5.x`, `mailer` covers the phpmailer addon and `ui` covers be_style
 - Don't write bare `@name` tokens in commit messages (e.g. annotations like `@internal`/`@deprecated`, or anything that looks like a username): GitHub autolinks them into user mentions and pings a random account. Wrap them in backticks (`` `@internal` ``) — GitHub renders code spans in commit messages and doesn't link mentions inside them
 - Don't put issue references (`Fixes #123`, `Closes #123`) in commit messages — they belong in the PR description instead
 
