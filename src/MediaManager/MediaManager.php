@@ -47,6 +47,8 @@ use const GLOB_ONLYDIR;
  * the registered type processes the file via {@see MediaProcessor}, the result is cached under a
  * content hash and delivered. Types are code-registered via
  * {@see AsMediaType}.
+ *
+ * @psalm-import-type TMeta from MediaResult
  */
 final class MediaManager
 {
@@ -285,10 +287,10 @@ final class MediaManager
         ));
     }
 
-    /** @return array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>, size: array{width: int, height: int}|null}|null */
+    /** @return TMeta|null */
     private static function cachedMeta(string $cacheFile): ?array
     {
-        /** @var array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>, size: array{width: int, height: int}|null}|null */
+        /** @var TMeta|null */
         return is_file($cacheFile) ? File::getCache($cacheFile . '.meta', null) : null;
     }
 
@@ -296,7 +298,7 @@ final class MediaManager
      * Processes the file and writes the result to the cache.
      *
      * @throws MediaNotFoundException
-     * @return array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>, size: array{width: int, height: int}|null}
+     * @return TMeta
      */
     private static function generate(MediaType $type, string $file, string $cacheFile, ?Format $format, ImageManager $manager): array
     {
@@ -322,7 +324,7 @@ final class MediaManager
     }
 
     /**
-     * @param array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>, size: array{width: int, height: int}|null} $meta
+     * @param TMeta $meta
      * @return never
      */
     private static function sendFromCache(string $cacheFile, array $meta): void

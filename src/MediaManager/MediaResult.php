@@ -6,6 +6,8 @@ namespace Redaxo\Core\MediaManager;
  * The outcome of processing a media type: either freshly encoded image bytes or a raw file to be
  * streamed as-is (for media a type chose not to decode as an image).
  *
+ * @psalm-type TMeta = array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>, size: array{width: int, height: int}|null}
+ *
  * @internal
  */
 final readonly class MediaResult
@@ -45,7 +47,7 @@ final readonly class MediaResult
      * Serializable delivery metadata, persisted alongside the cache file so a cache hit can send
      * the same headers without re-running the type.
      *
-     * @return array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>, size: array{width: int, height: int}|null}
+     * @return TMeta
      */
     public function meta(): array
     {
