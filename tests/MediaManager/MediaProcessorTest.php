@@ -7,6 +7,7 @@ use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 use Redaxo\Core\MediaManager\MediaContext;
@@ -15,6 +16,7 @@ use Redaxo\Core\MediaManager\MediaResult;
 use Redaxo\Core\MediaManager\MediaType;
 
 use function file_put_contents;
+use function function_exists;
 use function glob;
 use function is_dir;
 use function mkdir;
@@ -74,6 +76,7 @@ final class MediaProcessorTest extends TestCase
         $rendered = $this->manager->decode($result->content);
         self::assertSame(200, $rendered->width());
         self::assertSame(150, $rendered->height());
+        self::assertSame(['width' => 200, 'height' => 150], $result->size);
     }
 
     public function testForcedFormatTakesPrecedenceOverTypeFormat(): void
@@ -114,6 +117,46 @@ final class MediaProcessorTest extends TestCase
         self::assertTrue($result->isRaw());
         self::assertSame($source, $result->sourcePath);
         self::assertTrue($result->response->download);
+        self::assertNull($result->size);
+    }
+
+    /** @param array{width: int, height: int} $expected */
+    #[DataProvider('provideSizeRespectsExifOrientation')]
+    public function testSizeRespectsExifOrientation(array $expected, int $orientation, bool $raw): void
+    {
+        if (!function_exists('exif_read_data')) {
+            self::markTestSkipped('The exif extension is required.');
+        }
+
+        $jpeg = (string) $this->manager->createImage(60, 40)->encodeUsingFormat(Format::JPEG);
+        $exif = "Exif\0\0II*\0" . pack('VvvvVvvV', 8, 1, 0x0112, 3, 1, $orientation, 0, 0);
+        $source = $this->tmpDir . '/source.jpg';
+        file_put_contents($source, substr($jpeg, 0, 2) . "\xff\xe1" . pack('n', strlen($exif) + 2) . $exif . substr($jpeg, 2));
+
+        $type = new class($raw) implements MediaType {
+            public function __construct(
+                private readonly bool $raw,
+            ) {}
+
+            #[Override]
+            public function process(MediaContext $context): void
+            {
+                if (!$this->raw) {
+                    $context->image->scaleDown(30, 30);
+                }
+            }
+        };
+
+        self::assertSame($expected, new MediaProcessor($this->manager)->render($type, $source, 'source.jpg')->size);
+    }
+
+    /** @return iterable<string, array{array{width: int, height: int}, int, bool}> */
+    public static function provideSizeRespectsExifOrientation(): iterable
+    {
+        yield 'processed, upright' => [['width' => 30, 'height' => 20], 1, false];
+        yield 'processed, rotated' => [['width' => 20, 'height' => 30], 6, false];
+        yield 'raw, upright' => [['width' => 60, 'height' => 40], 1, true];
+        yield 'raw, rotated' => [['width' => 40, 'height' => 60], 6, true];
     }
 
     public function testThrowsWhenRawSourceMissing(): void

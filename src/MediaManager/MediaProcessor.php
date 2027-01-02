@@ -9,8 +9,12 @@ use Intervention\Image\Interfaces\ImageManagerInterface;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 
+use function function_exists;
+use function in_array;
 use function is_file;
 use function sprintf;
+
+use const IMAGETYPE_JPEG;
 
 /**
  * Runs a {@see MediaType} against a source file and produces the {@see MediaResult} to deliver.
@@ -45,12 +49,44 @@ final readonly class MediaProcessor
 
             $mediaType = File::mimeType($context->sourcePath) ?? 'application/octet-stream';
 
-            return MediaResult::raw($context->sourcePath, $mediaType, $context->response);
+            return MediaResult::raw($context->sourcePath, $mediaType, $context->response, self::rawSize($context->sourcePath));
         }
 
         $encoded = $this->encode($context, $forceFormat);
 
-        return MediaResult::image((string) $encoded, $encoded->mediaType(), $context->response);
+        return MediaResult::image((string) $encoded, $encoded->mediaType(), $context->response, [
+            'width' => $context->image->width(),
+            'height' => $context->image->height(),
+        ]);
+    }
+
+    /**
+     * The size in which browsers display an unprocessed file, i.e. with the EXIF orientation applied.
+     *
+     * @return array{width: int, height: int}|null
+     */
+    private static function rawSize(string $path): ?array
+    {
+        if (!ImageManagerFactory::isDecodable(File::mimeType($path) ?? '', File::extension($path))) {
+            return null;
+        }
+
+        $info = @getimagesize($path);
+        if (!$info) {
+            return null;
+        }
+        [$width, $height, $type] = $info;
+
+        // the orientations 5 to 8 include a rotation by 90 degrees
+        if (IMAGETYPE_JPEG === $type && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($path);
+
+            if (in_array($exif['Orientation'] ?? null, [5, 6, 7, 8], true)) {
+                [$width, $height] = [$height, $width];
+            }
+        }
+
+        return ['width' => $width, 'height' => $height];
     }
 
     /** @throws MediaNotFoundException */
