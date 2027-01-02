@@ -8,13 +8,10 @@ use Intervention\Image\Interfaces\EncodedImageInterface;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
+use Redaxo\Core\MediaPool\MediaHandler;
 
-use function function_exists;
-use function in_array;
 use function is_file;
 use function sprintf;
-
-use const IMAGETYPE_JPEG;
 
 /**
  * Runs a {@see MediaType} against a source file and produces the {@see MediaResult} to deliver.
@@ -71,22 +68,9 @@ final readonly class MediaProcessor
             return null;
         }
 
-        $info = @getimagesize($path);
-        if (!$info) {
-            return null;
-        }
-        [$width, $height, $type] = $info;
+        $size = MediaHandler::imageSize($path);
 
-        // the orientations 5 to 8 include a rotation by 90 degrees
-        if (IMAGETYPE_JPEG === $type && function_exists('exif_read_data')) {
-            $exif = @exif_read_data($path);
-
-            if (in_array($exif['Orientation'] ?? null, [5, 6, 7, 8], true)) {
-                [$width, $height] = [$height, $width];
-            }
-        }
-
-        return ['width' => $width, 'height' => $height];
+        return $size ? ['width' => $size['width'], 'height' => $size['height']] : null;
     }
 
     /** @throws MediaNotFoundException */
