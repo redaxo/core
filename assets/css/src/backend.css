@@ -47,5 +47,6 @@
 @import "components/dialog.css";
 @import "components/history.css";
 @import "components/select.css";
+@import "components/sidenav.css";
 
 @import "utilities.css";

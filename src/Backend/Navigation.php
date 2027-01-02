@@ -146,7 +146,8 @@ class Navigation
             }
 
             $subpages = $page->getSubpages();
-            if ($subpages) {
+            // pages with a side navigation render their subpages themselves
+            if ($subpages && !$page->hasSideNavigation()) {
                 $n['children'] = $this->_getNavigation($subpages);
             }
 
