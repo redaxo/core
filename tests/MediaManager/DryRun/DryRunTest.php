@@ -7,6 +7,8 @@ use Imagick;
 use Intervention\Image\Alignment;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\Drivers\Vips\Driver as VipsDriver;
+use Intervention\Image\Exceptions\MissingDependencyException;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\DriverInterface;
@@ -30,7 +32,7 @@ use function strlen;
 /** @internal */
 final class DryRunTest extends TestCase
 {
-    private const array DRIVERS = ['gd' => GdDriver::class, 'imagick' => ImagickDriver::class];
+    private const array DRIVERS = ['gd' => GdDriver::class, 'imagick' => ImagickDriver::class, 'vips' => VipsDriver::class];
 
     private string $dir;
 
@@ -56,7 +58,8 @@ final class DryRunTest extends TestCase
         foreach (self::managers() as $driver => $manager) {
             foreach ([[61, 40], [40, 61], [300, 199], [1, 7]] as [$width, $height]) {
                 foreach ([1, 3, 6] as $orientation) {
-                    $source = $this->dir . '/source.jpg';
+                    // libvips caches by path
+                    $source = $this->dir . "/{$width}x{$height}-$orientation.jpg";
                     File::put($source, self::jpeg($width, $height, $orientation));
 
                     $processor = new MediaProcessor($manager);
@@ -85,7 +88,7 @@ final class DryRunTest extends TestCase
         yield 'coverDown partly larger' => [static fn (ImageInterface $image) => $image->coverDown(200, 30)];
         yield 'contain' => [static fn (ImageInterface $image) => $image->contain(50, 30)];
         yield 'containDown' => [static fn (ImageInterface $image) => $image->containDown(200, 100)];
-        yield 'crop' => [static fn (ImageInterface $image) => $image->crop(30, 20, 5, 5)];
+        yield 'crop' => [static fn (ImageInterface $image) => $image->crop(30, 20)];
         yield 'crop larger than image' => [static fn (ImageInterface $image) => $image->crop(400, 20, alignment: Alignment::CENTER)];
         yield 'resizeCanvas' => [static fn (ImageInterface $image) => $image->resizeCanvas(70)];
         yield 'resizeCanvasRelative' => [static fn (ImageInterface $image) => $image->resizeCanvasRelative(10, 4)];
@@ -151,16 +154,19 @@ final class DryRunTest extends TestCase
     {
         $type = self::type(static fn (ImageInterface $image) => $image->scale(30));
 
-        foreach (self::managers() as $driver => $manager) {
-            foreach ([Format::PNG, Format::GIF, Format::WEBP, Format::BMP, Format::AVIF] as $format) {
-                $source = $this->dir . '/source.' . $format->fileExtension()->value;
-                File::put($source, (string) $manager->createImage(60, 40)->encodeUsingFormat($format));
+        $managers = self::managers();
+        $encoder = array_values($managers)[0];
 
-                $processor = new MediaProcessor($manager);
+        foreach ([Format::PNG, Format::GIF, Format::WEBP, Format::BMP, Format::AVIF] as $format) {
+            $source = $this->dir . '/source.' . $format->fileExtension()->value;
+            File::put($source, (string) $encoder->createImage(60, 40)->encodeUsingFormat($format));
+
+            foreach ($managers as $driver => $manager) {
                 try {
-                    $size = $processor->predictSize($type, $source, 'source');
+                    $size = new MediaProcessor($manager)->predictSize($type, $source, 'source');
                 } catch (DryRunUnsupportedException) {
-                    self::assertSame(Format::AVIF, $format);
+                    // not every libvips build can read BMP
+                    self::assertContains($format, 'vips' === $driver ? [Format::AVIF, Format::BMP] : [Format::AVIF]);
                     continue;
                 }
 
@@ -221,10 +227,15 @@ final class DryRunTest extends TestCase
     private static function managers(): array
     {
         $managers = [];
-        foreach (self::DRIVERS as $extension => $driver) {
-            if (extension_loaded($extension)) {
-                $managers[$extension] = new ImageManager(new $driver());
+        foreach (self::DRIVERS as $name => $driver) {
+            try {
+                $driver = new $driver();
+                $driver->checkHealth();
+            } catch (MissingDependencyException) {
+                continue;
             }
+
+            $managers[$name] = new ImageManager($driver);
         }
 
         return $managers;

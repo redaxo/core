@@ -7,6 +7,7 @@ use ImagickException;
 use Intervention\Image\Drivers\AbstractDriver;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\Drivers\Vips\Driver as VipsDriver;
 use Intervention\Image\FileExtension;
 use Intervention\Image\Format;
 use Intervention\Image\Image;
@@ -24,6 +25,8 @@ use Intervention\Image\Interfaces\SpecializableInterface;
 use Intervention\Image\MediaType;
 use Intervention\Image\Origin;
 use Intervention\Image\Size;
+use Jcupitt\Vips\Exception as VipsException;
+use Jcupitt\Vips\Image as VipsImage;
 use Override;
 use Redaxo\Core\MediaManager\MediaType as MediaTypeInterface;
 use Redaxo\Core\MediaPool\MediaHandler;
@@ -57,11 +60,11 @@ final class DryRunDriver extends AbstractDriver
 
     /**
      * @param DriverInterface $realDriver The driver whose result is predicted
-     * @throws DryRunUnsupportedException if it is another driver than GD or Imagick, as others may e.g. round differently
+     * @throws DryRunUnsupportedException if it is another driver than GD, Imagick or libvips, as others may e.g. round differently
      */
     public static function for(DriverInterface $realDriver): self
     {
-        if (!$realDriver instanceof GdDriver && !$realDriver instanceof ImagickDriver) {
+        if (!$realDriver instanceof GdDriver && !$realDriver instanceof ImagickDriver && !$realDriver instanceof VipsDriver) {
             throw new DryRunUnsupportedException(sprintf('The driver "%s" is not supported.', $realDriver->id()));
         }
 
@@ -111,7 +114,7 @@ final class DryRunDriver extends AbstractDriver
         }
         [$width, $height, $type] = $info;
 
-        if ($width < 1 || $height < 1 || !self::isPredictable($input, $type)) {
+        if ($width < 1 || $height < 1 || !$this->isPredictable($input, $type)) {
             throw new DryRunUnsupportedException('The size after decoding the source is not predictable.');
         }
 
@@ -176,9 +179,9 @@ final class DryRunDriver extends AbstractDriver
     }
 
     /** Whether the header of the file reveals the size after decoding. */
-    private static function isPredictable(string $path, int $type): bool
+    private function isPredictable(string $path, int $type): bool
     {
-        if (IMAGETYPE_WEBP === $type) {
+        if (IMAGETYPE_WEBP === $type && !$this->realDriver instanceof VipsDriver) {
             // Imagick applies the EXIF orientation of a WebP, but doesn't report it: byte 20 of the extended format
             // contains the flag for the existence of EXIF data
             $header = (string) @file_get_contents($path, length: 21);
@@ -187,7 +190,7 @@ final class DryRunDriver extends AbstractDriver
         }
 
         // e.g. the rotation of an AVIF is only applied by some drivers
-        return in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_BMP], true);
+        return in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP, IMAGETYPE_BMP], true);
     }
 
     /**
@@ -197,6 +200,7 @@ final class DryRunDriver extends AbstractDriver
      */
     private function orientedSize(string $path, int $type, int $width, int $height): array
     {
+        // the orientations 5 to 8 include a rotation by 90 degrees
         if ($this->realDriver instanceof ImagickDriver) {
             try {
                 $imagick = new Imagick();
@@ -205,8 +209,19 @@ final class DryRunDriver extends AbstractDriver
                 throw new DryRunUnsupportedException('The source cannot be read.', previous: $e);
             }
 
-            // the orientations 5 to 8 include a rotation by 90 degrees
             return in_array($imagick->getImageOrientation(), [5, 6, 7, 8], true) ? [$height, $width] : [$width, $height];
+        }
+
+        if ($this->realDriver instanceof VipsDriver) {
+            try {
+                // only reads the header; libvips caches by path, `revalidate` detects replaced files
+                $vips = VipsImage::newFromFile($path, ['revalidate' => true]);
+                $rotated = in_array('orientation', $vips->getFields(), true) && in_array($vips->get('orientation'), [5, 6, 7, 8], true);
+            } catch (VipsException $e) {
+                throw new DryRunUnsupportedException('The source cannot be read.', previous: $e);
+            }
+
+            return $rotated ? [$height, $width] : [$width, $height];
         }
 
         // GD ignores the orientation of other formats

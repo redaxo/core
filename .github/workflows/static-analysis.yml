@@ -50,7 +50,7 @@ jobs:
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
                     php-version: '8.6'
-                    extensions: gd, intl, imagick
+                    extensions: ffi, gd, intl, imagick
                     coverage: none # disable xdebug, pcov
 
             -   name: Composer install
@@ -120,7 +120,7 @@ jobs:
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
                     php-version: '8.6'
-                    extensions: gd, intl, imagick, pdo_mysql
+                    extensions: ffi, gd, intl, imagick, pdo_mysql
                     coverage: none # disable xdebug, pcov
 
             -   name: Composer install
