@@ -27,24 +27,24 @@
         "ext-session": "*",
         "ext-tokenizer": "*",
         "composer-runtime-api": "^2",
-        "dragonmantank/cron-expression": "^3.6.0",
-        "enshrined/svg-sanitize": "^1.1.0",
-        "filp/whoops": "^2.18.6",
-        "intervention/image": "^4.3.4",
+        "dragonmantank/cron-expression": "^3.6.1",
+        "enshrined/svg-sanitize": "^1.1.1",
+        "filp/whoops": "^2.19.5",
+        "intervention/image": "^4.4.5",
         "lbuchs/webauthn": "^2.2.0",
-        "league/commonmark": "^2.10.4",
-        "nyholm/psr7": "^1.8.2",
+        "league/commonmark": "^2.13.3",
+        "nyholm/psr7": "^1.8.3",
         "psr/log": "^3.0.2",
         "ramsey/http-range": "^2.0.0",
         "redaxo/composer-plugin": "^1.0@dev",
-        "symfony/console": "^8.1.8",
-        "symfony/dotenv": "^8.1.6",
-        "symfony/html-sanitizer": "^8.1.12",
-        "symfony/http-client": "^8.1.8",
-        "symfony/http-foundation": "^8.1.8",
-        "symfony/mailer": "^8.1.7",
-        "symfony/runtime": "^8.1.0",
-        "symfony/var-dumper": "^8.1.7"
+        "symfony/console": "^8.2.3",
+        "symfony/dotenv": "^8.2.3",
+        "symfony/html-sanitizer": "^8.2.3",
+        "symfony/http-client": "^8.2.3",
+        "symfony/http-foundation": "^8.2.3",
+        "symfony/mailer": "^8.2.3",
+        "symfony/runtime": "^8.2.1",
+        "symfony/var-dumper": "^8.2.3"
     },
     "require-dev": {
         "composer/composer": "^2.9",
@@ -85,7 +85,7 @@
     },
 
     "conflict": {
-        "composer/installers": "*"
+        "composer/installers": "<2.4.0"
     },
 
     "autoload": {
