@@ -9,6 +9,7 @@ use Redaxo\Core\Http\Context;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Session;
 use Redaxo\Core\Language\Language;
+use Redaxo\Core\MediaPool\ExtensionPoint\MediaListFilterControls;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaListToolbar;
 use Redaxo\Core\MediaPool\MediaCategory;
 use Redaxo\Core\MediaPool\MediaKind;
@@ -30,8 +31,10 @@ $success ??= '';
 $error ??= '';
 assert(is_string($success) && is_string($error));
 
-/** @var array{types?: string, picker?: string, language?: int} $argUrl */
+/** @var array{types?: string, picker?: string, language?: int, media_filter?: array<string, string>} $argUrl */
 $argUrl ??= [];
+/** @var array<string, string> $mediaFilter */
+$mediaFilter ??= [];
 
 $subpage = Controller::getCurrentPagePart(2);
 
@@ -85,6 +88,7 @@ $toolbar = '
     <input type="hidden" name="media_kind" value="' . $mediaKindValue . '" />
     ' . (string) $searchGroup->render() . '
     ' . (string) $selSort->render() . '
+    ' . Extension::dispatch(new MediaListFilterControls($mediaFilter)) . '
 </form>';
 
 $context = new Context([
