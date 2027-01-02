@@ -6,11 +6,14 @@ use Redaxo\Core\Database\ConnectionConfig;
 use Redaxo\Core\Database\Exception\CouldNotConnectException;
 use Redaxo\Core\Database\Exception\SqlException;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
 
+use function array_key_exists;
+use function array_replace;
 use function count;
 use function dirname;
 use function is_array;
@@ -51,7 +54,40 @@ final class Config
      */
     private static array $deletedData = [];
 
+    /**
+     * values fixed in code, they are never persisted.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private static array $fixedData = [];
+
     private function __construct() {}
+
+    /**
+     * Fixes values in code, typically in {@see AbstractProject::configure()}, so they are versioned with the project
+     * instead of living in the database.
+     *
+     * Fixed values win over stored ones, are not persisted, can't be changed via {@see self::set()} and are shown
+     * read-only in settings forms (see {@see Form\Storage\ConfigStorage::fixedProperties()}). They are visible to
+     * everyone who may open such a form, so secrets belong into env variables ({@see Env}) read by the addon itself.
+     *
+     * @param string $namespace The namespace e.g. an addon name
+     * @param array<string, mixed> $values
+     */
+    public static function fix(string $namespace, array $values): void
+    {
+        self::$fixedData[$namespace] = array_replace(self::$fixedData[$namespace] ?? [], $values);
+    }
+
+    /**
+     * Returns whether the value is fixed in code via {@see self::fix()}.
+     *
+     * @param string $namespace The namespace e.g. an addon name
+     */
+    public static function isFixed(string $namespace, string $key): bool
+    {
+        return array_key_exists($key, self::$fixedData[$namespace] ?? []);
+    }
 
     /**
      * Method which saves an arbitary value associated to the given namespace and key.
@@ -70,12 +106,18 @@ final class Config
         self::init();
 
         if (is_array($key)) {
+            foreach ($key as $k => $_) {
+                self::assertNotFixed($namespace, $k);
+            }
+
             $existed = false;
             foreach ($key as $k => $v) {
                 $existed = self::set($namespace, $k, $v) || $existed;
             }
             return $existed;
         }
+
+        self::assertNotFixed($namespace, $key);
 
         if (!isset(self::$data[$namespace])) {
             self::$data[$namespace] = [];
@@ -114,7 +156,12 @@ final class Config
         self::init();
 
         if (null === $key) {
-            return self::$data[$namespace] ?? [];
+            return array_replace(self::$data[$namespace] ?? [], self::$fixedData[$namespace] ?? []);
+        }
+
+        if (self::isFixed($namespace, $key)) {
+            /** @psalm-suppress MixedReturnStatement */
+            return self::$fixedData[$namespace][$key];
         }
 
         return self::$data[$namespace][$key] ?? $default;
@@ -133,10 +180,10 @@ final class Config
         self::init();
 
         if (null === $key) {
-            return isset(self::$data[$namespace]);
+            return isset(self::$data[$namespace]) || isset(self::$fixedData[$namespace]);
         }
 
-        return isset(self::$data[$namespace][$key]);
+        return isset(self::$data[$namespace][$key]) || self::isFixed($namespace, $key);
     }
 
     /**
@@ -211,6 +258,13 @@ final class Config
         self::$changed = false;
         self::$changedData = [];
         self::$deletedData = [];
+    }
+
+    private static function assertNotFixed(string $namespace, string $key): void
+    {
+        if (self::isFixed($namespace, $key)) {
+            throw new LogicException('Config "' . $namespace . '.' . $key . '" is fixed in code and can not be changed.');
+        }
     }
 
     /** initilizes the Configuration class. */
