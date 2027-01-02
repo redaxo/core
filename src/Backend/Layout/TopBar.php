@@ -18,8 +18,6 @@ final class TopBar implements Renderable
     public function __construct(
         /** @var list<Html> List items (`<li>`) of the meta navigation */
         public array $metaItems = [],
-        /** Popup pages get a slim bar without navigation */
-        public bool $popup = false,
         public bool $login = false,
     ) {}
 }

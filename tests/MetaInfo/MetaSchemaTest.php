@@ -4,6 +4,7 @@ namespace Redaxo\Core\Tests\MetaInfo;
 
 use BcMath\Number as Decimal;
 use DateTimeImmutable;
+use Override;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Database\Column;
@@ -78,11 +79,13 @@ final class MetaSchemaTest extends TestCase
             #[Text('Custom')]
             public string $custom = '';
 
+            #[Override]
             public static function column(string $property, string $name): ?Column
             {
                 return 'custom' === $property ? Column::varchar($name, 20, nullable: true) : null;
             }
 
+            #[Override]
             public static function isFieldAllowed(string $property, MetaContext $context): bool
             {
                 return 'noIndex' !== $property || null !== $context->category;

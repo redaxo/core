@@ -29,7 +29,7 @@ jobs:
 
         steps:
             -   name: Add action run link to trigger comment
-                uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+                uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
                 if: github.event_name == 'repository_dispatch'
                 with:
                     token: ${{ secrets.BOT_TOKEN }}
@@ -42,20 +42,9 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 1 && github.event_name != 'repository_dispatch'
                 with:
-                    ref: ${{ github.head_ref }}
-                    token: ${{ secrets.BOT_TOKEN }}
-            -   name: Checkout fork
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: env.writable == 0
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
-                with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
-                    ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             -   name: Setup PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -82,7 +71,7 @@ jobs:
                 run: git pull --ff-only --no-tags --depth=1
 
             -   name: Commit changed files
-                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+                uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
                 if: failure() && steps.baseline.conclusion != 'skipped' && env.writable == 1
                 with:
                     commit_message: 'chore: update psalm baseline'
@@ -90,16 +79,23 @@ jobs:
                     commit_user_email: rex-bot@users.noreply.github.com
                     file_pattern: .tools/psalm/baseline.xml
 
+            -   name: Offer commit
+                if: failure() && steps.baseline.conclusion == 'failure' && env.writable == 0 && github.event_name == 'pull_request'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: psalm-baseline
+                    paths: .tools/psalm/baseline.xml
+
     phpstan:
         runs-on: ubuntu-26.04
         timeout-minutes: 30
         if: github.event_name != 'repository_dispatch' || github.event.client_payload.pull_request.head.repo.full_name == github.repository && (github.event.client_payload.slash_command.args.unnamed.all == '' || contains(github.event.client_payload.slash_command.args.unnamed.all, 'phpstan'))
         permissions:
-            contents: write  # for Git to git apply
+            contents: write  # for stefanzweifel/git-auto-commit-action to push code in repo
 
         steps:
             -   name: Add action run link to trigger comment
-                uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+                uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
                 if: github.event_name == 'repository_dispatch'
                 with:
                     token: ${{ secrets.BOT_TOKEN }}
@@ -112,14 +108,9 @@ jobs:
 
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name != 'repository_dispatch'
-            -   name: Checkout on chat command
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                if: github.event_name == 'repository_dispatch'
                 with:
-                    token: ${{ secrets.BOT_TOKEN }}
-                    repository: ${{ github.event.client_payload.pull_request.head.repo.full_name }}
-                    ref: ${{ github.event.client_payload.pull_request.head.ref }}
+                    ref: ${{ github.event.client_payload.pull_request.head.ref || env.writable == 1 && github.head_ref || github.event.pull_request.head.sha }}
+                    token: ${{ env.writable == 1 && secrets.BOT_TOKEN || github.token }}
 
             # Started without waiting, it comes up while the dependencies install
             -   name: Start MySQL
@@ -135,17 +126,26 @@ jobs:
             -   name: Composer install
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
-            -   name: Wait for MySQL
-                run: timeout 60 sh -c 'until mysqladmin --host=127.0.0.1 --user=root --password=root ping --silent; do sleep 0.5; done'
-
             -   name: Setup REDAXO
-                run: |
-                    mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo6;'
-                    php project/bin/console setup -n --lang=de_de --db-host=127.0.0.1 --db-login=root --db-password=root --db-name=redaxo6 --db-createdb=no --admin-username=admin --admin-password=adminpassword --ansi -v
+                uses: ./.github/actions/setup-redaxo
 
             -   name: Run phpstan analysis
                 if: github.event_name != 'repository_dispatch'
+                id: analysis
                 run: vendor/bin/phpstan analyse --ansi
+
+            # Only removes obsolete entries, new errors are never added to the baseline here
+            -   name: Reduce phpstan baseline
+                if: failure() && steps.analysis.conclusion == 'failure'
+                id: reduce
+                run: |
+                    vendor/bin/phpstan analyse --ansi --fix || true
+                    # --fix also changes the source code, and then the baseline only matches the changed code
+                    if ! git diff --quiet -- . ':!.tools/phpstan/baseline'; then
+                        echo "::notice::PHPStan can fix errors in the source code via \`vendor/bin/phpstan analyse --fix\`. The baseline is not reduced automatically until they are fixed."
+                    elif ! git diff --exit-code -- .tools/phpstan/baseline; then
+                        echo "changed=1" >> "$GITHUB_OUTPUT"
+                    fi
 
             -   name: Check phpstan baseline
                 if: github.event_name == 'repository_dispatch'
@@ -159,10 +159,17 @@ jobs:
                 run: git pull --ff-only --no-tags --depth=1
 
             -   name: Commit changed files
-                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
-                if: failure() && steps.baseline.conclusion != 'skipped' && env.writable == 1
+                uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
+                if: failure() && (steps.baseline.conclusion == 'failure' || steps.reduce.outputs.changed == 1) && env.writable == 1
                 with:
                     commit_message: 'chore: update phpstan baseline'
                     commit_user_name: rex-bot
                     commit_user_email: rex-bot@users.noreply.github.com
                     file_pattern: .tools/phpstan/baseline/*.php
+
+            -   name: Offer commit
+                if: failure() && steps.reduce.outputs.changed == 1 && env.writable == 0 && github.event_name == 'pull_request'
+                uses: ./.github/actions/offer-commit
+                with:
+                    id: phpstan-baseline
+                    paths: .tools/phpstan/baseline

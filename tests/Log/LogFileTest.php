@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Log;
 
+use Override;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Filesystem\Dir;
@@ -13,6 +14,7 @@ use Redaxo\Core\Log\LogFile;
 /** @internal */
 final class LogFileTest extends TestCase
 {
+    #[Override]
     protected function tearDown(): void
     {
         Dir::delete($this->getPath());

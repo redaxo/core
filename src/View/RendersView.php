@@ -2,6 +2,8 @@
 
 namespace Redaxo\Core\View;
 
+use Override;
+
 /**
  * Default {@see Renderable::render()} implementation backed by a co-located view file.
  *
@@ -12,6 +14,7 @@ trait RendersView
 {
     use HasView;
 
+    #[Override]
     final public function render(): Html
     {
         return Html::raw($this->renderView($this));

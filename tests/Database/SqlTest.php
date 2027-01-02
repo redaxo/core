@@ -159,6 +159,7 @@ final class SqlTest extends TestCase
                         private readonly string $version,
                     ) {}
 
+                    #[Override]
                     public function getAttribute(int $attribute): string
                     {
                         return $this->version;

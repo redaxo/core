@@ -14,19 +14,6 @@
             font-weight: 400;
             line-height: 1;
         }
-
-        .rex-is-popup & {
-            position: absolute;
-            top: 0;
-            right: 15px;
-            z-index: 1030;
-            margin: 0;
-            line-height: var(--rex-topbar-height-mobile);
-        }
-    }
-
-    .rex-is-popup .rex-pageheader {
-        padding-top: var(--rex-gutter);
     }
 
     #rex-page-login .rex-pageheader {

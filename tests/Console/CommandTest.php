@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Tests\Console;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Console\AbstractCommand;
 use ReflectionMethod;
@@ -16,6 +17,7 @@ final class CommandTest extends TestCase
         $method = new ReflectionMethod(AbstractCommand::class, 'decodeMessage');
 
         $command = new class extends AbstractCommand {
+            #[Override]
             public function execute(InputInterface $input, OutputInterface $output): int
             {
                 return 0;
@@ -30,6 +32,7 @@ final class CommandTest extends TestCase
         $method = new ReflectionMethod(AbstractCommand::class, 'decodeMessage');
 
         $command = new class extends AbstractCommand {
+            #[Override]
             public function execute(InputInterface $input, OutputInterface $output): int
             {
                 return 0;

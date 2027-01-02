@@ -152,6 +152,7 @@ final class SelectTest extends TestCase
                 parent::__construct($db);
             }
 
+            #[Override]
             public function execute(array $params = [], array $options = []): static
             {
                 ++$this->executions;

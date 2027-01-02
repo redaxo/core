@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Backend\Form;
 
+use Override;
 use Redaxo\Core\Form\Widget\Widget;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\HtmlAttributes;
@@ -32,7 +33,7 @@ final class PermissionsInput implements Widget
         public array $groups,
         public string|Renderable|null $error = null,
         public bool $disabled = false,
-        public HtmlAttributes $attributes = new HtmlAttributes(),
+        #[Override] public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
     public function groupId(string $key): string
@@ -40,6 +41,7 @@ final class PermissionsInput implements Widget
         return $this->id . '-' . (string) preg_replace('/[^\w-]/', '_', $key);
     }
 
+    #[Override]
     public function labelTarget(): ?string
     {
         return null;

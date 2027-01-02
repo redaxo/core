@@ -3,6 +3,7 @@
 namespace Redaxo\Debug;
 
 use Clockwork\Helpers\StackTrace;
+use Override;
 use Redaxo\Core\Log\Logger;
 use Stringable;
 
@@ -13,6 +14,7 @@ use function is_int;
  */
 final class DebugLogger extends Logger
 {
+    #[Override]
     public function log($level, string|Stringable $message, array $context = [], ?string $file = null, ?int $line = null, ?string $url = null): void
     {
         /** @var mixed $levelType */

@@ -72,10 +72,10 @@ jobs:
                 run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
             -   name: Setup REDAXO
-                run: |
-                    mysql -uroot -h127.0.0.1 -proot -e 'create database redaxo6;'
-                    php project/bin/console setup -n --lang=de_de --db-host=127.0.0.1 --db-login=root --db-password=root --db-name=redaxo6 --db-createdb=no --admin-username=admin --admin-password=adminpassword --ansi -v
-                    project/bin/console system:report -v
+                uses: ./.github/actions/setup-redaxo
+
+            -   name: Show system report
+                run: project/bin/console system:report -v
 
             -   name: Run phpunit
                 run: vendor/bin/phpunit --colors=always

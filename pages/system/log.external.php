@@ -6,6 +6,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Editor;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Button;
+use Redaxo\Core\View\Component\ButtonSize;
 use Redaxo\Core\View\Component\ButtonToolbar;
 use Redaxo\Core\View\Component\IconName;
 use Redaxo\Core\View\Component\Section;
@@ -20,7 +21,7 @@ if (!isset($logFile)) {
 
 $rows = [];
 
-$footer = '';
+$options = '';
 if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
     $rows[] = I18n::msg('syslog_empty');
 } else {
@@ -46,8 +47,8 @@ if (!is_file($logFile) || !is_readable($logFile) || filesize($logFile) <= 0) {
     }
 
     if ($url = Editor::factory()->getUrl($logFile, $lastLine)) {
-        $footer = new ButtonToolbar([
-            new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit),
+        $options = new ButtonToolbar([
+            new Button(new Translatable('system_editor_open_file', Path::basename($logFile)), $url, IconName::Edit, size: ButtonSize::Small),
         ]);
     }
 }
@@ -56,6 +57,6 @@ $content = (string) new Table([
     new TableColumn('', static fn (string $line): string => $line),
 ], $rows, attributes: new HtmlAttributes(['data-hover' => true]))->render();
 
-$content = (string) new Section(new Translatable('syslog_title', $logFile), content: Html::raw($content), footer: $footer)->render();
+$content = (string) new Section(new Translatable('syslog_title', $logFile), content: Html::raw($content), options: $options)->render();
 
 echo $content;

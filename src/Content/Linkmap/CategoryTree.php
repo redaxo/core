@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Content\Linkmap;
 
+use Override;
 use Redaxo\Core\Content\Category;
 use Redaxo\Core\Http\Context;
 
@@ -17,6 +18,7 @@ final class CategoryTree extends CategoryTreeRenderer
         private readonly Context $context,
     ) {}
 
+    #[Override]
     protected function treeItem(Category $cat, string $liClasses, string $linkClasses, string $subHtml, string $liIcon): string
     {
         if ('' != $liClasses) {

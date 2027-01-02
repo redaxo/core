@@ -12,6 +12,10 @@ final class Project extends AbstractProject
     {
         // Configuration for the project. Runs on every request,
         // while the core boots and before any addon is loaded.
+
+        // Reject backend passwords known from data breaches. This sends the first 5 characters
+        // of the SHA-1 hash of new passwords to the external service haveibeenpwned.com.
+        // \Redaxo\Core\Security\BackendLogin::$passwordPolicy = new \Redaxo\Core\Security\BackendPasswordPolicy(rejectCompromised: true);
     }
 
     #[Override]

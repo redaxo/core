@@ -34,6 +34,7 @@ final class Media
         public readonly string $originalFileName,
         public readonly ?string $type,
         public readonly int $size,
+        /** Width of the image as displayed, i.e. with the EXIF orientation applied (same for the height) */
         public readonly ?int $width,
         public readonly ?int $height,
         /** The most important spot of an image, null without one (e.g. to crop around the center) */

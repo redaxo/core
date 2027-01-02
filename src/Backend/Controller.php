@@ -195,7 +195,6 @@ final class Controller
         self::$pages['linkmap'] = new MainPage('system', 'linkmap', I18n::msg('linkmap'))
             ->setPath(Path::core('pages/structure/linkmap.php'))
             ->setRequiredPermissions('structure/hasStructurePerm')
-            ->setPopup(true)
             ->setHidden()
         ;
 
@@ -221,11 +220,11 @@ final class Controller
 
         if (Core::getConfig('article_history', false)) {
             self::$pages['content']->addSubpage(new Page('history', '')
-                ->setRequiredPermissions('history[article_rollback]')
+                ->setRequiredPermissions('history[read]')
                 ->setSubPath(Path::core('pages/structure/content.history.php'))
                 ->setIcon('rex-icon rex-icon-history')
-                ->setPopup(true)
                 ->setItemAttr('left', 'true')
+                ->setLinkAttr('data-rex-overlay', '')
                 ->setLinkAttr('title', I18n::msg('structure_history'))
                 ->setLinkAttr('aria-label', I18n::msg('structure_history')),
             );
@@ -253,7 +252,6 @@ final class Controller
             ->setRequiredPermissions('media/hasMediaPerm')
             ->setPrio(20)
             ->setIcon('rex-icon rex-icon-media')
-            ->setPopup(true)
             ->addSubpage(new Page('media', I18n::msg('pool_file_list'))->setSubPath(Path::core('pages/mediapool/media.php')))
             ->addSubpage(new Page('upload', I18n::msg('pool_file_insert'))->setSubPath(Path::core('pages/mediapool/upload.php')))
             ->addSubpage(new Page('structure', I18n::msg('pool_cat_list'))->setRequiredPermissions('media/hasAll')->setSubPath(Path::core('pages/mediapool/structure.php')))

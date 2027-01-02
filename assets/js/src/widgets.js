@@ -139,7 +139,7 @@ document.addEventListener('change', event => {
     }
 });
 
-// links of popup pages (e.g. the media pool in the main navigation) open in an overlay, those with
+// links with `data-rex-overlay` open in an overlay (e.g. the article history), those with
 // `data-rex-overlay="modal"` in a modal (e.g. adding a medium above the media list)
 document.addEventListener('click', event => {
     const link = event.target.closest('a[data-rex-overlay]');

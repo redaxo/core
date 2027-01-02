@@ -86,7 +86,7 @@ if (Core::getConfig('article_history', false)) {
             throw new HttpException('No permission.', Response::HTTP_UNAUTHORIZED);
         }
 
-        if (!$user->hasPerm('history[article_rollback]')) {
+        if (!$user->hasPerm('history[read]')) {
             throw new HttpException('No permission for the slice version.', Response::HTTP_FORBIDDEN);
         }
 

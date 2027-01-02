@@ -9,6 +9,7 @@ parameters:
     level: 7
     phpVersion: 80500 # PHP 8.5
     treatPhpDocTypesAsCertain: false
+    checkMissingOverrideMethodAttribute: true
     editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
     featureToggles:
         internalTag: false

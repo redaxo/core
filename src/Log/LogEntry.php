@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Log;
 
+use Override;
 use Stringable;
 
 final readonly class LogEntry implements Stringable
@@ -58,6 +59,7 @@ final readonly class LogEntry implements Stringable
     }
 
     /** @psalm-taint-escape url_scheme */
+    #[Override]
     public function __toString(): string
     {
         $data = array_map(static function ($part) {

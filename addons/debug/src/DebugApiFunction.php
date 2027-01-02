@@ -2,6 +2,7 @@
 
 namespace Redaxo\Debug;
 
+use Override;
 use Redaxo\Core\ApiFunction\ApiFunction;
 
 /**
@@ -9,6 +10,7 @@ use Redaxo\Core\ApiFunction\ApiFunction;
  */
 abstract class DebugApiFunction extends ApiFunction
 {
+    #[Override]
     public static function handleCall(): void
     {
         $apiFunc = self::factory();

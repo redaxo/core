@@ -76,6 +76,7 @@ enum IconName: string
     case OpenLinkmap = 'open-linkmap';
     case OpenMediapool = 'open-mediapool';
     case PackageAddon = 'package-addon';
+    case Passkey = 'passkey';
     case Password = 'password';
     case Permissions = 'permissions';
     case Phpinfo = 'phpinfo';

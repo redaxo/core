@@ -2,6 +2,7 @@
 
 namespace Redaxo\Debug\ApiFunction;
 
+use Override;
 use Redaxo\Core\ApiFunction\ApiFunction;
 use Redaxo\Core\ApiFunction\AsApiFunction;
 use Redaxo\Core\ApiFunction\Result;
@@ -19,8 +20,10 @@ use function dirname;
 #[AsApiFunction('debug')]
 final class ClockworkMetadata extends ApiFunction
 {
+    #[Override]
     protected bool $requiresCsrfProtection = false;
 
+    #[Override]
     public function execute(): Result
     {
         if (!Core::isDevMode() || !Core::getUser()?->admin) {
@@ -31,6 +34,7 @@ final class ClockworkMetadata extends ApiFunction
         exit;
     }
 
+    #[Override]
     public static function getUrlParams(): array
     {
         return [
