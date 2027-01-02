@@ -19,6 +19,7 @@ use Redaxo\Core\Util\Markdown\Markdown;
 use Redaxo\Core\Util\Timer;
 use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Section;
+use Redaxo\Core\View\Component\SideNav;
 use Redaxo\Core\View\Fragment;
 use Redaxo\Core\View\Html;
 
@@ -35,6 +36,7 @@ final class Controller
     /** Page shown when neither the request nor the user defines a start page. */
     public static string $startPage = 'structure';
 
+    private static bool $inSideNavigation = false;
     private static ?string $page = null;
 
     /** @var list<string> */
@@ -368,6 +370,27 @@ final class Controller
     public static function includeCurrentPageSubPath(array $context = []): mixed
     {
         $page = self::requireCurrentPageObject();
+
+        if (!self::$inSideNavigation) {
+            for ($parent = $page->getParent(); null !== $parent; $parent = $parent->getParent()) {
+                if ($parent->hasSideNavigation()) {
+                    self::$inSideNavigation = true;
+                    try {
+                        $result = null;
+                        $content = Html::capture(static function () use (&$result, $context): void {
+                            /** @var mixed $result */
+                            $result = self::includeCurrentPageSubPath($context);
+                        });
+                        echo SideNav::fromPage($parent, $content)->render();
+                    } finally {
+                        self::$inSideNavigation = false;
+                    }
+
+                    return $result;
+                }
+            }
+        }
+
         $path = $page->getSubPath();
         if (null === $path) {
             throw new LogicException(sprintf(

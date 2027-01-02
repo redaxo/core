@@ -25,6 +25,7 @@ use Redaxo\Core\Security\CsrfToken;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\Util\Formatter;
+use Redaxo\Core\Util\Type;
 use Redaxo\Core\View\Component\Breadcrumb;
 use Redaxo\Core\View\Component\Button;
 use Redaxo\Core\View\Component\ButtonToolbar;
@@ -73,7 +74,9 @@ final class View
     public static function title(string $head, string|array|null $subtitle = null): string
     {
         if (null === $subtitle) {
-            $subtitle = Controller::getPageObject(Controller::getCurrentPagePart(1))->getSubpages();
+            $page = Type::notNull(Controller::getPageObject(Controller::getCurrentPagePart(1)));
+            // a side navigation shows the subpages beside the content instead
+            $subtitle = $page->hasSideNavigation() ? '' : $page->getSubpages();
         }
 
         if (is_array($subtitle) && count($subtitle) > 0) {
