@@ -8,6 +8,7 @@ use Intervention\Image\Interfaces\EncodedImageInterface;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
+use Redaxo\Core\MediaPool\MediaHandler;
 
 use function is_file;
 use function sprintf;
@@ -45,12 +46,31 @@ final readonly class MediaProcessor
 
             $mediaType = File::mimeType($context->sourcePath) ?? 'application/octet-stream';
 
-            return MediaResult::raw($context->sourcePath, $mediaType, $context->response);
+            return MediaResult::raw($context->sourcePath, $mediaType, $context->response, self::rawSize($context->sourcePath));
         }
 
         $encoded = $this->encode($context, $forceFormat);
 
-        return MediaResult::image((string) $encoded, $encoded->mediaType(), $context->response);
+        return MediaResult::image((string) $encoded, $encoded->mediaType(), $context->response, [
+            'width' => $context->image->width(),
+            'height' => $context->image->height(),
+        ]);
+    }
+
+    /**
+     * The size in which browsers display an unprocessed file, i.e. with the EXIF orientation applied.
+     *
+     * @return array{width: int, height: int}|null
+     */
+    private static function rawSize(string $path): ?array
+    {
+        if (!ImageManagerFactory::isDecodable(File::mimeType($path) ?? '', File::extension($path))) {
+            return null;
+        }
+
+        $size = MediaHandler::imageSize($path);
+
+        return $size ? ['width' => $size['width'], 'height' => $size['height']] : null;
     }
 
     /** @throws MediaNotFoundException */

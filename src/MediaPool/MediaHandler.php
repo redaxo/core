@@ -513,8 +513,10 @@ final class MediaHandler
      * `getimagesize()` ignores it. Without the exif extension the stored size is returned.
      *
      * @return array{width: int, height: int, mime: string}|null `null` if the file is not a supported image
+     *
+     * @internal
      */
-    private static function imageSize(string $path): ?array
+    public static function imageSize(string $path): ?array
     {
         $size = @getimagesize($path);
         if (!$size) {

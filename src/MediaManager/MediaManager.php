@@ -3,7 +3,9 @@
 namespace Redaxo\Core\MediaManager;
 
 use Intervention\Image\Format;
+use Intervention\Image\ImageManager;
 use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
+use Redaxo\Core\Exception\InvalidArgumentException;
 use Redaxo\Core\Exception\RuntimeException;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\Extension;
@@ -31,6 +33,7 @@ use function hash;
 use function is_dir;
 use function is_file;
 use function rtrim;
+use function sprintf;
 use function substr;
 
 use const DIRECTORY_SEPARATOR;
@@ -44,6 +47,8 @@ use const GLOB_ONLYDIR;
  * the registered type processes the file via {@see MediaProcessor}, the result is cached under a
  * content hash and delivered. Types are code-registered via
  * {@see AsMediaType}.
+ *
+ * @psalm-import-type TMeta from MediaResult
  */
 final class MediaManager
 {
@@ -116,6 +121,62 @@ final class MediaManager
     }
 
     /**
+     * The given file as delivered through the given media type, to get the URL and the size of the result.
+     *
+     *     $image = MediaManager::get('teaser', $media);
+     *     echo '<img src="' . escape($image->url) . '" width="' . $image->width . '" height="' . $image->height . '" alt="">';
+     *
+     * @param string $type Media type
+     * @param string|Media $file Media file (a {@see Media} object provides its own change timestamp)
+     * @param int|null $timestamp Last change timestamp of the file, see {@see self::getUrl()}
+     */
+    public static function get(string $type, Media|string $file, ?int $timestamp = null): ManagedMedia
+    {
+        if (!MediaTypeRegistry::has($type)) {
+            throw new InvalidArgumentException(sprintf('The media type "%s" does not exist.', $type));
+        }
+
+        return new ManagedMedia($type, $file, $timestamp);
+    }
+
+    /**
+     * Size of the resulting image, `null` if it is not an image or cannot be generated.
+     *
+     * @return array{width: int, height: int}|null
+     *
+     * @internal use {@see self::get()}
+     */
+    public static function getSize(string $typeName, string $file): ?array
+    {
+        $type = MediaTypeRegistry::get($typeName);
+        assert(null !== $type);
+
+        $file = Path::basename($file);
+        $sourcePath = Path::media($file);
+
+        // the size doesn't depend on the format, so every cached variant will do
+        $formats = $type instanceof NegotiatesFormat ? [...$type->negotiableFormats(), null] : [null];
+        foreach ($formats as $format) {
+            $meta = self::cachedMeta(self::typeCacheFile($typeName, $file, $sourcePath, $format->name ?? ''));
+            if (null !== $meta) {
+                return $meta['size'];
+            }
+        }
+
+        $manager = ImageManagerFactory::create();
+
+        try {
+            // generate the variant that most browsers will request anyway
+            $format = $type instanceof NegotiatesFormat ? self::encodableFormats($type, $manager)[0] ?? null : null;
+            $cacheFile = self::typeCacheFile($typeName, $file, $sourcePath, $format->name ?? '');
+
+            return self::generate($type, $file, $cacheFile, $format, $manager)['size'];
+        } catch (MediaNotFoundException) {
+            return null;
+        }
+    }
+
+    /**
      * Whether a raster preview can be generated for a file with the given extension on this system.
      *
      * Use this to decide between showing an actual thumbnail and falling back to a generic mime-type
@@ -180,68 +241,90 @@ final class MediaManager
         $type = MediaTypeRegistry::get($typeName);
         assert(null !== $type);
 
-        // content negotiation (resolved before processing so cached variants need no re-processing).
-        // a negotiating type needs the manager here even on a cache hit, to pick the right variant.
-        // candidates are limited to formats the driver can actually encode, so a missing AVIF/WebP
-        // encoder degrades gracefully to the next format instead of producing an empty result.
+        // content negotiation (resolved before processing so cached variants need no re-processing)
         $negotiatedFormat = null;
         $manager = null;
         if ($type instanceof NegotiatesFormat) {
+            // a negotiating type needs the manager even on a cache hit, to pick the right variant
             $manager = ImageManagerFactory::create();
-            $candidates = array_values(array_filter(
-                $type->negotiableFormats(),
-                static fn (Format $format): bool => ImageManagerFactory::canEncode($manager, $format),
-            ));
             $accept = Request::server('HTTP_ACCEPT', 'string', '');
-            $negotiatedFormat = FormatNegotiator::negotiate($candidates, $accept);
+            $negotiatedFormat = FormatNegotiator::negotiate(self::encodableFormats($type, $manager), $accept);
         }
 
-        $variant = null === $negotiatedFormat ? '' : $negotiatedFormat->name;
-
-        $sourcePath = Path::media($file);
-        $cacheFile = self::typeCacheFile($typeName, $file, $sourcePath, $variant);
-        $metaFile = $cacheFile . '.meta';
+        $cacheFile = self::typeCacheFile($typeName, $file, Path::media($file), $negotiatedFormat->name ?? '');
 
         Response::cleanOutputBuffers();
 
         // prevent session locking through other addons
         Session::abort();
 
-        /** @var array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>}|null $meta */
-        $meta = is_file($cacheFile) ? File::getCache($metaFile, null) : null;
+        $meta = self::cachedMeta($cacheFile);
 
         if (null === $meta) {
-            $manager ??= ImageManagerFactory::create();
             try {
-                $result = new MediaProcessor($manager)->render($type, $sourcePath, $file, $negotiatedFormat);
+                $meta = self::generate($type, $file, $cacheFile, $negotiatedFormat, $manager ?? ImageManagerFactory::create());
             } catch (MediaNotFoundException) {
                 header('HTTP/1.1 ' . Response::HTTP_NOT_FOUND);
 
                 exit;
             }
-
-            if ($result->isRaw()) {
-                assert(null !== $result->sourcePath);
-                File::copy($result->sourcePath, $cacheFile);
-            } else {
-                assert(null !== $result->content);
-                File::put($cacheFile, $result->content);
-            }
-
-            $meta = $result->meta();
-            if ($type instanceof NegotiatesFormat) {
-                // the response depends on the Accept header -> let browsers and CDNs cache per format
-                $meta['headers']['Vary'] = 'Accept';
-            }
-
-            File::putCache($metaFile, $meta);
         }
 
         self::sendFromCache($cacheFile, $meta);
     }
 
     /**
-     * @param array{mediaType: string, download: bool, downloadFilename: string, cacheControl: string|null, headers: array<string, string>} $meta
+     * Candidates are limited to formats the driver can actually encode, so a missing AVIF/WebP encoder degrades
+     * gracefully to the next format instead of producing an empty result.
+     *
+     * @return list<Format>
+     */
+    private static function encodableFormats(NegotiatesFormat $type, ImageManager $manager): array
+    {
+        return array_values(array_filter(
+            $type->negotiableFormats(),
+            static fn (Format $format): bool => ImageManagerFactory::canEncode($manager, $format),
+        ));
+    }
+
+    /** @return TMeta|null */
+    private static function cachedMeta(string $cacheFile): ?array
+    {
+        /** @var TMeta|null */
+        return is_file($cacheFile) ? File::getCache($cacheFile . '.meta', null) : null;
+    }
+
+    /**
+     * Processes the file and writes the result to the cache.
+     *
+     * @throws MediaNotFoundException
+     * @return TMeta
+     */
+    private static function generate(MediaType $type, string $file, string $cacheFile, ?Format $format, ImageManager $manager): array
+    {
+        $result = new MediaProcessor($manager)->render($type, Path::media($file), $file, $format);
+
+        if ($result->isRaw()) {
+            assert(null !== $result->sourcePath);
+            File::copy($result->sourcePath, $cacheFile);
+        } else {
+            assert(null !== $result->content);
+            File::put($cacheFile, $result->content);
+        }
+
+        $meta = $result->meta();
+        if ($type instanceof NegotiatesFormat) {
+            // the response depends on the Accept header -> let browsers and CDNs cache per format
+            $meta['headers']['Vary'] = 'Accept';
+        }
+
+        File::putCache($cacheFile . '.meta', $meta);
+
+        return $meta;
+    }
+
+    /**
+     * @param TMeta $meta
      * @return never
      */
     private static function sendFromCache(string $cacheFile, array $meta): void
