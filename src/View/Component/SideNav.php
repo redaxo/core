@@ -8,6 +8,7 @@ use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
 use Redaxo\Core\View\RendersView;
 
+use function array_any;
 use function Redaxo\Core\View\escape;
 
 /**
@@ -15,30 +16,32 @@ use function Redaxo\Core\View\escape;
  *
  * ```php
  * echo new SideNav([
- *     new TabsItem('General', Url::backendPage('my_addon/general'), active: true),
- *     new TabsItem('Mail', Url::backendPage('my_addon/mail'), children: [
- *         new TabsItem('Templates', Url::backendPage('my_addon/mail/templates')),
+ *     new SideNavItem('General', Url::backendPage('my_addon/general'), current: true),
+ *     new SideNavItem('Mail', Url::backendPage('my_addon/mail'), suffix: new Badge('3'), children: [
+ *         new SideNavItem('Templates', Url::backendPage('my_addon/mail/templates')),
  *     ]),
- * ], Html::raw($content))->render();
+ * ], Html::raw($content), headline: 'Categories', options: $editButton)->render();
  * ```
  *
  * The backend renders it automatically for the subpages of a {@see Page} with {@see Page::setSideNavigation()}.
- * The children of an item are shown nested below it while the item is active.
+ * The children of an item are shown nested below it while it is open, by default while it contains the current item.
  */
 final readonly class SideNav implements Renderable
 {
     use RendersView;
 
     /**
-     * @param list<TabsItem> $items
+     * @param list<SideNavItem> $items
      * @param string|Renderable $content plain text is escaped, use {@see Html} for markup
      * @param string|null $headline shown above the items, also the accessible name of the navigation
+     * @param Renderable|null $options controls beside the headline, e.g. a button to manage the items
      * @param HtmlAttributes $attributes further attributes of the `<nav>`
      */
     public function __construct(
         public array $items,
         public string|Renderable $content = '',
         public ?string $headline = null,
+        public ?Renderable $options = null,
         public HtmlAttributes $attributes = new HtmlAttributes(),
     ) {}
 
@@ -48,7 +51,7 @@ final readonly class SideNav implements Renderable
         return new self(self::items($page), $content, $headline);
     }
 
-    /** @return list<TabsItem> */
+    /** @return list<SideNavItem> */
     private static function items(Page $page): array
     {
         $items = [];
@@ -57,11 +60,14 @@ final readonly class SideNav implements Renderable
                 continue;
             }
             $icon = $subpage->getIcon();
-            $items[] = new TabsItem(
-                Html::raw((null === $icon ? '' : '<i class="' . escape($icon) . '" aria-hidden="true"></i> ') . escape($subpage->getTitle())),
+            $children = self::items($subpage);
+            $items[] = new SideNavItem(
+                $subpage->getTitle(),
                 $subpage->getHref(),
-                $subpage->isActive(),
-                children: self::items($subpage),
+                // active pages are the current one and its ancestors
+                current: $subpage->isActive() && !array_any($children, static fn (SideNavItem $child): bool => $child->containsCurrent()),
+                icon: null === $icon ? null : Html::raw('<i class="' . escape($icon) . '" aria-hidden="true"></i>'),
+                children: $children,
             );
         }
 

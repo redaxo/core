@@ -1,13 +1,13 @@
 /*
- Side navigation (`.rex-sidenav`, Redaxo\Core\View\Component\SideNav): a vertical list of subpages beside the content
- for pages with many subpages, the subpages of the active item nested below it. Below the tablet width the list sits
- above the content.
+ Side navigation (`.rex-sidenav`, Redaxo\Core\View\Component\SideNav): a vertical list beside the content, e.g. for pages
+ with many subpages, the children of an open item nested below it. Items may carry a suffix (number, badge) and actions
+ beside the link, the header options. Below the tablet width the list sits above the content.
  */
 
 @layer components {
     .rex-sidenav-layout {
         display: grid;
-        grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+        grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
         gap: 20px;
         align-items: start;
 
@@ -28,15 +28,29 @@
         border: 1px solid var(--rex-color-border);
     }
 
-    .rex-sidenav-headline {
-        margin: 0;
-        padding: 10px 15px;
+    .rex-sidenav-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px 6px 15px;
+        min-height: 42px;
         background: var(--rex-color-surface-muted);
         border-bottom: 1px solid var(--rex-color-border);
+    }
+
+    .rex-sidenav-headline {
+        flex: 1;
+        margin: 0;
         color: var(--rex-color-text-muted);
         font-size: var(--rex-font-size-small);
         text-transform: uppercase;
         letter-spacing: .05em;
+    }
+
+    .rex-sidenav-options {
+        display: flex;
+        flex-shrink: 0;
+        gap: 4px;
     }
 
     .rex-sidenav-list {
@@ -49,10 +63,17 @@
         border-top: 1px solid var(--rex-color-border);
     }
 
-    .rex-sidenav-link {
+    .rex-sidenav-row {
         display: flex;
         align-items: center;
+    }
+
+    .rex-sidenav-link {
+        display: flex;
+        flex: 1;
+        align-items: center;
         gap: 8px;
+        min-width: 0;
         padding: 10px 15px;
         border-left: 3px solid transparent;
         color: var(--rex-color-link);
@@ -66,6 +87,12 @@
             text-decoration: none;
         }
 
+        /* the ancestors of the current item */
+        [data-state="active"] > .rex-sidenav-row > & {
+            color: var(--rex-color-text);
+            font-weight: 600;
+        }
+
         &[aria-current="page"] {
             background: var(--rex-color-surface-subtle);
             border-left-color: var(--rex-color-accent);
@@ -74,7 +101,27 @@
         }
     }
 
-    /* subpages of the active item */
+    .rex-sidenav-label {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .rex-sidenav-suffix {
+        flex-shrink: 0;
+        color: var(--rex-color-text-muted);
+        font-size: var(--rex-font-size-small);
+        font-weight: 400;
+    }
+
+    .rex-sidenav-actions {
+        display: flex;
+        flex-shrink: 0;
+        gap: 4px;
+        padding-right: 10px;
+    }
+
+    /* children of an open item */
     .rex-sidenav-list .rex-sidenav-list {
         border-top: 1px solid var(--rex-color-border);
 
@@ -85,6 +132,10 @@
 
         .rex-sidenav-list .rex-sidenav-link {
             padding-left: 45px;
+        }
+
+        .rex-sidenav-list .rex-sidenav-list .rex-sidenav-link {
+            padding-left: 60px;
         }
     }
 }
