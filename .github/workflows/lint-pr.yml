@@ -29,6 +29,24 @@ jobs:
                         chore
                         revert
                     scopes: |
+                        content
+                        media-pool
+                        media-manager
+                        metainfo
+                        mailer
+                        cronjob
+                        users
+                        auth
+                        ui
+                        form
+                        database
+                        config
+                        console
+                        setup
+                        addon
+                        debug-addon
+                        composer-plugin
+                        project-skeleton
                         deps
                     requireScope: false
                     subjectPattern: ^.+$
