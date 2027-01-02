@@ -60,7 +60,12 @@ $systemSettings = new SystemSettings();
 $configStorage = new ConfigStorage(Core::CONFIG_NAMESPACE);
 $configStorage->load($systemSettings);
 
-$systemForm = new Form($systemSettings, title: new Translatable('system_settings'), buttons: [SubmitButton::save(new Translatable('system_update'))]);
+$systemForm = new Form(
+    $systemSettings,
+    title: new Translatable('system_settings'),
+    disabled: $configStorage->fixedProperties($systemSettings),
+    buttons: [SubmitButton::save(new Translatable('system_update'))],
+);
 
 if ($systemForm->handleRequest()) {
     $configStorage->save($systemSettings);

@@ -16,6 +16,10 @@ final class Project extends AbstractProject
         // Reject backend passwords known from data breaches. This sends the first 5 characters
         // of the SHA-1 hash of new passwords to the external service haveibeenpwned.com.
         // \Redaxo\Core\Security\BackendLogin::$passwordPolicy = new \Redaxo\Core\Security\BackendPasswordPolicy(rejectCompromised: true);
+
+        // Fix settings in code, so they are versioned with the project instead of living in the database.
+        // They win over the stored values and are shown read-only in the settings forms. Secrets belong into `.env`.
+        // \Redaxo\Core\Config::fix('core', ['article_history' => true]);
     }
 
     #[Override]
