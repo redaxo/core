@@ -185,13 +185,9 @@ final class Form implements Renderable
 
             try {
                 $value = $definition->field->fromRaw($raw, $definition->type);
+                $definition->validate($value);
             } catch (InvalidValueException $e) {
                 $this->fieldErrors[$name] = $definition->field->required && $missing ? new Translatable('form_required') : $e->userMessage;
-                continue;
-            }
-
-            if ($definition->field->required && $definition->field->isEmpty($value)) {
-                $this->fieldErrors[$name] = new Translatable('form_required');
                 continue;
             }
 

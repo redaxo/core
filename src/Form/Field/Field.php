@@ -75,6 +75,8 @@ abstract class Field
     /**
      * Converts the submitted raw value into the property value.
      *
+     * Only values that can not be converted are rejected here, constraints belong into {@see self::validate()}.
+     *
      * @param string|array<array-key, mixed>|null $raw `null` if the request did not contain the field at all
      * @throws InvalidValueException
      * @return string|int|float|bool|array<array-key, mixed>|object|null
@@ -88,6 +90,15 @@ abstract class Field
 
         return '' === $raw && $type->nullable ? null : $type->cast($raw);
     }
+
+    /**
+     * Checks the constraints of the field (limits, allowed choices …) for a property value.
+     *
+     * Called for submitted values as well as for values given in the stored representation, but not for `null`.
+     *
+     * @throws InvalidValueException
+     */
+    public function validate(mixed $value): void {}
 
     /** Whether the value counts as missing for {@see self::$required}. */
     public function isEmpty(mixed $value): bool
@@ -112,12 +123,27 @@ abstract class Field
     /**
      * Converts a stored value back into the property value.
      *
+     * Parts of a nested value that no longer fit may be skipped, see {@see self::decodeStrict()}.
+     *
      * @throws InvalidValueException
      * @return string|int|float|bool|array<array-key, mixed>|object|null
      */
     public function decode(mixed $stored, ValueType $type): string|int|float|bool|array|object|null
     {
         return $type->cast($stored);
+    }
+
+    /**
+     * Converts a value given from outside in the stored representation, e.g. by an API, into the property value.
+     *
+     * Has to be overridden only if {@see self::decode()} skips parts of the value instead of rejecting it.
+     *
+     * @throws InvalidValueException
+     * @return string|int|float|bool|array<array-key, mixed>|object|null
+     */
+    public function decodeStrict(mixed $value, ValueType $type): string|int|float|bool|array|object|null
+    {
+        return $this->decode($value, $type);
     }
 
     /**

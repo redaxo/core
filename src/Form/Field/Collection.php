@@ -15,6 +15,7 @@ use Redaxo\Core\Translation\Translatable;
 use Redaxo\Core\View\Renderable;
 use ReflectionClass;
 
+use function array_is_list;
 use function array_keys;
 use function count;
 use function is_array;
@@ -127,9 +128,21 @@ class Collection extends Field implements ReferencesItems
             throw new InvalidValueException(new Translatable('form_collection_invalid'));
         }
 
-        $this->checkCount($items);
-
         return $items;
+    }
+
+    #[Override]
+    public function validate(mixed $value): void
+    {
+        $count = count($this->items($value));
+
+        if (null !== $this->min && $count && $count < $this->min) {
+            throw new InvalidValueException(new Translatable('form_collection_min', $this->min));
+        }
+
+        if (null !== $this->max && $count > $this->max) {
+            throw new InvalidValueException(new Translatable('form_collection_max', $this->max));
+        }
     }
 
     /** @return list<array<string, string|int|float|bool|array<array-key, mixed>|null>> */
@@ -163,6 +176,38 @@ class Collection extends Field implements ReferencesItems
                 $schema->hydrate($item, $stored[$key]);
                 $items[] = $item;
             }
+        }
+
+        return $items;
+    }
+
+    /** @return list<object> */
+    #[Override]
+    public function decodeStrict(mixed $value, ValueType $type): array
+    {
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new InvalidValueException(new Translatable('form_invalid_value'));
+        }
+
+        $schema = FormSchema::of($this->item);
+
+        $items = [];
+        $errors = [];
+        foreach (array_keys($value) as $index) {
+            if (!is_array($value[$index])) {
+                $errors[$index] = new Translatable('form_invalid_value')->translate();
+                continue;
+            }
+
+            $item = $this->newItem();
+            foreach ($schema->assign($item, $value[$index]) as $path => $message) {
+                $errors[$index . '.' . $path] = $message;
+            }
+            $items[] = $item;
+        }
+
+        if ($errors) {
+            throw new InvalidValueException(new Translatable('form_collection_invalid'), $errors);
         }
 
         return $items;
@@ -233,17 +278,5 @@ class Collection extends Field implements ReferencesItems
         }
 
         return $items;
-    }
-
-    /** @param list<object> $items */
-    private function checkCount(array $items): void
-    {
-        if (null !== $this->min && $items && count($items) < $this->min) {
-            throw new InvalidValueException(new Translatable('form_collection_min', $this->min));
-        }
-
-        if (null !== $this->max && count($items) > $this->max) {
-            throw new InvalidValueException(new Translatable('form_collection_max', $this->max));
-        }
     }
 }

@@ -15,6 +15,7 @@ use Redaxo\Core\View\HtmlAttributes;
 use Redaxo\Core\View\Renderable;
 use ValueError;
 
+use function assert;
 use function is_float;
 use function is_int;
 use function is_string;
@@ -89,7 +90,7 @@ class Number extends Field
                 throw new InvalidValueException(new Translatable('form_invalid_value'));
             }
 
-            return null === $value ? null : $this->checkRange($value);
+            return $value;
         }
 
         $raw ??= '';
@@ -101,7 +102,21 @@ class Number extends Field
             return $type->nullable ? null : throw new InvalidValueException(new Translatable('form_invalid_value'));
         }
 
-        return $this->checkRange(self::decimal($raw));
+        return self::decimal($raw);
+    }
+
+    #[Override]
+    public function validate(mixed $value): void
+    {
+        assert(is_int($value) || is_float($value) || $value instanceof Decimal);
+
+        if (null !== $this->min && self::compare($value, $this->min) < 0) {
+            throw new InvalidValueException(new Translatable('form_min', (string) $this->min));
+        }
+
+        if (null !== $this->max && self::compare($value, $this->max) > 0) {
+            throw new InvalidValueException(new Translatable('form_max', (string) $this->max));
+        }
     }
 
     #[Override]
@@ -124,24 +139,6 @@ class Number extends Field
         }
 
         return is_string($stored) || is_int($stored) ? self::decimal((string) $stored) : throw new InvalidValueException(new Translatable('form_invalid_value'));
-    }
-
-    /**
-     * @template T of int|float|Decimal
-     * @param T $value
-     * @return T
-     */
-    private function checkRange(int|float|Decimal $value): int|float|Decimal
-    {
-        if (null !== $this->min && self::compare($value, $this->min) < 0) {
-            throw new InvalidValueException(new Translatable('form_min', (string) $this->min));
-        }
-
-        if (null !== $this->max && self::compare($value, $this->max) > 0) {
-            throw new InvalidValueException(new Translatable('form_max', (string) $this->max));
-        }
-
-        return $value;
     }
 
     private static function compare(int|float|Decimal $value, int|float|string $limit): int

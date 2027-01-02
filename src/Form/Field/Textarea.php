@@ -43,14 +43,17 @@ class Textarea extends Field
     public function fromRaw(string|array|null $raw, ValueType $type): ?string
     {
         $value = parent::fromRaw($raw, $type);
-        $value = null === $value ? null : Type::string($value);
 
+        return null === $value ? null : Type::string($value);
+    }
+
+    #[Override]
+    public function validate(mixed $value): void
+    {
         // browsers count a line break as one character, but submit it as CRLF
-        if (null !== $value && null !== $this->maxLength && mb_strlen(str_replace("\r\n", "\n", $value)) > $this->maxLength) {
+        if (null !== $this->maxLength && mb_strlen(str_replace("\r\n", "\n", Type::string($value))) > $this->maxLength) {
             throw new InvalidValueException(new Translatable('form_max_length', $this->maxLength));
         }
-
-        return $value;
     }
 
     #[Override]

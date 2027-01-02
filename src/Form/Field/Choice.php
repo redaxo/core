@@ -20,7 +20,6 @@ use function array_key_first;
 use function array_map;
 use function array_values;
 use function is_array;
-use function is_scalar;
 use function is_string;
 
 /**
@@ -133,14 +132,9 @@ class Choice extends Field
     #[Override]
     public function fromRaw(string|array|null $raw, ValueType $type): string|int|float|bool|BackedEnum|array|null
     {
-        $choices = $this->flatChoices();
-
         if ($this->multiple) {
             $values = [];
             foreach (self::splitList($raw) as $item) {
-                if (!array_key_exists($item, $choices)) {
-                    throw new InvalidValueException(new Translatable('form_invalid_choice'));
-                }
                 // restores the int type of numeric keys, as PHP does for the choices array itself
                 $values[] = array_key_first([$item => true]);
             }
@@ -157,11 +151,19 @@ class Choice extends Field
             return null;
         }
 
-        if (!array_key_exists($raw, $choices)) {
-            throw new InvalidValueException(new Translatable('form_invalid_choice'));
-        }
+        return self::castChoice($raw, $type);
+    }
 
-        return $type->cast($raw);
+    #[Override]
+    public function validate(mixed $value): void
+    {
+        $choices = $this->flatChoices();
+
+        foreach ((array) ($this->multiple ? $this->toRaw($value) : self::scalarToRaw($value)) as $item) {
+            if (!is_string($item) || !array_key_exists($item, $choices)) {
+                throw new InvalidValueException(new Translatable('form_invalid_choice'));
+            }
+        }
     }
 
     /** @return string|int|float|bool|BackedEnum|list<int|string>|null */
@@ -169,14 +171,26 @@ class Choice extends Field
     public function decode(mixed $stored, ValueType $type): string|int|float|bool|BackedEnum|array|null
     {
         if (!$this->multiple) {
-            return $type->cast($stored);
+            return self::castChoice($stored, $type);
         }
 
         if (!is_array($stored)) {
             throw new InvalidValueException(new Translatable('form_invalid_value'));
         }
 
-        return $this->fromRaw(array_map(static fn (mixed $item): string => is_scalar($item) ? (string) $item : '', array_values($stored)), $type);
+        $value = $this->fromRaw(array_map(self::scalarToRaw(...), array_values($stored)), $type);
+        $this->validate($value);
+
+        return $value;
+    }
+
+    private static function castChoice(mixed $value, ValueType $type): string|int|float|bool|BackedEnum|null
+    {
+        try {
+            return $type->cast($value);
+        } catch (InvalidValueException) {
+            throw new InvalidValueException(new Translatable('form_invalid_choice'));
+        }
     }
 
     /** @return array<int|string, string|Translatable> */

@@ -5,7 +5,6 @@ namespace Redaxo\Core\Form\Field;
 use Attribute;
 use Override;
 use Redaxo\Core\Form\InvalidValueException;
-use Redaxo\Core\Form\ValueType;
 use Redaxo\Core\Translation\Translatable;
 
 use function filter_var;
@@ -18,15 +17,13 @@ use const FILTER_VALIDATE_EMAIL;
 class Email extends Text
 {
     #[Override]
-    public function fromRaw(string|array|null $raw, ValueType $type): ?string
+    public function validate(mixed $value): void
     {
-        $value = parent::fromRaw($raw, $type);
+        parent::validate($value);
 
-        if (null !== $value && '' !== $value && false === filter_var($value, FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE)) {
+        if ('' !== $value && false === filter_var($value, FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE)) {
             throw new InvalidValueException(new Translatable('form_invalid_email'));
         }
-
-        return $value;
     }
 
     #[Override]

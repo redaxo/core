@@ -39,6 +39,7 @@ parameters:
         # implicitThrows: false
         checkedExceptionClasses:
             - Redaxo\Core\Content\Exception\ArticleNotFoundException
+            - Redaxo\Core\Content\Exception\InvalidModuleValuesException
             - Redaxo\Core\Exception\UserMessageException
             - Redaxo\Core\MediaManager\Exception\MediaNotFoundException
     symfony:

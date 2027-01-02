@@ -14,6 +14,7 @@ use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Exception\UserMessageException;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Form\Reference;
+use Redaxo\Core\Tests\Content\Fixtures\StoredSlice;
 use Redaxo\Core\Util\Type;
 use ReflectionProperty;
 
@@ -65,7 +66,7 @@ final class ArticleSliceReferenceTest extends TestCase
     public function testFieldsWithoutReferences(): void
     {
         ContentHandler::addSlice($this->articleId, 1, 1, 'test_fields', ['headline' => 'foo']);
-        ContentHandler::addSlice($this->articleId, 1, 1, 'unknown', ['link' => $this->linkedId]);
+        StoredSlice::create($this->articleId, 'unknown', ['link' => $this->linkedId]);
 
         self::assertSame(0, $this->countReferences($this->articleId));
     }

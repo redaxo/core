@@ -5,11 +5,11 @@ namespace Redaxo\Core\Tests\MediaPool;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redaxo\Core\Content\ArticleCache;
-use Redaxo\Core\Content\ContentHandler;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaPool;
 use Redaxo\Core\MediaPool\MediaPoolCache;
+use Redaxo\Core\Tests\Content\Fixtures\StoredSlice;
 
 /** @internal */
 final class MediaPoolTest extends TestCase
@@ -127,7 +127,7 @@ final class MediaPoolTest extends TestCase
                     ->insert();
             }
 
-            ContentHandler::addSlice($articleId, 1, 1, $moduleKey, $values);
+            StoredSlice::create($articleId, $moduleKey, $values);
 
             $media = Media::get($fileNames[0]);
             self::assertNotNull($media);
