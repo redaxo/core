@@ -29,6 +29,9 @@ interface MediaType
     /**
      * Transform the media described by the context.
      *
+     * It may also run on an image without pixels, just to determine the size of the result (see {@see ManagedMedia}), so
+     * it must not have side effects. Accessing the image content then ends that run, and the image is really generated.
+     *
      * @throws MediaNotFoundException to abort processing and have the engine return a 404 response, e.g. when a source file or database record referenced by the type does not exist
      */
     public function process(MediaContext $context): void;
