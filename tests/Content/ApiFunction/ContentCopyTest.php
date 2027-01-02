@@ -175,7 +175,7 @@ final class ContentCopyTest extends TestCase
     private function addSlices(int $languageId, array $modules): void
     {
         foreach ($modules as $module) {
-            ContentHandler::addSlice($this->articleId, $languageId, 1, self::MODULES[$module]);
+            ContentHandler::addSlice($this->articleId, $languageId, 1, self::MODULES[$module], ['headline' => 'foo']);
         }
     }
 
