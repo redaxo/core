@@ -37,9 +37,18 @@ final class ManagedMediaTest extends TestCase
         }
     }
 
-    public function testSizeIsReadFromTheGeneratedImage(): void
+    public function testSizeIsCalculatedWithoutGeneratingTheImage(): void
     {
-        $file = $this->source();
+        $image = MediaManager::get('rex_media_small', $this->source(Format::JPEG));
+
+        self::assertSame(200, $image->width);
+        self::assertSame(100, $image->height);
+        self::assertSame(0, $this->countCachedFiles());
+    }
+
+    public function testSizeFallsBackToGeneratingTheImage(): void
+    {
+        $file = $this->source(Format::AVIF);
         $image = MediaManager::get('rex_media_small', $file);
 
         self::assertStringContainsString($file, $image->url);
@@ -72,10 +81,15 @@ final class ManagedMediaTest extends TestCase
         MediaManager::get('unknown_type', 'file.jpg');
     }
 
-    private function source(): string
+    private function source(Format $format): string
     {
-        $file = $this->file . '.jpg';
-        File::put(Path::media($file), (string) ImageManagerFactory::create()->createImage(600, 300)->encodeUsingFormat(Format::JPEG));
+        $manager = ImageManagerFactory::create();
+        if (!ImageManagerFactory::canEncode($manager, $format)) {
+            self::markTestSkipped('The image driver cannot encode ' . $format->name . '.');
+        }
+
+        $file = $this->file . '.' . $format->fileExtension()->value;
+        File::put(Path::media($file), (string) $manager->createImage(600, 300)->encodeUsingFormat($format));
 
         return $file;
     }

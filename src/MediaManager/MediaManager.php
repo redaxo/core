@@ -17,6 +17,7 @@ use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Http\Session;
+use Redaxo\Core\MediaManager\DryRun\DryRunUnsupportedException;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 use Redaxo\Core\MediaManager\ExtensionPoint\MediaManagerUrl;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDeleted;
@@ -166,11 +167,15 @@ final class MediaManager
         $manager = ImageManagerFactory::create();
 
         try {
-            // generate the variant that most browsers will request anyway
-            $format = $type instanceof NegotiatesFormat ? self::encodableFormats($type, $manager)[0] ?? null : null;
-            $cacheFile = self::typeCacheFile($typeName, $file, $sourcePath, $format->name ?? '');
+            try {
+                return new MediaProcessor($manager)->predictSize($type, $sourcePath, $file);
+            } catch (DryRunUnsupportedException) {
+                // generate the variant that most browsers will request anyway
+                $format = $type instanceof NegotiatesFormat ? self::encodableFormats($type, $manager)[0] ?? null : null;
+                $cacheFile = self::typeCacheFile($typeName, $file, $sourcePath, $format->name ?? '');
 
-            return self::generate($type, $file, $cacheFile, $format, $manager)['size'];
+                return self::generate($type, $file, $cacheFile, $format, $manager)['size'];
+            }
         } catch (MediaNotFoundException) {
             return null;
         }

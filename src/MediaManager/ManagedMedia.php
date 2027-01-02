@@ -20,7 +20,8 @@ final class ManagedMedia
      * Width of the resulting image; `null` if the result isn't an image or cannot be generated, e.g. because the source
      * file does not exist.
      *
-     * If the image isn't cached yet, it is generated on first access, which takes a while for lists of many images.
+     * For most images the size is calculated without generating them. If that isn't possible (e.g. for PDF and AVIF
+     * sources, or types using the image content like `trim()`), the image is generated and cached on first access.
      */
     public ?int $width {
         get => $this->size['width'] ?? null;

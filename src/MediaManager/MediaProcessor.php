@@ -4,9 +4,13 @@ namespace Redaxo\Core\MediaManager;
 
 use Intervention\Image\Exceptions\ImageException;
 use Intervention\Image\Format;
+use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\EncodedImageInterface;
+use Intervention\Image\Interfaces\ImageInterface;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Redaxo\Core\Filesystem\File;
+use Redaxo\Core\MediaManager\DryRun\DryRunDriver;
+use Redaxo\Core\MediaManager\DryRun\DryRunUnsupportedException;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 use Redaxo\Core\MediaPool\MediaHandler;
 
@@ -51,10 +55,45 @@ final readonly class MediaProcessor
 
         $encoded = $this->encode($context, $forceFormat);
 
-        return MediaResult::image((string) $encoded, $encoded->mediaType(), $context->response, [
-            'width' => $context->image->width(),
-            'height' => $context->image->height(),
-        ]);
+        return MediaResult::image((string) $encoded, $encoded->mediaType(), $context->response, self::imageSize($context->image));
+    }
+
+    /**
+     * Determines the size of the resulting image without generating it: the type runs on an image without pixels.
+     *
+     * @throws DryRunUnsupportedException if the size is only known after {@see self::render()}
+     * @throws MediaNotFoundException if the type aborts or the source file does not exist
+     * @return array{width: int, height: int}|null `null` if the result is not an image
+     */
+    public function predictSize(MediaType $type, string $sourcePath, string $filename): ?array
+    {
+        if (!$this->manager instanceof ImageManager) {
+            throw new DryRunUnsupportedException('The driver of the image manager is unknown.');
+        }
+
+        $context = new MediaContext($filename, $sourcePath, new ImageManager(DryRunDriver::for($this->manager->driver)));
+
+        try {
+            $type->process($context);
+
+            if ($context->isImageDecoded()) {
+                return self::imageSize($context->image);
+            }
+        } catch (ImageException $e) {
+            throw new DryRunUnsupportedException('The dry run failed.', previous: $e);
+        }
+
+        if (!is_file($context->sourcePath)) {
+            throw new MediaNotFoundException(sprintf('Source file "%s" does not exist.', $context->sourcePath));
+        }
+
+        return self::rawSize($context->sourcePath);
+    }
+
+    /** @return array{width: int, height: int} */
+    private static function imageSize(ImageInterface $image): array
+    {
+        return ['width' => $image->width(), 'height' => $image->height()];
     }
 
     /**
