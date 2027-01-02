@@ -166,7 +166,7 @@ final class DryRunTest extends TestCase
                     $size = new MediaProcessor($manager)->predictSize($type, $source, 'source');
                 } catch (DryRunUnsupportedException) {
                     // not every libvips build can read BMP
-                    self::assertContains($format, 'vips' === $driver ? [Format::AVIF, Format::BMP] : [Format::AVIF]);
+                    self::assertContains($format, 'vips' === $driver ? [Format::BMP] : [Format::AVIF]);
                     continue;
                 }
 
@@ -184,7 +184,7 @@ final class DryRunTest extends TestCase
 
         $type = self::type(static fn (ImageInterface $image) => $image->scale(30));
 
-        foreach (['png', 'webp'] as $extension) {
+        foreach (['png', 'webp', 'avif'] as $extension) {
             $source = $this->dir . '/source.' . $extension;
             $imagick = new Imagick();
             $imagick->newImage(60, 40, 'red');

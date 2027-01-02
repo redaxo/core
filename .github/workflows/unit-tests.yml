@@ -60,12 +60,12 @@ jobs:
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
                     php-version: ${{ matrix.php-version }}
-                    extensions: ffi, gd, intl, pdo_mysql
+                    extensions: ffi, gd, imagick, intl, pdo_mysql
                     coverage: none # disable xdebug, pcov
 
             # for the tests with the libvips driver
             -   name: Install libvips
-                run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
+                run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64 libheif-plugin-aomdec libheif-plugin-aomenc
 
             -   name: Composer install
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0

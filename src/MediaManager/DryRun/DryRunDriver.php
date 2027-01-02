@@ -39,6 +39,7 @@ use function ord;
 use function sprintf;
 use function str_contains;
 
+use const IMAGETYPE_AVIF;
 use const IMAGETYPE_BMP;
 use const IMAGETYPE_GIF;
 use const IMAGETYPE_JPEG;
@@ -189,7 +190,11 @@ final class DryRunDriver extends AbstractDriver
             return 'VP8X' !== substr($header, 12, 4) || 0 === (ord($header[20] ?? "\xff") & 0x08);
         }
 
-        // e.g. the rotation of an AVIF is only applied by some drivers
+        if (IMAGETYPE_AVIF === $type) {
+            // the rotation is part of the image itself and only libvips reveals the size after applying it
+            return $this->realDriver instanceof VipsDriver && $this->config()->autoOrientation;
+        }
+
         return in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP, IMAGETYPE_BMP], true);
     }
 
@@ -221,7 +226,7 @@ final class DryRunDriver extends AbstractDriver
                 throw new DryRunUnsupportedException('The source cannot be read.', previous: $e);
             }
 
-            return $rotated ? [$height, $width] : [$width, $height];
+            return $rotated ? [$vips->height, $vips->width] : [$vips->width, $vips->height];
         }
 
         // GD ignores the orientation of other formats
