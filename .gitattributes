@@ -1,13 +1,14 @@
-# inspired by https://github.com/composer/composer/blob/2406a094d3b2e5d73ce105764b36898ebd19b69d/.gitattributes
+# Auto-detect text files, ensure they use LF
+* text=auto eol=lf
 
-# Auto-detect text files, ensure they use LF.
-*       text=auto eol=lf
+# Show the enclosing class, rule or heading in diff hunk headers
+*.php diff=php
+*.css diff=css
+*.md  diff=markdown
 
-# These files are always considered text and should use LF.
-# See core.whitespace @ https://git-scm.com/docs/git-config for whitespace flags.
-*.php   text eol=lf whitespace=blank-at-eol,blank-at-eof,space-before-tab,tab-in-indent,tabwidth=4 diff=php
-*.json  text eol=lf whitespace=blank-at-eol,blank-at-eof,space-before-tab,tab-in-indent,tabwidth=4
-*.yml   text eol=lf whitespace=blank-at-eol,blank-at-eof,space-before-tab,tab-in-indent,tabwidth=4
+# Built files: no textual diff, collapsed on GitHub
+/redaxo/src/addons/be_style/assets/css/*.css -diff linguist-generated
+/redaxo/src/addons/be_style/plugins/redaxo/assets/css/*.css -diff linguist-generated
 
 # To avoid line changes in the test responses for the socket unit tests the response files should be transfered binary
 *.testresp binary
