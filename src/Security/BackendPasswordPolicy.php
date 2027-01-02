@@ -15,6 +15,8 @@ class BackendPasswordPolicy extends PasswordPolicy
 {
     /**
      * @param array<string, array{min?: int, max?: int}> $rules Rules for the password itself, see `PasswordPolicy`
+     * @param bool $rejectCompromised Reject passwords known from data breaches, sends the first 5 characters of the
+     *     SHA-1 hash to the external service haveibeenpwned.com
      * @param int|null $noReuseOfLast Forbid to reuse the last X previous passwords
      * @param DateInterval|null $noReuseWithin Forbid to reuse the previous passwords used in the given interval
      * @param DateInterval|null $forceRenewAfter Force to renew the password after the given interval
@@ -22,12 +24,13 @@ class BackendPasswordPolicy extends PasswordPolicy
      */
     public function __construct(
         array $rules = ['length' => ['min' => 8, 'max' => 4096]],
+        bool $rejectCompromised = false,
         public readonly ?int $noReuseOfLast = null,
         public readonly ?DateInterval $noReuseWithin = null,
         public readonly ?DateInterval $forceRenewAfter = null,
         public readonly ?DateInterval $blockAccountAfter = null,
     ) {
-        parent::__construct($rules);
+        parent::__construct($rules, $rejectCompromised);
     }
 
     #[Override]

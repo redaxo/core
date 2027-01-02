@@ -264,6 +264,7 @@ passkey_failed = Der Passkey konnte nicht verwendet werden.
 password_change_required = Das Passwort ist abgelaufen. Um fortzufahren, bitte ein neues Passwort angeben!
 password_not_changed = Das neue Passwort muss sich vom vorherigen unterscheiden!
 password_already_used = Das Passwort wurde schon benutzt und kann nicht erneut verwendet werden!
+password_compromised = Das Passwort taucht in bekannten Datenlecks auf und ist daher unsicher. Bitte ein anderes Passwort wählen!
 password_invalid = Das Passwort entspricht nicht den geforderten Regeln ({0})!
 password_admin_notice = Die Passwort-Regeln können im Projekt über BackendLogin::$passwordPolicy angepasst werden.
 password_rule_min = min. {0}

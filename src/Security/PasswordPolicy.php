@@ -2,6 +2,7 @@
 
 namespace Redaxo\Core\Security;
 
+use Redaxo\Core\Core;
 use Redaxo\Core\Exception\LogicException;
 use Redaxo\Core\Translation\I18n;
 use SensitiveParameter;
@@ -10,19 +11,28 @@ use function sprintf;
 
 class PasswordPolicy
 {
-    /** @param array<string, array{min?: int, max?: int}> $options */
+    /**
+     * @param array<string, array{min?: int, max?: int}> $options
+     * @param bool $rejectCompromised Reject passwords known from data breaches, sends the first 5 characters of the
+     *     SHA-1 hash to the external service haveibeenpwned.com
+     */
     public function __construct(
         private readonly array $options,
+        public readonly bool $rejectCompromised = false,
     ) {}
 
     /** @return true|string `true` on success, otherwise the plain text error message */
     public function check(#[SensitiveParameter] string $password, ?int $id = null): true|string
     {
-        if ($this->isValid($password)) {
-            return true;
+        if (!$this->isValid($password)) {
+            return I18n::rawMsg('password_invalid', $this->getDescription() ?? '');
         }
 
-        return I18n::rawMsg('password_invalid', $this->getDescription() ?? '');
+        if ($this->rejectCompromised && new CompromisedPasswords(Core::getHttpClient())->contains($password)) {
+            return I18n::rawMsg('password_compromised');
+        }
+
+        return true;
     }
 
     /** Returns the rules as plain text, `null` if there are none. */
