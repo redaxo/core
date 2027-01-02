@@ -33,6 +33,7 @@ use ValueError;
 use function array_key_exists;
 use function array_map;
 use function count;
+use function function_exists;
 use function in_array;
 use function is_array;
 use function is_int;
@@ -41,6 +42,9 @@ use function Redaxo\Core\View\escape;
 use function strlen;
 
 use const E_DEPRECATED;
+use const IMAGETYPE_JPEG;
+use const IMAGETYPE_TIFF_II;
+use const IMAGETYPE_TIFF_MM;
 use const PATHINFO_EXTENSION;
 use const UPLOAD_ERR_INI_SIZE;
 use const UPLOAD_ERR_NO_FILE;
@@ -124,8 +128,8 @@ final class MediaHandler
         // the uploaded temp file may carry restrictive perms (e.g. 0600), restore the preserved or umask-derived perms
         @chmod($dstFile, $perm ?: 0o666 & ~umask());
 
-        $size = @getimagesize($dstFile);
-        if ('' == $type && isset($size['mime'])) {
+        $size = self::imageSize($dstFile);
+        if ('' == $type && null !== $size) {
             $type = $size['mime'];
         }
 
@@ -136,9 +140,9 @@ final class MediaHandler
         $saveObject->setValue('originalname', $originalName);
         $saveObject->setValue('filesize', filesize($dstFile));
 
-        if ($size) {
-            $saveObject->setValue('width', $size[0]);
-            $saveObject->setValue('height', $size[1]);
+        if (null !== $size) {
+            $saveObject->setValue('width', $size['width']);
+            $saveObject->setValue('height', $size['height']);
         }
 
         $saveObject->setValue('category_id', $categoryId);
@@ -238,14 +242,14 @@ final class MediaHandler
             $saveObject->setValue('filesize', filesize($dstFile));
             $saveObject->setValue('originalname', $originalName);
 
-            $size = @getimagesize($dstFile);
-            if ($size) {
-                $saveObject->setValue('width', $size[0]);
-                $saveObject->setValue('height', $size[1]);
+            $size = self::imageSize($dstFile);
+            if (null !== $size) {
+                $saveObject->setValue('width', $size['width']);
+                $saveObject->setValue('height', $size['height']);
             }
 
             // the point was set on the previous image: it only stays for one of the same size, e.g. a retouched one
-            if (!$size || $size[0] !== $previous->width || $size[1] !== $previous->height) {
+            if (null === $size || $size['width'] !== $previous->width || $size['height'] !== $previous->height) {
                 $saveObject->setValue('focuspoint', null);
             }
         }
@@ -502,6 +506,33 @@ final class MediaHandler
         }
 
         return $name;
+    }
+
+    /**
+     * The size in which the image is displayed: browsers and the media manager apply the EXIF orientation, whereas
+     * `getimagesize()` ignores it. Without the exif extension the stored size is returned.
+     *
+     * @return array{width: int, height: int, mime: string}|null `null` if the file is not a supported image
+     */
+    private static function imageSize(string $path): ?array
+    {
+        $size = @getimagesize($path);
+        if (!$size) {
+            return null;
+        }
+
+        [$width, $height, $type] = $size;
+
+        if (in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_TIFF_II, IMAGETYPE_TIFF_MM], true) && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($path);
+
+            // the orientations 5 to 8 include a rotation by 90 degrees
+            if (in_array($exif['Orientation'] ?? null, [5, 6, 7, 8], true)) {
+                [$width, $height] = [$height, $width];
+            }
+        }
+
+        return ['width' => $width, 'height' => $height, 'mime' => $size['mime']];
     }
 
     /**

@@ -33,6 +33,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function array_slice;
 use function count;
+use function function_exists;
+use function strlen;
 
 use const UPLOAD_ERR_INI_SIZE;
 use const UPLOAD_ERR_NO_FILE;
@@ -451,6 +453,72 @@ final class MediaHandlerTest extends TestCase
     private static function gif(int $width, int $height): string
     {
         return 'GIF89a' . pack('vv', $width, $height) . "\x80\x00\x00\x00\x00\x00\xff\xff\xff" . ',' . pack('vvvv', 0, 0, $width, $height) . "\x00\x02\x02\x44\x01\x00;";
+    }
+
+    #[DataProvider('provideSizeRespectsExifOrientation')]
+    public function testSizeRespectsExifOrientation(int $expectedWidth, int $expectedHeight, int $orientation): void
+    {
+        if (!function_exists('exif_read_data')) {
+            self::markTestSkipped('The exif extension is required.');
+        }
+
+        $srcFile = self::getPath('orientation.jpg');
+        File::put($srcFile, self::jpeg(40, 30, 1));
+
+        $media = MediaHandler::add([
+            'file' => new SymfonyFile($srcFile),
+            'category_id' => null,
+            'title' => 'title',
+        ], subindexing: false);
+        $filename = $media->fileName;
+
+        try {
+            self::assertSame([40, 30], [$media->width, $media->height]);
+
+            $newFile = self::getPath('replacement.jpg');
+            File::put($newFile, self::jpeg(40, 30, $orientation));
+            $media = MediaHandler::edit($filename, 1, ['file' => new SymfonyFile($newFile)]);
+
+            self::assertSame([$expectedWidth, $expectedHeight], [$media->width, $media->height]);
+        } finally {
+            MediaHandler::delete($filename);
+        }
+
+        File::put($srcFile, self::jpeg(40, 30, $orientation));
+        $media = MediaHandler::add([
+            'file' => new SymfonyFile($srcFile),
+            'category_id' => null,
+            'title' => 'title',
+        ], subindexing: false);
+
+        try {
+            self::assertSame([$expectedWidth, $expectedHeight], [$media->width, $media->height]);
+        } finally {
+            MediaHandler::delete($media->fileName);
+        }
+    }
+
+    /** @return iterable<string, array{int, int, int}> */
+    public static function provideSizeRespectsExifOrientation(): iterable
+    {
+        yield 'upright' => [40, 30, 1];
+        yield 'upside down' => [40, 30, 3];
+        yield 'mirrored and rotated' => [30, 40, 5];
+        yield 'rotated clockwise' => [30, 40, 6];
+        yield 'rotated counterclockwise' => [30, 40, 8];
+    }
+
+    /** A JPEG of the given stored size and EXIF orientation, without image data. */
+    private static function jpeg(int $width, int $height, int $orientation): string
+    {
+        $exif = "Exif\0\0II*\0" . pack('VvvvVvvV', 8, 1, 0x0112, 3, 1, $orientation, 0, 0);
+        $frame = pack('CnnC', 8, $height, $width, 1) . "\x01\x11\x00";
+
+        return "\xff\xd8"
+            . "\xff\xe1" . pack('n', strlen($exif) + 2) . $exif
+            . "\xff\xc0" . pack('n', strlen($frame) + 2) . $frame
+            . "\xff\xda" . pack('n', 8) . "\x01\x01\x00\x00\x3f\x00"
+            . "\xff\xd9";
     }
 
     public function testEditReplacesFile(): void
